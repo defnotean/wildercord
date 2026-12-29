@@ -2,6 +2,9 @@ package dev.wildercord.client.oathhold;
 
 import dev.wildercord.folk.Speech;
 import dev.wildercord.world.sites.oathhold.SillFolk;
+import java.util.HashMap;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,6 +33,38 @@ class SpeakingPoseTest {
             }
         }
         assertTrue(closures>370 && frames>7400);
+    }
+    @Test void ruanXiaKeepsHerGoodHandOnTheOtherCuffAcrossTheSpokenPause(){
+        for(var key:new String[]{"cuff/crack","cuff/flinch","cuff/trust","cuff/stranger","cuff/wrap"}){
+            var line=Speech.get(key);
+            assertNotNull(line);
+            boolean wrapped=key.equals("cuff/wrap");
+            for(int ms=0;ms<line.duration();ms+=29){
+                var pose=SpeakingPose.frame(line,ms,true,27,-4,13);
+                var spine=pose.spine(new Quaternionf().rotateZ(.03F));
+                var links=new HashMap<String,Quaternionf>();
+                double tug=.54+(pose.cue()-.54)*pose.mix();
+                AtTheStone.support(links,spine,tug,wrapped);
+                var right=wrist(1,spine,links);
+                var left=wrist(-1,spine,links);
+                var palm=new Quaternionf(spine).mul(links.get("arm_left")).mul(links.get("fore_left"))
+                    .mul(links.get("hand_left"));
+                var pad=new Vector3f(.22F,-1.34F,.02F).rotate(palm).add(left).sub(right)
+                    .rotate(new Quaternionf(spine).conjugate());
+                assertTrue(pad.x>-.7 && pad.x<1.1 && pad.y>-.99 && pad.y<.98,
+                    ()->key+" slipping off "+pad);
+                assertTrue(-pad.z>.98 && -pad.z<2.08,()->key+" outside cuff "+pad);
+                assertTrue(left.distance(right)>1.48 && left.distance(right)<2.36);
+                assertTrue(links.get("linen_cuff_l").isFinite());
+            }
+        }
+    }
+    private static Vector3f wrist(int s,Quaternionf spine,HashMap<String,Quaternionf> links){
+        String k=s>0?"right":"left";
+        var arm=new Quaternionf(spine).mul(links.get("arm_"+k));
+        return new Vector3f(4.03F*s,9.26F,.12F).rotate(spine)
+            .add(new Vector3f(0,-5.03F,-.12F).rotate(arm))
+            .add(new Vector3f(0,-4.85F,-.24F).rotate(arm.mul(links.get("fore_"+k))));
     }
     @Test void sleeveTugAndWorriedListenerUseTheRealPause(){
         var finger=Speech.get("hua/finger");

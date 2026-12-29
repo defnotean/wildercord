@@ -7,6 +7,7 @@ the same tracks on the logical server, including off-axis hooks and spikes.
 from math import cos, sin, pi, radians
 from rig_art import Rig, ZERO, SIDES, arc
 from oath_drill import drill
+from oath_armour import greaves, vambraces
 
 
 PALETTE={
@@ -313,465 +314,40 @@ def mirror_shield(off):
     return board
 
 
-def greaves(r,kind):
-    bulk=kind=='bastion'
-    falcon=kind=='falcon'
-    regent=kind=='marshal'
-    metal,trim,width,hip,feet,depth={
-        'bastion':('iron','gold',8.1,16.6,8.7,4.05),
-        'champion':('steel','pearl',4.06,18.23,4.87,5.41),
-        'marshal':('pearl','gold',4.96,18.62,7.03,2.54),
-        'falcon':('blue','lunar',4.65,13.5,10.47,4.33)
-    }[kind]
-    for s,n in SIDES:
-        x=s*feet
-        z=-s*depth
-        upper=r.root.joint(n+'_thigh',s*width*.68,hip,0)
-        foot=upper.joint(n+'_greave',x,8.5 if bulk else 9.68,z-2.15)
-        knee=foot.point
-        boot=foot.joint(n+'_boot',x*1.25 if falcon else x,2.18,z)
-        upper.beam('mail',upper.point,knee,width*.92,width)
-        upper.beam(metal,(s*width*.84,hip-2,-.65*z),knee,width*.83,width*.96)
-        if bulk:
-            upper.box('iron',x*.79,12.21,z*.7,8.38,6.55,9.05,rx=11,rz=9*s)
-            upper.box('old',x*.81,13.7,z*.7,8.92,1.2,9.32,rx=11,rz=9*s)
-        if falcon:
-            foot.beam('iron',knee,(x*1.11,4.67,z+2.5),4.32,4.87)
-            foot.beam('blue',(x*1.11,4.67,z+2.5),(x*1.25,1.77,z),3.2,3.71)
-            foot.beam('lunar',(x*1.12,4.7,z+2.11),(x*1.3,6.17,z+4.8),1.32,1.32)
-            boot.box('blue',x*1.25,1.75,z-1.16,6.32,2.63,6.37,ry=-s*21)
-            for j in range(-1,2):
-                tx=x*1.25+j*2.07
-                boot.box('steel',tx,1.25,z-4.01+abs(j)*.37,1.57,2.17,3.17,rx=7)
-                boot.box('lunar',tx,.61,z-5.87+abs(j)*.36,1,.98,1.44,rx=-22)
-        else:
-            foot.box(metal,x,6.07,z,width*.96,7.72,width*1.04,rx=-11)
-            boot.box('mail',x,2.24,z,width*1.04,2.01,width*1.17)
-            boot.box(metal,x,1.61,z-width*.29,width*1.11,2.93,width*1.48)
-            boot.box(trim,x,1.97,z-width*.83,width*1.07,1.65,width*.71,rx=-21)
-            boot.box(trim if bulk else 'iron',x,.59,z-width*.3,width*1.14,.94,width*1.8)
-            boot.box(trim,x,3.17,z-.26,width*1.09,1.09,width*1.17,rx=-13)
-            foot.beam(trim,(x,2.77,z-width*.55),(x,8.68,z-width*.68),.61 if not bulk else 1.77,.84)
-        foot.box(metal,*knee,width*1.16,width*.98,width*.87,rx=7)
-        if bulk:
-            # Deeply stepped sabaton and a separate gilded knee collar.
-            for i in range(3):
-                boot.box('iron',x,1.74+i*.63,z-8.26+i*1.77,8.41,.88,3.62,rx=-11)
-                boot.box('gold',x,1.46+i*.62,z-9.73+i*1.77,8.62,.57,1.19,rx=-11)
-            for j in (-1,1):
-                foot.box('old',x+3.85*j,5.98,z-3.47,.91,4.07,1.21,rx=-12)
-                foot.box('gold',x+3.98*j,5.12,z-3.98,1.16,.92,.74)
-                foot.box('gold',x+3.33*j,8.72,z-5.62,1,1.06,.62,rz=45)
-                foot.box('gold',x+3.26*j,10.51,z-6.08,2.37,2.07,1.27)
-            foot.box('gold',x,9.52,z-6.17,2.85,2.85,1.31,rz=45)
-            foot.box('old',x,8.27,z-6.23,1.76,1.98,1.36)
-            foot.box(trim,x,knee[1]+1.87,knee[2],9.98,1.31,7.52)
-            foot.box('old',x,knee[1]-2.26,knee[2],9.92,1.22,7.53)
-        else:
-            foot.box(trim,x,knee[1]+.77,knee[2]-width*.45,width*.73,width*.73,1.44,rz=45)
-            foot.box(metal,x,knee[1]+.43,knee[2]-width*.47,width*.54,width*.54,1.57,rz=45)
-            foot.beam(trim,(x,knee[1]+1,knee[2]-width*.46),(x,knee[1]+4.78,knee[2]-width*.52),1.06,1.15)
-            if regent:
-                foot.box('gold',x,knee[1]-1.86,knee[2],5.77,.78,4.41)
-
-def vambraces(r,kind):
-    metal,trim,w,length={
-        'bastion':('iron','gold',6.69,9.83),
-        'marshal':('pearl','gold',4.39,8.34),
-        'champion':('steel','pearl',3.87,8.32),
-        'falcon':('blue','lunar',4.3,9.4)
-    }[kind]
-    for side,n in SIDES:
-        arm=r.root.joint(n+'_arm',*ZERO)
-        fore=r.root.joint(n+'_cuff',*ZERO)
-        arm.box('mail',0,-length*.48,0,w*.86,length,w*.92)
-        arm.box(metal,0,-length*.43,0,w*1.14,length*.57,w*1.14)
-        arm.box(trim,0,-length*.57,0,w*1.18,.69,w*1.18)
-        arm.box('iron',0,-length*.92,0,w*.91,w*.87,w*.96)
-        fore.box('mail',0,-length*.45,0,w*.78,length*.96,w*.78)
-        fore.box(metal,0,-length*.39,0,w*.98,length*.64,w*.99)
-        fore.box(trim,0,-length*.69,0,w*1.05,.72,w*1.08)
-        fore.box(metal,0,-length*.2,0,w*1.16,length*.37,w*1.18)
-        fore.box(trim,0,-length*.073,0,w*1.19,.65,w*1.21)
-        fore.box(metal,0,-.78,-w*.59,w*.76,w*.76,1.17,rz=45)
-        if kind in ('falcon','champion'):
-            fore.path(trim,[(0,-3.22,-w*.59),(0,.5,-w*.76),(0,3.4,-w*1.03)],1.22,1.18)
-            fore.box('lunar',0,-length*.444,-w*.49,.5,length*.51,.66)
-        else:
-            fore.box('gold',side*w*.42,-length*.51,0,1.31,length*.61,w*.24)
-            gem(fore,0,-.69,-w*.7,w*.49,'old' if kind=='bastion' else 'amber')
-
-
 def walking_keep():
+    from oath_armour_keep import bastion
     r=smith('bastion')
     greaves(r,'bastion')
     vambraces(r,'bastion')
-    palm,off=keep_mace(r)
+    _,off=keep_mace(r)
     sun_anvil(off)
-    body=r.root.joint('breast',0,15.5,0)
-    body.box('mail',0,19.47,0,16.67,10.17,12.33)
-    body.box('iron',0,24.55,0,19.22,9.66,13.91)
-    body.box('navy',0,22.52,-6.93,11.75,10.41,1.45)
-    for s,n in SIDES:
-        body.box('old',s*5.67,22.53,-7.49,1.03,10.25,1.09)
-        body.beam('gold',(s*1.19,20.51,-7.95),(s*4.89,21.26,-7.95),.72,.85)
-        body.beam('gold',(s*1.38,22.26,-7.95),(s*3.27,24.39,-7.95),.73,.66)
-        body.box('iron',s*9.03,25.9,.17,8.63,9.26,13.86,rz=-s*7)
-        body.box('old',s*9.21,24.2,.17,9.1,1.02,14.03,rz=-s*7)
-        body.box('iron',s*10.47,27.86,.18,10.94,6.31,14.24,rz=-s*17)
-        body.box('gold',s*10.94,26.37,.13,11.41,1.08,14.63,rz=-s*17)
-        # The broad, raised ermine ruff rests on the pauldron, with
-        # three banks of distinct locks turning over the outside.
-        for j in range(7):
-            a=5.17+j*1.76
-            x=s*a
-            y=33.84-.39*j-.11*j*j
-            body.box('snow',x,y,-.86,4.29,4.61,12.07,rz=s*(21-j*7))
-            for i in range(3):
-                u=x+s*(i*.53-.52)
-                top=y+1.77-i*.76+(j%2)*.49
-                front=-4.9-1.78*i
-                body.beam('ermine',(u,top,front),(u+s*2.19,top-.99-i*.24,front-1.17),2.07,2.38)
-                body.beam('ermine' if i!=1 else 'snow',(u+s*1.64,top-1.02,front-.88),
-                          (u+s*3.07,top-2.23-.42*i-.18*(j%3),front-1.69),1.25,1.19)
-        # A double mantle of heavy, irregular fox fur tufts
-        for j in range(6):
-            x=s*(4.72+j*1.98)
-            y=31.77-.87*j
-            body.box('snow',x,y,0,4.69,5.07,14.26,rz=s*(27-j*6))
-            body.box('snow',x,y+.74,-6.09,3.34,3.37,4.3,rz=s*(7+j*9))
-            body.beam('snow',(x,y+.34,-6.8),(x+s*2.17,y-2.66-(j%2)*.97,-8.12),2.31,1.86)
-            body.beam('snow',(x+s*1.59,y-1.58,-7.77),(x+s*2.97,y-3.61-(j%2)*.92,-8.38),1.14,1.07)
-            body.beam('snow',(x,y+1,5.27),(x+s*2.2,y-2.9,7.86),2.7,2.17)
-        body.box('old',s*6.4,27.97,-8.35,3.83,3.83,1.36,rz=45)
-        body.hoop('gold',s*6.4,27.97,-9.21,1.86,.63,.6,n=8)
-        gem(body,s*6.4,27.97,-9.18,1.74)
-        skirt=body.joint(n+'_fold',s*6.43,17,0)
-        skirt.box('navy',s*9.17,11.63,0,4.68,10.91,12.36,rz=s*24)
-        skirt.box('gold',s*11.02,6.92,0,4.89,1.29,12.69,rz=s*24)
-        skirt.box('navy',s*8.26,16.73,8.18,9.96,24.03,3.21,rx=-18,rz=s*14)
-        skirt.box('old',s*11,5.54,11.76,10.15,1.61,3.53,rx=-18,rz=s*14)
-    body.path('gold',[(-5.49,27.92,-8.15),(-2.14,26.39,-8.22),(2.14,26.39,-8.22),(5.49,27.92,-8.15)],.74,.76)
-    sunburst(body,0,22.14,-8.11,3.77,10,'gold','old')
-    body.box('gold',0,21.22,-7.95,3.24,2.27,.94)
-    body.box('leather',0,17,-.42,19.34,3.45,14.33)
-    body.box('gold',0,16.92,-7.93,6.83,3.53,1.16)
-    body.box('iron',0,16.91,-8.54,5.32,2.68,1.24)
-    gem(body,0,16.93,-9.25,1.64,'old')
-    body.box('navy',0,10.14,-6.28,6.86,11.51,1.63)
-    body.box('gold',0,5.09,-6.49,7.14,.98,1.86)
-    for x in (-2.83,0,2.83):
-        body.box('old',x,6.16,-7.04,1.24,1.99,.71)
-    helm=body.joint('mask',0,30,-1)
-    helm.box('iron',0,34,-1.38,10.27,10.6,9.76)
-    helm.box('night',0,34,-6.42,9.98,3.5,1.29)
-    helm.box('iron',0,35.97,-6.32,11.12,1.34,1.79)
-    helm.box('gold',0,31.63,-6.63,10.91,1.21,1.25)
-    helm.box('eye',0,34.21,-7.19,6.29,.76,.51)
-    helm.box('amber',0,33.23,-7.2,1.06,2.85,.63)
-    helm.box('gold',0,38.02,-1.43,11.24,1.37,10.54)
-    for s,n in SIDES:
-        for j in (-1,0,1):
-            helm.box('gold',j*4.44,39.71,-1.43+s*4.53,1.99,3.13,1.77)
-        helm.box('gold',s*4.73,39.61,-1.43,1.67,2.91,1.73)
-        helm.box('iron',s*4.67,33.73,-6.39,1.66,4.69,2.23,rz=-s*8)
-    for j in range(-2,3):
-        helm.box('gold',j*2.23,40.01,-6.22,1.26,3.59 if j%2==0 else 1.9,1.4)
-        helm.box('old',j*2.23,39.31,-6.97,.45,1.78,.46)
-    gem(helm,0,38.63,-6.99,1.63,'amber')
+    bastion(r)
     return drill(r,'bastion')
 
 def crimson_duelist():
+    from oath_armour_crimson import champion
     r=smith('blade_champion')
     greaves(r,'champion')
     vambraces(r,'champion')
     duel_sword(r)
-    body=r.root.joint('breast',0,17,0)
-    body.box('mail',0,22,.23,8.54,10.39,6.23)
-    for j in range(4):
-        body.box('steel',0,20.03+j*1.69,0,8.71+j*.64,2.65,6.92+j*.36)
-        for s,_ in SIDES:
-            body.box('pearl',s*2.27,19.9+j*1.65,-3.67-j*.18,5,.84,.66,rz=s*22)
-    body.box('steel',0,26.33,-.05,11.89,5.71,8.14)
-    body.box('pearl',0,25.23,-4.36,1.25,6.39,1.01,rz=13)
-    body.box('wine',0,24.34,-5.02,14.66,3.32,1.78,rz=-37)
-    body.box('garnet',0,25.17,-5.66,14.77,1.22,.91,rz=-37)
-    body.box('wine',0,19.03,.04,11.93,2.67,8.81,rz=9)
-    body.box('gold',0,18.66,-4.53,9.66,.61,1.01,rz=9)
-    gem(body,.86,18.65,-5.13,2.69,'garnet')
-    for s,n in SIDES:
-        body.box('steel',s*6.34,27.24,-.29,5.21,4.76,7.47,rz=-s*23)
-        for j in range(3):
-            x=s*(6.55+j*.92)
-            y=28.32-j*1.41
-            z=j*.07
-            body.box('steel',x,y,z,5.1-j*.52,2.56,8.08,rz=-s*31)
-            body.box('pearl',x+s*.25,y+.65,z,5.3-j*.54,.64,8.21,rz=-s*31)
-        body.beam('gold',(s*4.43,27.13,-4.24),(s*7.6,29.54,-4.24),.62,.51)
-        body.beam('gold',(s*6.71,28.85,-4.24),(s*10.09,26.63,-4.24),.57,.52)
-        # Tassets swing away from the leading knee.
-        skirt=body.joint(n+'_fold',s*4.73,18.72,0)
-        for j in range(4):
-            x=s*(4.96+j*.76)
-            y=17.1-j*1.94
-            skirt.box('steel',x,y,.19,4.12-j*.43,3.6,7.71-j*.34,rz=s*29)
-            skirt.box('pearl',x+s*.53,y-.9,.19,4.18-j*.46,.61,8.08-j*.36,rz=s*29)
-        # Two separated, gold-tipped tails. Segments are offset toward
-        # the trailing shoulder to expose the hips in the guard.
-        cape=body.joint(n+'_mantle',s*3.33,28,3.37)
-        # Two overlapping folds along a continuous cast hem. The dark
-        # cloth beneath the fold closes gaps even on the widest turn.
-        rail=[(s*(3.35+j*1.33)-j*4.31,26.43-j*(3.82 if s>0 else 2.84),
-               4.77+j*1.36) for j in range(7)]
-        for j,(a,b) in enumerate(zip(rail,rail[1:])):
-            width=7.41+j*.91
-            cape.beam('wine' if j<3 else 'garnet',a,b,width,2.1,1.24)
-            cape.beam('wine',(a[0]+s*1.45,a[1],a[2]-.73),
-                      (b[0]+s*1.45,b[1],b[2]-.73),width*.31,1.32,.91)
-        ux,uy=(-.48,.88) if s<0 else (.85,-.51)
-        for edge in (-1,1):
-            hem=[(x+edge*(3.1+j*.327)*ux,y+edge*(3.1+j*.327)*uy,z-.39) for j,(x,y,z) in enumerate(rail)]
-            cape.path('old',hem,1.13,1.88,.62)
-            cape.path('gold',[(x,y,z-.82) for x,y,z in hem],.64,.8,.34)
-        x,y,z=rail[-1]
-        cape.beam('gold',(x-ux*5.1,y-uy*5.1,z),(x+ux*5.1,y+uy*5.1,z),.88,2.14)
-        x,y,z=rail[-2]
-        gem(cape,x,y,z-1.17,2.21,'wine','gold')
-        for v in (-1,1):
-            cape.path('gold',[(x,y,z-1.48),(x+1.24*v,y+1.58,z-1.66),
-                       (x+2.19*v,y+1.69,z-1.62),(x+2.7*v,y+1.05,z-1.5)],.61,.69)
-        cape.beam('silk',(-4,24,7.11),(-18+s*5.61,6.,10.61),11.01,1.21)
-        cape.beam('wine',(-1,24,7.31),(-10+s*4.78,4.61,9.46),9.63,1.31)
-        for i in (range(4) if s<0 else []):
-            x=-8.14-i*4.04
-            y=20.67-i*3.07
-            cape.box('silk' if i<2 else 'garnet',x-4.13,y,9,12.8,8.52,2.89,rz=18)
-            cape.beam('wine',(x,y+2.22,7.26),(x-6.44,y-1.77,8.11),1.87,1.99)
-            cape.beam('silk',(x+2.11,y+3.18,6.71),(x-5.94,y-1.77,7.81),1.11,.74)
-    gem(body,-4.39,27.65,-5.6,2.66,'red')
-    body.box('wine',0,12.12,-4.25,5.63,12.66,1.46,rx=9,rz=-9)
-    for s,_ in SIDES:
-        body.box('gold',s*2.67,12.12,-4.93,.64,12.78,.59,rx=9,rz=-9)
-        body.beam('gold',(0,8,-5.6),(s*1.43,9.82,-5.61),.51,.52)
-    body.box('gold',-.72,5.82,-5.28,5.91,.72,.83,rz=7)
-    head=body.joint('mask',0,28.27,-.46)
-    head.box('mail',0,30.22,-.45,6.98,4.85,6.99)
-    head.box('iron',0,33.5,-.71,7.75,7.57,7.42)
-    head.box('night',0,33,-4.56,7.62,5.32,.77)
-    for s,n in SIDES:
-        head.box('steel',s*3.42,33.25,-.68,2.38,8.47,7.85,rz=-s*6)
-        head.box('pearl',s*1.99,35.86,-4.73,4.85,2.44,1.82,rz=s*26)
-        head.box('steel',s*2.66,31.03,-4.62,3.27,4.14,1.67,rz=-s*12)
-        head.box('pearl',s*1.14,31.37,-5.33,.56,4.65,.68,rz=-s*8)
-        head.beam('red',(s*3.93,34.58,-5.67),(0,33.12,-5.95),.81,.79)
-        head.beam('rose',(s*2.64,34.11,-6.02),(0,33.08,-6.23),.37,.37)
-        head.beam('lunar',(s*3.76,35.63,-3.36),(s*2.76,38.51,-.26),2.74,2.26)
-    head.box('red',0,31.76,-5.82,.86,3.86,.82)
-    head.box('pearl',0,36.44,-5.41,2.36,2.36,1.38,rz=45)
-    head.box('steel',0,37.68,-.52,4.17,2.16,7.36)
-    for i in range(4):
-        head.box('pearl',0,37.3+i*1.03,-4.32+i*.47,3.18-i*.82,1.91,2.58,rx=24)
-        head.box('lunar',0,37.3+i*1.09,-5.68+i*.47,1.08-i*.24,1.97,.54,rx=24)
-    head.box('gold',0,38.84,-.14,2.26,1.71,2.39)
-    plume=head.joint('crest',0,39.26,-.21)
-    points=[(0,39,0),(-1,42.14,1.25),(-4.2,43.13,3.12),(-7.31,42.1,5),
-            (-10.42,39.26,6.44),(-14.8,38.11,7.3),(-18,39.03,8.71),
-            (-22,38.81,10.06),(-25.57,36.51,10.83),(-27.12,34.24,11.21)]
-    plume.path('wine',[(x,y-.73,z) for x,y,z in points],3.56,3.33)
-    plume.path('garnet',points,2.64,3.22)
-    plume.path('garnet',[(x,y+1.04,z-.43) for x,y,z in points[1:]],1.34,1.89)
-    plume.path('wine',[points[6],(-21,34,10),(-24,31.2,12),(-25,27.6,12),
-                       (-23,24.88,12),(-23.1,22.57,12),(-25.24,21.36,12)],1.82,1.44)
-    arc=[(0,39.3,.3),(-1.3,42.5,1),(-3.34,44.07,2.5),(-6.97,44.82,3.34),
-         (-9.26,44.02,4),(-13.27,40.31,5.21),(-16.6,39.71,5.93),(-21,40.53,6.43),
-         (-25.3,41.04,7.07),(-28.3,40.42,7.61),(-31.41,38.02,8)]
-    plume.path('wine',arc,4.92,4.27,1.49)
-    plume.path('garnet',[(x,y+1.39,z-1.26) for x,y,z in arc],3.48,2.81,.92)
-    plume.path('silk',[(x,y+2.02,z-2.41) for x,y,z in arc],1.66,1.12,.59)
-    plume.path('silk',[(x,y+3.64,z-1.69) for x,y,z in arc[6:]]+[(-34,38.2,8)],.84,.83)
-    plume.path('wine',[arc[4],(-13,34,4),(-16,32,6),(-21,30,7),(-25,30.4,8),
-                       (-29,29,8.4),(-31.6,26,9),(-31.7,23,9),(-29.7,20.3,9.2)],3.3,3.21,1.18)
-    plume.path('silk',[(-17,33,4.1),(-23,32,5),(-28,32.07,7.41),(-31,30.84,8.6),
-                 (-34.54,27,8.63),(-34,23.31,8.97),(-31,21.39,8.2)],1.43,1.27)
+    champion(r)
     return drill(r,'champion')
 
 def storm_falcon():
+    from oath_armour_falcon import falcon
     r=smith('halberdier')
     greaves(r,'falcon')
     vambraces(r,'falcon')
     storm_glaive(r)
-    body=r.root.joint('breast',0,13.5,0)
-    body.box('mail',0,19,.36,9.67,12.53,7.3)
-    for j in range(4):
-        body.box('blue',0,16.53+2.23*j,0,9.06+j*1.44,3.26,8.37+j*.54)
-        for s,_ in SIDES:
-            body.beam('lunar',(0,16+j*2.23,-4.26-j*.28),
-                      (s*(4.25+j*.64),18.77+j*2.23,-4.26-j*.28),.68,.91)
-    body.box('ocean',0,16.49,-4.61,4.12,7.27,1.71,rz=12)
-    gem(body,0,17.59,-5.53,2.43,'ice')
-    body.box('iron',0,14,-.15,11.87,2.14,8.63)
-    body.box('ocean',0,9.55,-4.25,4.42,10.47,1.45,rx=17,rz=12)
-    for s,n in SIDES:
-        body.beam('pearl',(-1.04,5.49,-6.24),(s*2.74,8.98,-5.64),.71,.47)
-        body.box('steel',s*6.76,24.11,.64,6.84,5.92,8.21,rz=-s*25)
-        for j in range(3):
-            x=s*(7.64+1.22*j)
-            y=24.76-1.51*j
-            body.box('blue',x,y,0,5.21,2.82,8.26,rz=-s*33)
-            body.box('lunar',x,y-.79,0,5.4,.58,8.51,rz=-s*33)
-        skirt=body.joint(n+'_fold',s*5.12,14.39,0)
-        skirt.box('blue',s*6.62,11,.47,3.34,8.68,8.46,rz=s*22)
-        skirt.beam('steel',(s*4.94,14,-3.74),(s*8.74,7,-3.16),.88,1.13)
-        scarf=body.joint(n+'_mantle',s*4.22,24.22,3.04)
-        shift=3.84*s
-        # The windward scarf divides into uneven trailing streamers.
-        pts=[(s*3.71,25.3,2.23),(6.27,24.29+shift*.53,8.06),
-             (14.68,27.11+shift,8.28),(22.42,27.65+shift,8.13),
-             (31.47,27.34+shift,8.61),(36.93-s*2.2,25.08+shift,8.87),
-             (40.36-s*2.48,21.4+shift,9.23)]
-        scarf.path('ultramarine',pts,4.21 if s<0 else 2.55,2.51)
-        if s>0:
-            scarf.path('ultramarine',[(8,26,6.4),(14,32,7),(19,36,7.63),
-                (23,36.5,7.97),(29,34,8.3),(31,31.12,9.72)],2.7,2.56)
-            scarf.path('ocean',[(23,36.5,7.97),(27,35.17,8.51),(29,32,9.67)],1.39,1.31)
-        else:
-            scarf.path('blue',[(11,25.43,7.1),(17,20.3,7.2),(25,19.71,8.09),
-                 (33,21.84,8.41),(36,20.64,8.81),(37,16.87,9.22),(36,15.21,9.7)],2.73,2.12)
-        scarf.path('blue',[(x,y+1.06,z-.38) for x,y,z in pts],1.79,1.47)
-        if s<0:
-            scarf.path('lunar',[(x,y-1.31,z-.45) for x,y,z in pts[1:-1]],.68,1.51)
-            for j in range(3):
-                scarf.beam('lunar',(15.1+j*1.58,22.47,7.18),(18.83+j*1.58,25.49,7.36),.93,.65)
-    body.box('ocean',0,25.27,-1.29,12.62,3.48,11.2,rz=-8)
-    body.box('blue',0,24.19,-5.03,10.66,2.81,4.48,rz=10)
-    head=body.joint('mask',0,26,-1.71)
-    head.box('iron',0,29,-1.68,8.2,7.43,8.66)
-    head.box('night',0,29.3,-6.25,9.21,3.34,3.4)
-    head.box('blue',0,31.73,-2.22,9.52,4.21,9.17)
-    head.box('lunar',0,31.45,-6.54,1.27,4.21,6.6,rx=-33)
-    for s,n in SIDES:
-        head.box('blue',s*3.65,27.66,-5.29,2.31,2.2,6.09,rx=-19,rz=-s*11)
-        head.beam('aqua',(s*4.53,30.48,-7.68),(s*.48,28.91,-8.35),1,.81)
-        head.beam('lunar',(s*4.98,31.44,-7.53),(s*.69,29.9,-8.69),1.45,1.08)
-        head.box('steel',s*4.73,30.62,-2.66,1.86,4.02,4.12,rx=45)
-        gem(head,s*4.49,30.62,-5.05,1.84,'aqua','blue')
-        wing=head.joint(n+'_wing',s*4.8,30,-1.91)
-        for j in range(4):
-            x=s*(10.3+j*2.71)
-            y=31.5+j*3.03
-            z=6.85+j*1.08
-            wing.beam('steel',(s*4.39,29.31+j,-2.47),(x,y,z),2.17,2.04)
-            wing.beam('lunar',(s*6.28,29.69+j*1.22,-1.16),(x,y+1.21,z),1.46,1.46)
-            wing.beam('quill',(x,y+1.21,z),(x+1.69*s,y+j*.72+1.68,z+1.31),1.09,1.01)
-            wing.beam('quill',(s*5.43,30.17+j*.68,-2.54),(x,y+.33,z-1.33),1.25,1.57)
-            wing.beam('lunar',(s*6.18,30.21+j*.38,-2.63),(x*.68,y*.92,z*.59-1.88),1.39,1.65)
-    for j in range(5):
-        head.box('steel',0,29.68-.56*j,-8.37-1.27*j,3.42-.62*j,3.76-.38*j,1.75,rx=-26)
-        head.box('lunar',0,31.37-.86*j,-8.37-1.27*j,1.27-.17*j,.72,1.91,rx=-34)
-    head.box('lunar',0,25.98,-13.63,.68,2.36,.94,rx=14)
+    falcon(r)
     return drill(r,'falcon')
 
 def dawn_regent():
+    from oath_armour_marshal import marshal
     r=smith('banner_marshal')
     greaves(r,'marshal')
     vambraces(r,'marshal')
-    palm,off=radiant_sword(r)
+    _,off=radiant_sword(r)
     mirror_shield(off)
-    body=r.root.joint('breast',0,17.5,0)
-    body.box('pine',0,23,0,10.33,13.35,8.36)
-    body.box('green',0,25,.21,13.22,8.53,9.8)
-    body.box('pearl',0,25.65,-4.44,10.69,6.12,1.31)
-    body.box('old',0,19.84,0,12.24,2.15,9.37)
-    body.box('gold',0,19.98,-.17,12.6,1.23,9.84)
-    gem(body,0,19.79,-5.34,2.94,'amber')
-    banner=body.joint('crest',-3,27,4.88)
-    banner.box('old',-4.28,32.64,6.96,1.67,32.33,1.72)
-    banner.box('gold',-4.28,31.38,6.29,.75,30.97,.83)
-    banner.box('gold',-4.28,46.64,6.96,20.96,1.62,1.96)
-    banner.box('gold',-4.28,48.59,6.9,1.8,1.81,1.89,rz=45)
-    for s,n in SIDES:
-        banner.box('old',-4.28+s*9.01,46.64,6.96,1.32,2.35,2.51)
-        banner.box('gold',-4.28+s*10.76,46.64,6.96,2.09,2.09,2.35,rz=45)
-    cloth=banner.joint('standard',-4.28,46.51,6.91)
-    for i in range(-3,4):
-        x=-4.28+i*2.22
-        z=6.03+.35*(i%2)
-        h=18.96+(3-abs(i))*1.26
-        cloth.box('green' if i%2 else 'pine',x,46.79-h*.5,z,2.35,h,1.21)
-        cloth.box('gold',x,46.79-h,z,2.36,1.17,1.37)
-        if abs(i)==3:
-            cloth.box('garnet',x,37.14,z-.33,2.3,18.42,1.44)
-            cloth.box('gold',x-i/4,37.08,z-1.05,.41,18.54,.54)
-    sunburst(cloth,-4.28,39.96,4.83,6.08,10,'gold','gold')
-    banner.translate(-5.11,6.98,0)
-    body.beam('old',(-3.17,19.41,4.11),(-9.39,27.1,6.96),1.63,1.73)
-    body.beam('gold',(-8.87,24.08,6.96),(-9.39,34.73,6.96),.92,1.94)
-    body.box('green',0,11.41,-5.03,12.51,15.43,1.88)
-    body.box('wine',0,11.41,-6.16,4.54,15.76,1.13)
-    body.box('gold',0,3.94,-5.43,12.74,.9,2.96)
-    for j in range(3):
-        gem(body,0,6.11+4.12*j,-6.82,1.7,'wine','gold',.58)
-    for s,n in SIDES:
-        body.box('gold',s*2.27,11.54,-6.74,.48,15.32,.65)
-        body.box('gold',s*6.23,11.54,-6.02,.61,15.53,.78)
-        for j in range(4):
-            body.beam('gold',(s*3.76,5.69+1.82*j,-6.17),(s*5.41,7.22+1.82*j,-6.17),.57,.61)
-        skirt=body.joint(n+'_fold',s*4.7,18.52,.48)
-        skirt.box('pine',s*8.84,10.4,.16,6.81,18.54,9.75,rz=s*17)
-        skirt.box('pearl',s*10.87,10.63,-1.97,2.45,19.89,7.51,rz=s*17)
-        for i in range(4):
-            skirt.box('gold',s*(9.71-i*.93),11.34+i*2.45,-4.85,3.91,.68,1.94,rz=-s*11)
-        skirt.box('old',s*11,2.31,.07,7.03,1.62,10.12)
-        cape=body.joint(n+'_mantle',s*5.4,28,4)
-        cape.box('green',s*8.47,15.61,7.61,10.36,25.69,3.12,rx=-15,rz=s*14)
-        cape.box('old',s*11.38,3.46,10.83,10.48,2.36,3.55,rx=-15,rz=s*14)
-        cape.box('gold',s*13.26,16.24,7.61,1.08,27.56,3.26,rx=-15,rz=s*14)
-        body.box('old',s*7.81,27,.37,7.59,6.64,10.24,rz=s*14)
-        body.box('wine',s*6.87,24.65,-4.87,3.04,10.58,1.14,rz=-s*6)
-        gem(body,s*7,22.58,-5.49,1.49,'garnet')
-        body.box('gold',s*7.13,20.51,-4.99,3.17,.84,1.34)
-        wing=body.joint(n+'_wing',s*6.61,27.72,0)
-        for j in range(4):
-            x=10.54+j*.68
-            y=24.38+j*1.87
-            wing.box('pearl',s*x,y,0,7.68-j*.37,2.21,8.06-j*.58,rz=s*(12+j*4))
-            wing.box('snow',s*x,y+.42,-.24,7.88-j*.42,.91,8.43-j*.61,rz=s*(12+j*4))
-            wing.box('pearl',s*(x+2.92),y+j*.32+.63,-.03,3.78,1.31,6.68-j*.5,rz=s*(12+j*4))
-        wing.beam('gold',(s*6.16,28.62,-4.04),(s*16.51,34.86,-2.5),1.41,1.55)
-        for i in range(4):
-            tip=s*(13.16+i*1.21)
-            y=23.42+i*2.19
-            wing.beam('ermine',(s*7.89,26.51+i*.87,-4.21),(tip,y,-4.11),1.76,1.55)
-            wing.beam('quill',(s*10.27,26.38+i*.79,-4.09),(tip+s*1.18,y+.15,-3.83),.91,1.86)
-        wing.box('gold',s*9.11,30.43,-4.46,1.44,6.74,1.51,rz=34*s)
-        gem(wing,s*7.32,28.12,-4.45,3.06,'old')
-    sunburst(body,0,25.38,-5.66,6.3,12,'gold','sun')
-    head=body.joint('mask',0,28.41,-.48)
-    head.box('pine',0,32.76,-1.06,8.94,8.65,7.62)
-    head.box('night',0,33.32,-4.35,7.86,6.5,2.97)
-    head.box('pearl',0,36.71,-.68,8.03,3.48,9.21)
-    head.box('gold',0,34.52,-5.24,7.81,1.46,1.38)
-    head.box('sun',0,32.26,-5.96,.96,4.34,.78)
-    for s,n in SIDES:
-        head.beam('eye',(0,33.22,-5.98),(s*3.38,34.03,-5.98),.73,.78)
-        head.box('snow',s*4.35,32.81,.13,2.82,10.33,9.51,rz=s*16)
-        head.beam('pearl',(s*1.32,38.35,-4.2),(s*4.37,35.47,-4.37),2.7,2.67)
-        head.beam('gold',(s*4.82,29.04,-4.77),(s*2.91,36.16,-5.43),.76,1.09)
-        head.beam('gold',(s*3.22,35.84,-5.43),(0,38.58,-5.3),.87,1.16)
-        for j in range(4):
-            head.box('gold',s*(3.8+j*.72),35.31+j*1.38,-2.21,1.61,.79,1.17,rz=-s*47)
-    gem(head,0,36.93,-5.54,1.75)
-    halo=head.joint('halo',0,34.69,2.56)
-    halo.hoop('amber',0,34.98,2.42,8.02,.62,.77,n=20)
-    for i in range(11):
-        a=-22.5+i*22.5
-        halo.beam('gold',arc(0,34.98,8,a,2.42),arc(0,34.98,9.94+i%2*1.01,a,2.42),.74,.62)
-    for s,n in SIDES:
-        for i in range(4):
-            head.box('gold',s*(3.78+i*.51),35.38+i*1.36,-4.72,.82,2.48,.76,rz=-s*42)
-            head.box('gold',s*(4.34+i*.51),35.68+i*1.36,-4.63,.65,2.02,.67,rz=s*19)
-        cloak=body.joint(n+'_train',s*6.31,25.72,2)
-        cloak.box('green',s*13.43,12.61,5.99,9.64,26.14,2.65,rz=s*26)
-        cloak.box('gold',s*18.66,2.16,6.16,9.74,1.18,3.15,rz=s*6)
-        cloak.box('ermine',s*18.01,13.34,6.08,1.37,26.28,2.37,rz=s*23)
+    marshal(r)
     return drill(r,'marshal')

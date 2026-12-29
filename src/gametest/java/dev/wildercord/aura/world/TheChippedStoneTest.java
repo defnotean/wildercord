@@ -228,7 +228,7 @@ public final class TheChippedStoneTest extends BuildingGallery {
                 user().setGameMode(GameType.SPECTATOR);
             });
             time(dawn+24000+2090);
-            view("substitute",-15.83,2.68,3.48,-19.11,2.29,-1.79);
+            view("substitute",-18.95,2.68,4.42,-19.11,2.29,-1.79);
             waitUntil("class",1360,()->reached(WANDERER) && reached(INNER) && reached(INSTRUCTOR));
             for(int n=0;n<60;n++){
                 record(9);

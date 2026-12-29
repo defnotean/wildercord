@@ -295,7 +295,8 @@ def living(r,kind):
                 waiting=shift(waiting,(0,1.07,.66,-2,1.87,0),(-.57,-1.71,0,1,0,0),
                               lean=(1,-5,0),cloth=1.74)
             elif kind=='marshal':
-                waiting=shift(waiting,(.47,-1,0,8,-5,0),(-1.89,0,0,-9,0,0),lean=(-1,3,1))
+                # Lift the resting point clear of the ground through the low breath.
+                waiting=shift(waiting,(.47,-1,0,8,2.9,0),(-1.89,0,0,-9,0,0),lean=(-1,3,1))
             else:
                 waiting=shift(waiting,(1.02,-.35,0,-10,-1.16,0),lean=(-5,1,0),hips=(0,-1.38,0))
                 moving=shift(moving,hips=(0,-.71,0))

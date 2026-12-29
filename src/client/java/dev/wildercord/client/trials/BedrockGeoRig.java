@@ -359,7 +359,7 @@ public final class BedrockGeoRig {
     }
 
     private static void panel(List<BakedQuad> out,JsonObject uv,String side,float w,float h,
-            float s,float t,float u,float v,Vector3f a,Vector3f b,Vector3f c,Vector3f d) {
+            float s,float t,float u,float v,Vector3f a,Vector3f b,Vector3f c,Vector3f d,Vector3f cheek) {
         if(!uv.has(side))return;
         var f=uv.getAsJsonObject(side);
         var p=vec2(f.get("uv"));
@@ -367,6 +367,7 @@ public final class BedrockGeoRig {
         // Use the two diagonals for the normal on twisted cloth panels.
         var normal=new Vector3f(c).sub(a).cross(new Vector3f(d).sub(b)).normalize();
         if(!normal.isFinite())throw new IllegalArgumentException("Collapsed section in "+side);
+        if(cheek!=null)normal.lerp(cheek,.91F).normalize();
         out.add(new BakedQuad(new Vector3f[]{a,b,c,d},(p[0]+s*extent[0])/w,(p[1]+t*extent[1])/h,
             (p[0]+u*extent[0])/w,(p[1]+v*extent[1])/h,normal,
             f.has("wildercord_dye")?f.get("wildercord_dye").getAsInt():-1));
@@ -384,18 +385,27 @@ public final class BedrockGeoRig {
             }
         }
         String[] sides={"north","west","south","east"};
+        boolean skin=c.has("wildercord_cheek") && c.get("wildercord_cheek").getAsBoolean();
         for(int i=0;i<8;i++){
             int j=(i+1)%8;
             // Keep the whole embroidery on the broad face. The chamfer
             // borrows a selvedge from the following flank.
             boolean edge=(i&1)!=0;
-            panel(out,uv,sides[j/2],texW,texH,0,0,edge?.21F:1,1,top[i],bottom[i],bottom[j],top[j]);
+            Vector3f cheek=null;
+            if(skin){
+                // One nearly vertical light plane for each side, shared
+                // through the cheek and chin. Preserve the under-chin cap.
+                double theta=i*Math.PI/4;
+                cheek=v((float)-Math.sin(theta),.073F,(float)-Math.cos(theta)).normalize();
+                if(turn!=null)turn.transform(cheek);
+            }
+            panel(out,uv,sides[j/2],texW,texH,0,0,edge?.21F:1,1,top[i],bottom[i],bottom[j],top[j],cheek);
         }
         for(int i=1;i<=3;i++){
             int j=i+1;
             float from=i==1?0:i==2?.21F:.79F,to=i==1?.21F:i==2?.79F:1;
-            panel(out,uv,"up",texW,texH,0,from,1,to,top[i],top[j],top[9-j&7],top[9-i&7]);
-            panel(out,uv,"down",texW,texH,0,1-to,1,1-from,bottom[j],bottom[i],bottom[9-i&7],bottom[9-j&7]);
+            panel(out,uv,"up",texW,texH,0,from,1,to,top[i],top[j],top[9-j&7],top[9-i&7],null);
+            panel(out,uv,"down",texW,texH,0,1-to,1,1-from,bottom[j],bottom[i],bottom[9-i&7],bottom[9-j&7],null);
         }
     }
 

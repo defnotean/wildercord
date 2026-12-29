@@ -15,7 +15,8 @@ def dyes(p):
         'cord':'421b1b 712823 a54021 e27730 ffad4a',
         'strata':'6e3218 a24b23 d27b37 f0a748 ffd781',
         'vent':'942d13 c64c12 f3891c ffc648 ffffbd',
-        'obsidian':'0c0b10 17131b 251e29 322831 523b42'
+        'obsidian':'08070b 100b10 18131e 231924 413340',
+        'plait':'120f16 1e1821 312434 412f3d 614557'
     })
     a=Loom(p,'landfall',18,36,'cord',2,5)
     a.outline('strata',1,3)
@@ -65,14 +66,16 @@ def crown(p):
         bevel(h,'strata',s*2.237,.764,-1.694,.667,.681,.79)
         h.box('obsidian',s*2.383,.316,-1.75,.911,.771,.916,rz=s*22)
         for j in range(10):
-            x=s*(2.351-.054*j+.098*(-1)**j)
+            x=s*(2.536-.063*j+.136*(-1)**j)
             y=6.062-.611*j
-            z=-2.277-.729*min(j/3,1)
+            z=-2.421-.853*min(j/3,1)
             a=p.chest
             a.box('obsidian',x,y,z,1.027,1.016,.977,rz=s*(29 if j%2 else -32))
-            a.box('obsidian',x+s*.129*(-1)**j,y-.162,z-.404,.482,.659,.405,rz=-s*26)
-            if j in (5,9):bevel(a,'strata',x,y-.111,z-.091,1.063,.664,1.211)
-        p.chest.box('obsidian',s*1.99,.131,-2.874,.981,1.362,.891,rz=-s*16)
+            a.box('plait',x+s*.192*(-1)**j,y-.171,z-.416,.626,.689,.467,rz=-s*33)
+            if j in (4,8):
+                bevel(a,'strata',x,y-.111,z-.104,1.171,.716,1.311)
+                a.box('vent',x-.071*s,y-.001,z-.826,.509,.411,.148)
+        p.chest.box('obsidian',s*1.988,.098,-3.119,.871,1.284,.816,rz=-s*16)
     for s in S:
         for j in range(4):
             p.ponytail.box('obsidian',s*(1.018+.178*j),-3.299-.834*j,-2.844,

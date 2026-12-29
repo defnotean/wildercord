@@ -138,7 +138,15 @@ def field_skirt(p):
     a.box(M,.535,5.932,-3.349,4.26,.602,.237,rz=-4,north='braid')
     for s,_ in SIDES:
         a.box(M,.535+s*1.861,6.249,-3.339,.296,.832,.275)
-    drop(p,p.trim,'white_knot',1.09,17.261,-2.98,6.01,LINEN,1.46)
+    drop(p,p.trim,'white_knot',1.09,17.261,-3.614,6.011,LINEN,1.46)
+    # Room to flare beyond the front thigh in the low stance. Anchor
+    # the loose end at the belt so it does not turn into a trouser cuff.
+    cut(p.skirt,C,R(10.817,6.418,1.253,.264,9.491,-.925,-.419),
+        R(16.257,3.207,.862,.169,3.148,-1.941,-.356),north='sidefold')
+    strip(p.skirt,F,(11.964,9.332,-1.117),(3.632,16.191,-2.31),.77,.678)
+    strip(p.skirt,M,(12.527,9.36,-1.461),(6.429,11.897,-1.541),.359,.381)
+    silk_stream(p,p.skirt,'half_sash',[(2.981,17.718,.514),(5.14,14.577,.783),(9.56,11.848,1.192),
+                (12.756,9.297,.98),(13.719,7.811,.647)],C,.956,.633,(5.68,3.419,3.17))
 
 
 def field(p):
@@ -257,6 +265,30 @@ def ceremony(p):
         boots(p,s,.847)
         trousers(p,s,.87)
     train(p)
+    # The left hand is always free for the two-finger declaration.
+    # A second lining travels with that wrist wherever it goes.
+    x=-SHOULDER
+    cuff=p.fore[-1].joint('linen_cuff_l',x,15.261,-.178)
+    for j,(mat,dx,y,z,w) in enumerate(((SHADE,-1.103,5.282,1.993,5.816),(C,-.667,6.173,.412,5.438),
+                                       (LINEN,.183,8.239,-.833,3.849))):
+        cut(cuff,mat,R(y,w,1.328,.219,x+dx,z+1.917,-.518),
+            R(15.792,2.479,1.385,.253,x+.023,z,-.087))
+    strip(cuff,'pale',(x-.548,15.773,-1.499),(x+.128,8.144,.648),.518,.466)
+    strip(cuff,M,(x-1.627,9.211,.354),(x+2.038,7.269,.323),.307,.418)
+    strip(cuff,M,(x+1.327,15.178,-.671),(x+2.086,7.203,.416),.266,.361)
+    p.motion.append(('linen_cuff_l',(3.17,3.58,2.91),.32))
+    for s,_ in SIDES:
+        a=p.rig.joints['hanging_'+str(s)]
+        cut(a,C,R(8.18 if s>0 else 7.631,6.356,1.584,.326,10.749*s,1.363,-.386*s),
+            R(20.837,2.446,1.254,.263,4.742*s,-.046),north='sidefold')
+        strip(a,RIM,(7.802*s,9.321,.881),(13.89*s,6.997,.831),.296,.424)
+        for t in range(2):
+            x1=(3.177+1.094*t)*s
+            x2=(11.413+1.587*t)*s
+            silk_stream(p,p.cape,'tippet_'+str(s)+'_'+str(t),[(x1,21.69,1.881),
+                (s*(6.49+1.423*t),18.156,1.721),(x2*.923,12.316+t*.641,1.317),
+                (x2*1.121,9.517+t*1.217,.571),(x2*1.178,8.116+t*1.179,1.112),
+                (x2*1.029,6.451+t*1.142,1.923)],C if t==0 else SHADE,.93,.611,(5,3.91,6.127))
     blade(p,True)
     fingers(p,True)
     fist(p,1,1.034)

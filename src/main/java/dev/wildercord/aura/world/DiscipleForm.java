@@ -36,6 +36,18 @@ public final class DiscipleForm {
         return ROLL.getOrDefault(person,ROLL.get(SectCast.NOVICE));
     }
 
+    /** Seatless and old summoned roles have the same fallback in the
+     * renderer and the server's practice clock. */
+    public static DiscipleForm of(SectCast person,SectRole role){
+        if(person.rank==role)return of(person);
+        return of(switch(role){
+            case OUTER -> SectCast.COPYIST;
+            case INTERMEDIATE -> SectCast.INTERMEDIATE;
+            case INNER -> SectCast.INNER;
+            default -> SectCast.NOVICE;
+        });
+    }
+
     private final SectCast pupil;
     private final float[] cuts;
     private final int period;

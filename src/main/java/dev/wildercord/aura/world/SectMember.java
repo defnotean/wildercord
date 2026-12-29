@@ -499,7 +499,13 @@ public final class SectMember extends PathfinderMob {
 
     @Override public void tick(){
         super.tick();
-        if(!level().isClientSide())dev.wildercord.folk.Utterance.tick(this);
+        if(level() instanceof ServerLevel server){
+            dev.wildercord.folk.Utterance.tick(this);
+            if((duty()==SectDuty.DRILL || duty()==SectDuty.TAKE) && rank().sword() && matchStart()==0
+                    && isAlive() && hurtTime==0 && onGround() && !isPassenger() && !isSleeping()
+                    && server.getGameTime()-changed()>=5 && getDeltaMovement().horizontalDistanceSqr()<.0144)
+                PracticeSound.step(server,this);
+        }
         if(!level().isClientSide() && isSleeping() && resident() &&
                 (plan().duty()!=SectDuty.SLEEP || !level().getBlockState(pillow()).is(net.minecraft.tags.BlockTags.BEDS))){
             if(Math.floorMod(level().getOverworldClockTime(),24000)<6000)life.sleptThroughDawn();

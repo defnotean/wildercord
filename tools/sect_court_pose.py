@@ -74,7 +74,8 @@ def ready(p,i):
         gaze=(4,16,-3)
         stand(a,7,12,4)
         right,_=carry(a,1,matrix(body),(7.291,16.746,-6.237),(.91,-.1,.85),(2,-8,121),breath=.39)
-        left,_=carry(a,-1,matrix(body),(-9.074,25.21,-3.979),(-.671,-1,.109),(4,3,-156),(-1,-7,146),.36)
+        left,fore=carry(a,-1,matrix(body),(-10.286,25.882,-3.452),(-.491,-1,.179),(4,3,-156),(-1,-7,146),.36)
+        set_pose(a,'linen_cuff_l',local(fore,matrix((-6,3,-6))),(1.663,1.98,1.376),.218)
         for s,upper,rot in ((1,right,(-11,-11,10)),(-1,left,(-6,12,13))):
             set_pose(a,'hanging_'+str(s),local(upper,matrix(rot)),(2,1.93,1.72),.163*s)
         set_pose(a,'hem',(-4,-8,-3),(.52,1.81,.33),.274)

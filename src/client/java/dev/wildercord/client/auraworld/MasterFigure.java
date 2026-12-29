@@ -81,9 +81,10 @@ final class MasterFigure {
         move(m[hair],neckRise);
         move(m[tails],neckRise);
         m[sash].setTranslation(h.transformPosition(0,belt-pelvis,-2.21F,new Vector3f()));
-        // The back of the suspension passes behind the elbow. The
-        // hand may hang freely instead of going through the guard.
-        var location=h.transformPosition(caseX+.45F,belt-pelvis-2.73F,11.73F,new Vector3f());
+        // The suspension hangs from the back of the belt. Translate
+        // the case and hilt together, keeping the inherited hip swing.
+        var location=h.transformPosition(caseX+.49F,belt-pelvis-1.183F,2.19F,new Vector3f());
+        location.add(m[caseBone].transformDirection(0,0,5.183F,new Vector3f()));
         move(m[pommel],new Vector3f(location).sub(m[caseBone].getTranslation(new Vector3f())));
         m[caseBone].setTranslation(location);
 

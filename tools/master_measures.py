@@ -55,19 +55,19 @@ MEASURES={
     'ember':     Measure(16.15,23.94,25.92,3.19,1.63,4.28,4.65,18.98,2.26, .84,-.54,3.03,4.67,5.87,1.86,2.08),
     'gale':      Measure(18.05,25.81,27.39,2.13,1.16,4.66,5.32,21.52,1.57,1.69,-3.041,2.94,2.64,3.86,1.10,1.75),
     'stone':     Measure(17.11,24.52,26.14,3.59,1.96,4.61,5.42,20.03,2.74, .67, .43,3.38,5.68,7.18,2.05,2.81),
-    'rime':      Measure(17.69,25.32,27.61,2.29,1.14,4.52,5.21,21.54,1.51,1.27,-1.04,2.88,2.87,3.98,1.24,1.67),
+    'rime':      Measure(17.69,25.32,27.133,2.29,1.14,4.52,5.21,21.54,1.51,1.27,-1.04,2.88,2.87,3.98,1.24,1.67),
     'thunder':   Measure(15.91,23.24,25.38,2.78,1.44,4.19,5.13,18.48,1.89,1.171, .48,2.99,3.88,5.36,1.76,2.05),
     'verdant':   Measure(16.37,22.74,24.48,2.17,1.34,4.14,4.73,19.31,1.57,1.24,-.304,2.97,2.94,4.19,1.36,1.71),
-    'hollow':    Measure(17.92,25.82,27.64,1.91,1.09,4.51,5.67,21.67,1.33,1.27,-1.46,2.51,2.54,3.41,1.19,1.64),
-    'starlit':   Measure(16.23,22.93,24.63,1.97,1.14,4.37,5.31,19.54,1.44,1.16,-.84,2.66,2.64,3.54,1.13,1.61),
-    'hourglass': Measure(13.92,22.16,24.75,3.03,1.51,4.11,4.85,16.86,2.11, .61,-.33,3.38,4.55,5.46,1.69,2.05),
-    'crimson':   Measure(15.98,22.89,24.71,2.04,1.14,4.02,5.14,18.52,1.41,1.23,-2.68,2.83,2.89,4.03,1.14,1.51),
+    'hollow':    Measure(17.92,25.82,27.64,1.91,1.09,4.51,5.67,21.67,1.33,1.31,-.758,2.51,2.54,3.41,1.19,1.64),
+    'starlit':   Measure(16.23,22.93,24.63,1.97,1.14,4.37,5.31,19.54,1.44,1.26,-.391,2.66,2.64,3.54,1.13,1.61),
+    'hourglass': Measure(13.92,22.16,24.052,3.13,1.51,4.11,4.85,16.86,2.11, .61,-.33,3.38,4.55,5.46,1.83,2.05),
+    'crimson':   Measure(15.98,22.89,24.71,2.04,1.14,4.02,5.14,18.52,1.41,1.69,-1.768,2.83,2.89,4.03,1.14,1.51),
     'tide':      Measure(14.94,22.39,24.67,2.92,1.72,4.09,5.16,17.81,2.31, .66, .67,3.17,4.33,5.77,1.77,2.27),
     'iron':      Measure(14.87,23.18,25.71,3.04,1.76,4.34,5.18,17.67,2.38,1.14, .22,3.03,4.71,6.13,1.93,2.62),
-    'dune':      Measure(16.78,24.05,26.12,2.54,1.42,4.43,5.16,20.02,1.85, .95,-.24,3.19,3.95,4.93,1.27,2.09),
-    'echo':      Measure(16.93,24.62,26.91,2.01,1.21,4.18,5.16,19.72,1.44,1.12,-.69,3.04,2.81,3.72,1.13,1.71),
+    'dune':      Measure(16.78,24.05,26.12,2.54,1.42,4.43,5.16,20.02,1.85,1.12,-.517,3.19,3.95,4.93,1.27,2.09),
+    'echo':      Measure(16.93,24.62,26.32,2.01,1.21,4.18,5.16,19.72,1.44,1.12,-.69,3.04,2.81,3.72,1.13,1.71),
     'dawn':      Measure(15.28,23.59,25.46,2.63,1.44,4.36,5.14,18.27,1.99, .51,-.47,3.22,4.11,5.13,1.62,2.21),
-    'venom':     Measure(17.13,24.49,26.29,2.23,1.26,4.56,5.52,20.37,1.64, .96, .11,2.69,3.02,4.19,1.28,1.87)
+    'venom':     Measure(17.13,24.49,26.29,2.23,1.26,4.56,5.52,20.37,1.64,1.139,-.368,2.69,3.02,4.19,1.28,1.87)
 }
 
 
@@ -124,6 +124,9 @@ def hand(p,b,s,glove='skin',tip=None,nails=False,curve=.33,fan=0):
     cut(b,glove,R(-1.46,1.42*g,1.04*g,.24*g),R(-.52,1.59*g,1.32*g,.32*g))
     cut(b,glove,R(-.52,1.59*g,1.32*g,.32*g),R(.38,1.17*g,1.19*g,.24*g))
     for j,length in enumerate((1.36,1.62,1.29,.95)):
+        if p.school=='starlit' and s>0:
+            length=(1.142,1.387,1.778,1.371)[j]
+            curve=(1.157,1.324,.386,.276)[j]
         x=s*g*(j-1.5)*.34
         drop=-1.21
         k=.46+(length-.85)*.41
@@ -189,43 +192,62 @@ def sheath(p,base,metal,wrap):
     bevel(a,base,0,0,7.83,1.13,1.37,27.94,.15)
     for z in (-5.93,-5.21,14.49,20.97,21.57):a.box(metal,0,0,z,1.21,1.45,.26)
     a.box(wrap,.473,.39,-3.61,.27,.88,3.3)
+    # The attachment sits on the body, under the left arm. The two
+    # bands around the mouth belong to the hanging scabbard instead.
+    m=p.measure
+    for dx in (-.124,.218):
+        strip(p.hips,wrap,(m.case-.539+dx,m.sash,.319),(m.case+.348+dx,m.sash-.654,1.899),.329,.399)
+        strip(p.hips,metal,(m.case+.348+dx,m.sash-.654,1.899),(m.case+.57+dx,m.sash-1.059,2.453),.156,.237)
     grip=p.sheath_hilt
-    grip.box(base,-.125,0,-3.51,1.13,1.23,7.14)
-    for j in range(6):grip.box(wrap,-.125,0,-1.12-j*.98,1.29,1.35,.44,rx=(-1)**j*17)
-    grip.box(metal,-.125,0,-.17,1.41,3.81,.61)
-    grip.box(metal,-.125,0,-6.86,1.41,1.42,1.04,rx=45)
-    grip.box(p.lamp,-.125,0,-7.46,.76,.84,.36,rx=45)
+    x=-.125
+    w=.896 if p.hand<1.5 else 1.058
+    strip(grip,base,(x,0,-.181),(x,0,-6.708),w,w,end=(w*.91,w*.93))
+    for j in range(6):
+        z=-1.072-j*.969
+        d=w+.074-j*.014
+        strip(grip,wrap,(x,.074,z+.229),(x,-.074,z-.229),d,d)
+    # The light sits inside a pointed ferrule, well below the elbow.
+    strip(grip,metal,(x,0,-6.234),(x,0,-6.649),w+.074,w+.076,end=(w+.178,w+.171))
+    strip(grip,metal,(x,0,-6.651),(x,0,-7.064),w+.178,w+.171,end=(w*.511,w*.513))
+    strip(grip,p.lamp,(x,0,-7.011),(x,0,-7.287),w*.448,w*.436,end=(.131,.172))
+    # Repeat a feature of the drawn guard on the resting side. Do not
+    # attach this decoration to the active sword or the case mouth.
+    for s in (-1,1):
+        if p.school in ('stone','iron','tide','dawn'):
+            bevel(grip,metal,x,s*.881,-.273,.992,1.921,.619,corner=.179,rx=-s*18)
+            bevel(grip,wrap,x,s*1.769,-.583,1.115,.528,.688)
+            bevel(grip,metal,x,s*1.916,-.676,.597,.426,.811)
+        elif p.school in ('verdant','ember','venom','thunder','crimson'):
+            strip(grip,metal,(x,s*.127,-.229),(x,s*1.382,-.496),.861,.627,end=(.629,.481))
+            strip(grip,metal,(x,s*1.379,-.484),(x,s*1.963,.049),.651,.536,end=(.276,.208))
+        else:
+            strip(grip,metal,(x,0,-.249),(x,s*1.811,-.261),.931,.681,end=(.348,.381))
+            bevel(grip,base,x,s*1.447,-.249,.597,.311,.576)
+            bevel(grip,metal,x,s*1.911,-.244,.443,.477,.482)
+        strip(grip,metal,(x,0,-.308),(x+s*.612,0,-.308),.731,.636,end=(.398,.451))
+
+
+COATS={
+    'ember':'master_cinder',
+    'gale':'master_gale',
+    'stone':'master_stone',
+    'rime':'master_rime',
+    'thunder':'master_thunder',
+    'verdant':'master_verdant',
+    'hollow':'master_hollow',
+    'starlit':'master_starlit',
+    'hourglass':'master_hourglass',
+    'crimson':'master_crimson',
+    'tide':'master_tide',
+    'iron':'master_iron',
+    'dune':'master_dune',
+    'echo':'master_echo',
+    'dawn':'master_dawn',
+    'venom':'master_venom',
+}
 
 
 def carve(p):
-    if p.school=='ember':
-        from master_cinder import robe
-        prepare(p)
-        robe(p)
-        return True
-    if p.school=='gale':
-        from master_gale import robe
-        prepare(p)
-        robe(p)
-        return True
-    if p.school=='stone':
-        from master_stone import robe
-        prepare(p)
-        robe(p)
-        return True
-    if p.school=='rime':
-        from master_rime import robe
-        prepare(p)
-        robe(p)
-        return True
-    if p.school=='thunder':
-        from master_thunder import robe
-        prepare(p)
-        robe(p)
-        return True
-    if p.school=='verdant':
-        from master_verdant import robe
-        prepare(p)
-        robe(p)
-        return True
-    return False
+    from importlib import import_module
+    prepare(p)
+    import_module(COATS[p.school]).robe(p)

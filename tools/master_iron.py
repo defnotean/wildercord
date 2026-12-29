@@ -1,0 +1,205 @@
+"""The iron pilgrim. A stepped bell helmet and face plates, raised
+silver edges, square strap buckles and one broken chain at the waist."""
+from carving import bevel,bands,cut,ring as R,strip
+from master_measures import colours,hand,sheath
+from master_needle import S,Loom,belt,stockings,torso,pad
+
+
+def forge(p):
+    colours(p,{
+        'void':'09080c 100d13 17131a 211c21 362a31',
+        'steel':'231b22 463740 6a5961 8d797b b7a3a0',
+        'coal':'18151d 271f29 372f39 56444b 766064',
+        'plate':'231c24 362b36 51444d 705d60 937978',
+        'rim':'463439 6e595f 95807f c4ad9f ebdaca',
+        'rivet':'483337 6f5556 a38982 dbbcaa ffe9d5',
+        'leather':'25151d 3a2222 572e28 7c4832 a5633f',
+        'hide':'24141d 36222a 4a2d2b 684038 875844',
+        'buckle':'714327 a96532 d5914c f8bb69 ffdc8d',
+        'wool':'181419 241b23 342831 49353b 695056'
+    })
+    for i in range(3):
+        a=Loom(p,'anvil'+str(i),25,17,'plate',1+i,16)
+        a.fill('steel',(2,1),(8,1),(14,16),(6,16),v=i+1)
+        a.line('rim',(2,1),(7,16),v=i+1)
+        a.line('coal',(0,14),(24,14),v=1)
+        a.line('rim',(0,16),(24,16),v=i+1)
+    a=Loom(p,'mail',36,14,'coal',1,7)
+    for j in range(4):
+        for i in range(7):
+            x=6*i+(3 if j%2 else 0)
+            y=3*j
+            a.arc('steel',x,y,2,2,0,180,v=3)
+            a.line('coal',(x-2,y-2),(x-2,y),(x+2,y),(x+2,y-2),v=1)
+    a=Loom(p,'leatherwork',28,8,'leather',2,11)
+    a.line('hide',(0,0),(27,0),v=3)
+    a.line('hide',(0,7),(27,7),v=1)
+    for x in (3,10,17,24):a.dot('hide',x,4,1,1)
+
+
+def helm(p):
+    h=p.head
+    bands(h,'void',R(-1.192,2.419,2.653,.624),R(-.121,3.217,3.459,.797),
+          R(2.489,3.971,3.852,.81),R(3.511,3.249,3.479,.724))
+    for s in S:
+        cut(h,'coal',R(-.693,1.148,3.661,.371,s*1.811,.101,-.223*s),
+            R(2.897,1.067,4.089,.367,s*1.852,.143))
+        cut(h,'plate',R(-.189,1.379,.541,.173,s*.836,-1.77,.547*s),
+            R(1.562,1.243,.489,.179,s*.931,-1.961,.234*s),north='anvil1')
+        strip(h,'rim',(s*.206,-.393,-1.937),(s*.183,1.431,-2.246),.092,.112)
+        strip(h,'rim',(s*.243,1.344,-2.223),(s*1.58,1.68,-2.032),.131,.121)
+        h.box('rivet',s*.826,.91,-2.166,.189,.236,.197,rz=8*s)
+        h.box('chalk',s*.861,1.872,-1.973,.951,.169,.233,rz=8*s)
+        h.box('chalk',s*1.309,1.979,-1.821,.241,.122,.128,rz=s*16)
+    # Each plane of the brim flows into the next. The underside
+    # overhangs the opening above the eyes.
+    bands(h,['void','plate','coal','steel','plate','coal','rim','plate','rim','coal'],
+          R(2.006,8.459,7.321,2.171),R(2.171,8.641,7.537,2.136),
+          R(2.527,8.662,7.549,2.141),R(2.599,8.289,7.387,2.098),
+          R(3.106,6.531,6.014,1.627),R(3.739,4.831,4.583,1.216),
+          R(4.129,4.147,4.064,1.037),R(4.201,4.194,4.089,1.069),
+          R(5.063,4.193,4.081,1.067),R(5.291,3.254,3.138,.856),
+          R(5.432,1.472,1.403,.373))
+    bevel(h,'plate',0,-.276,-1.617,1.608,.312,.449)
+    for j in range(5):
+        x=(j-2)*1.282
+        h.box('rim',x,2.583,-3.661+.197*abs(j-2),.273,.172,.246)
+        bevel(h,'rivet',x*.807,3.211,-2.866+.081*abs(j-2),.219,.249,.381)
+    for j,w in enumerate((1.247,.956,1.326,1.171)):
+        bevel(h,'rim' if j==3 else 'plate',0,5.378+j*.356,0,w,.374,w)
+    for s in S:
+        bevel(h,'plate',s*2.207,1.244,.267,.344,1.637,1.791)
+        bevel(h,'steel',s*2.141,.164,-.231,.433,.437,1.189)
+
+
+def mail(p):
+    a=p.chest
+    bands(a,'coal',R(3.493,4.491,3.668,.821),R(4.351,5.338,4.21,1.117),
+          R(4.968,5.371,4.692,1.173),R(5.713,4.713,4.156,.958),north='mail',south='mail')
+    for s in S:
+        for j in range(4):
+            x=s*(.306+j*.571)
+            y=3.613+.329*j
+            z=-2.237+j*.089
+            a.box('plate',x,y+.278,z,.637,.631,.654,rz=s*24)
+            a.path('steel',[(x-.318,y+.229,z-.236),(x-.131,y-.131,z-.316),
+                            (x+.289,y-.16,z-.344),(x+.354,y+.223,z-.31)],.131,.149)
+            a.box('coal',x-.133,y+.669,z-.288,.582,.687,.613,rz=s*52)
+            a.box('steel',x+.231,y+.549,z-.519,.168,.547,.254,rz=s*19)
+            a.box('steel',x+.068,y+.752,z-.488,.421,.151,.317,rz=s*32)
+
+
+def chest(p):
+    m=torso(p,'plate','void',depth=4.116,collar=1.476)
+    a=p.chest
+    cut(a,'plate',R(-.074,4.584,.457,.157,0,-1.917),R(4.707,5.666,.729,.246,0,-1.873),
+        north='anvil0')
+    for s in S:
+        cut(a,'plate',R(.329,1.208,.427,.143,s*1.917,-2.041,-.48*s),
+            R(2.689,1.942,.486,.184,s*1.779,-2.116,-.626*s),north='anvil1')
+    strip(a,'leather',(-2.536,1.081,-2.343),(-.682,3.994,-2.161),.677,.48)
+    a.box('rivet',-1.758,2.283,-2.607,.178,.19,.164)
+    mail(p)
+    for j in range(3):
+        y=.349+j*1.596
+        w=4.993+j*.296
+        d=4.497+j*.116
+        a=p.chest if j==2 else p.torso
+        if j==2:y-=4
+        bevel(a,'hide',0,y,0,w,.977,d,.212)
+        bevel(a,'leather',.014,y,-.054,w-.044,.741,d+.158,.212,north='leatherwork')
+        x=.184+.027*j
+        z=-d*.5-.231
+        for s in S:
+            a.box('buckle',x,y+s*.421,z,1.132,.17,.277)
+            a.box('buckle',x+s*.518,y,z,.159,.944,.276)
+        a.box('buckle',x-.327,y,z-.021,.439,.113,.344)
+
+
+def pauldrons(p):
+    m=p.measure
+    for s,a,f,b in p.sides('arm','forearm','hand'):
+        cut(a,'coal',R(-m.upper-.612,1.744,2.014,.432),R(.591,2.489,2.487,.569))
+        bevel(a,'leather',0,-2.889,.029,2.149,.637,2.347,rz=s*8)
+        for j in range(4 if s<0 else 3):
+            wide=s<0
+            x=(.499+j*.243)*s
+            y=.662-j*1.286 if wide else -.064-j*.849
+            w=4.061-j*.381 if wide else 2.431-j*.161
+            d=4.697-j*.44 if wide else 2.974-j*.24
+            ang=-s*(41-j*3)
+            bevel(a,'plate',x,y,0,w,1.546,d,.212,rz=ang,north='anvil1' if j>1 else 'anvil2')
+            strip(a,'rim',(x-s*(w*.33),y+.936,-d*.513),(x+s*(w*.379),y-.213,-d*.507),.211,.241)
+            if j<3:
+                for q in (-1,1) if wide else (0,):
+                    u,v=x+s*q*w*.197,y-q*.427+.13
+                    bevel(a,'coal',u,v,-d*.512,.471,.451,.383)
+                    bevel(a,'rivet',u,v,-d*.519-.178,.367,.336,.338)
+        cut(f,'plate',R(.669-m.reach,1.421,1.633,.339),R(.281,2.196,2.524,.494),north='anvil1')
+        for j in range(2):
+            w=1.887+j*.897
+            pad(f,'rim','steel',0,-3.768+j*2.921,0,w,w+.237,.597+j*.133,-s*(6+j*5))
+        strip(f,'rim',(-.017,-3.828,-.93),(.111,-.339,-1.417),.239,.214)
+        bevel(f,'plate',0,-4.24,-.177,1.931,.541,1.912)
+        hand(p,b,s,'coal','coal',curve=.633,fan=.418)
+        i=len(b.boxes)
+        cut(b,'steel',R(-1.036,1.852,.618,.181,0,-.524,s*.207),
+            R(.127,1.697,.463,.157,0,-.329),north='anvil0')
+        p.relaxed.update(id(q) for q in b.boxes[i:])
+
+
+def chain(p):
+    a=p.ribbons
+    for i in range(4):
+        x=1.316+i*.847
+        y=-4.147-i*1.773
+        z=-.819-i*.198
+        if i<3:
+            a.hoop('steel',x,y,z,.517,.202,.247,n=7)
+            a.hoop('rim',x,y,z-.116,.498,.104,.132,n=7)
+        else:
+            a.path('steel',[(x-.339,y-.527,z),(x-.536,y-.147,z),
+                         (x-.466,y+.446,z),(x+.079,y+.621,z),
+                         (x+.479,y+.319,z),(x+.581,y-.153,z),(x+.361,y-.461,z)],.231,.27)
+        strip(a,'steel',(x-.806,y+1.804,z+.089),(x,y,z-.066),.248,.226)
+        strip(a,'rim',(x-.811,y+1.831,z-.049),(x-.116,y+.419,z-.217),.101,.097)
+
+
+def tassets(p):
+    m=p.measure
+    for s,a,b,c,t in p.sides('leg','shin','foot','coat'):
+        stockings(p,a,b,c,s,'coal','coal','plate','coal',size=1.174,welt='steel')
+        cut(t,'wool',R(-9.51,4.531,.851,.289,s*.247,.817,-s*.471),R(2.148,2.798,.659,.214,0,.467))
+        for j in range(2):
+            cut(a,'plate',R(-2.087-j*2.296,3.531,3.622,.637,s*.677,-.014,-s*.389),
+                R(.043,2.973,3.071,.653,.043*s,.063),north='anvil1' if j==0 else 'anvil0')
+        if s<0:
+            cut(a,'plate',R(-6.013,3.978,3.966,.887,-.783,-.074,.383),
+                R(-3.197,2.713,3.139,.654,-.487,-.038),north='anvil1')
+            cut(b,'plate',R(-m.calf-.242,1.931,2.021,.43),R(.329,2.581,2.732,.639),north='anvil1')
+            bevel(b,'plate',0,-.311,-1.096,2.696,1.713,1.837,rz=-17,north='anvil2')
+            for j in range(2):bevel(b,'steel' if j==0 else 'plate',0,-m.calf+.534+j*2.274,0,2.581+j*.513,.747,2.713+j*.484,rz=-9)
+            strip(b,'steel',(0,-m.calf+.616,-1.119),(.051,-.461,-1.478),.167,.211)
+        else:
+            for j in range(3):
+                x=(j-1)*1.131
+                y=-9.817+j*.539
+                cut(a,'wool',R(y,1.463,.439,.171,x,-1.554,.427),R(-2.513,1.236,.437,.148,.237*x,-1.639))
+                cut(a,'wool',R(y-.767,.251,.171,.041,x-.731,-1.571),R(y+.793,1.442,.467,.16,x,-1.633))
+            bevel(b,'plate',0,-m.calf+.373,0,2.198,.717,2.266,rz=9)
+        bevel(c,'plate',0,-1.241,-2.117,2.631,1.197,1.484,.174,rx=9,north='anvil1')
+        for j in S:bevel(c,'rivet',j*.676,-1.179,-2.916,.214,.232,.234)
+    cut(p.hips,'plate',R(-4.487,1.967,.617,.189,-.179,-2.301,-.491),
+        R(.037,1.869,.508,.161,-.271,-2.112),north='anvil0')
+    cut(p.hips,'steel',R(-2.279,1.594,.718,.175,-.293,-2.461,-.218),
+        R(.263,1.421,.519,.188,-.274,-2.293),north='anvil1')
+
+
+def robe(p):
+    forge(p)
+    helm(p)
+    chest(p)
+    pauldrons(p)
+    chain(p)
+    tassets(p)
+    sheath(p,'coal','steel','leather')

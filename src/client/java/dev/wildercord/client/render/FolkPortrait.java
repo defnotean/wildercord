@@ -412,14 +412,8 @@ public final class FolkPortrait {
             if(held!=null){kit=held;act="at_ease";seconds=age/20;w=1;}
         }
         if(role.sword() && "kit_steel".equals(kit)){
-            var user=pupil.rank==role?pupil:switch(role){
-                case OUTER -> SectCast.COPYIST;
-                case INTERMEDIATE -> SectCast.INTERMEDIATE;
-                case INNER -> SectCast.INNER;
-                default -> SectCast.NOVICE;
-            };
             boolean cutting=duty==SectDuty.DRILL || duty==SectDuty.TAKE;
-            var stroke=DiscipleForm.of(user).sample(clock,partial,m.strength(),m.power());
+            var stroke=DiscipleForm.of(pupil,role).sample(clock,partial,m.strength(),m.power());
             hand=new PracticeSteel.Hand(m.school(),stroke,cutting);
             if(cutting){
                 act="form_"+school;

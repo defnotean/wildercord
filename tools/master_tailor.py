@@ -127,11 +127,17 @@ def bell(b,x,y,z,k=1):
 
 
 def make(school):
+    from master_measures import carve
+    p=Figure(school)
+    carve(p)
+    return p
+
+
+def legacy(school):
+    """Retain the pre-sculpture designs for visual comparisons."""
     from master_faces import portrait
     from master_dress import habit
     p=Figure(school)
-    from master_measures import carve
-    if carve(p):return p
     portrait(p)
     habit(p)
     return p
@@ -139,7 +145,8 @@ def make(school):
 
 def write(g):
     from regalia_art import SCHOOLS
-    assert set(SCHOOLS)==set(HOUSE)==set(SHAPES)
+    from master_measures import COATS,MEASURES
+    assert set(SCHOOLS)==set(HOUSE)==set(SHAPES)==set(COATS)==set(MEASURES)
     folder=g.ASSETS/'rigs'/'dress'
     cloth=g.ASSETS/'textures'/'entity'/'master_rig'/'dress'
     folder.mkdir(exist_ok=True,parents=True)

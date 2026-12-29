@@ -14,7 +14,7 @@ def dyes(p):
         'hair':'110e18 1c131e 281e27 3b2a33 5c4447',
         'waistcoat':'130f18 231921 30252e 40343e 634949',
         'trouser':'1d151d 2e1f29 41323b 574149 755957',
-        'rope':'4f1823 75202a 9d2833 c5353d fb5a42',
+        'rope':'4f1823 75202a a72c35 d03a3d fe5944',
         'seal':'331524 4d1926 78212f a72b36 d4383a',
         'border':'76291e a44b28 e29649 ffc464 ffe699',
         'bracer':'291622 40262a 784432 ae7548 e5aa63',
@@ -212,7 +212,7 @@ def tunic(p):
     # Knotted cord. One loop sits over the other, free ends on the
     # animated front drop below, with their own ferrules.
     a=p.hips
-    x,y,z=.768,2.902,-2.61
+    x,y,z=.433,2.932,-2.769
     for s in (-1,1):
         a.hoop('rope',x+s*.678,y+s*.014,z,.632,.394,.529,n=9)
         a.hoop('seal',x+s*.407,y+s*.081,z-.147,.477,.374,.509,n=8)
@@ -221,9 +221,9 @@ def tunic(p):
     bevel(a,'rope',x,y,z-.22,.646,1.592,.644,rz=-32)
     bevel(a,'seal',x+.111,y+.17,z-.52,.672,.577,.491,rz=28)
     for k,length in enumerate((5.11,7.18)):
-        x=1.01+k*.604
+        x=.768+k*.788
         y=-1.73-k*1.79
-        strip(p.ribbons,'rope',(.848,-.51,-.379),(x,y,-.82),.544,.421)
+        strip(p.ribbons,'rope',(.557,-.487,-.474),(x,y,-.82),.544,.421)
         bevel(p.ribbons,'border',x,y,-.82,.802,.62,.673)
         cut(p.ribbons,'seal',R(-length,1.079,.67,.17,x,-.95),R(y-.27,.639,.43,.164,x,-.82))
         for j in (-1,0,1):
@@ -247,15 +247,15 @@ def legs(p):
         bevel(c,'paper',0,.541,0,1.958,.56,2.125)
         # Each front panel travels with its thigh. The rear split and
         # scarlet lining stream separately several frames behind a pivot.
-        hem=-4.78 if s<0 else -7.19
-        cut(a,'seal',R(hem,4.158,.453,.112,s*.39,-2.54,s*-.198),R(1.973,2.667,.341,.123,s*.04,-2.249),
+        hem=-5.067 if s<0 else -7.567
+        cut(a,'seal',R(hem,4.448,.453,.112,s*.548,-2.54,s*-.198),R(1.973,2.667,.341,.123,s*.04,-2.249),
             north='running_flame' if s<0 else 'flame_hem')
         strip(a,'border',(-s*1.579,hem+.346,-2.764),(-s*1.207,1.961,-2.419),.138,.151)
-        cut(a,'seal',R(-7.215,1.64,4.12,.57,3.09*s,-.03,-s*.14),R(1.72,.91,3.519,.32,s*.799,.123))
-        cut(a,'border',R(-7.31,1.69,4.19,.56,3.09*s,-.03,-s*.14),R(-7.12,1.671,4.23,.54,3.049*s,-.03,-s*.14))
-        cut(t,'seal',R(-11.31,3.67,.751,.245,1.281*s,.442,-s*.337),
+        cut(a,'seal',R(-7.215,1.64,4.12,.57,3.646*s,-.03,-s*.14),R(1.72,.91,3.519,.32,s*.799,.123))
+        cut(a,'border',R(-7.31,1.69,4.19,.56,3.646*s,-.03,-s*.14),R(-7.12,1.671,4.23,.54,3.608*s,-.03,-s*.14))
+        cut(t,'seal',R(-11.781,4.209,.751,.245,1.936*s,.442,-s*.337),
             R(1.44,2.91,.593,.21,0,.31),south='flame_hem')
-        cut(t,'rope',R(-10.074,3.981,.471,.168,1.31*s,1.126,-s*.32),
+        cut(t,'rope',R(-10.557,4.398,.471,.168,2.041*s,1.126,-s*.32),
             R(1.38,3.01,.473,.18,0,.71),south='running_flame')
 
 

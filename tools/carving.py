@@ -20,6 +20,11 @@ def cut(a,ink,low,high,*,rx=0,ry=0,rz=0,pivot=None,**faces):
     a.box(ink,cx,(y+b)/2,cz,(w+q)/2,b-y,(d+e)/2,
           rx=rx,ry=ry,rz=rz,pivot=pivot,**faces)
     a.boxes[-1]['wildercord_sections']=[vector((s[1]-cx,s[2]-cz,*s[3:])) for s in (low,high)]
+    # Give contiguous skin planes a continuous local lighting direction.
+    # A shallow jaw bevel otherwise throws a harsh horizontal stripe
+    # through the mouth. Hair, beards, ears and hats keep crisp edges.
+    if a.name=='head' and ink=='skin' and min(w,d,q,e)>2.75:
+        a.boxes[-1]['wildercord_cheek']=True
     return a
 
 

@@ -73,10 +73,14 @@ class FencerFitTest {
             assertEquals(13.56,wrist.get(1).getAsDouble(),.0001);
             assertEquals(14.18,bones.get("body").getAsJsonArray("pivot").get(1).getAsDouble(),.0001);
             assertEquals(7.19,bones.get("shin_left").getAsJsonArray("pivot").get(1).getAsDouble(),.0001);
-            int cuts=0;
+            int cuts=0, cheeks=0;
             for(var joint:bones.values())for(var item:joint.getAsJsonArray("cubes")){
                 var cube=item.getAsJsonObject();
                 if(!cube.has("wildercord_sections"))continue;
+                if(cube.has("wildercord_cheek")){
+                    assertEquals("head",joint.get("name").getAsString());
+                    cheeks++;
+                }
                 assertEquals(6,cube.getAsJsonObject("uv").size());
                 var rings=cube.getAsJsonArray("wildercord_sections");
                 assertEquals(2,rings.size());
@@ -89,6 +93,7 @@ class FencerFitTest {
                 cuts++;
             }
             assertTrue(cuts>=16,person.rig());
+            assertTrue(cheeks>=2,person.rig());
         }
     }
 }

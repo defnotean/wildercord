@@ -114,6 +114,10 @@ def scholar_cloth(p):
     cut(a,C,R(7.868,2.596,.371,.068,-1.939,-4.619),
         R(18.381,1.759,.398,.076,-1.478,-2.996),north='sidefold')
     strip(a,M,(-3.093,8.093,-4.878),(-.67,8.052,-4.856),.336,.291)
+    # Brocade belt and gilded clasps above the loose white lapel.
+    bevel(p.trim,DARK,0,18.722,-.377,6.279,1.217,4.864)
+    bevel(p.trim,M,0,19.212,-.377,6.513,.322,4.916)
+    lozenge(p.trim,-.224,18.787,-2.826,1.389,C)
     for s,_ in SIDES:
         a.box(M,-1.938+.919*s,8.463,-4.886,.228,.989,.216)
     drop(p,p.trim,'quill',-.712,18.627,-3.491,3.28,C)
@@ -150,6 +154,8 @@ def archivist(p):
     scholar(p)
     doublet(p,C,.953,18.922)
     for s,_ in SIDES:
+        strip(p.trim,LINEN,(1.538*s,24.581,-1.578),(-1.415*s,20.156,-2.65),1.293,.682)
+        strip(p.trim,'shadowgold',(1.773*s,24.511,-1.942),(-1.086*s,20.146,-3.002),.39,.394)
         boots(p,s,.898,tall=False)
         trousers(p,s,.894)
         loose_cuff(p,s)
@@ -168,7 +174,7 @@ def taking_notes(p):
     set_pose(a,'head',(4.277,12,-3.71),(-1.186,2.34,.67),.17)
     set_pose(a,'hem',(-2,-9,1),(.729,1.364,.715),.342)
     _,r=carry(a,1,spine,(4.957,18.462,-4.218),(.81,-1,.74),(0,-13,-11),breath=.37)
-    _,l=carry(a,-1,spine,(-8.619,25.837,-4.292),(-.51,-1,.046),(3,3,-55),(0,0,-139),.515)
+    _,l=carry(a,-1,spine,(-9.367,26.007,-4.129),(-.37,-1,.053),(3,3,-55),(0,0,-139),.515)
     set_pose(a,'linen_cuff_r',local(r,matrix((-7.717,-11.5,4.94))),(2.619,3.277,2.869),.143)
     set_pose(a,'linen_cuff_l',local(l,matrix((-7,9.1,3.874))),(3.08,2.489,1.931),.376)
 
@@ -213,6 +219,9 @@ def rush_hat(p):
               rx=13,ry=alpha-90,rz=-13)
         if n in (2,5,7,11,14,17):
             a.beam('bamboo',start,spot(8.267,30.218),.284,.466)
+    # A loose end of the rush binding hangs below the brim.
+    silk_stream(p,h,'loose_rush',[(8.707,29.658,-1.334),(9.286,28.233,-1.643),
+                (9.643,26.713,-1.937),(10.053,26.271,-2.27)],'bamboo',.283,.256,(4.378,3.3,4.7))
     a.box('leather',9.021,29.07,-.051,.487,1.416,.631,rz=13)
     a.box('bamboo',9.231,27.979,-.077,.453,.931,.692,rz=4)
 
@@ -294,11 +303,11 @@ def laundry(p):
     patch(a,-2.039,21.128,-2.012,1.133,1.484)
     # A clean towel draped in three unequal folds over the right shoulder.
     for j in range(3):
-        x=1.491+.753*j
+        x=1.461+.818*j
         strip(a,LINEN,(x,24.613,.936),(x,24.269,-2.327),.956,1.067)
-        cut(a,LINEN,R(20.08+.34*j,1.084,1.223,.236,x+.333,-2.851),
+        cut(a,LINEN,R(19.64+.41*j,1.159,1.256,.236,x+.37,-3.002),
             R(24.673,.96,1.161,.201,x,-2.128),north='wraps')
-        a.box('pale',x+.334,20.487+.333*j,-3.478,1.089,.266,.216)
+        a.box('pale',x+.359,20.047+.418*j,-3.633,1.131,.266,.216)
     strip(a,'pale',(-2.133,17.47,-2.21),(-3.547,14.37,-2.718),1.283,.664)
     a=p.skirt
     cut(a,'linen_coat',R(8.412,10.476,6.115,.821,0,.203,-.095),
@@ -307,7 +316,11 @@ def laundry(p):
         x=(j-1.5)*2.384
         cut(a,'linen_coat' if j%2 else 'woven',R(8.93-.409*j,2.642,.772,.149,x,-3.156,.157),
             R(17.647,1.57,.622,.101,x*.589,-2.116))
-    patch(a,3.213,8.927,-3.772,2.649,2.821)
+    # The largest patch sits over the front knee at the edge of the
+    # coat, clear of the raised trouser folds.
+    cut(a,'woven',R(6.871,3.143,.916,.19,3.529,-3.894,.119),
+        R(12.657,2.782,.981,.19,3.112,-2.659))
+    patch(a,3.456,8.381,-4.257,2.649,2.821)
     patch(a,-1.548,10.146,-3.751,1.574,1.773)
     a.box('darn',.852,12.944,-3.117,.471,2.419,.523,rz=-3)
     for s,_ in SIDES:
@@ -353,7 +366,7 @@ def tips_hat(p):
     stand(a,8.663,17,6)
     set_pose(a,'body',body,(.578,.711,.391),.14)
     set_pose(a,'head',(5,5,-9),(-.926,1.232,.781),.17)
-    set_pose(a,'hem',(-4,-7,-2),(1.14,1.84,.76),.271)
+    set_pose(a,'hem',(3,-7,-2),(1.14,1.84,.76),.271)
     carry(a,1,spine,(6.271,29.681,-6.237),(.981,.05,-.27),(0,0,164),breath=.23)
     carry(a,-1,spine,(-8.417,20.619,-4.517),(-.594,-1,.426),(0,0,7.75),breath=.11)
 

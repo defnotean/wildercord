@@ -63,7 +63,6 @@ class MasterDressTest {
         for(int i=0;i<MastersRules.SCHOOLS;i++){
             String id=MastersRules.schoolId(i);
             var suit=MasterDress.read(rig,id);
-            if(!id.equals("ember") && suit.cut==null)continue;
             var fit=suit.cut;
             assertNotNull(fit,id);
             var blade=MasterBlade.ARSENAL.get(id);

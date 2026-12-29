@@ -66,14 +66,14 @@ def rainhat(p):
     # Long, jointed twist of hair on the wearer's right.
     a=p.ponytail
     for i in range(18):
-        x=-.714-min(i*.48,3.02)-i*.058
+        x=-.714-min(i*.533,3.963)-i*.073
         y=-3.36-i*.731
-        z=-2.96-min(1.93,i*.21)
+        z=-2.96-min(1.117,i*.101)
         w=1.493-i*.038
         a.box('raven',x,y,z,w,1.224,w,rz=27 if i%2 else -27)
         a.box('raven',x+.46*(-1)**i,y-.25,z-.131-w*.393,.718,.925,.671,rz=31*(-1)**i)
         if i==5 or i==13:bevel(a,'gold',x,y,z,w+.16,.438,w+.251,rz=11)
-    a.box('raven',-4.762,-16.59,-4.841,.683,1.511,.871,rz=-7)
+    a.box('raven',-5.927,-16.481,-4.079,.683,1.511,.871,rz=-7)
     a=p.band_tails
     for k,path in enumerate([
         [(.421,.264,-3.3),(3.59,-.57,-3.05),(5.13,-.534,-2.413),(6.019,-1.121,-1.671),(7.464,-.791,-1.523)],
@@ -85,9 +85,9 @@ def rainhat(p):
 def feathers(a,x,y,z,w,n,sign=-1):
     for i in range(n):
         t=(i-(n-1)*.5)
-        side=x+t*.746
-        reach=2.94+(.46 if i%2 else 0)-.33*t
-        cut(a,'plume',R(y-reach,.234,.31,.087,side+sign*(.927-.171*t),z-.23-.224*(i%2),.32*sign),
+        side=x+t*.824
+        reach=2.694+(.361 if i%2 else 0)-.256*t
+        cut(a,'plume',R(y-reach,.288,.47,.111,side+sign*(.836-.181*t),z-.23-.224*(i%2),.32*sign),
               R(y,w,.79,.209,side,z+.023*i,.21*sign),north='quill')
 
 
@@ -111,7 +111,7 @@ def costume(p):
         if s<0:
             bevel(a,'plume',0,-1.346,0,1.781,.593,1.86,rz=-12)
             for j in range(3):
-                feathers(a,-.073-j*.053,-3.688+j*1.25,-.75-j*.13,1.201,3)
+                feathers(a,-.073-j*.053,-3.688+j*1.25,-.75-j*.13,1.261,3)
             for j in range(2):
                 feathers(f,-.138,-2.174+j*1.476,-.833-j*.209,1.278,4)
             for k in range(3):

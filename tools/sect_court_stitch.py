@@ -94,8 +94,8 @@ def figure(i,school):
                 C:'451623 711a25 a6242a ce372e f05938' if i!=12 else '401520 681e20 922f1e bc4628 e06d3e',
                 F:'5c2219 8a351c b95b29 e48035 f7a654'})
         if hair==K:
-            yarn(p,{'locks':'170f19 25151f 34212b 4c3137 704c4d' if i!=13 else
-                            '1b0f19 311622 48232c 643135 8b4b47'})
+            yarn(p,{'locks':'1f1119 301b25 402733 593443 78494b' if i!=13 else
+                            '27141c 381a25 502833 733b42 985753'})
     bank=p.rig.skin.color
     yarn(p,{SHADE:dye(bank[C],(0,0,1,2,3)),RIM:dye(bank[M],(0,2,3,3,4)),
             'shadowgold':dye(bank[M],(0,0,1,2,3)),
@@ -197,7 +197,10 @@ def boots(p,s,size=1,ink='boot',tall=True):
           R(1.31,3.39*size,4.41,.52,x,-.61,0,.09))
     bevel(a,'brogue',x,.65,-.61,3.71*size,.17,4.7,.157)
     cut(a,ink,R(1,3.27*size,3.88,.53,x,-.52),R(1.91,2.56*size,2.46,.39,x,.02))
-    bevel(a,M,x,1.39,-1.79,1.73*size,.44,1.36,.135,rx=-23)
+    # Leather sabatons have a raised welt. Keep the metal clasp up
+    # on the instep rather than painting the toe solid yellow.
+    bevel(a,'leather' if p.role=='sweeper' else ink,x,1.357,-1.776,2.192*size,.436,1.291,.166,rx=-23)
+    bevel(a,'leather' if p.role=='sweeper' else 'shadowgold',x,1.673,-1.239,1.074*size,.307,.541,.161,rx=-14)
     a=p.rig.joints['shin_'+('right' if s>0 else 'left')]
     cut(a,ink,R(1.45,2.33*size,2.42,.47,x),R(7.81,3.19*size,3.28,.636,x))
     bevel(a,'brogue',x,1.97,0,2.62*size,.38,2.76)

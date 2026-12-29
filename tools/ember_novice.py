@@ -61,8 +61,7 @@ def chart(p):
     def firebird(x,y):
         from sect_tailor import PHOENIX
         k=PHOENIX[y][x]
-        if k!=' ':return M,1 if k=='2' else 2
-        if x and y and PHOENIX[y-1][x-1]!=' ':return M,3
+        if k!=' ':return M,3 if k=='4' else 2 if k=='3' else 1
         return 'cream',3
     p.rig.texture('bird',19,24,firebird)
 
@@ -149,12 +148,12 @@ def head(p):
     # The shorter tie kicks up, the longer one curls back toward the arm.
     h.box(C,3.24,29.7,2.92,1.59,1.64,1.77,rz=29)
     for name,path in (
-        ('knot_tail',[(3.1,29.81,3),(6.04,28.69,3.5),(8.88,28.46,3.92),(10.14,27.31,3.48),(10.36,25.81,3.52)]),
-        ('knot_tip',[(3.4,29.92,3.28),(5.24,26.93,3.89),(6.98,26.25,4.25),(7.36,24.39,4.39),
-                     (9.28,23.6,4.14),(9.96,21.91,3.69)])):
+        ('knot_tail',[(3.1,29.81,3),(6.02,28.31,3.5),(9.41,28.29,3.92),(10.73,27.15,3.48),(10.98,25.46,3.52)]),
+        ('knot_tip',[(3.4,29.92,3.28),(5.74,26.46,3.89),(7.68,25.77,4.25),(8.03,23.74,4.39),
+                     (10.28,22.81,4.07),(11.14,20.66,3.41)])):
         a=h.joint(name,*path[0])
         for at,(q,t) in enumerate(zip(path,path[1:])):
-            a.beam(C,q,t,1.07,.63,lap=.29)
+            strip(a,C,q,t,1.155,.58,end=(.844 if at==len(path)-2 else 1.189,.562))
             a.beam('cherry' if at%2 else C,(*q[:2],q[2]-.37),(*t[:2],t[2]-.37),.43,.19,lap=.07)
         p.motion.append((name,(5.34,6.6,4.2),.1 if name=='knot_tail' else .29))
 
@@ -298,7 +297,7 @@ def finish(p,i):
 
 def pose(p,i):
     clip=p.rig.clips['animation.novice.at_ease']
-    stand(clip,15.39,27,3.18)
+    stand(clip,16.17,27.6,4.13)
     set_pose(clip,'body',(.13,-4.76,3.03),(1.02,1.34,.72),.17)
     set_pose(clip,'head',(1.4,-14.51,-8.13),(1.43,-3.21,.87),.21)
     for s,side in SIDES:

@@ -46,16 +46,16 @@ final class MasterCourtesy {
             case "rime" -> new Rest(-18,1,-1,5, 17,14,17,9);
             case "thunder" -> new Rest(-17,-2,2,6, 21,16,18,11);
             case "verdant" -> new Rest(-19,1,-3,6, 22,74,17,66);
-            case "hollow" -> new Rest(-14,-4,-7,3, 26,15,22,29);
-            case "starlit" -> new Rest(14,2,5,5, 14,14,37,93);
-            case "hourglass" -> new Rest(-8,-1,-2,4, 24,31,13,14);
-            case "crimson" -> new Rest(-21,3,2,6, 18,16,22,34);
-            case "tide" -> new Rest(-9,2,3,11, 23,12,18,19);
-            case "iron" -> new Rest(-5,0,-1,9, 17,12,17,11);
-            case "dune" -> new Rest(13,-2,1,7, 21,16,13,20);
-            case "echo" -> new Rest(7,4,0,6, 13,8,16,11);
-            case "dawn" -> new Rest(-3,-1,3,4, 26,23,23,29);
-            case "venom" -> new Rest(-17,2,-6,7, 12,13,15,22);
+            case "hollow" -> new Rest(-23,-2,-3,4, 19,13,19,8);
+            case "starlit" -> new Rest(-11,0,2,7, 12,13,20,157);
+            case "hourglass" -> new Rest(-19,-1,4,5, 18,14,19,22);
+            case "crimson" -> new Rest(-17,1,1,4, 21,16,19,15);
+            case "tide" -> new Rest(-13,1,3,9, 19,11,21,16);
+            case "iron" -> new Rest(-8,-1,-1,10, 18,15,17,12);
+            case "dune" -> new Rest(-16,-1,1,7, 18,17,16,11);
+            case "echo" -> new Rest(-15,1,-2,7, 22,12,19,11);
+            case "dawn" -> new Rest(-7,0,-4,4, 19,52,20,49);
+            case "venom" -> new Rest(-14,1,-3,7, 17,16,21,16);
             default -> throw new IllegalArgumentException(id);
         };
     }
@@ -71,7 +71,7 @@ final class MasterCourtesy {
         SchoolGuard.set(pose,rig.torso,new Quaternionf().rotateZ(r.lean*rad));
         SchoolGuard.set(pose,rig.index("chest"),new Quaternionf().rotateY(r.open*.11f*rad));
         SchoolGuard.set(pose,rig.head,new Quaternionf().rotationYXZ(-r.open*(school.equals("ember")?.31f:.94f)*rad,r.chin*rad,
-                (.26f*s.cant-r.lean)*rad));
+                ((school.equals("echo")?-.59f:.26f)*s.cant-r.lean)*rad));
         for(int i:new int[]{-1,1}){
             String end=i<0?"_r":"_l";
             float shoulder=i<0?r.right:r.left;
@@ -82,6 +82,25 @@ final class MasterCourtesy {
                     new Quaternionf().rotationZYX(-i*bent*.38f*rad,i*bent*.15f*rad,bent*rad));
             SchoolGuard.set(pose,rig.index("hand"+end),
                     new Quaternionf().rotateY(i*(bent>35?1.23f:.16f)));
+            if(school.equals("starlit")&&i>0){
+                // Raise the left hand as though weighing a distant sun.
+                SchoolGuard.set(pose,rig.index("arm_l"),new Quaternionf()
+                        .rotateZ((shoulder-r.lean)*rad).rotateX(-.087f));
+                SchoolGuard.set(pose,rig.index("forearm_l"),new Quaternionf()
+                        .rotateZ(-.648f).rotateX(bent*rad));
+                SchoolGuard.set(pose,rig.index("hand_l"),new Quaternionf()
+                        .rotateX(-.407f).rotateY(-.751f).rotateZ(.227f));
+            }
+            if(school.equals("dawn")){
+                // The priest turns both hands outward from under the
+                // heavy cuffs. Leave enough space for the gold lining.
+                SchoolGuard.set(pose,rig.index("arm"+end),new Quaternionf()
+                        .rotateZ(i*shoulder*rad).rotateX(-.048f));
+                SchoolGuard.set(pose,rig.index("forearm"+end),new Quaternionf()
+                        .rotateZ(-i*.227f).rotateY(-i*.403f).rotateX(bent*rad));
+                SchoolGuard.set(pose,rig.index("hand"+end),new Quaternionf()
+                        .rotateZ(i*.51f).rotateX(.111f).rotateY(i*.487f));
+            }
             if(school.equals("verdant")){
                 // The gardener's open invitation. The two palms tilt
                 // toward the listener and the sleeves fall behind them.

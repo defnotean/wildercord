@@ -51,10 +51,31 @@ public final class AtTheStone {
     }
     private static SpeakingPose nursing(float t){
         double breath=sin(t*.078);
-        return new SpeakingPose(Speech.Mouth.CLOSED,SpeakingPose.Action.COVER,.63,.54+.086*breath,.17,
+        return new SpeakingPose(Speech.Mouth.CLOSED,SpeakingPose.Action.COVER,.94,.54+.086*breath,.17,
             .03,.44,0,.27,.16,-.45,.083,.25,.19,-.217,.12);
     }
-    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free){
+    // Ruan Xia cradles her right hand continuously between words, even
+    // when someone else is speaking. Both marks travel with her ribs.
+    static void support(Map<String,Quaternionf> links,Quaternionf spine,double tug,boolean wrapped){
+        float slide=(float)tug;
+        var right=new Vector3f(.119F+.37F*slide,3.27F+.91F*slide,-4.68F-.337F*slide);
+        var left=new Vector3f(right).add(-1.128F+.55F*slide,-.858F+.844F*slide,wrapped?-1.814F:-1.526F);
+        for(int side:CrownWorkshop.PAIR){
+            var mark=(side>0?right:left).rotate(spine).add(0,14.18F,0);
+            dev.wildercord.aura.world.FencerFit.reach(links,spine,side,mark);
+            String k=side>0?"right":"left";
+            var upper=new Quaternionf(spine).mul(links.get("arm_"+k));
+            var fore=new Quaternionf(upper).mul(links.get("fore_"+k));
+            links.put("hanging_"+side,new Quaternionf(upper).conjugate().rotateX(-.143F).rotateZ(.038F*side));
+            if(side<0){
+                var palm=new Quaternionf(fore).conjugate().mul(spine)
+                    .rotateZ(2.037F-.19F*slide).rotateX(-.146F).rotateY(.221F);
+                links.put("hand_left",palm);
+                links.put("linen_cuff_l",new Quaternionf(fore).conjugate().rotateX(-.087F).rotateZ(-.157F));
+            }
+        }
+    }
+    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free,Turn shot){
         var original=body.angle("body");
         var links=new HashMap<String,Quaternionf>();
         var spine=free?pose.spine(new Quaternionf(original)):original;
@@ -62,6 +83,12 @@ public final class AtTheStone {
         links.put("head",new Quaternionf(spine).conjugate().mul(target));
         if(!free)return links;
         links.put("body",new Quaternionf(body.angle("root")).conjugate().mul(spine));
+        if(shot.seat==13 && (shot.wrist!=0 || pose.action()==SpeakingPose.Action.COVER)){
+            double quiet=.54+.086*sin(shot.ticks*.078);
+            double pull=pose.action()==SpeakingPose.Action.COVER?pose.cue():quiet-.13*pose.response();
+            support(links,spine,quiet+(pull-quiet)*pose.mix(),shot.wrist==2);
+            return links;
+        }
         for(int side:CrownWorkshop.PAIR){
             String name=side==1?"right":"left";
             var reach=pose.aim(new Vector3f(side*6.55F,12.42F,-.4F),0,side);
@@ -127,12 +154,15 @@ public final class AtTheStone {
             return false;
         }
         var role=acting;
-        var bones=solve(body,role,bare);
+        var bones=solve(body,role,bare,shot);
         var head=body.joint("head",bones);
         var wrist=body.joint("grip_right",bones);
         var face=role.face(shot.seat==13?0:shot.seat==16?1:2);
         boolean cover=role.action()==SpeakingPose.Action.COVER;
         boolean hand=shot.seat==13 && bare;
+        double quiet=.54+.086*sin(shot.ticks*.078);
+        double pull=hand && (cover || shot.wrist!=0)?
+            quiet+((cover?role.cue():quiet-.13*role.response())-quiet)*role.mix():0;
         int detail=v.distanceToCameraSq<13*13?2:1;
         collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
             (pose,ink)->mesh.performance(bones,base,age,action,seconds,weight,kit,shades,pose,ink,light,overlay));
@@ -142,7 +172,7 @@ public final class AtTheStone {
             face.pupil(at(d,head),shot.seat,shot.ticks,detail);d.pop();
             if(shot.wrist==2 || hand){
                 double bend=cover?.22+role.cue()*.34:role.cue()*1.52;
-                cloth(at(d,wrist).scale(.62,.86,.63),shot.wrist==2,hand,cover?role.cue():0,bend,hand && detail==2);
+                cloth(at(d,wrist).scale(.62,.86,.63),shot.wrist==2,hand,pull,bend,hand && detail==2);
                 d.pop();
             }
         });
