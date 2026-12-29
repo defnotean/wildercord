@@ -67,7 +67,28 @@ public class WindowSeatTest extends FourTradesTest {
     }
     private void lit(OpenHouses h){
         var key=new BlockPos(h.x(-3),172,h.z(0));
-        client.waitFor(mc->mc.level.hasChunkAt(key) && mc.level.getBrightness(LightLayer.BLOCK,key)>=12,418);
+        client.waitFor(mc->mc.level.hasChunkAt(key),271);
+        if(client.computeOnClient(mc->mc.level.getBrightness(LightLayer.BLOCK,key)<12)){
+            // The fixture rebuilds a whole ward in one tick. If the
+            // initial chunk was sent before the light update, request
+            // the actual lighting data again before photographing it.
+            server(()->{
+                var engine=level.getChunkSource().getLightEngine();
+                System.out.println("SILLS light at "+key+" server "+level.getBrightness(LightLayer.BLOCK,key));
+                engine.checkBlock(key.above());
+                engine.checkBlock(key);
+            });
+            world.getServer().waitFor(s->level.getBrightness(LightLayer.BLOCK,key)>=12,233);
+            server(()->{
+                var engine=level.getChunkSource().getLightEngine();
+                for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
+                    var chunk=level.getChunkAt(key.offset(dx*16,0,dz*16));
+                    user().connection.send(new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(
+                        chunk.getPos(),engine,null,null));
+                }
+            });
+        }
+        client.waitFor(mc->mc.level.getBrightness(LightLayer.BLOCK,key)>=12,267);
     }
     private void work(int id,String tag){
         var f=atWindow(id);

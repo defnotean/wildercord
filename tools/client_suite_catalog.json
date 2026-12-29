@@ -1577,6 +1577,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.WindowSeatTest"]
   },
+  "in-the-guard": {
+    "description": "Compare four fixed knight attacks and four close answers against a survival opponent in a fresh world. Measure health on the server and capture the release.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.InTheGuardTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

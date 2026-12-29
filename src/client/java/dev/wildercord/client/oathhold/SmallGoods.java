@@ -19,7 +19,7 @@ import static dev.wildercord.client.oathhold.ShopFrame.*;
 final class SmallGoods {
     private SmallGoods(){}
     static void show(FairPaint d,OpenHouses h,double t,int k){
-        d.push(-3,2.111,.186);
+        d.push(-3,2.111,.102).scale(1.038,.756,.864);
         int job=h.job();
         if(h.colour()==1)d.scale(-1,1,1);
         switch(job){

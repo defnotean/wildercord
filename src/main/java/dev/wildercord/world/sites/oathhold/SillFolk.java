@@ -131,8 +131,8 @@ public record SillFolk(int id,String name,OpenHouses shop,int seat,Job job,Plann
             return new Step(direction*8*(2*start-1),-face*.864*(1-away),(float)yaw,1);
         }
         double a=attention(t),theta=(t+id*19)*2*PI/(169+id%7*12);
-        double x=(.634*sin(theta)+.09*sin(theta*2))*(1-a);
+        double x=(.297*sin(theta)+.052*sin(theta*2))*(1-a);
         double yaw=post.yaw()-x*36+(1-a)*9*sin(workTime(t))+.811*a*cos(t*.185);
-        return new Step(x*face,face*(-.045-.108*(1-a)*(.5+.5*cos(theta*2))),(float)yaw,1);
+        return new Step(x*face,face*(-.045+(1-a)*(.146+.048*cos(theta*2))),(float)yaw,1);
     }
 }

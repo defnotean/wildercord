@@ -66,7 +66,7 @@ class SillFolkTest {
                     assertTrue(v>=1.13 && v<=2 && abs(p.dx())<=8.001);
                     if(v<1.84)assertTrue(abs(abs(p.dx())-8)<.92);
                 }else{
-                    assertTrue(abs(u+3)<=.75 && v<=-1 && v>=-1.16);
+                    assertTrue(abs(u+3)<=.351 && v<=-.85 && v>=-1.046);
                 }
                 if(f.call(t)>.1){
                     met.add(g.id());
