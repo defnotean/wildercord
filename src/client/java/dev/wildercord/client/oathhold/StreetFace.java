@@ -58,7 +58,9 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
         int skinTone=inner?0xf6bb96:instructor?0xf3a971:0xb47149;
         int eyes=inner?0xa13534:instructor?0x542d24:0x6c646f;
         int flush=inner?0xe98775:instructor?0xdf825e:0x884638;
+        if(inner)d.push(0,.18,-.14).scale(.733,.72,.73);
         paint(d,t,detail,seat,instructor,false,inner,false,0x2c202c,eyes,skinTone,flush,instructor);
+        if(inner)d.pop();
     }
     private void paint(FairPaint d,double t,int k,int id,boolean old,boolean glasses,boolean soft,
                        boolean facesAway,int brow,int iris,int tone,int blush,boolean beard){

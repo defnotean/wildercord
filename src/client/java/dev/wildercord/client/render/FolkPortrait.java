@@ -326,6 +326,7 @@ public final class FolkPortrait {
     static String keepsake(SectCast pupil){
         return switch(pupil){
             case NOVICE,SPRINTER,RUNNER,WANDERER->"kit_waster";
+            case INTERMEDIATE,INNER->"kit_court";
             case COPYIST->"kit_roll";
             case ORCHARD->"kit_basket";
             case VOTARY,SLEEPER->"unarmed";

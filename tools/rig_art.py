@@ -56,6 +56,7 @@ class Skin:
     def __init__(self,colors,lights,paint):
         self.color={k:tone(v) for k,v in colors.items()}
         self.order={k:i for i,k in enumerate(colors)}
+        self.brushes={}
         self.lights=lights
         self.paint=paint
         self.textures={name:Image.new('RGBA',(W,W)) for name in ('skin',*sorted(set(lights.values())))}
@@ -80,6 +81,8 @@ class Skin:
         return x,y
 
     def sample(self,mat,x,y,w,h):
+        if mat in self.brushes:
+            return self.brushes[mat](mat,x,y,w,h)
         code=self.order[mat]
         # Staggered clusters on cuts of stone, a light bevel on edges and
         # a shadow-side gradient. No random stream or platform image filters.

@@ -28,7 +28,14 @@ def pivot(j,x,y,z):
     j.data['pivot']=vector(j.point)
 
 
+def skin(mat,x,y,w,h):
+    # Flesh has no baked-in wood grain or dark edge at a joint. Light
+    # carries over between adjacent sections of cheek, chin and arm.
+    return mat,3 if w<3 or x<w-1 or h<=3 else 2
+
+
 def frame(p):
+    p.rig.skin.brushes['skin']=skin
     j=p.rig.joints
     pivot(p.body,0,HINGE,0)
     pivot(p.head,0,25.19,0)

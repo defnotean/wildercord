@@ -42,7 +42,8 @@ class FamiliarPosturesTest {
             }
             assertEquals(1,found,prop);
         }
-        assertEquals(14,roles.size());
+        assertTrue(roles.contains(SectCast.INTERMEDIATE) && roles.contains(SectCast.INNER));
+        assertEquals(16,roles.size());
     }
     @Test void carryingBooksDoesNotInterruptAPracticeOrVisit(){
         for(var who:SectCast.ROLL)for(var duty:new SectDuty[]{SectDuty.DRILL,SectDuty.BOW,SectDuty.SLEEP,
@@ -77,7 +78,10 @@ class FamiliarPosturesTest {
                 var pose=new Matrix4f();
                 var turn=torso.get(frame).lerp(torso.get(frame+1),phase-frame,new Vector3f());
                 pivot(pose,joints.get("body"),turn);
-                for(var part:new String[]{"arm_right","fore_right","grip_right"}){
+                String grip=sword.get("parent").getAsString();
+                assertTrue(grip.equals("grip_left") || grip.equals("grip_right"));
+                String side=grip.substring(5);
+                for(var part:new String[]{"arm_"+side,"fore_"+side,grip}){
                     var track=rotations.getAsJsonObject(part).getAsJsonObject("rotation");
                     var angle=read(track.entrySet().iterator().next().getValue());
                     for(var key:track.entrySet())assertEquals(angle,read(key.getValue()),part);

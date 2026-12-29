@@ -40,6 +40,15 @@ public final class SectPortraitTest extends BuildingGallery {
         view("novice_profile",-55.82,1.14,1.016,-60,1.009,0);
         view("novice_turn",-62.44,1.22,3.71,-60,1.016,0);
         view("novice_detail",-59.46,1.66,1.79,-60,1.596,0);
+        for(int seat:new int[]{1,2,3,12,13}){
+            var person=SectCast.at(seat);
+            double x=seat*6-60;
+            double d=4.83*person.height;
+            double y=(seat==12?15.77:18.06)*person.height/16;
+            view(person.rig()+"_straight",x,1.061,d,x,y,0);
+            view(person.rig()+"_angle",x+(seat>=12?-1.21:1.21),1.21,d,x,y,0);
+            view(person.rig()+"_profile",x-4.84,1.49,1.02,x,y,0);
+        }
         client.runOnClient(mc->mc.options.fov().set(fieldOfView()));
         for(var person:SectCast.ROLL){
             double x=person.ordinal()*6-60;

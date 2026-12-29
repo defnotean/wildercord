@@ -5,6 +5,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OpeningSaluteTest {
+    @org.junit.jupiter.api.BeforeAll static void setup(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
     @Test void aSaluteFitsInsideBothCountdownsAndLeavesTimeToSettle(){
         var lengths=new HashSet<Integer>();
         for(int i=0;i<MastersRules.SCHOOLS;i++){

@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.wildercord.Wildercord;
 import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class MasterDress {
     private static final Map<String,Optional<MasterDress>> WARDROBE = new ConcurrentHashMap<>();
-    private static final int OPEN=1,CLOSED=2,LIT=4,SMALL=8;
+    private static final int OPEN=1,CLOSED=2,LIT=4,SMALL=8,RELAX=16,HOLD=32;
     private static final int[][] CORNERS={
         {0,2,3,1}, {5,7,6,4}, {1,3,7,5}, {4,6,2,0}, {2,6,7,3}, {4,0,1,5}
     };
@@ -33,6 +34,8 @@ final class MasterDress {
     };
     final Identifier skin, light;
     final float[][] figure, blink, distant, jewels, dim;
+    private final float[][] grasp;
+    final @Nullable MasterFigure cut;
 
     static @Nullable MasterDress of(MasterRig rig,String school) {
         return WARDROBE.computeIfAbsent(school,id->{
@@ -50,20 +53,23 @@ final class MasterDress {
         try (var input=MasterDress.class.getResourceAsStream(path)) {
             if (input==null) throw new IOException("Missing "+path);
             var source=JsonParser.parseReader(new InputStreamReader(input,StandardCharsets.UTF_8)).getAsJsonObject();
-            MasterDress dress=new MasterDress(rig,id);
+            MasterDress dress=new MasterDress(rig,id,source.has("anatomy")?
+                    new MasterFigure(rig,source.remove("anatomy").getAsJsonArray()):null);
             for(var entry:source.entrySet()){
                 int bone=rig.index(entry.getKey());
                 if(bone==rig.sword) throw new IOException("Weapon belongs to the forge");
                 var parts=new ArrayList<Piece>();
-                boolean eyes=false;
+                boolean eyes=false, fingers=false;
                 for(var box:entry.getValue().getAsJsonArray()){
                     var piece=bake(box.getAsJsonArray());
                     parts.add(piece);
                     eyes|=(piece.flags&(OPEN|CLOSED))!=0;
+                    fingers|=(piece.flags&HOLD)!=0;
                 }
-                dress.figure[bone]=flatten(parts,CLOSED,false);
-                dress.distant[bone]=flatten(parts,CLOSED|SMALL,false);
-                dress.blink[bone]=eyes?flatten(parts,OPEN,false):dress.figure[bone];
+                dress.figure[bone]=flatten(parts,CLOSED|HOLD,false);
+                dress.distant[bone]=flatten(parts,CLOSED|HOLD|SMALL,false);
+                dress.blink[bone]=eyes?flatten(parts,OPEN|HOLD,false):dress.figure[bone];
+                if(fingers)dress.grasp[bone]=flatten(parts,CLOSED|RELAX,false);
                 dress.jewels[bone]=flatten(parts,CLOSED,true);
                 dress.dim[bone]=eyes?flatten(parts,OPEN,true):dress.jewels[bone];
             }
@@ -73,7 +79,9 @@ final class MasterDress {
         }
     }
 
-    private MasterDress(MasterRig rig,String id) {
+    private MasterDress(MasterRig rig,String id,@Nullable MasterFigure cut) {
+        this.cut=cut;
+        this.grasp=new float[rig.bones.length][0];
         String path="textures/entity/master_rig/dress/"+id;
         skin=Wildercord.id(path+".png");
         light=Wildercord.id(path+"_light.png");
@@ -83,6 +91,21 @@ final class MasterDress {
         distant=new float[count][0];
         jewels=new float[count][0];
         dim=new float[count][0];
+    }
+
+    /** Change finger pose independently on the assisting hand. The
+     * open and closed geometry share one texture and joint origin. */
+    float[][] dress(Matrix4f[] pose,float[][] rest){
+        if(cut==null)return rest;
+        return worn(cut.fit(pose),rest);
+    }
+
+    float[][] worn(int hands,float[][] rest){
+        if(cut==null || hands==0)return rest;
+        float[][] worn=rest.clone();
+        if((hands&1)!=0)worn[cut.right]=grasp[cut.right];
+        if((hands&2)!=0)worn[cut.left]=grasp[cut.left];
+        return worn;
     }
 
     static boolean closing(String school,float age,float preparing){
@@ -111,7 +134,7 @@ final class MasterDress {
     /** One flag byte, lower corner, dimensions, rotation around the
      * centre and six UV rectangles in north, south, east, west, up, down order. */
     private static Piece bake(JsonArray cube) throws IOException {
-        if(cube.size()!=34)throw new IOException("Invalid fitting");
+        if(cube.size()!=34 && cube.size()!=48)throw new IOException("Invalid fitting");
         int flags=cube.get(0).getAsInt();
         var origin=read(cube,1);
         var size=read(cube,4);
@@ -120,6 +143,7 @@ final class MasterDress {
         var angle=read(cube,7).mul((float)Math.PI/180);
         var spin=new Quaternionf().rotationZYX(angle.z,angle.y,angle.x);
         var center=new Vector3f(size).mul(.5f).add(origin);
+        if(cube.size()==48)return new Piece(flags,MasterCarving.bake(cube,center,size.y,spin));
         var v=new Vector3f[8];
         for(int i=0;i<8;i++){
             v[i]=new Vector3f((i&1)==0?0:size.x,(i&2)==0?0:size.y,(i&4)==0?0:size.z)

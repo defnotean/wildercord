@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor,float fraction,boolean left,
                    int hue,int silver,@Nullable Preview preview,boolean projectile,float pitch,float eye,List<Double> volleys) {
     static final RenderStateDataKey<SwordIntent> KEY=RenderStateDataKey.create(()->"wildercord:sword_intent");
-    record Preview(List<Matrix4f> samples,Matrix4f[] body,boolean wide,List<Vector3f> earth) {}
+    record Preview(List<Matrix4f> samples,Matrix4f[] body,boolean wide,List<Vector3f> earth,int hands) {}
     private record Stamp(long start,BladeMotion motion,Vec3 target,float yaw,boolean left,float scale,int steps) {}
     private record Cached(Stamp key,Preview frames,@Nullable Stamp previous) {}
     private static final WeakHashMap<SwordMaster,Cached> CACHE=new WeakHashMap<>();
@@ -117,6 +117,8 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
         SchoolGuard.wield(rig,pose,blade,cut.hands(),cut.body().rootYaw());
         pose.scale(rig.sheathHilt,0);
         var body=rig.matrices(pose);
+        var suit=MasterDress.of(rig,master.method().id());
+        int hands=suit==null || suit.cut==null ? 0 : suit.cut.fit(body);
         Vector3f a=frames.getFirst().transformPosition(new Vector3f(0,0,-blade.reach()));
         Vector3f b=frames.getLast().transformPosition(new Vector3f(0,0,-blade.reach()));
         boolean wide=a.distanceSquared(b)>55;
@@ -136,7 +138,7 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
             local.y=(float)((hit.getLocation().y-key.target.y)*16/key.scale)+.26F;
             earth.add(local);
         }
-        return new Preview(List.copyOf(frames),body,wide,List.copyOf(earth));
+        return new Preview(List.copyOf(frames),body,wide,List.copyOf(earth),hands);
     }
 
     private static float plant(float remaining) {
@@ -186,7 +188,7 @@ record SwordIntent(Vec3 target,Vec3 body, float yaw,float remaining,float anchor
             int tint=AuraFighterRenderer.tint(fade*.49F*strength,silver);
             collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(suit==null ? skin : suit.skin),
                 (pose,buffer)->rig.emit(preview.body,armour,!left,pose,buffer,tint,
-                    OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet,suit==null ? null : suit.figure));
+                    OverlayTexture.NO_OVERLAY,LightCoordsUtil.FULL_BRIGHT,dressed,helmet,suit==null ? null : suit.worn(preview.hands,suit.figure)));
             // The silhouette must include the school's helmet, shoulder
             // pieces and breastplate, even in a projected pose.
             if(suit==null)attire.combat(state.method,rig,preview.body,stack,collector,LightCoordsUtil.FULL_BRIGHT,

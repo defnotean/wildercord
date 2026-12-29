@@ -40,7 +40,7 @@ final class MasterCourtesy {
                 float right,float rightBend,float left,float leftBend) {}
     static Rest ease(String id) {
         return switch(id) {
-            case "ember" -> new Rest(-11, 2, 4,8, 14,9,21,14);
+            case "ember" -> new Rest(-14, 1, 2,8, 17,19,17,16);
             case "gale" -> new Rest(-16,-3,-3,3, 12,17,9,11);
             case "stone" -> new Rest(-4,0,1,10, 18,10,17,13);
             case "rime" -> new Rest(-6,1,-4,4, 12,13,15,6);
@@ -70,7 +70,7 @@ final class MasterCourtesy {
         SchoolGuard.set(pose,hip,new Quaternionf().rotateY(r.open*rad));
         SchoolGuard.set(pose,rig.torso,new Quaternionf().rotateZ(r.lean*rad));
         SchoolGuard.set(pose,rig.index("chest"),new Quaternionf().rotateY(r.open*.11f*rad));
-        SchoolGuard.set(pose,rig.head,new Quaternionf().rotationYXZ(-r.open*.94f*rad,r.chin*rad,
+        SchoolGuard.set(pose,rig.head,new Quaternionf().rotationYXZ(-r.open*(school.equals("ember")?.31f:.94f)*rad,r.chin*rad,
                 (.26f*s.cant-r.lean)*rad));
         for(int i:new int[]{-1,1}){
             String end=i<0?"_r":"_l";

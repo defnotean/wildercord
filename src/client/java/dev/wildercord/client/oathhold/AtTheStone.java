@@ -55,7 +55,7 @@ public final class AtTheStone {
         return new SpeakingPose(Speech.Mouth.CLOSED,SpeakingPose.Action.COVER,.63,.54+.086*breath,.17,
             .03,.44,0,.27,.16,-.45,.083,.25,.19,-.217,.12);
     }
-    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free){
+    private static Map<String,Quaternionf> solve(Body body,SpeakingPose pose,boolean free,boolean fitted){
         var original=body.angle("body");
         var links=new HashMap<String,Quaternionf>();
         var spine=free?pose.spine(new Quaternionf(original)):original;
@@ -74,7 +74,8 @@ public final class AtTheStone {
                     side==1?-5.814F:-7.163F-.33F*tug);
             }
             var upper="arm_"+name;var lower="fore_"+name;
-            FighterRig.reach(links,spine,0,side,reach);
+            if(fitted)dev.wildercord.aura.world.FencerFit.reach(links,spine,side,reach);
+            else FighterRig.reach(links,spine,0,side,reach);
             float mix=(float)pose.mix();
             links.put(upper,body.local(upper,original).slerp(links.get(upper),mix));
             links.put(lower,body.local(lower,body.angle(upper)).slerp(links.get(lower),mix));
@@ -122,13 +123,13 @@ public final class AtTheStone {
                 var grip=body.joint("grip_right",Map.of());
                 collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(PIXEL),(pose,ink)->{
                     var d=new FairPaint(pose,ink,true);d.lit(light);
-                    cloth(at(d,grip),true,true,0,0,false);d.pop();
+                    cloth(at(d,grip).scale(.62,.86,.63),true,true,0,0,false);d.pop();
                 });
             }
             return false;
         }
         var role=acting;
-        var bones=solve(body,role,bare);
+        var bones=solve(body,role,bare,shot.seat==13);
         var head=body.joint("head",bones);
         var wrist=body.joint("grip_right",bones);
         var face=role.face(shot.seat==13?0:shot.seat==16?1:2);
@@ -143,7 +144,7 @@ public final class AtTheStone {
             face.pupil(at(d,head),shot.seat,shot.ticks,detail);d.pop();
             if(shot.wrist==2 || hand){
                 double bend=cover?.22+role.cue()*.34:role.cue()*1.52;
-                cloth(at(d,wrist),shot.wrist==2,hand,cover?role.cue():0,bend,hand && detail==2);
+                cloth(at(d,wrist).scale(.62,.86,.63),shot.wrist==2,hand,cover?role.cue():0,bend,hand && detail==2);
                 d.pop();
             }
         });

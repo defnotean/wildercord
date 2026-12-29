@@ -114,7 +114,8 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		if (forged != null && state.drawn > 0.5F) placed[rig.sword] = forged.contact(placed[rig.sword]);
 		boolean distant=camera.pos.distanceToSqr(state.x,state.y,state.z)>24*24;
 		boolean blink=!distant && MasterDress.closing(state.method,state.ageInTicks,state.windup);
-		float[][] clothes=suit==null ? null : distant ? suit.distant : blink ? suit.blink : suit.figure;
+		float[][] resting=suit==null ? null : distant ? suit.distant : blink ? suit.blink : suit.figure;
+        float[][] clothes=suit==null ? null : suit.dress(placed,resting);
 		float[][] jewels=suit==null ? null : blink ? suit.dim : suit.jewels;
 		Identifier skin = suit!=null ? suit.skin : RIG_SKINS.computeIfAbsent(state.method, method -> Wildercord.id("textures/entity/master_rig/" + (MASTER_SKINS.contains(method) ? method : "base") + ".png"));
 		boolean whole = frame.alpha() >= 0.999F;
@@ -148,9 +149,10 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 			poseStack.scale(mirror / 16, 1 / 16F, 1 / 16F);
 			Matrix4f[] image = rig.matrices(ghost.pose());
 			if (forged != null && state.drawn > 0.5F) image[rig.sword] = forged.contact(image[rig.sword]);
-			int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
+			float[][] ghostClothes=suit==null ? null : suit.dress(image,resting);
+            int tint = AuraFighterRenderer.tint(ghost.alpha(), state.color);
 			collector.order(2).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(skin),
-				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet, clothes));
+				(pose, buffer) -> rig.emit(image, armour, mirror < 0, pose, buffer, tint, overlay, light, dressed, helmet, ghostClothes));
 			if (forged != null) forged.submit(poseStack,collector,image[rig.sword],2,tint,light,overlay);
 			if(suit==null) attire.combat(state.method,rig,image,poseStack,collector,light,overlay,tint,2);
 			poseStack.popPose();

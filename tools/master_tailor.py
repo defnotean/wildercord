@@ -47,6 +47,9 @@ class Figure:
         self.blink=set()
         self.gaze=set()
         self.detail=set()
+        self.relaxed=set()
+        self.holding=set()
+        self.measure=None
 
     def sides(self,*parts):
         for s,end in ((-1,'_r'),(1,'_l')):
@@ -65,7 +68,7 @@ class Figure:
         # The six rectangles point to shaded or embroidered face tiles.
         # Per-box flags select closed eyes, open eyes, inlay and detail.
         tiles={tuple(t['uv']):m for (m,_,_,_),t in self.r.skin.tiles.items()}
-        grouped={}
+        grouped={} if self.measure is None else {'anatomy':list(self.measure[:11])}
         for n in BONES:
             cubes=[]
             for b in self.r.joints[n].boxes:
@@ -74,20 +77,23 @@ class Figure:
                 flags=(1 if id(b) in self.gaze else 2 if id(b) in self.blink else 0)
                 if luminous:flags|=4
                 if id(b) in self.detail:flags|=8
+                if id(b) in self.relaxed:flags|=16
+                if id(b) in self.holding:flags|=32
                 if 'pivot' in b:
                     assert all(abs(c-a-d*.5)<.002 for a,d,c in zip(b['origin'],b['size'],b['pivot']))
                 # Scale the entire head assembly, including the hanging
                 # bones, about the neck. The base armature has a 32-pixel
                 # adult and the headwear needs clearance above both eyes.
                 origin,dimensions=b['origin'],b['size']
-                if n in ('head','ponytail','band_tails'):
+                if self.measure is None and n in ('head','ponytail','band_tails'):
                     small=self.school in ('rime','starlit','echo','gale','crimson','venom','hollow')
                     ratio=.817 if small else .857 if self.school!='stone' else .895
                     y,z=(6,4) if n=='ponytail' else (5,4.5) if n=='band_tails' else (0,0)
                     origin=[round((a+d)*ratio-d,4) for a,d in zip(origin,(0,y,z))]
                     dimensions=[round(a*ratio,4) for a in dimensions]
                 cubes.append([flags,*origin,*dimensions,*b.get('rotation',(0,0,0)),
-                              *(v for t in faces for v in (*t['uv'],*t['uv_size']))])
+                              *(v for t in faces for v in (*t['uv'],*t['uv_size'])),
+                              *(v for level in b.get('wildercord_sections',()) for v in level)])
             if cubes:grouped[n]=cubes
         return grouped
 
@@ -124,6 +130,8 @@ def make(school):
     from master_faces import portrait
     from master_dress import habit
     p=Figure(school)
+    from master_measures import carve
+    if carve(p):return p
     portrait(p)
     habit(p)
     return p

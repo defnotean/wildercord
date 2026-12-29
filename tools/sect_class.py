@@ -328,6 +328,12 @@ def tailor(i):
     if i==0:
         import ember_novice
         return ember_novice
+    if 1<=i<=3:
+        import sect_youth
+        return sect_youth
+    if i in (12,13):
+        import sect_court
+        return sect_court
     return None
 
 
@@ -360,7 +366,10 @@ def write(g):
             if school=='ember':
                 study(p,k)
                 life(p,i,k)
-                if specialist:specialist.pose(p,i)
+                if specialist:
+                    from sect_stride import follow
+                    specialist.pose(p,i)
+                    follow(p,i)
                 r.write(g)
                 template=[j.data for j in r.joints.values()]
             else:

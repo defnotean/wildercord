@@ -47,6 +47,20 @@ public final class FencerFit {
         return new Pose(angles,shifts);
     }
 
+    /** Reach for a cuff, face or hand during a conversation. */
+    public static void reach(Map<String,Quaternionf> angles,Quaternionf spine,int s,Vector3f point){
+        var socket=new Vector3f(4.03F*s,9.26F,.12F).rotate(spine).add(0,14.18F,0);
+        var target=new Vector3f(point).sub(socket);
+        float length=target.length();
+        if(length<.001F)target.set(0,-1,0);
+        target.normalize(Math.clamp(length,1.01F,9.877F));
+        var elbow=FighterRig.solve(target,new Vector3f(.72F*s,-1,.67F),
+            new Vector3f(0,-5.03F,-.12F),new Vector3f(0,-4.85F,-.24F));
+        String k=s==1?"right":"left";
+        angles.put("arm_"+k,new Quaternionf(spine).conjugate().mul(elbow.upper()));
+        angles.put("fore_"+k,new Quaternionf(elbow.upper()).conjugate().mul(elbow.lower()));
+    }
+
     private static void fit(Map<String,Quaternionf> angles,Map<String,Vector3f> shifts,
             Quaternionf parent,Vector3f origin,Vector3f bend,Vector3f end,Quaternionf oldLower,
             String first,String second,String tip,Vector3f a,Vector3f b) {
