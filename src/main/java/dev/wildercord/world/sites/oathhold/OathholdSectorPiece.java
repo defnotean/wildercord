@@ -73,6 +73,12 @@ public final class OathholdSectorPiece extends StructurePiece {
 		OathholdOuterLandmarks.build(canvas);
 		OathholdOuterWards.build(canvas);
 		FigIsland.build(canvas);
+		homes(canvas);
 		OathholdPopulation.build(canvas);
+	}
+
+	public static void homes(OathholdCanvas canvas) {
+		LamplightRooms.place(canvas);
+		ShipwrightRow.place(canvas);
 	}
 }

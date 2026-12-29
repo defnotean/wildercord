@@ -150,8 +150,25 @@ public final class HouseMap implements AutoCloseable {
         if(beds<5000 || columns!=EDGE*EDGE*4 || made+refused!=expected)
             throw new AssertionError("incomplete city survey");
     }
+    static void leases(Path file)throws IOException{
+        var data=new ArrayList<String>();
+        for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
+            RailShift.Tenant bed=GateHours.at(p.lx(),p.ly(),p.lz(),p.archetype());
+            if(bed==null)bed=WardFolk.at(p.lx(),p.ly(),p.lz(),p.archetype());
+            if(bed==null)bed=RailWatch.at(p.lx(),p.ly(),p.lz(),p.archetype());
+            if(bed==null)continue;
+            boolean reserved=false;
+            for(int time=0;time<24000;time+=500)reserved|=bed.asleep(time);
+            if(!reserved)continue;
+            var head=bed.pillow(new BlockPos(p.lx(),p.ly(),p.lz()));
+            data.add(p.lx()+"\t"+p.ly()+"\t"+p.lz()+"\t"+head.getX()+"\t"+head.getY()+"\t"+head.getZ()+"\t"+bed.name());
+        }
+        Files.write(file,data);
+    }
+
     @Override public void close()throws IOException{
         blocks.close();
+        leases(dir.resolve("leases.tsv"));
         Files.write(dir.resolve("palette.tsv"),palette);
         Files.write(dir.resolve("people.tsv"),homes);
     }

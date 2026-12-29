@@ -1649,6 +1649,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.SevenReadsTest"]
   },
+  "under-the-steps": {
+    "description": "Follow three long stairs beneath the Acropolis and the stands, then inspect the company houses, ferry channel and both harbour landings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.BelowTheStepsTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

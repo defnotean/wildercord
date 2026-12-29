@@ -31,6 +31,7 @@ abstract class FleetWalk extends OathholdWalk {
         }
         OathholdOuterLandmarks.build(c);
         OathholdOuterWards.build(c);
+        dev.wildercord.world.sites.oathhold.OathholdSectorPiece.homes(c);
         OathholdPopulation.build(c);
     }
 

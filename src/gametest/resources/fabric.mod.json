@@ -242,6 +242,7 @@
       "dev.wildercord.world.sites.TheEmptyBasketTest",
       "dev.wildercord.world.sites.MissedRehearsalTest",
       "dev.wildercord.aura.world.SevenReadsTest",
+      "dev.wildercord.world.sites.BelowTheStepsTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

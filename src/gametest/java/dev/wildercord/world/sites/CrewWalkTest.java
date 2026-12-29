@@ -26,6 +26,7 @@ public class CrewWalkTest extends ANewDay {
             OathholdAcropolisHalls.build(c);
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
+            OathholdSectorPiece.homes(c);
             OathholdPopulation.build(c);
         });
         server(()->OathholdLaw.registerCityNow(level,0,169,0));
