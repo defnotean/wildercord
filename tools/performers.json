@@ -1,0 +1,310 @@
+{
+  "language": "en_us",
+  "source": "Original English dialogue. Sound stock voices, no impersonation. Original production for Wildercord. Master recordings kept locally. No third-party recordings. No external runtime.",
+  "cast": {
+    "esme": {
+      "name": "Esme Tal",
+      "pronounce": "EZ mee TAHL",
+      "direction": "Young adult dancer. A light, mobile lilting voice with a bright upper register, quick enthusiasm and soft confidential asides.",
+      "source": "accf36d13e7b8841659274da86b56d7a63a8fad08a3ea66027fbd1717403e882",
+      "takes": [
+        {
+          "key": "thread",
+          "cue": "softly teasing, checking the same work twice",
+          "text": "You've sewn my sleeve shut.",
+          "start": 0.4,
+          "end": 2.4
+        },
+        {
+          "key": "thumb",
+          "cue": "a smile gives way to worry",
+          "text": "You've done it twice. Let me see your hand.",
+          "start": 3,
+          "end": 6.5
+        },
+        {
+          "key": "cover",
+          "cue": "hushed offer to a close friend",
+          "text": "I'll mind the shop tomorrow.",
+          "start": 7.1,
+          "end": 9.2
+        },
+        {
+          "key": "shoes",
+          "cue": "laugh softly at a ridiculous memory",
+          "text": "I sold one shoe. He only wanted one!",
+          "start": 9.8,
+          "end": 13
+        },
+        {
+          "key": "friend",
+          "cue": "opens up the conversation",
+          "text": "Hang on. Have you got a minute?",
+          "start": 13.6,
+          "end": 16
+        },
+        {
+          "key": "trust",
+          "cue": "a firm confidence",
+          "text": "She asked us to keep it between us.",
+          "start": 16.6,
+          "end": 19.4
+        },
+        {
+          "key": "found",
+          "cue": "a warm call across a street",
+          "text": "There you are! I was looking for you.",
+          "start": 20,
+          "end": 22.7
+        },
+        {
+          "key": "fish",
+          "cue": "quietly hopeful, offering a way out",
+          "text": "I've got two rods. Fancy a walk down to the water?",
+          "start": 23.3,
+          "end": 27.3
+        },
+        {
+          "key": "later",
+          "cue": "at ease",
+          "text": "All right. Tomorrow, then.",
+          "start": 27.9,
+          "end": 30
+        },
+        {
+          "key": "walk",
+          "cue": "in motion and amused",
+          "text": "Don't laugh. I know a shorter way.",
+          "start": 30.6,
+          "end": 33.3
+        },
+        {
+          "key": "bite",
+          "cue": "an excited whisper, quick then still",
+          "text": "Wait. Watch the float.",
+          "start": 33.9,
+          "end": 35.8
+        },
+        {
+          "key": "boot",
+          "cue": "trying not to laugh",
+          "text": "That's my boot.",
+          "start": 36.4,
+          "end": 37.9
+        },
+        {
+          "key": "bite2",
+          "cue": "sudden delight",
+          "text": "You've got one! Let it run!",
+          "start": 38.5,
+          "end": 40.8
+        },
+        {
+          "key": "bread",
+          "cue": "surprised warmth",
+          "text": "You saved me the end of the loaf.",
+          "start": 41.4,
+          "end": 44
+        },
+        {
+          "key": "home",
+          "cue": "soft and quite sincere",
+          "text": "Can we walk back slowly? I like this bit.",
+          "start": 44.6,
+          "end": 48.2
+        },
+        {
+          "key": "return",
+          "cue": "familiar, a private joke",
+          "text": "Still got both your boots?",
+          "start": 48.8,
+          "end": 50.9
+        },
+        {
+          "key": "miss",
+          "cue": "vulnerable and quiet",
+          "text": "I waited till the lamps came on.",
+          "start": 51.5,
+          "end": 54.2
+        },
+        {
+          "key": "alone",
+          "cue": "accept the answer without offence",
+          "text": "Of course. I'll give you some room.",
+          "start": 54.8,
+          "end": 57.3
+        }
+      ]
+    },
+    "hua": {
+      "name": "Hua Pei",
+      "pronounce": "HWAH PAY",
+      "direction": "Adult dressmaker. Clear, dry, direct alto. Quick to finish a thought until embarrassment trips her up.",
+      "source": "c443e864f35fcd36f50759d3f0ea46e2d374053e4efea4786e9b987c7960c8d7",
+      "takes": [
+        {
+          "key": "still",
+          "cue": "ordinary absent-minded shop talk",
+          "text": "Keep still. I'm nearly done.",
+          "start": 0.4,
+          "end": 2.5
+        },
+        {
+          "key": "finger",
+          "cue": "avoid admitting it, hesitation",
+          "text": "It's just... I can't feel the ends of my fingers.",
+          "start": 3.1,
+          "end": 7.2
+        },
+        {
+          "key": "shoe",
+          "cue": "sceptical with a tiny smile",
+          "text": "Last time you did that, you sold a man one shoe.",
+          "start": 7.8,
+          "end": 11.7
+        },
+        {
+          "key": "hush",
+          "cue": "very low, earnest, uncomfortable",
+          "text": "Please. Nobody at the hall can know.",
+          "start": 12.3,
+          "end": 15.4
+        },
+        {
+          "key": "want",
+          "cue": "apologetic to a visitor",
+          "text": "We could use a length of string.",
+          "start": 16,
+          "end": 18.5
+        },
+        {
+          "key": "rest",
+          "cue": "letting go on a breath",
+          "text": "All right. One morning off.",
+          "start": 19.1,
+          "end": 21.6
+        },
+        {
+          "key": "thanks",
+          "cue": "grateful in confidence",
+          "text": "You kept your word. That means a lot.",
+          "start": 22.2,
+          "end": 25.2
+        },
+        {
+          "key": "cold",
+          "cue": "hurt, refusing to look up",
+          "text": "I trusted you. Now the whole street knows.",
+          "start": 25.8,
+          "end": 29.1
+        },
+        {
+          "key": "short",
+          "cue": "dry and weary",
+          "text": "I had to unpick it all by hand.",
+          "start": 29.7,
+          "end": 32.4
+        },
+        {
+          "key": "better",
+          "cue": "delight rising into a smile",
+          "text": "Look! I can thread it again.",
+          "start": 33,
+          "end": 35.4
+        },
+        {
+          "key": "quiet",
+          "cue": "private, to a friend",
+          "text": "Would you sit with me for a bit?",
+          "start": 36,
+          "end": 38.7
+        },
+        {
+          "key": "coin",
+          "cue": "calmly drawing a line",
+          "text": "I'm closing early. Come by tomorrow.",
+          "start": 39.3,
+          "end": 42.1
+        },
+        {
+          "key": "late",
+          "cue": "disappointed and measured",
+          "text": "I wish you'd told me you couldn't make it.",
+          "start": 42.7,
+          "end": 45.8
+        },
+        {
+          "key": "line",
+          "cue": "with a little chuckle",
+          "text": "Fishing line? I can do better than that.",
+          "start": 46.4,
+          "end": 49.2
+        }
+      ]
+    },
+    "valo": {
+      "name": "Valo Vesper",
+      "pronounce": "VAH loh VESS per",
+      "direction": "Elder music box maker. Very low, measured, a little breath running out under the last consonant, with a sudden loud warning.",
+      "source": "82e5bb2ba3e4bacbd2bce1886e54d37f6b2824452b7fd74b59e09836fe03f520",
+      "takes": [
+        {
+          "key": "knew",
+          "cue": "drily observant",
+          "text": "I know that look. What have you broken?",
+          "start": 0.4,
+          "end": 3.6
+        },
+        {
+          "key": "shop",
+          "cue": "a perfectly straight face",
+          "text": "He came back for the other one.",
+          "start": 4.2,
+          "end": 6.7
+        },
+        {
+          "key": "offer",
+          "cue": "quietly helpful",
+          "text": "I'll keep an eye on the till.",
+          "start": 7.3,
+          "end": 9.7
+        },
+        {
+          "key": "spring",
+          "cue": "a gentle apology, unhurried",
+          "text": "I was wrong about the spring. You were right.",
+          "start": 10.3,
+          "end": 14.1
+        },
+        {
+          "key": "ask",
+          "cue": "offering a handmade gift",
+          "text": "Here. Turn the little key.",
+          "start": 14.7,
+          "end": 17.2
+        },
+        {
+          "key": "close",
+          "cue": "a warning called across the counter",
+          "text": "Mind the step!",
+          "start": 17.8,
+          "end": 19.3
+        },
+        {
+          "key": "miss",
+          "cue": "serious",
+          "text": "I waited. You didn't come.",
+          "start": 19.9,
+          "end": 22.5
+        },
+        {
+          "key": "back",
+          "cue": "a quiet, pleased chuckle",
+          "text": "Well, look who came back.",
+          "start": 23.1,
+          "end": 25.6
+        }
+      ]
+    }
+  }
+}

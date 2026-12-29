@@ -1324,6 +1324,8 @@ def write_lang(runes):
     lang.update(boss_encounter_text.LANG)
     import fieldkit_art
     lang.update(fieldkit_art.LANG)
+    import performance
+    lang.update(performance.captions())
     write_json(ASSETS / "lang/en_us.json", lang)
 
 

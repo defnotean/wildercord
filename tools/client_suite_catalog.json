@@ -1595,6 +1595,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.TightQuartersTest"]
   },
+  "street-survey": {
+    "description": "Registry, live goals, client renderer, shopfront and street readings in two neighbourhoods.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.StreetSurveyTest"]
+  },
+  "portrait-sitting": {
+    "description": "Fifteen full-length resident comparisons, alternate views and a normal standing view.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.PortraitSittingTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

@@ -102,6 +102,8 @@ def merged():
                 entries.append(entry if len(entry) > 1 else entry["name"])
             events[name] = {"subtitle": f"subtitles.wildercord.kit.{ev['subtitle']}", "sounds": entries}
             kit[name] = {"part": part}
+    from performance import add_sounds
+    add_sounds(events, kit)
     return json.dumps(events, indent=2) + "\n", json.dumps({"events": kit}, indent=2, sort_keys=True) + "\n"
 
 
@@ -126,6 +128,11 @@ def check():
             for f in ev["files"]:
                 if not (SOUNDS / f"{f}.ogg").exists():
                     problems.append(f"{name}: {f}.ogg is missing: run python tools/feel/build.py --only {part}")
+    from performance import check as voice_check
+    try:
+        voice_check()
+    except (OSError, ValueError, KeyError) as exc:
+        problems.append(str(exc))
     for p in problems:
         print("!!", p)
     return not problems

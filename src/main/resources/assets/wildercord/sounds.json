@@ -7547,5 +7547,365 @@
     "sounds": [
       "wildercord:kit/rainshield/rainshield_pivot"
     ]
+  },
+  "voice_esme_thread": {
+    "subtitle": "subtitles.wildercord.voice_esme_thread",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/thread",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_thumb": {
+    "subtitle": "subtitles.wildercord.voice_esme_thumb",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/thumb",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_cover": {
+    "subtitle": "subtitles.wildercord.voice_esme_cover",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/cover",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_shoes": {
+    "subtitle": "subtitles.wildercord.voice_esme_shoes",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/shoes",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_friend": {
+    "subtitle": "subtitles.wildercord.voice_esme_friend",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/friend",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_trust": {
+    "subtitle": "subtitles.wildercord.voice_esme_trust",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/trust",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_found": {
+    "subtitle": "subtitles.wildercord.voice_esme_found",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/found",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_fish": {
+    "subtitle": "subtitles.wildercord.voice_esme_fish",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/fish",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_later": {
+    "subtitle": "subtitles.wildercord.voice_esme_later",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/later",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_walk": {
+    "subtitle": "subtitles.wildercord.voice_esme_walk",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/walk",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_bite": {
+    "subtitle": "subtitles.wildercord.voice_esme_bite",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/bite",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_boot": {
+    "subtitle": "subtitles.wildercord.voice_esme_boot",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/boot",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_bite2": {
+    "subtitle": "subtitles.wildercord.voice_esme_bite2",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/bite2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_bread": {
+    "subtitle": "subtitles.wildercord.voice_esme_bread",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/bread",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_home": {
+    "subtitle": "subtitles.wildercord.voice_esme_home",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/home",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_return": {
+    "subtitle": "subtitles.wildercord.voice_esme_return",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/return",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_miss": {
+    "subtitle": "subtitles.wildercord.voice_esme_miss",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/miss",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_esme_alone": {
+    "subtitle": "subtitles.wildercord.voice_esme_alone",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/esme/alone",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_still": {
+    "subtitle": "subtitles.wildercord.voice_hua_still",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/still",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_finger": {
+    "subtitle": "subtitles.wildercord.voice_hua_finger",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/finger",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_shoe": {
+    "subtitle": "subtitles.wildercord.voice_hua_shoe",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/shoe",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_hush": {
+    "subtitle": "subtitles.wildercord.voice_hua_hush",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/hush",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_want": {
+    "subtitle": "subtitles.wildercord.voice_hua_want",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/want",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_rest": {
+    "subtitle": "subtitles.wildercord.voice_hua_rest",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/rest",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_thanks": {
+    "subtitle": "subtitles.wildercord.voice_hua_thanks",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/thanks",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_cold": {
+    "subtitle": "subtitles.wildercord.voice_hua_cold",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/cold",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_short": {
+    "subtitle": "subtitles.wildercord.voice_hua_short",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/short",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_better": {
+    "subtitle": "subtitles.wildercord.voice_hua_better",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/better",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_quiet": {
+    "subtitle": "subtitles.wildercord.voice_hua_quiet",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/quiet",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_coin": {
+    "subtitle": "subtitles.wildercord.voice_hua_coin",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/coin",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_late": {
+    "subtitle": "subtitles.wildercord.voice_hua_late",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/late",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_hua_line": {
+    "subtitle": "subtitles.wildercord.voice_hua_line",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/hua/line",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_knew": {
+    "subtitle": "subtitles.wildercord.voice_valo_knew",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/knew",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_shop": {
+    "subtitle": "subtitles.wildercord.voice_valo_shop",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/shop",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_offer": {
+    "subtitle": "subtitles.wildercord.voice_valo_offer",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/offer",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_spring": {
+    "subtitle": "subtitles.wildercord.voice_valo_spring",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/spring",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_ask": {
+    "subtitle": "subtitles.wildercord.voice_valo_ask",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/ask",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_close": {
+    "subtitle": "subtitles.wildercord.voice_valo_close",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/close",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_miss": {
+    "subtitle": "subtitles.wildercord.voice_valo_miss",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/miss",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_valo_back": {
+    "subtitle": "subtitles.wildercord.voice_valo_back",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/valo/back",
+        "attenuation_distance": 14
+      }
+    ]
   }
 }

@@ -2574,6 +2574,126 @@
     "time_wind": {
       "part": "time"
     },
+    "voice_esme_alone": {
+      "part": "voice"
+    },
+    "voice_esme_bite": {
+      "part": "voice"
+    },
+    "voice_esme_bite2": {
+      "part": "voice"
+    },
+    "voice_esme_boot": {
+      "part": "voice"
+    },
+    "voice_esme_bread": {
+      "part": "voice"
+    },
+    "voice_esme_cover": {
+      "part": "voice"
+    },
+    "voice_esme_fish": {
+      "part": "voice"
+    },
+    "voice_esme_found": {
+      "part": "voice"
+    },
+    "voice_esme_friend": {
+      "part": "voice"
+    },
+    "voice_esme_home": {
+      "part": "voice"
+    },
+    "voice_esme_later": {
+      "part": "voice"
+    },
+    "voice_esme_miss": {
+      "part": "voice"
+    },
+    "voice_esme_return": {
+      "part": "voice"
+    },
+    "voice_esme_shoes": {
+      "part": "voice"
+    },
+    "voice_esme_thread": {
+      "part": "voice"
+    },
+    "voice_esme_thumb": {
+      "part": "voice"
+    },
+    "voice_esme_trust": {
+      "part": "voice"
+    },
+    "voice_esme_walk": {
+      "part": "voice"
+    },
+    "voice_hua_better": {
+      "part": "voice"
+    },
+    "voice_hua_coin": {
+      "part": "voice"
+    },
+    "voice_hua_cold": {
+      "part": "voice"
+    },
+    "voice_hua_finger": {
+      "part": "voice"
+    },
+    "voice_hua_hush": {
+      "part": "voice"
+    },
+    "voice_hua_late": {
+      "part": "voice"
+    },
+    "voice_hua_line": {
+      "part": "voice"
+    },
+    "voice_hua_quiet": {
+      "part": "voice"
+    },
+    "voice_hua_rest": {
+      "part": "voice"
+    },
+    "voice_hua_shoe": {
+      "part": "voice"
+    },
+    "voice_hua_short": {
+      "part": "voice"
+    },
+    "voice_hua_still": {
+      "part": "voice"
+    },
+    "voice_hua_thanks": {
+      "part": "voice"
+    },
+    "voice_hua_want": {
+      "part": "voice"
+    },
+    "voice_valo_ask": {
+      "part": "voice"
+    },
+    "voice_valo_back": {
+      "part": "voice"
+    },
+    "voice_valo_close": {
+      "part": "voice"
+    },
+    "voice_valo_knew": {
+      "part": "voice"
+    },
+    "voice_valo_miss": {
+      "part": "voice"
+    },
+    "voice_valo_offer": {
+      "part": "voice"
+    },
+    "voice_valo_shop": {
+      "part": "voice"
+    },
+    "voice_valo_spring": {
+      "part": "voice"
+    },
     "void_anchor_clank": {
       "part": "void"
     },
