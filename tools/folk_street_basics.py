@@ -1,0 +1,162 @@
+"""The silhouette under the costume, articulated shoes, sleeves and gloves."""
+from carving import ring as R, cut, bands, bevel, strip
+from rig_art import SIDES
+from folk_window_cut import H,A,F,G,B,D,L,S,U,X,PALM,panel
+from folk_window_tailor import hand
+from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
+    BANKER,HERALD,MASON,CLERIC,WATCH,SWEEP,MARKET,NOBLE)
+
+# Trouser hem, shaft of boot, ankle width, toe depth and trouser cloth.
+BOOT=(
+    (4.31,4.77,2.81,4.579,'deep'),(4.8,5.527,3.616,5.94,'deep'),
+    (5.141,5.736,3.633,5.553,'gear'),(4.1,4.533,2.689,4.383,'gear'),
+    (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.224,4.197,'seam'),
+    (6.03,5.908,3.721,5.993,'gear'),(3.818,4.323,2.547,4.261,'seam'),
+    (4.251,4.532,2.796,4.487,'gear'),(7.257,4.347,2.734,4.541,'cream'),
+    (6.187,4.397,2.426,4.457,'lap'),(4.394,4.631,2.617,4.433,'asea'),
+    (7.378,6.091,2.971,4.877,'iron'),(6.861,3.471,2.213,4.336,'gear'),
+    (4.041,4.387,2.996,4.629,'indigo'),(4.031,4.423,2.583,4.487,'seam'),
+)
+
+
+def body(p,f):
+    a=p.body
+    j=f.job
+    shirt=(U,A,U,U,U,A,U,U,A,U,U,A,'gear',U,A,'seam')[j]
+    if j==SAILOR and f.v:shirt=A
+    neck=f.neck
+    def level(y,w,d,z=0):
+        return R(y,w,d,min(w,d)*.216,0,z)
+    bands(a,shirt,
+          level(13.317,f.hip,f.depth+.312),
+          level(f.band,f.waist,f.depth),
+          level(f.band+1.361,f.waist+.453,f.depth+.183,-.029),
+          level(21.197,f.chest,f.deep,-.137),
+          level(23.501,f.chest+.461,f.deep*.971,-.087),
+          level(24.434,f.chest*.886,f.deep*.882),
+          level(25.067,neck+.761,neck+.717),
+          north='loft' if shirt==U else None)
+    if j in (DESK,SMITH,BAKER,HERB,MASON,MARKET,SWEEP,SAILOR):
+        cut(a,H,R(22.256,.453,.343,.04,0,-f.deep*.52-.221),
+            R(25.663,neck*1.157,.513,.074,0,-neck*.501),north='shell_light')
+        for s in S:
+            strip(a,U,(s*.163,22.281,-f.deep*.5-.43),(s*neck*.731,24.878,-neck*.512),.646,.561)
+    for s,suffix in SIDES:
+        sleeve(p,f,s,suffix)
+        boot(p,f,s,suffix)
+
+
+def boot(p,f,s,side):
+    j=f.job
+    hem,shaft,width,tip,trouser=BOOT[j]
+    if j==SAILOR and f.v:
+        hem,shaft,width,tip,trouser=6.382,3.91,2.344,4.294,'deep'
+    x=s*X
+    upper=p.legs[s]
+    lower=p.rig.joints['shin_'+side]
+    shoe=p.rig.joints['foot_'+side]
+    wide=min(4.011,width*1.192)
+    bare=j==SAILOR and f.girl
+    hose=H if j in (SWEEP,HERALD) or bare else 'gear'
+    def r(h,w,z=0):return R(h,w,w*1.144,.195*w,x,z)
+    bands(upper,trouser,r(6.473,wide*.887),r(9.411,wide),r(13.724,wide*1.051),
+          r(15.174,wide*.911))
+    bands(lower,hose,r(1.18,width*.833),r(3.019,width*.804),r(5.834,width*.971),
+          r(7.513,wide*.891))
+    if hem<6.41:
+        bands(lower,trouser,r(hem,width*1.073),r(hem+.544,width*1.126),r(7.563,wide*.937))
+    if j in (WATCH,SMITH,SWEEP,MASON,SAILOR,HERALD):
+        b=upper if hem>7 else lower
+        band='links' if j==WATCH else 'saddle' if j in (SMITH,SWEEP) else 'wash'
+        bevel(b,band,x,hem+.227,0,wide+.348,.821,wide*1.177,.221,rz=s*5)
+    if bare:
+        sandal=F if f.v==3 else 'ruby'
+        cut(shoe,L,R(0.001,3.539,4.863,.532,x,-.563),R(.879,3.542,4.879,.59,x,-.563))
+        bevel(shoe,H,x,1.297,-.751,2.826,.876,4.298,.252,north='shell_light')
+        for k in S:
+            strip(shoe,sandal,(x,1.981,-2.533),(x+k*1.364,1.181,-1.636),.589,.974)
+        return
+    leather='links' if j==WATCH else 'suede' if j in (NOBLE,TAILOR,BANKER,MASTER) else 'cocoa'
+    toe=width*1.12
+    bevel(shoe,'stout',x,.318,-.714,toe+.157,.623,tip,.171)
+    cut(shoe,leather,R(.417,toe+.118,tip-.037,.567,x,-.737),
+        R(1.547,toe,tip*.916,.593,x,-.619,0,.078))
+    cut(shoe,leather,R(1.129,toe*.934,tip*.8,.533,x,-.376),
+        R(2.347,width*.965,width*1.074,.447,x,-.14))
+    strip(shoe,'links' if j==WATCH else B,(x-.444*toe,1.088,-tip*.468-.727),
+          (x+.444*toe,1.088,-tip*.468-.727),.267,.207)
+    cut(lower,leather,r(1.373,width*.913),r(shaft,width*1.039))
+    bevel(lower,'gear' if j==WATCH else D,x,shaft-.121,-.042,width*1.163,.714,width*1.297,.203,rz=-s*6)
+    if j in (NOBLE,TAILOR,BANKER,HERALD) or j==SAILOR and f.v==2:
+        bevel(lower,G,x,2.617,-width*.571,1.428,1.209,.567,.104,rx=-9)
+        lower.box(D,x,2.628,-width*.58-.288,.873,.679,.198,rx=-9)
+    if j==WATCH:
+        panel(lower,'links',(x,2.369,-1.747,2.428),(x,6.827,-2.067,2.928),d=.683)
+        bevel(lower,'silver',x,2.46,-1.179,3.694,.687,2.233,.195)
+        bevel(upper,'links',x,7.717,-1.022,3.843,2.31,3.312,.226,rz=-s*4)
+        bevel(upper,'iron',x,7.629,-2.522,2.348,2.181,.961,.201,rz=45)
+        upper.box('silver',x,7.892,-3.064,1.681,.268,.291,rz=s*24)
+
+
+def sleeve(p,f,s,side):
+    x=s*f.shoulder
+    d=f.sleeve
+    j=f.job
+    b=p.arms[s]
+    wrist=p.fore[s]
+    def r(y,w,z=.033,off=0,fall=0):return R(y,w,w*1.066,.195*w,x-s*off,z,s*fall)
+    bands(b,H,r(17.751,d*.803),r(20.507,d),r(22.996,d*1.094),r(24.282,d*.869,.096,.454))
+    hand(p,f,s,side,d)
+    if j in (SMITH,WATCH):
+        glove='gear' if j==SMITH else 'saddle'
+        a=p.rig.joints['static_fingers_'+side]
+        # Both fists are leather. The watch's dominant glove is articulated
+        # with the halberd rather than baked into its collision hull.
+        a.boxes.clear()
+        if j==WATCH and s==1:
+            a=p.grip[1].joint('gauntlet_hold',x,PALM,-1.36)
+        palm=f.palm
+        bevel(wrist,glove,x,PALM,-.158,2.144*palm,2.129*palm,2.193*palm,.248)
+        for n in range(4):
+            y=PALM+(n-1.5)*palm*.48
+            bevel(a,glove,x+s*.117,y,-1.822,1.857*palm,.499*palm,.913*palm,.232,ry=-s*12)
+            a.box('lock',x+s*.373,y,-2.296,1.363*palm,.218*palm,.219,ry=-s*12)
+        strip(a,glove,(x-s*1.18,PALM+.817,-.422),(x-s*.923,PALM-.024,-1.816),.855,.941)
+        bevel(wrist,D,x,14.887,-.121,2.657*palm,.913,2.766*palm,.181)
+    if j==WATCH:
+        bands(b,'gear',r(17.836,3.21),r(20.833,3.683),r(24.347,4.223,.09,.617))
+        bands(wrist,'gear',r(14.492,2.701),r(17.789,3.017),r(18.617,3.117))
+        return
+    if j in (DESK,SMITH,HERB,BAKER,MASON,MARKET) or j==SAILOR and not f.v:
+        hue=A if j==MARKET else U
+        y=20.121 if j in (SMITH,MASON,SAILOR) else 18.794
+        q=d+(1.109 if j==SMITH else 1.437)
+        bands(b,hue,r(y-.262,q*.984),r(y+.614,q*1.066,.094,.182),
+              r(22.623,q*1.083,.09,.367),r(24.124,q,.134,.561),r(24.898,q*.649,.147,.866,-.14),
+              north='loft' if hue==U else None)
+        bevel(b,'wash',x,y+.183,0,q*1.138,1.414,q*1.258,.189,rz=s*8)
+        bevel(b,U,x,y+.172,-.069,q*1.171,.883,q*1.259,.191,rz=s*8)
+        bevel(b,U,x,y-.482,-.074,q*1.134,.571,q*1.246,.21,rz=-s*4)
+        if j==MASON:
+            bevel(wrist,D,x,14.416,-.042,2.371,.914,2.544,.221)
+        if j==SMITH:
+            for n in range(3):
+                bevel(wrist,'gear',x,14.887+.874*n,-.027,3.26+n*.274,.942,
+                      3.523+n*.291,.191,rz=s*(n*3-1))
+        return
+    if j==CLERIC:
+        bands(b,A,r(17.86,3.811),r(21.682,3.993,.084,.179),
+              r(24.736,3.518,.061,.534))
+        bevel(wrist,F,x,16.486,-.069,2.977,3.582,3.268,.19)
+        return
+    hue=A
+    q=d+(1.673 if j in (MASTER,BANKER,HERALD,SCHOLAR) else 1.052)
+    bands(b,hue,r(17.81,q*.789),r(19.281,q*.974),r(22.119,q*1.088,.081,.18),
+          r(24.241,q,.101,.567),r(24.663,q*.741,.14,.681,-.151))
+    low=14.69 if j!=SWEEP else 16.141
+    cuff=q*(1.284 if j in (SCHOLAR,NOBLE,MASTER) else 1.036)
+    bands(wrist,hue,r(low,cuff),r(low+.819,cuff*.994),r(18.861,q*.834))
+    trim=U if j in (BANKER,HERALD,SWEEP) else G
+    bevel(wrist,trim,x,low+.19,-.083,cuff+.191,.682,cuff*1.067+.226,.207,rz=-s*8)
+    bevel(wrist,'wash' if trim==U else 'marigold',x,low+.557,-.042,
+          cuff+.171,.198,cuff*1.067+.207,.202,rz=-s*8)

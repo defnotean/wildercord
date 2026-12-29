@@ -18,6 +18,15 @@ public final class FencerFit {
     private static final String[] SIDES={"left","right"};
 
     public static Pose school(Map<String,Quaternionf> source){
+        return refit(source,4.03F,1.79F,true);
+    }
+
+    /** Keep shared trades' working targets and heel paths on each individual cut. */
+    public static Pose civic(Map<String,Quaternionf> source,float shoulders,float hip){
+        return refit(source,shoulders,hip,false);
+    }
+
+    private static Pose refit(Map<String,Quaternionf> source,float shoulders,float hip,boolean robes){
         var angles=new HashMap<>(source);
         var shifts=new HashMap<String,Vector3f>(4);
         var spine=source.get("body");
@@ -30,24 +39,26 @@ public final class FencerFit {
                 var old=new Vector3f(s*6.25F,9.85F,.12F).rotate(spine).add(0,11.4F,0);
                 var elbow=new Vector3f(0,-4.73F,-.12F).rotate(upper).add(old);
                 var palm=new Vector3f(0,-4.05F,-.24F).rotate(lower).add(elbow);
-                var shoulder=new Vector3f(s*4.03F,9.26F,.12F).rotate(spine).add(0,14.18F,0);
+                var shoulder=new Vector3f(s*shoulders,9.26F,.12F).rotate(spine).add(0,14.18F,0);
                 fit(angles,shifts,spine,shoulder,elbow,palm,lower,"arm_"+side,"fore_"+side,
                     "grip_"+side,new Vector3f(0,-5.03F,-.12F),new Vector3f(0,-4.85F,-.24F));
                 // A loose outer panel hangs below a raised elbow. The
                 // narrow inner cuff has a second hinge below the wrist.
-                var sleeve=new Quaternionf(spine).mul(angles.get("arm_"+side));
-                angles.put(s>0?"hanging_1":"hanging_-1",
-                    new Quaternionf(sleeve).conjugate().rotateX(-.17F).rotateZ(.035F*s));
-                var cuff=sleeve.mul(angles.get("fore_"+side)).conjugate().rotateX(-.104F).rotateZ(.15F*s);
-                angles.put(s>0?"linen_cuff_r":"linen_cuff_l",cuff);
-                if(s<0)angles.put("linen_cuff",cuff);
+                if(robes){
+                    var sleeve=new Quaternionf(spine).mul(angles.get("arm_"+side));
+                    angles.put(s>0?"hanging_1":"hanging_-1",
+                        new Quaternionf(sleeve).conjugate().rotateX(-.17F).rotateZ(.035F*s));
+                    var cuff=sleeve.mul(angles.get("fore_"+side)).conjugate().rotateX(-.104F).rotateZ(.15F*s);
+                    angles.put(s>0?"linen_cuff_r":"linen_cuff_l",cuff);
+                    if(s<0)angles.put("linen_cuff",cuff);
+                }
             }
             if(source.containsKey("leg_"+side) && source.containsKey("shin_"+side)){
                 var leg=source.get("leg_"+side);
                 var shin=new Quaternionf(leg).mul(source.get("shin_"+side));
                 var knee=new Vector3f(0,-5.79F,0).rotate(leg).add(2.07F*s,11.7F,0);
                 var ankle=new Vector3f(0,-4.29F,0).rotate(shin).add(knee);
-                fit(angles,shifts,new Quaternionf(),new Vector3f(1.79F*s,14.54F,0),knee,
+                fit(angles,shifts,new Quaternionf(),new Vector3f(hip*s,14.54F,0),knee,
                     ankle.add(0,-.16F,0),shin,"leg_"+side,"shin_"+side,"foot_"+side,
                     new Vector3f(0,-7.35F,0),new Vector3f(0,-5.73F,0));
             }
@@ -66,6 +77,12 @@ public final class FencerFit {
 
     public static void reach(Map<String,Quaternionf> angles,Quaternionf spine,float lift,int s,
             Vector3f point,float halfSpan){
+        reachAndOrient(angles,spine,lift,s,point,halfSpan);
+    }
+
+    /** Return the solved forearm so a rigid tool can preserve its bearing. */
+    public static Quaternionf reachAndOrient(Map<String,Quaternionf> angles,Quaternionf spine,float lift,int s,
+            Vector3f point,float halfSpan){
         var socket=shoulder(spine,lift,s,halfSpan);
         var target=new Vector3f(point).sub(socket);
         float length=target.length();
@@ -76,6 +93,7 @@ public final class FencerFit {
         String k=s==1?"right":"left";
         angles.put("arm_"+k,new Quaternionf(spine).conjugate().mul(elbow.upper()));
         angles.put("fore_"+k,new Quaternionf(elbow.upper()).conjugate().mul(elbow.lower()));
+        return elbow.lower();
     }
 
     /** A free walking step. Keep the floor height when shortening a

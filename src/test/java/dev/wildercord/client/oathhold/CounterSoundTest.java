@@ -6,6 +6,23 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CounterSoundTest {
+    @Test void eachVisibleWorkPassGetsOneChanceAndTheIdleGetsNone(){
+        for(var role:dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.values()){
+            for(int id:new int[]{1,192,5015}){
+                double length=dev.wildercord.world.sites.oathhold.CityDress.seconds(role);
+                int hits=0;
+                for(int tick=0;tick<4800;tick++){
+                    if(!CounterSound.working(role,tick,id,0))continue;
+                    double t=(tick+Math.floorMod(id*71,239))/20.%(length+2.9F);
+                    assertTrue(t>.25 && t<length-.25);
+                    assertFalse(CounterSound.working(role,tick+1,id,0));
+                    hits++;
+                }
+                assertEquals(240/(length+2.9F),hits,1,role.name());
+            }
+        }
+        assertTrue(CounterSound.cooldown("house_file")>72);
+    }
     @Test void sharedCycleReachesEveryTradeAndStopsForCustomers(){
         var seen=EnumSet.noneOf(SillFolk.Job.class);
         for(var f:SillFolk.ALL){

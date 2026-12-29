@@ -2,6 +2,8 @@
 shoulder and a belly gate that slides out of the bed of coals on a cast.
 """
 from math import atan2, degrees, pi, sin, cos, tan, hypot
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset
 
 
@@ -12,122 +14,145 @@ def kiln_widow():
         'clay':'32171b 5b2520 9a3d22 b85e2c d38f4c',
         'brass':'5e2b18 80411e b57335 e2994a ffd487',
         'chine':'746074 9c7e77 c6a494 e8c9b5 f4ddc7',
-        'glaze':'826259 b99585 e8d3bf f6e8d8 fff8e4',
-        'cobalt':'12173a 182462 293792 3f64bc 708fdf',
-        'flame':'d43e09 ff7c0a fff8a0',
-        'crack':'b93811 ff6e18 ffd45e',
+        'glaze':'83665e b18f80 ddbda6 f0d3bb fde4ce',
+        'cobalt':'11162f 222458 343478 494e98 6777b4',
+        'flame':'bd2202 ff4a06 ffe540',
+        'crack':'a41e0d ff6007 ffad1c',
         'pupil':'ee6411 ffc729 ffff9f'
     },{'pupil':'eyes','flame':'glow','crack':'glow'})
 
-    # A hand painted peony, its trailing stem and a repaired seam.
+    # One branch of cobalt peonies continues through each flare and
+    # over the shoulder. The blue is reserved for painted surfaces.
     def paint(x,y):
-        a,b=x-7,y-7
-        if (a,b) in ((0,0),(0,1),(1,0)):return 'brass',4
-        for k in range(5):
-            u=2*pi*k/5+.19
-            dx,dy=a*cos(u)+b*sin(u),b*cos(u)-a*sin(u)
-            if (dx-3.36)**2*.65+(dy-.4)**2<2.76:return 'cobalt',1+int(dx>=3)+int(dy<0)
-        if y in (0,20):return 'brass',3-int(y>15)
-        if y==1:return 'cobalt',1
-        if y==18 and x%7==1:return 'cobalt',2
-        if y>=10 and x>3:
-            stem=round(7-4*sin((y-10)*.71))
-            if x==stem:return 'cobalt',2
-            if abs(x-11)+abs(y-13)<2:return 'cobalt',3
-        if x==[1,2,2,1,1,1,2,1][y%8] and y>4:return 'brass',2
-        return 'glaze',4 if x<6 and y<17 else (2 if x==14 else 3)
+        for px,py,size in [(9,10,1.04),(17,17,.67),(4,23,.64),(16,28,.42)]:
+            a,b=(x-px)/size,(y-py)/size
+            if a*a+b*b<2:return 'brass',3
+            for k in range(5):
+                u=2*pi*k/5+.19
+                dx,dy=a*cos(u)+b*sin(u),b*cos(u)-a*sin(u)
+                if (dx-3.68)**2*.63+(dy-.4)**2<3.64:
+                    return 'cobalt',1+int(dx>=3)+int(dy<0)
+        if y>=12:
+            stem=round(9+3.48*sin((y-12)*.36))
+            if x==stem or (x==stem-1 and y>20):return 'cobalt',1
+            if 18<=y<25 and x==round(34-y):return 'cobalt',2
+            if y>=27 and x==y-17:return 'cobalt',2
+            if (x-5)**2+(y-17)**2<5:return 'cobalt',3
+        if x==int(3-1.64*sin(y*.34)) and y>7 and y<15:return 'chine',3
+        return 'glaze',2+(x+y//3)%11//7
 
     def brick(x,y):
         if (x+(y//4)*4)%7==0 or y%4==3:return 'kiln',2
         return 'clay',1+int((x//4+y//3)%3==0)+int(y%4==0)
 
-    r.texture('flower',15,21,paint)
+    def enamel(owner,name,y0,y1,r0,r1,t=.94,count=12,ink='glaze',start=0,stop=32):
+        """Lathe one painted band. Sloping pieces share a motif."""
+        def level(y,d):
+            return R(y,2*(d+t*.11)*tan(pi/count),t,.033,0,-d)
+        if name:
+            r.texture(name,21,stop-start,lambda x,y:paint(x,start+y))
+        for i in range(count):
+            cut(owner,ink,level(y0,r0),level(y1,r1),ry=-360*i/count,pivot=ZERO,
+                **({'north':name} if name else {}))
+    r.texture('flower',21,32,paint)
     r.texture('masonry',16,19,brick)
     belly=r.root.joint('pot',0,20,0)
-    belly.box('kiln',0,20,0,20,18,20,north='masonry')
-    belly.box('iron',0,9.9,0,16.79,3.53,16.79)
-    belly.box('clay',0,12.11,0,21.21,4.36,21.21,ry=45)
-    def skin(owner,mat,y0,y1,r0,r1,thick,n,art=None):
-        rad=(r0+r1)/2
-        width=2*max(r0,r1)*tan(pi/n)+.14
-        for i in range(n):
-            a=i*2*pi/n
-            owner.box(mat,sin(a)*rad,(y0+y1)*.5,-cos(a)*rad,width,
-                      hypot(y1-y0,r1-r0)+.12,thick,rx=degrees(atan2(r0-r1,y1-y0)),ry=-360*i/n,
-                      **({'north':art} if art else {}))
-    skin(belly,'clay',11,15,10.92,15.53,2.13,12,'masonry')
-    skin(belly,'brass',14,15.4,15.51,15.77,2.74,12)
-    skin(belly,'glaze',15.28,23.84,15.65,17.4,2.07,12,'flower')
-    skin(belly,'glaze',23.67,31.2,17.34,13.48,2.31,12,'flower')
-    skin(belly,'brass',23.16,24.12,17.58,17.51,2.22,12)
-    skin(belly,'iron',29.4,33.53,15.28,12,2.37,12)
-    skin(belly,'crack',30.23,31.44,15.35,14.62,2.24,12)
+    bands(belly,('kiln','clay','kiln','clay'),R(7.41,4.34,4.34,1.24),
+          R(10.67,17.17,17.17,4.96),R(15.2,26.91,26.91,7.84),
+          R(21,29.11,29.11,8.43),R(32,24.26,24.26,7.03))
+    enamel(belly,None,10.02,14.69,7.21,13.51,1.63,12,'clay')
+    enamel(belly,'lower',11.21,17.07,9.03,14.97,1.51,start=23,stop=32)
+    enamel(belly,'waist',17,21.44,14.94,16.31,1.56,start=16,stop=23)
+    enamel(belly,'round',21.39,27.31,16.31,16.11,1.59,start=6,stop=16)
+    enamel(belly,'upper',27.21,31.2,16.14,14.27,1.52,start=0,stop=6)
+    enamel(belly,None,29.4,33.53,14.72,12,1.48,12,'iron')
+    enamel(belly,None,30.23,31.44,14.96,14.62,1.16,12,'crack')
+    taper(belly,'glaze',(0,11.62,0,7.52),(0,7.11,0,3.09),(0,4.86,0,.26))
+    for i in range(10):
+        a=i*2*pi/10
+        taper(belly,'chine',(9.23*sin(a),11.86,-9.23*cos(a),2.98),
+              (9.84*sin(a),8.56,-9.84*cos(a),.31))
 
     # Firebrick oven mouth. Teeth on either side of a real sliding grate.
     fire=belly.joint('gate',0,23,-18.6)
-    belly.box('kiln',0,18.07,-17.54,10.61,9.17,4.27,north='masonry')
-    belly.box('crack',0,18.11,-19.74,7.91,6.87,.57)
-    belly.box('flame',0,17.91,-20.29,8.47,6.32,.62)
+    bevel(belly,'kiln',0,17.71,-16.67,10.61,8.12,4.87,north='masonry')
+    bevel(belly,'kiln',0,19.28,-17.03,10.91,4.93,10.38,.29,rx=-90)
+    bevel(belly,'crack',0,18.11,-19.63,7.98,.52,8.29,.29,rx=-90)
+    bevel(belly,'flame',0,17.39,-19.94,7.78,.54,6.31,.29,rx=-90)
     for i in range(5):
-        x=(i-2)*1.55
-        belly.box('pupil',x,16.79,-20.67,.96,3.24+((i*5)%3),.34)
-        fire.box('iron',x,18.13,-21.1,.49,7.55,.77)
-    fire.box('brass',0,21.62,-21.12,7.72,.94,1.38)
-    belly.box('kiln',0,14.23,-19.94,13.43,1.29,5.41)
-    belly.box('brass',0,14.8,-22.26,13.77,1.02,1.61)
-    belly.box('glaze',0,11.5,-18.35,5.37,5.37,3.63,rz=45)
-    belly.box('cobalt',0,11.45,-20.34,2.72,2.72,1.17,rz=45)
-    belly.box('brass',0,11.47,-21.04,1.63,1.63,1.27,rz=45)
+        x=(i-2)*1.47
+        taper(belly,'pupil',(x,14.91,-20.24,.98,.36),
+              (x,17.48+((i*5)%3),-20.21,.18,.16))
+        bevel(fire,'kiln',x,17.78,-20.56,.54,7.03-abs(i-2)*.58,.63)
+    bevel(fire,'brass',0,20.52,-20.67,6.73,.63,.71)
+    bevel(belly,'kiln',0,14.21,-18.92,12.01,1.29,5.19)
+    bevel(belly,'clay',0,14.83,-21.17,11.67,.87,1.28)
+    belly.hoop('kiln',0,18.21,-20.02,5.23,1.68,1.26,11,start=0,stop=180)
+    belly.hoop('brass',0,18.21,-20.73,5.19,.41,.57,11,start=0,stop=180)
+    taper(belly,'glaze',(0,13.56,-16.83,4.78,3.61),(0,8.92,-15.54,.31))
     for s,n in SIDES:
         for j in range(3):
-            b=belly
-            b.box('clay',s*4.81,16.61+j*2.08,-20.51,2.37,1.84,2.71)
-            b.box('brass',s*4.81,16.88+j*2.08,-21.92,.87,.87,.47,rz=45)
-        b.box('kiln',s*2.37,22.26,-19.77,7.36,3.24,3.21,rz=-29*s)
-        b.box('brass',s*2.49,22.73,-21.39,6.81,1.16,1.94,rz=-29*s)
-        b.box('brass',s*6.76,21.25,-19.17,1.31,5.71,1.34,rz=9*s)
-        # Small inset eyes in the seam under the roof.
-        b.box('iron',s*5.16,27.52,-17.84,6.43,3.63,2,ry=-17*s,rz=21*s)
-        b.box('pupil',s*5.35,27.24,-19.03,4.7,1.28,1.31,ry=-17*s,rz=21*s)
-        b.box('kiln',s*5.31,27.3,-19.83,.68,1.56,.68,rz=-8*s)
-        f=b.joint('whisker_'+n,s*4.31,28.64,-19.63)
-        f.path('flame',[(s*x,y,z) for x,y,z in [(4.31,28.64,-19.63),(9,31,-21.6),(11,36,-22),(21,42,-21),(23,44,-20)]],.71)
-        f.path('crack',[(s*x,y,z) for x,y,z in [(23,44,-20),(26,44.4,-19),(29,41,-18),(28,37.1,-17)]],.47)
+            bevel(belly,'kiln',s*4.78,15.64+j*1.57,-19.87,2.06,1.37,2.57)
+            bevel(belly,'brass',s*4.78,15.76+j*1.57,-21.21,.67,.67,.47,rz=45)
+        bevel(belly,'brass',s*5.52,17.76,-20.83,.86,5.73,.72)
+        taper(belly,'glaze',(s*4.58,14.12,-16.74,3.27),
+              (s*6.12,10.48,-15.24,.24))
+        # A stoneware fault branches from the eye to the ash drawer.
+        marks=[(s*x,y,z) for x,y,z in [(4.71,27.66,-16.9),(5.21,25.34,-16.96),
+            (7.33,24.23,-15.68),(8.12,22.33,-15.4),(11.14,20.71,-13.52),
+            (12.61,18.97,-11.46),(13.46,16.13,-9.32)]]
+        belly.path('clay',marks,1.11)
+        belly.path('crack',[offset(p,z=-.61) for p in marks],.52,.49)
+        bevel(belly,'kiln',s*4.36,28.17,-17.27,4.28,2.41,1.83,ry=-17*s,rz=21*s)
+        bevel(belly,'pupil',s*4.62,27.53,-18.12,2.41,.96,.81,ry=-17*s,rz=21*s)
+        taper(belly,'kiln',(s*4.63,27.38,-17.63,1.32),
+              (s*4.32,28.61,-19.12,1.23))
+        f=belly.joint('whisker_'+n,s*4.31,28.64,-19.63)
+        taper(f,'crack',(s*4.16,27.64,-17.84,1.02),(s*5.43,31,-20.16,.87),
+              (s*10.44,34.37,-21.13,.94),(s*17.37,42,-20.41,.86),
+              (s*20.14,42.19,-20,.88),(s*22.96,44.31,-19.43,.76),
+              (s*26.11,44.84,-19,.68),(s*28,41.17,-18,.52),
+              (s*27.21,37.31,-17,.27),(s*25.63,35.82,-16.91,.11))
 
     lid=belly.joint('lid',0,32,3)
-    skin(lid,'glaze',32,36,15.62,9,2.49,12,'flower')
-    skin(lid,'brass',35.34,36.28,10.21,9.82,3.23,12)
-    skin(lid,'glaze',36.25,42,10.7,6,2.21,10,'flower')
-    skin(lid,'cobalt',41.53,42.78,6.61,6.12,2.14,10)
-    skin(lid,'brass',42.74,43.7,6.01,5.67,2.11,10)
-    skin(lid,'glaze',43.34,50,5.6,4.2,2.12,8,'flower')
-    skin(lid,'cobalt',49.7,51.38,4.76,4.98,2.22,8)
-    skin(lid,'brass',51.37,52.25,5,5.1,2.54,8)
-    lid.box('kiln',0,49.91,0,6.83,1.41,6.83)
-    lid.box('flame',0,50.87,0,4.64,.98,4.64)
+    enamel(lid,'shoulder',30.21,36.08,16.24,9.41,1.49,start=16)
+    enamel(lid,'neck',36,40.14,9.51,5.81,1.44,start=0,stop=16)
+    enamel(lid,None,40.14,42.11,5.84,5.16,1.67,12,'cobalt')
+    enamel(lid,None,42.04,42.63,5.37,5.24,1.77,12,'brass')
+    enamel(lid,'vase',42.53,48.39,5.13,4.28,1.23,10)
+    enamel(lid,None,48.37,50.84,4.28,4.67,1.34,12)
+    enamel(lid,None,50.81,51.44,4.64,4.77,1.39,12,'brass')
+    enamel(lid,None,51.42,52.26,4.81,5.09,1.51,12,'cobalt')
+    bevel(lid,'kiln',0,49.91,0,8.04,1.41,8.04,.29)
+    bevel(lid,'flame',0,50.87,0,5.37,.98,5.34,.29)
     for s,n in SIDES:
         wing=lid.joint('flue_'+n,s*8,34,6)
-        for i,(x,y,z,k) in enumerate([(10,47,8,4.5),(12,42,12,1.3),(15,39,5,4.7),(16,36,0,6)]):
-            bore=1.54 if i in (0,3) else 1.24
-            wing.box('iron',s*x,(y+26)/2,z,bore*2,y-26,bore*2)
-            wing.beam('iron',(s*x,y-.7,z),(s*(x+k),y+2.2,z),bore*2)
-            wing.box('iron',s*(x+k),y+3.7,z,bore*2,4.62,bore*2)
+        for i,(x,y,z,k) in enumerate([(8.35,44,7.42,4.14),(11.4,40,10.52,1.07),
+                                     (14.37,35.01,6.7,4.1),(16.04,31.1,1.63,5.48)]):
+            bore=1.51 if i in (0,3) else 1.19
+            lip=s*(x+k)
+            taper(wing,'iron',(s*(x-2.07),26,z,bore*2),(s*x,31,z,bore*2),
+                  (s*x,y-.76,z,bore*2),(lip,y+2.08,z,bore*2),(lip,y+6.71,z,bore*2))
             for off in (y-5,y-1.3):
-                wing.box('brass',s*x,off,z,bore*2.26,.87,bore*2.26)
-            wing.box('brass',s*(x+k),y+5.44,z,bore*2.5,.92,bore*2.5)
-            wing.box('kiln',s*(x+k),y+6.1,z,bore*2.3,.48,bore*2.3)
-            wing.box('crack',s*(x+k),y+6.4,z,bore*1.24,.23,bore*1.24)
+                bevel(wing,'brass',s*x,off,z,bore*2.19,.49,bore*2.19,.3)
+            bevel(wing,'brass',lip,y+6.52,z,bore*2.54,.72,bore*2.54,.3)
+            bevel(wing,'kiln',lip,y+6.97,z,bore*2.34,.49,bore*2.34,.3)
+            bevel(wing,'clay',lip,y+7.26,z,bore*1.63,.18,bore*1.63,.3)
     for i in range(8):
         a=i*pi/4
         x,z=sin(a),-cos(a)
         plate=lid.joint('petal_'+str(i),x*9,36,z*9)
-        def leaf(mat,rad,y,w,h,d,**faces):
-            plate.box(mat,x*rad,y,z*rad,w,h,d,rx=48,ry=-45*i,**faces)
-        leaf('brass',14.37,31.31,11.8,13.8,2.54)
-        leaf('glaze',14.93,32.34,11.64,13.14,2.6,north='flower')
-        leaf('glaze',19.88,27.87,8.39,2.11,1.87)
-        leaf('cobalt',21.13,26.84,5.42,1.89,1.21)
-        leaf('brass',22.12,26,2.6,1.79,1.42)
+        def petal(y,rad,w,d):return R(y,w,d,.17,0,-rad)
+        p=dict(ry=-45*i,pivot=ZERO)
+        cut(plate,'glaze',petal(29.41,18.39,13.86,1.91),
+            petal(36.67,9.37,7.22,1.73),north='flower',**p)
+        cut(plate,'chine',petal(28.91,19.21,11.93,1.64),
+            petal(29.54,18.13,13.71,1.96),**p)
+        for s,n in SIDES:
+            cut(plate,'glaze',R(27.62,1.32,1.09,.21,s*4.73,-19.82),
+                R(29.64,5.91,1.83,.29,s*3.39,-18.37),**p)
+        cut(plate,'glaze',petal(26.93,20.67,.88,1.03),
+            petal(29.72,18.39,7.61,1.98),**p)
     # Three differently raked legs on each side, tapering into black iron.
     for s,n in SIDES:
         for k,(leg,x,y,z,fx,fz) in enumerate([
@@ -138,23 +163,26 @@ def kiln_widow():
             p=(s*11.4,13.51,z*.54)
             joint=(s*x,y,z)
             end=(s*fx,.15,fz)
+            socket=(s*8.13,14.03,z*.39)
+            taper(belly,'kiln',(*socket,5.37),(*p,4.31))
+            bevel(belly,'brass',*p,3.98,4.32,4.57,.27,ry=-s*(39-35*k))
             upper=belly.joint(name,*p)
             lower=upper.joint('knee_'+name,*joint)
-            upper.beam('iron',p,joint,3.58)
-            upper.beam('glaze',offset(p,y=1.33),offset(joint,y=1.33),3.81,4.31,north='flower')
-            upper.box('clay',*joint,4.36,4.36,4.36,ry=-s*(39-35*k),rz=45)
-            upper.box('brass',*offset(joint,z=-2.24),3.13,3.13,.88,rz=45)
-            upper.box('cobalt',*offset(joint,z=-2.78),1.72,1.72,.6,rz=45)
-            mid=(s*(fx+.53),y*.64,fz*.88+z*.12)
+            taper(upper,'iron',(*p,3.51),(*joint,2.71))
+            taper(upper,'chine',(*offset(p,y=1.36),1.96,3.66),
+                  (*offset(joint,y=1.39),3.66,3.72))
+            bevel(upper,'clay',*joint,3.97,4.01,4.17,ry=-s*(39-35*k),rz=42)
+            bevel(upper,'brass',*offset(joint,z=-2.24),1.79,1.79,.88,rz=45)
+            mid=(s*(fx-.36),y*.63,fz*.88+z*.12)
             def toe(t):return tuple(a*(1-t)+b*t for a,b in zip(mid,end))
-            lower.beam('chine',joint,mid,3.88,3.55)
-            lower.beam('glaze',offset(joint,x=s*.53),offset(mid,x=s*.53),3.71,3.36,north='flower')
-            lower.beam('glaze',mid,toe(.43),3.19)
-            lower.beam('brass',toe(.4),toe(.52),3.29)
-            lower.beam('clay',toe(.51),toe(.7),2.61)
-            lower.beam('crack',toe(.68),toe(.74),2.27)
-            lower.beam('kiln',toe(.71),toe(.89),1.89)
-            lower.beam('iron',toe(.88),end,.98)
+            taper(lower,'iron',(*joint,3.06),(*mid,2.34))
+            taper(lower,'glaze',(*offset(joint,x=s*.33,y=1.67),2.37,2.52),
+                  (*offset(mid,x=-s*.77,y=2.32),4.23,4.07),(*offset(mid,x=s*.69,y=-1.12),1.66))
+            taper(lower,('chine','glaze','brass','clay','kiln','iron'),
+                  (*mid,2.94),(*toe(.21),3.34),(*toe(.44),2.5),(*toe(.53),2.22),
+                  (*toe(.66),1.76),(*toe(.81),1.11),(*end,.16))
+            taper(lower,'crack',(*offset(toe(.31),z=-1.43),.43),
+                  (*offset(toe(.62),z=-1.13),.27))
 
     def flare(i,amt):
         a=i*pi/4

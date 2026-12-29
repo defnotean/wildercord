@@ -21,14 +21,14 @@ final class AtTheWindow {
     // in model units so the spine, forearm and held article agree.
     static float shoulder(SillFolk f){
         return switch(f.job()){
-            case BREAD->7.01F;
+            case BREAD->7.93F;
             case CLOTH->3.84F;
             case TEA->4.43F;
-            case IRON->7.32F;
+            case IRON->8.21F;
             case HORSE->4.37F;
             case INK->4.26F;
             case FISH->4.54F;
-            case CASH->5.24F;
+            case CASH->5.84F;
             case MUSIC->4.08F;
             case READER->3.83F;
             case LUNCH->3.74F;
@@ -132,6 +132,11 @@ final class AtTheWindow {
         }else if(!f.buyer()){
             double tempo=f.job()==SillFolk.Job.BREAD?2:1;
             x+=.324;
+            if(f.job()==SillFolk.Job.BREAD || f.job()==SillFolk.Job.IRON){
+                x+=1.1*(1-h.speed());
+                // A work apron hangs from its sash while the shoulders bend.
+                if(s==1)pose.put("hem",h.spine().conjugate().rotateX(.09F+.18F*(float)h.speed()));
+            }
             lead+=s*(.762+.716*weight*(1-fan)*sin(c*tempo));
         }
         double seat=sit(f,h.work(),h.speed());
@@ -156,7 +161,7 @@ final class AtTheWindow {
                 lead*=f.job()==SillFolk.Job.READER?.79:.509;
                 if(f.job()!=SillFolk.Job.DANCER && s==1)
                     pose.put("hem",new Quaternionf().rotationYXZ((float)(.105*shift),
-                        (float)(.037+.106*h.speed()),(float)(-.074*h.speed()*cos(wave-.417))));
+                        (float)(.078+.89*h.bow()+.106*h.speed()),(float)(-.074*h.speed()*cos(wave-.417))));
             }
             case MUSIC->rise*=.593;
             default->{}

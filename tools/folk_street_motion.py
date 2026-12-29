@@ -1,0 +1,379 @@
+"""Author palms in the chest frame. The hand and its carrying surface
+move as one. The long key, cane, broom and halberd rest on the ground.
+"""
+from math import sin,cos,pi,radians,hypot,degrees,atan2
+from rig_art import SIDES
+from sect_anatomy import set_pose,stand,SHOULDER,TOP,ELBOW,PALM,angles,transpose
+from sect_youth import solve
+from folk_motion import matrix, product
+from folk_portraits import (DESK,MASTER,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
+    BANKER,HERALD,MASON,CLERIC,WATCH,SWEEP,MARKET,NOBLE)
+
+
+# Body, head, stance (spread, yaw, step, leading side), right and left
+# palm goals. The pole determines the elbow silhouette. A third rotation
+# places the grip in the chest frame, independently of the elbow.
+POSES=(
+    ((0,-7,-1),(8,6,0),(6.1,15,4.4,1),
+     ((5.743,17.061,-6.926),(1,-1,.24),(11,-7,1)),
+     ((-6.273,20.791,-6.347),(-1,-.96,.44),(8,-13,16))),
+    ((1,-15,1),(8,9,-1),(12.3,14,3.3,-1),
+     ((10.231,18.984,-6.316),(1,-1,.56),(0,7,4)),
+     ((-7.017,15.163,-4.47),(-1,-.43,.79),(17,8,-29))),
+    ((2,-9,1),(11,3,8),(13.1,16,3.9,1),
+     ((5.882,21.809,-6.227),(1,-.41,.19),(52,11,-17)),
+     ((-5.811,16.741,-3.731),(-1,-.41,1),(0,0,0))),
+    ((-2,-7,-2),(10,12,7),(6.1,13,3.1,1),
+     ((.184,16.944,-5.814),(1,-1,.67),(-1,-6,0)),
+     ((-10.324,25.027,-4.429),(-.69,-1,.24),(8,-14,23))),
+    ((-2,7,-1),(11,-15,3),(5.31,13,4.2,1),
+     ((5.761,17.282,-6.933),(1,-1,.3),(0,0,0)),
+     ((-5.761,17.282,-6.933),(-1,-1,.3),(0,0,0))),
+    ((0,-6,-3),(9,3,6),(9.18,16,5.3,-1),
+     ((4.247,16.887,-3.736),(1,0,.05),(10,-33,-12)),
+     ((-5.976,21.357,-5.217),(-1,-1,.13),(-8,4,22))),
+    ((0,-11,-.7),(9,-13,5),(11.513,16,3.717,1),
+     ((7.946,15.913,-4.937),(1,-1,.09),(-5,-6,4)),
+     ((-9.384,25.417,-5.158),(-1,-1,.23),(3,-16,5))),
+    ((1,3,-2),(8,2,-3),(4.7,10,2.11,-1),
+     ((5.271,17.274,-6.671),(1,-1,.43),(-4,5,2)),
+     ((-6.741,20.844,-5.67),(-1,-1,.42),(6,-8,23))),
+    ((-1,2,-2),(3,6,0),(6.31,8,3.03,-1),
+     ((5.483,17.568,-5.849),(1,-1,.07),(3,13,-14)),
+     ((-7.914,23.925,-5.533),(-1,-1,.07),(5,-18,7))),
+    ((1,-12,1),(13,-13,7),(8.24,18,4.319,1),
+     ((13.676,21.899,-2.517),(.31,-1,.569),(9,-8,-13)),
+     ((-5.707,23.831,-5.927),(-1,-1,.43),(3,8,3))),
+    ((1,-17,1),(-1,-9,-5),(12.21,19,3.671,-1),
+     ((7.415,14.91,-3.214),(1,-.25,.77),(183,4,7)),
+     ((-4.244,17.451,-3.471),(-1,-.19,.17),(0,0,0))),
+    ((0,-12,-2),(16,7,7),(5.4,11,3.183,1),
+     ((8.677,18.651,-5.617),(1,-1,.33),(0,0,0)),
+     ((-11.933,25.193,-4.976),(-1,-1,.12),(1,13,-3))),
+    ((-1,-19,-1),(4,21,-1),(12.04,12,5.718,1),
+     ((11.624,16.354,-2.052),(1,-1,.397),(-2,3,1)),
+     ((-5.147,16.921,-3.594),(-1,-.34,.139),(0,0,0))),
+    ((1,-11,-1),(8,-13,-7),(7.3,16,5.317,1),
+     ((6.848,14.943,-3.218),(1,-1,.21),(-3,4,-4)),
+     ((-6.984,22.343,-4.572),(-1,-1,.21),(0,-8,-6))),
+    ((-3,-21,-1),(8,-10,5),(5.1,14,4.7,1),
+     ((5.561,17.731,-6.773),(1,-1,.27),(0,0,0)),
+     ((-5.561,17.731,-6.773),(-1,-1,.27),(0,0,0))),
+    ((1,-17,-3),(11,-14,-2),(7.73,18,4.17,-1),
+     ((4.121,16.018,-2.337),(1,-.11,.37),(5,-13,-1)),
+     ((-8.641,18.271,-4.547),(-1,-.81,.074),(1,8,-2))),
+)
+TIDE=(
+    (((1.448,18.569,-5.217),(1,-.61,.81),(6,-11,-19)),
+     ((-5.331,14.52,-2.588),(-1,-.71,.41),(9,9,4))),
+    (((6.274,15.419,-4.143),(1,-.88,.54),(1,1,-4)),
+     ((-4.461,14.617,-2.031),(-1,-.61,.74),(5,4,0))),
+    (((5.212,15.941,-4.62),(1,-.66,.29),(0,2,7)),
+     ((-6.923,19.312,-5.463),(-1,-1,.33),(-5,6,-6))),
+)
+
+
+def reach(f,s,hand):
+    position,pole,tool=hand
+    x,y,z=position
+    # The articulated arm shares length and elbow axis with the school
+    # solver. Translate the target from this trade's own shoulder first.
+    x+=s*(SHOULDER-f.shoulder)
+    upper,fore=solve(s,(x,y,z),pole,tool)[:2]
+    a=matrix(upper)
+    b=product(a,matrix(fore))
+    # A hand can point straight towards the camera as it reaches out.
+    # Keep the thumb on the same side of the arm through that vertical
+    # plane instead of changing the reference axis mid-gesture.
+    lean=degrees(atan2(.24,ELBOW-PALM))
+    _,up,_=transpose(product(b,matrix((lean,0,0))))
+    dx,dy,dz=up
+    norm=hypot(dy,dz)
+    right=(norm,-dx*dy/norm,-dx*dz/norm)
+    front=(0,-dz/norm,dy/norm)
+    b=product(transpose((right,up,front)),matrix((-lean,0,0)))
+    return upper,angles(product(transpose(a),b)),angles(product(transpose(b),matrix(tool)))
+
+
+def offsets(f):
+    torso,head,stance,right,left=POSES[f.job]
+    if f.job==SAILOR and f.v:
+        right,left=TIDE[f.v-1]
+    if not f.first:
+        a,b,c=head
+        head=a-3+f.v,b+(5,7,-8,11)[f.v],c+(1,4,-4,-6)[f.v]
+    joints={'body':torso,'head':head}
+    for s,side in SIDES:
+        hand=right if s==1 else left
+        for part,pose in zip(('arm','fore','grip'),reach(f,s,hand)):
+            joints[part+'_'+side]=pose
+    return joints,stance
+
+# Positions and angles of carried objects, relative to the upper body.
+# A pen goes down, writes a word and lifts before coming back across the
+# page. For joined props the second hand follows the object itself.
+WORK={
+    (DESK,1):(
+        (.17,2.787,16.817,-6.339,37,-12,4),
+        (.39,2.244,16.311,-6.321,41,-9,3),
+        (.71,2.253,16.817,-6.331,42,-12,3)),
+    (DESK,-1):(
+        (.16,-2.327,22.977,-6.416,11,-8,17),
+        (.29,-1.618,22.426,-5.963,14,-14,21),
+        (.37,-1.191,22.614,-5.627,13,-11,25),
+        (.41,-1.043,22.468,-5.627,13,-11,26),
+        (.47,-.591,22.653,-5.616,13,-11,24),
+        (.54,-.448,22.531,-5.726,13,-11,26),
+        (.63,-.133,22.749,-5.62,9,-13,29),
+        (.72,-.894,23.777,-5.938,10,-12,27),
+        (.84,-4.227,21.977,-6.391,10,-11,16)),
+    (HERB,1):(
+        (.21,.693,17.286,-5.637,1,7,3),
+        (.53,.741,17.221,-5.677,4,-8,-4),
+        (.7,.944,17.156,-5.719,1,-4,-1)),
+    (HERB,-1):(
+        (.181,-6.683,25.441,-6.239,7,-11,23),
+        (.336,-3.242,25.018,-6.372,11,-1,39),
+        (.486,-.93,22.857,-6.116,3,1,24),
+        (.613,-1.16,22.544,-6.076,-7,3,34),
+        (.728,-1.738,22.877,-6.229,4,-7,27),
+        (.883,-6.483,24.614,-5.747,13,-11,23)),
+    (TAILOR,-1):(
+        (.206,-5.182,22.237,-6.318,-12,-9,8),
+        (.347,-4.737,18.975,-6.217,-51,13,-21),
+        (.618,-3.027,18.396,-6.694,-43,7,-39),
+        (.71,-3.016,18.379,-6.613,-42,6,-42),
+        (.832,-4.267,20.653,-6.339,-17,9,-12)),
+    (TAILOR,1):(
+        (.256,2.897,17.911,-6.117,11,-18,7),
+        (.582,2.137,18.229,-6.778,17,-28,9),
+        (.836,3.627,17.217,-4.817,11,-24,8)),
+    (SCHOLAR,1):(
+        (.23,4.121,17.713,-6.54,3,1,-3),
+        (.47,4.457,17.948,-6.577,-2,6,2),
+        (.682,5.121,17.981,-6.426,-3,-3,7)),
+    (BANKER,-1):(
+        (.136,-6.321,23.891,-6.817,11,-3,7),
+        (.344,-3.741,23.42,-7.334,12,5,-11),
+        (.479,-3.667,23.474,-7.227,8,4,11),
+        (.681,-4.399,22.139,-7.212,5,9,-8),
+        (.821,-7.171,21.169,-6.929,3,-18,7)),
+    (HERALD,-1):(
+        (.143,-6.134,22.631,-5.714,8,21,5),
+        (.238,-4.196,23.741,-5.733,2,-13,3),
+        (.358,-4.137,23.837,-5.777,0,-14,3),
+        (.648,-4.272,23.744,-5.794,3,-14,3),
+        (.832,-6.177,21.419,-6.121,3,9,11)),
+    (MASON,1):(
+        (.188,7.267,16.157,-4.919,217,-1,4),
+        (.328,7.776,21.169,-7.43,316,7,4),
+        (.432,7.818,23.18,-7.193,341,3,17),
+        (.563,8.337,20.867,-6.844,291,-7,-8),
+        (.742,7.939,17.164,-5.518,247,3,-11)),
+    (CLERIC,-1):(
+        (.234,-10.977,24.083,-5.937,6,2,8),
+        (.468,-7.119,23.639,-8.743,3,-7,1),
+        (.611,-7.784,24.23,-8.142,-9,1,-6),
+        (.761,-9.627,23.136,-7.033,3,11,-1)),
+    (SWEEP,-1):(
+        (.14,-8.911,21.239,-4.703,8,0,-7),
+        (.306,-3.944,21.277,-6.637,8,5,9),
+        (.507,-8.633,21.267,-4.973,9,3,-7),
+        (.672,-4.323,21.221,-6.371,7,-2,11),
+        (.852,-7.281,22.013,-5.074,2,-8,1)),
+}
+REPAIR=(
+    (.133,7.151,18.093,-5.718,223,1,5),
+    (.237,7.619,24.693,-6.277,328,0,-3),
+    (.388,7.927,27.013,-5.998,371,4,7),
+    (.461,7.393,24.157,-6.743,321,2,5),
+    (.572,5.741,18.318,-8.017,270,-4,1),
+    (.614,6.021,18.453,-7.191,274,-4,3),
+    (.743,7.317,18.717,-6.139,243,-2,7),
+)
+# Ground-bearing socket, tool length, depth and lowest brass or reed allowance.
+FLOOR={(MASTER,1):(18.593,-.837,.114),(NOBLE,-1):(17.94,-.557,.087),
+       (WATCH,1):(16.031,-1.12,.096),(SWEEP,-1):(21.59,-1.239,.249)}
+
+
+def mix(a,b,t):
+    return tuple(x+(y-x)*t for x,y in zip(a,b))
+
+
+def sample(track,t):
+    start=0
+    previous=(0,0,0)
+    for key,value in track.items():
+        end=float(key)
+        if t<=end:return mix(previous,value,(t-start)/(end-start)) if end>start else value
+        start=end
+        previous=value
+    return previous
+
+
+def shift(a,joint,t,kind='rotation'):
+    return sample(a.tracks.get(joint,{}).get(kind,{}),t*a.seconds)
+
+
+def apply(m,v):
+    return tuple(sum(x*y for x,y in zip(row,v)) for row in m)
+
+
+def interpolate(t,frames):
+    for (t0,*begin),(t1,*end) in zip(frames,frames[1:]):
+        if t<=t1:
+            u=(t-t0)/(t1-t0)
+            return mix(begin,end,u*u*(3-2*u))
+    return frames[-1][1:]
+
+
+def continuous(a,joint,keys):
+    out={}
+    last=None
+    for t,angles in sorted(keys.items()):
+        if last:
+            def near(v):return tuple(x+(y-x+180)%360-180 for x,y in zip(last,v))
+            x,y,z=angles
+            angles=min((near(angles),near((x+180,180-y,z+180))),
+                       key=lambda p:sum((x-y)**2 for x,y in zip(last,p)))
+        out[t]=angles
+        last=angles
+    a.tracks.setdefault(joint,{}).pop('rotation',None)
+    a.rot(joint,out)
+
+
+def cuff(a,s,side):
+    name='drape_'+side
+    result={}
+    for i in range(17):
+        t=i/16
+        upper=matrix(shift(a,'arm_'+side,t))
+        body=matrix(shift(a,'body',t))
+        follow=shift(a,'arm_'+side,max(0,t-.109/a.seconds))[0]
+        lag=follow-shift(a,'arm_'+side,t)[0]
+        hang=matrix((3+.27*lag+2.671*sin(2*pi*t+s*.21),0,s*4.811))
+        result[t]=angles(product(transpose(product(body,upper)),hang))
+    continuous(a,name,result)
+
+
+def level(a,t,hand,world,job,s,walk):
+    x,y,z=hand
+    length,dz,allowance=FLOOR[job,s]
+    torso=matrix(shift(a,'body',t))
+    if job==SWEEP:
+        allowance+=4.87*abs(sin(radians(world[2])))+2.67*abs(sin(radians(world[0])))
+    rise=shift(a,'root',t,'position')[1]
+    if walk:allowance+=.964+.741*sin(2*pi*t*s)
+    target=matrix(world)
+    foot=apply(target,(0,-length,dz))
+    height=14.18
+    y=height+(allowance-rise-height-foot[1]-torso[1][0]*x-torso[1][2]*z)/torso[1][1]
+    return (x,y,z),angles(product(transpose(torso),target))
+
+
+def direct(a,f,s,side,name):
+    job=f.job
+    walk=name=='walk'
+    work=name=='work'
+    ground=(job,s) in FLOOR
+    cargo=job in (BAKER,MARKET)
+    guided=WORK.get((job,s)) if work else None
+    if name=='repair' and job==MASON and s==1:guided=REPAIR
+    if not (cargo or ground or guided or walk):return False
+    hand=(TIDE[f.v-1] if job==SAILOR and f.v else POSES[job][3:])[int(s<0)]
+    initial,pole,tool=hand
+    rest=(*initial,*tool)
+    frames=[(0,*rest),*(guided or []),(1,*rest)]
+    if name=='repair':
+        # The rapid repair cycle starts at the low guard and returns there.
+        frames[0]=(0,7.117,16.163,-4.341,204,2,6)
+        frames[-1]=(1,*frames[0][1:])
+    times={i/16 for i in range(17)}
+    times.update(frame[0] for frame in frames)
+    for joint in (('apples','loaves') if cargo else ('body',)):
+        for track in a.tracks.get(joint,{}).values():
+            times.update(min(1,float(t)/a.seconds) for t in track)
+    names=('arm_'+side,'fore_'+side,'grip_'+side)
+    curves=[{}, {}, {}]
+    for t in sorted(times):
+        u=2*pi*t
+        v=interpolate(t,frames)
+        palm=v[:3]
+        orient=v[3:]
+        if cargo:
+            basket='loaves' if job==BAKER else 'apples'
+            rot=matrix(shift(a,basket,t))
+            offset=shift(a,basket,t,'position')
+            p=apply(rot,(initial[0],0,0))
+            palm=(p[0]+offset[0],initial[1]+p[1]+offset[1],initial[2]+p[2]+offset[2])
+        elif walk:
+            # Reserve the shoulder beat for walking. The horn drops to a
+            # carrying position until the crier is back at the stand.
+            dx=.216*cos(u)
+            dy=.243*sin(2*u)+(.42 if job==MASON and s==1 else 0)
+            dz=s*(.963 if ground else .54)*cos(u)
+            if job==HERALD:
+                palm=(s*7.011,17.643,-4.621)
+                orient=(2,11,19)
+            palm=(palm[0]+dx,palm[1]+dy,palm[2]+dz)
+        if ground:palm,orient=level(a,t,palm,orient,job,s,walk)
+        x,y,z=palm
+        # Keep the wrist inside the elbow arc if a heavy tip is planted
+        # during a deep bow. Only reduce horizontal reach.
+        span=hypot(x-s*f.shoulder,z-.12)
+        height=y-TOP
+        maximum=9.869
+        if hypot(span,height)>maximum:
+            y=max(TOP-maximum+.03,min(TOP+maximum-.03,y))
+            k=(maximum**2-(y-TOP)**2)**.5/max(.01,span)
+            palm=(s*f.shoulder+(x-s*f.shoulder)*k,y,(z-.12)*k+.12)
+        for poses,v in zip(curves,reach(f,s,(palm,pole,orient))):
+            poses[t]=v
+    for joint,keys in zip(names,curves):
+        continuous(a,joint,keys)
+    return True
+
+
+def settle(a,base,side):
+    # Keep authored one-hand actions. Gestures that initially keyed a
+    # neutral rest now start and end with the trade's own carriage.
+    for part in ('arm_','fore_','grip_'):
+        key=part+side
+        track=a.tracks.get(key,{}).get('rotation',{})
+        if not track:continue
+        keys={}
+        small=max(max(v[j] for v in track.values())-min(v[j] for v in track.values())
+                  for j in range(3))<4
+        for time,value in track.items():
+            t=min(1,float(time)/a.seconds)
+            if small:
+                delta=tuple(x-y for x,y in zip(value,next(iter(track.values()))))
+                keys[t]=tuple(v+d for v,d in zip(base[key],delta))
+            else:
+                keys[t]=mix(base[key],value,min(1,t*5.156,(1-t)*5.156))
+        continuous(a,key,keys)
+
+
+def fit(p,f):
+    base,stance=offsets(f)
+    c=p.rig.clips['animation.'+p.role+'.idle']
+    stand(c,*stance)
+    for joint,render in base.items():
+        if joint in ('head','body'):
+            set_pose(c,joint,render,(1.039,1.528,.861),.117*(f.job+f.v))
+        else:set_pose(c,joint,render)
+    for key,a in p.rig.clips.items():
+        name=key.split('.')[-1]
+        if name in ('work','greet','talk','repair'):
+            stand(a,*stance)
+        if name in ('study','drink','lunch','row'):
+            for d in a.tracks['root']['position'].values():
+                d[1]=round(d[1]-2.84,5)
+        if name in ('idle','work','walk','greet','talk','repair'):
+            for s,side in SIDES:
+                if not direct(a,f,s,side,name) and name!='idle':
+                    settle(a,base,side)
+        if f.job==CLERIC:
+            for s,side in SIDES:
+                if name=='sleep':set_pose(a,'drape_'+side,(-7,s*17,-s*5))
+                else:cuff(a,s,side)

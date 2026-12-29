@@ -53,6 +53,9 @@ PORTRAITS=(
     archivist,cinder_warden,thalassor,kharvok,
     nyxara,vaelkhor,tide_scribe,star_eater,
     storm_conductor,root_guardian,gravekeeper,ashen_stag,
+    drowned_bell_warden,frost_wyrmling,lantern_bearer,hollow_matron,
+    glass_cartographer,reed_crowned_ferryman,rootcoil_serpent,rootcoil_leaf,
+    rootcoil_bloom,sandmaw_wyrm,hollow_bell,kiln_widow,
 )
 
 
@@ -70,4 +73,6 @@ if __name__=='__main__':
     for make in selected(sys.argv[1:]):
         actor=make()
         actor.write(generate_assets)
+        if make is rootcoil_serpent:
+            forest_scales(generate_assets)
         print(actor.summary())

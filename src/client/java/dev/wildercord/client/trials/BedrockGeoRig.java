@@ -168,6 +168,7 @@ public final class BedrockGeoRig {
 	private final List<BoneNode> roots;
 	private final int headIndex;
     private boolean schoolFrame;
+    private float civicShoulder,civicHip;
     private FencerFit.Pose fitted;
 	private String carried;
 	private int palette;
@@ -314,7 +315,15 @@ public final class BedrockGeoRig {
             }
 		}
 		var mesh=new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
-        mesh.schoolFrame=!path.startsWith("animations/entity/folk/sill_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
+        if(path.startsWith("animations/entity/folk/city_") && indices.containsKey("body")
+                && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F && indices.containsKey("arm_right")
+                && indices.containsKey("leg_right") && indices.containsKey("shin_right")){
+            // The four sailors have different shoulder spans. Read the actual
+            // cut once, then retain it for all procedural occupations.
+            mesh.civicShoulder=Math.abs(rawPivots.get("arm_right")[0]);
+            mesh.civicHip=Math.abs(rawPivots.get("leg_right")[0]);
+        }
+        mesh.schoolFrame=mesh.civicShoulder==0 && !path.startsWith("animations/entity/folk/sill_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
             && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F;
         return mesh;
 	}
@@ -628,12 +637,20 @@ public final class BedrockGeoRig {
 	 * its held equipment. This samples only the ancestors of the wrist,
 	 * independent of whether a previous frame was drawn at this time. */
 	public synchronized Matrix4f socket(String name, String base, float time, String action, float seconds, float weight) {
-		poseClip(base, time, action, seconds, weight);
-		var result = new Matrix4f();
+        var pose=optionalSocket(name,base,time,action,seconds,weight);
+        if(pose==null)throw new IllegalArgumentException("Missing equipment joint " + name + " in " + base);
+        return pose;
+    }
+
+    /** Cosmetic details may be absent in a resource-pack replacement. */
+    public synchronized @org.jspecify.annotations.Nullable Matrix4f optionalSocket(
+            String name,String base,float time,String action,float seconds,float weight){
+        poseClip(base,time,action,seconds,weight);
+        var result=new Matrix4f();
 		for (BoneNode root : roots) {
 			if (toSocket(root, name, result)) return result;
 		}
-		throw new IllegalArgumentException("Missing equipment joint " + name + " in " + base);
+        return null;
 	}
 
 	private boolean toSocket(BoneNode node, String name, Matrix4f result) {
@@ -719,7 +736,10 @@ public final class BedrockGeoRig {
         poseClip("", 0, null, 0, 0);
         scratchStack.last().pose().set(root.pose());
         scratchStack.last().normal().set(root.normal());
-        fitted=schoolFrame?FencerFit.school(rotations):null;
+        // WatchWeapon has already solved the city frame on both sides.
+        // The shared jobs still express their marks in the old work frame.
+        fitted=schoolFrame?FencerFit.school(rotations):
+            civicShoulder>0 && !"guard".equals(kit)?FencerFit.civic(rotations,civicShoulder,civicHip):null;
         joints = fitted==null?rotations:fitted.angles();
         carried = kit;
         palette = shades;

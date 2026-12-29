@@ -48,14 +48,29 @@ public final class KeeperPortraitsTest extends BuildingGallery {
         inspect();
         for(var who:LocalFolk.values()){
             int x=column(who);
+            pause(who,false);
             view(who.id,x+1.43,1.38,3.98,x,1.13,0);
             view(who.id+"_back",x-1.94,1.54,-3.84,x,1.13,0);
         }
         for(var who:LocalFolk.values()){
             if(who==LocalFolk.NONE)continue;
             int x=column(who);
+            pause(who,true);
             view(who.id+"_work",x-1.21,1.36,4.11,x,1.13,0);
         }
+    }
+
+    private void pause(LocalFolk person,boolean work){
+        if(person==LocalFolk.NONE)return;
+        int id=live.get(person);
+        int wait=client.computeOnClient(mc->{
+            int age=mc.level.getEntity(id).tickCount+Math.floorMod(id*71,239)+delay(false);
+            float period=(person.seconds+2.9F)*20;
+            float peak=person==LocalFolk.STABLEMASTER?.385F:person==LocalFolk.COOK?.44F:.5F;
+            float offset=(work?person.seconds*20*peak:person.seconds*20+15)-age%period;
+            return (int)Math.ceil(offset<0?offset+period:offset);
+        });
+        if(wait>0)client.waitTicks(wait);
     }
 
     private static int column(LocalFolk role){return (role.ordinal()-4)*6;}

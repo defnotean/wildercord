@@ -25,6 +25,32 @@ final class TeaSteam {
         if(distanceSq>=16*16 || weight<=.04F)return;
         float visibility=Math.min(1,(float)((256-distanceSq)/192))*weight;
         var origin=actor.socket("steam",base,clock,clip,seconds,weight).getTranslation(new Vector3f());
+        curl(stack,sink,origin,visibility,ticks,light);
+    }
+
+    static float panHeat(float t,float seconds,boolean work){
+        // The egg leaves the skillet from .28 to .62. Suppress the
+        // wisps while it is in flight, feathering both ends of the cut.
+        if(!work || seconds<=0)return 1;
+        float phase=t/seconds;
+        return Mth.clamp(Math.max(.28F-phase,phase-.62F)*12F,0,1);
+    }
+
+    static void pan(PoseStack stack,SubmitNodeCollector sink,BedrockGeoRig actor,
+                    String base,float clock,String clip,float seconds,float weight,
+                    float ticks,double distanceSq,int light){
+        if(distanceSq>=14*14)return;
+        float visibility=.86F*Math.min(1,(float)((196-distanceSq)/135))*
+            panHeat(seconds,dev.wildercord.folk.LocalFolk.COOK.seconds,"animation.cook.work".equals(clip));
+        if(visibility<.04F)return;
+        var yolk=actor.optionalSocket("egg",base,clock,clip,seconds,weight);
+        if(yolk==null)return;
+        var origin=yolk.transformPosition(new Vector3f(.07F,1.34F,-.12F));
+        curl(stack,sink,origin,visibility,ticks,light);
+    }
+
+    private static void curl(PoseStack stack,SubmitNodeCollector sink,Vector3f origin,
+                             float visibility,float ticks,int light){
         var eye=new Matrix4f(stack.last().pose()).invert().transformPosition(new Vector3f()).sub(origin);
         float length=(float)Math.hypot(eye.x,eye.z);
         if(!(length>.001F))return;

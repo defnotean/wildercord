@@ -118,6 +118,7 @@ public final class HearTheStreet {
         if(a.isPassenger() || a.guardCue()!=0 || a.offDuty() || a.line()!=0)return null;
         // These workers sway at their bench. A small displacement here
         // is part of the stroke, not a commute through the shop.
+        if(a.isTrading() || now-dev.wildercord.folk.LocalFolk.greeting(a)<88)return null;
         var f=a.atSill();
         if(f!=null)return a.lighting()?CounterSound.at(f,now):null;
         long t=now-(a.outing()>>>6);
@@ -176,15 +177,19 @@ public final class HearTheStreet {
             };
             return null;
         }
-        if(a.waveTick()!=10 || a.activity()!=dev.wildercord.world.sites.oathhold.CityHours.Task.DUTY)return null;
+        if(a.activity()!=dev.wildercord.world.sites.oathhold.CityHours.Task.DUTY || a.portrait()!=null)return null;
+        // Match the job clock used by FolkPortrait.resident(). A wave on
+        // greeting is a social gesture and must not sound like a hammer.
+        if(!CounterSound.working(a.archetype(),a.tickCount,a.getId(),a.waveTick()))return null;
         return switch(a.archetype()){
-            case BLACKSMITH->FORGE[i%FORGE.length];
-            case BAKER_COOK->DINNER[i%DINNER.length];
-            case SCHOLAR_SCRIBE,GUILD_RECEPTIONIST,GUILD_MASTER->SCRIBE[i%SCRIBE.length];
-            case ALCHEMIST_HERBALIST->"pour";
+            case BLACKSMITH->i%3==2?"heavy":"billet";
+            case BAKER_COOK->"cloth";
+            case SCHOLAR_SCRIBE,GUILD_RECEPTIONIST->"write";
+            case GUILD_MASTER->"turn";
+            case ALCHEMIST_HERBALIST->"pestle";
             case CLOTHIER_TAILOR->i%2==0?"snip":"bolt";
             case JEWELER_BANKER->"count";
-            case CARPENTER_MASON->"rasp";
+            case CARPENTER_MASON->a.waveTick()>0?"knock":"click";
             case STREET_SWEEPER->"broom";
             default->null;
         };
@@ -241,12 +246,13 @@ public final class HearTheStreet {
     }
 
     private static boolean emit(Entity eye,Vec3 at,String name,float gain,float pitch,long now){
-        if(last.getOrDefault(name,Long.MIN_VALUE/2)+34>now)return false;
+        if(last.getOrDefault(name,Long.MIN_VALUE/2)+CounterSound.cooldown(name)>now)return false;
         String use=acoustic(eye,at,name);
         if(use.isEmpty())return false;
         var cue=WildercordSounds.kit(use);
         if(cue==null)return false;
-        if(use.startsWith("house_behind_"))gain*=.32F;
+        if(use.startsWith("house_behind_"))gain*=.47F;
+        if(name.equals("house_file"))gain*=.75F;
         if(StreetVoices.listening())gain*=.48F;
         room.playLocalSound(at.x,at.y,at.z,cue,SoundSource.AMBIENT,gain,pitch,false);
         last.put(name,now);

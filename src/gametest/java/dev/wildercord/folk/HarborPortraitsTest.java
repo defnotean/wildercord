@@ -57,12 +57,29 @@ public final class HarborPortraitsTest extends BuildingGallery {
             view(who.id,x+(who==HarborPerson.MAIDEN?1.16:-.96),1.47,4.04,x,1.1,0);
             view(who.id+"_back",x-1.78,1.54,-3.87,x,1.1,0);
             view(who.id+"_family",x+2.85,1.41,7.52,x+2.85,1.08,0);
+            for(int i=1;i<3;i++){
+                double at=x+i*2.87;
+                view(who.id+"_cut_"+i,at-1.28,1.44,3.98,at,1.13,0);
+            }
+            duringWork(who);
+            view(who.id+"_work",x+1.61,1.36,4.09,x,1.14,0);
         }
         time(18000);
         for(var who:new HarborPerson[]{HarborPerson.LANTERN_MAKER,HarborPerson.PEARL_JEWELER,HarborPerson.KELP_ALCHEMIST}){
             int x=column(who);
             view(who.id+"_night",x-.82,1.42,4.12,x,1.11,0);
         }
+    }
+
+    private void duringWork(HarborPerson person){
+        int n=live.get(person.id);
+        int wait=client.computeOnClient(mc->{
+            int elapsed=mc.level.getEntity(n).tickCount+Math.floorMod(n*71,239)+delay(false);
+            float period=(person.seconds+2.9F)*20;
+            float remaining=person.seconds*10-elapsed%period;
+            return (int)Math.ceil(remaining<0?remaining+period:remaining);
+        });
+        if(wait>0)client.waitTicks(wait);
     }
 
     // Wait for the actual break between jobs to see an unobscured face.

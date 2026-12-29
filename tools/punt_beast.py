@@ -1,6 +1,8 @@
 """The last ferry, an old heron in a sedge cape. The tiller, lily crown,
 oar blade, anchor and the hanging brass lamps rock in counterpoint."""
 from math import pi, sin, cos
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, offset
 
 
@@ -16,43 +18,54 @@ def reed_crowned_ferryman():
         'leaf':'1f2a20 37482a 50682e 73893a adbc50',
         'reed':'3b4625 66612c 889442 b3bd55 e7de93',
         'bird':'73524a a17950 c8a56f f7d590 fff1b9',
-        'white':'987753 c3986b e4c384 f6dea2 fffce3',
+        'white':'91705a b99779 e3c7a1 f8e0bf fffbee',
+        'bone':'746454 9f9480 d9ccba f3e8d9 fffaf1',
+        'sage':'1b2a24 314636 405f39 697e40 a1a857',
         'lamp':'ca6c1f fabe42 ffffad',
         'sea':'109378 47e2a9 d2ffe1'
     },{'lamp':'glow','sea':'eyes'})
     def sash(x,y):
         if x in (1,10) or y in (1,20):return 'gold',3
-        if y>15:return 'rush',2
-        if x==6 or abs(6-x)+abs(y-8)==4 or y in (5,11) and abs(6-x)==3:return 'gold',3
+        a=abs(6-x)
+        if y==17 and a<4 or 13<=y<=16 and (a==0 or y==12+a):return 'gold',3
+        if x==6 and 3<=y<13 or a+abs(y-8)==4 or y in (5,11) and a==3:return 'gold',2
         return 'pond',2+(x+y//3)%6//5
     r.texture('patron',12,22,sash)
     def bloom(b,x,y,z):
-        for j in range(6):
-            a=j*pi/3
-            b.box('white',x+1.86*sin(a),y,z+1.87*cos(a),1.81,1.06,3.47,rx=-28,ry=j*60)
-        b.box('lamp',x,y+.29,z,1.95,2.23,1.96)
+        for j in range(7):
+            a=j*2*pi/7
+            sn,cs=sin(a),cos(a)
+            taper(b,'bone',(x,y,z,.79,.57),(x+sn*1.52,y+.69,z+cs*1.52,1.51,.65),
+                  (x+sn*2.82,y+1.64+(j%2)*.33,z+cs*2.82,.16,.25))
+        bevel(b,'lamp',x,y+.53,z,1.22,1.34,1.23)
     hull=r.root.joint('boat',0,5,0)
-    hull.box('night',0,2.82,0,34.22,5.37,11.4)
-    hull.box('wood',0,5.86,0,39.5,5.36,14.37)
-    hull.box('oak',0,8.32,0,41.41,1.7,15)
-    hull.box('night',0,9,0,38.36,.81,12.8)
+    bands(hull,('night','wood','oak','night'),R(.29,26.4,9,2),R(3.18,31.71,13.24,3.04),
+          R(7.8,37.3,14.9,2.87),R(8.64,37.53,15,2.89),R(9,34.1,13.26,2.96))
     for z in [-7.28,7.28]:
-        hull.box('bronze',0,7.21,z,43.2,1.31,1)
-        hull.box('gold',0,4.11,z,35.25,.63,1.1)
-        for x in range(-16,17,8):
-            hull.box('bronze',x,5.68,z,1.83,7.73,1.64)
-            hull.box('gold',x,7.23,z*1.13,1.41,1.32,1.26,rz=45)
-    hull.box('bronze',0,6,-8.51,6,6,2,rz=45)
-    hull.box('pond',0,6,-9.34,4.4,4.39,1.5,rz=45)
+        hull.box('bronze',0,7.21,z,31.6,1.13,.97)
+        hull.box('gold',0,4.11,z,29.25,.45,.93)
+        for x in range(-14,15,7):
+            hull.box('bronze',x,5.51,z,1.17,6.82,1.17)
+            hull.box('gold',x,7.23,z*1.093,.74,.81,.73,rz=45)
     for j in range(5):
-        hull.box('gold',(j-2)*1.17,6.66-abs(j-2)*.34,-10.3,1.13,3.55-abs(j-2)*.38,.68,rz=(2-j)*25)
+        k=j-2
+        taper(hull,'gold',(k*.42,4,-8.34,.62,.4),(k*1.6,6.1-abs(k)*.37,-8.23,1.86,.73),
+              (k*2.35,9.07-abs(k)*1.23,-8.17,.13,.28))
     for s,n in SIDES:
-        hull.beam('wood',(s*16.5,4.46,0),(s*23.6,9.77,0),6.23,12.69)
-        hull.beam('oak',(s*19,8.09,0),(s*23.6,11.75,0),2,12.72)
-        hull.beam('gold',(s*18,3,-6.7),(s*24,8.3,-6.7),.72)
-        hull.path('wood',[(s*23,10,0),(s*23,23,0),(s*26,26,0),(s*29,25.4,0),(s*30,22.8,0)],2.52)
-        for y in [12.36,15.92,20.11,23.33]:
-            hull.box('bronze',s*23,y,0,3.52,1.52,3.51)
+        cross(hull,('wood','wood','oak'),s,(13.62,4.8,0,7.16,13.46,.23),
+              (18.2,6.39,0,8.14,12.59,.22),(22.47,9.46,0,6.38,8.23,.29),(24.06,12.66,0,4.76,4.17,.28))
+        for q in (-1,1):
+            taper(hull,'oak',(12.36*s,8.11,q*6.93,1.13),(s*17.39,9.27,q*6.46,1.46),
+                  (s*21.22,11.66,q*5.42,1.52),(s*23.61,14.13,q*2.26,1.19))
+            taper(hull,'gold',(s*13,4.12,q*7.3,.48),(s*17,4.43,q*6.92,.58),
+                  (s*21,7.46,q*5.88,.61),(s*23.14,10.3,q*3.72,.76))
+        taper(hull,'wood',(s*22.72,11.33,0,3.96),(s*23,23,0,2.21),
+              (s*24.4,25.83,0,2.06),(s*27.31,27.07,0,2.1),(s*29.67,25.2,0,2.22),(s*30,22.8,0,1.86))
+        taper(hull,'bronze',(s*22.72,12.72,-1.46,.81),(s*23,23,-1.08,.62),
+              (s*24.4,25.83,-1.1,.72),(s*27.31,27.07,-1.1,.87),(s*29.67,25.2,-1.1,.76))
+        for y in [14.12,19.12,20.43,23.33]:
+            bevel(hull,'bronze',s*23,y,0,3.32,.92,3.48)
+        bevel(hull,'gold',s*30,23.31,0,2.38,1.02,2.36)
         lamp=hull.joint('lamp_'+n,s*29.82,23,0)
         lamp.box('night',s*29.82,20.51,0,.73,5.63,.75)
         lamp.box('lamp',s*29.82,16.64,0,3.67,5.76,3.67)
@@ -63,88 +76,127 @@ def reed_crowned_ferryman():
         for k in [-1,1]:
             lamp.box('night',s*29.82+1.94*k,16.64,-1.9,.64,5.05,.65)
     chain=hull.joint('anchor',-23,14,-5)
-    for j in range(5):
-        chain.box('bronze',-24.34,13-j*1.78,-5.9,2.17 if j%2 else 1,2.68,1.25,rz=-15)
-    chain.path('night',[(-28,5.47,-6),(-27,3.22,-6),(-24.36,1.99,-6),(-21.36,3.22,-6),(-20.55,5.47,-6)],1.3)
-    chain.box('night',-24.34,4.77,-6,1.27,6.5,1.34)
-    chain.box('bronze',-24.34,7,-6,5.14,.83,.95)
-    hull.box('pond',-13,7.46,-7.52,6.84,11.53,1.93,north='patron')
-    hull.box('leaf',16,9.96,0,11.55,2.23,9.6)
-    blossom=hull.joint('blossom',16,11.67,-1)
-    bloom(blossom,16,11.67,-1)
+    for j in range(6):
+        bevel(chain,'bronze',-23.38-min(j,2)*.97,13.47-j*1.53,-5.53,
+              1.69 if j%2 else .77,1.91,.93,rz=-15)
     for s,n in SIDES:
-        hull.beam('night',(s*3.35,28,0),(s*3.27,18,1),1.91)
-        hull.beam('night',(s*3.27,18,1),(s*4.6,10.7,-.6),1.72)
-        hull.box('gold',s*3.27,18.33,1,2.16,1.11,2.2)
+        taper(chain,'night',(-25.31,1.49,-5.62,1.03),(-25.31+s*2.79,3.21,-5.62,.85),
+              (-25.31+s*4.49,6.38,-5.61,.11))
+    chain.box('night',-25.31,4.57,-5.64,1.04,6.43,1.11)
+    chain.box('bronze',-25.31,7.34,-5.66,4.62,.72,.85)
+    hull.box('pond',-13,6.41,-7.62,4.13,8.39,1.24,north='patron')
+    bevel(hull,'leaf',15,9.54,0,9.31,1.61,8.23,.3)
+    blossom=hull.joint('blossom',16,11.67,-1)
+    bloom(blossom,13.67,10.59,-1)
+    # Wooden creels and bait jars abut the rear gunwale.
+    for x,y,w in [(-16,10.31,4.73),(-11,9,4),(-15,15,3.8)]:
+        bevel(hull,'wood',x,y+2.52,2,w,5.17,w,.21)
+        for py in (.69,4.82):
+            bevel(hull,'bronze',x,y+py,2,w+.29,.61,w+.26)
+    for s,n in SIDES:
+        taper(hull,'night',(s*3.35,34.1,0,1.79),(s*3.27,20.63,1.09,1.12),
+              (s*3.72,18.91,1,1.51),(s*4.21,10.67,-.56,.94))
+        bevel(hull,'gold',s*3.49,19.35,1,1.83,.71,1.87)
         for i in [-1,0,1]:
-            hull.beam('night',(s*4.6,11.5,-.36),(s*4.7+i*1.7,9.87,-4.13),1.23)
+            taper(hull,'night',(s*4.22,10.85,-.36,.89),(s*4.55+i*1.53,9.57,-3.77,.71),
+                  (s*4.58+i*2,9.04,-5.11,.18))
     body=hull.joint('mantle',0,26,0)
-    body.box('night',0,32.88,0,9.26,16.4,8.27)
-    body.box('pond',0,35.31,0,13.89,14.28,11.44)
-    body.box('pond',-3.4,28.5,-6.11,6.7,21.4,1.65,north='patron')
+    bands(body,('night','pond','sage'),R(24,7.26,6.84,1.81),R(32,10.82,8.32,2.77),
+          R(39,14.13,10.43,2.84),R(43,7.82,6.91,1.81))
+    cut(body,'pond',R(18,5.62,.81,.17,-5.81,-6.41),R(39,4.83,.87,.19,-4.52,-6.14),north='patron')
     for s,n in SIDES:
         mantle=body.joint('feathers_'+n,s*4,40,1)
-        for i in range(4):
+        # Layered leaves flow leeward. The sun-bleached side spreads much
+        # wider than the dark shoreward side carrying two bronze bells.
+        for i in range(5):
             for j in range(4):
-                x=s*(3+i*1.76+j*1.52)
-                y=30+j*3.83-i*1.51
-                z=(i-2)*3
-                mat=('pond','leaf','reed','rush')[(i+j*2)%4]
-                length=13.33-j*1.56
-                mantle.box(mat,x,y,z,3.42,length,3.86,rz=s*(16+6*i))
-                mantle.box('reed' if j%3 else 'leaf',x+s*1.6,y-length*.46,z-.17,1.2,4.29,2,rz=26*s)
-    body.beam('bird',(0,40,-1),(2.1,47,-3.54),4.36)
+                x=s*(3.61+i*.71+j*.3)
+                y=38.24-j*3.18+(i%2)*1.31
+                z=(i-2.4)*2.94
+                ink=('sage','leaf','pond','rush')[(i+j*2)%4]
+                if s>0 and i<2:ink=('reed','white','reed','leaf')[j]
+                if s<0 and i<2:ink=('leaf','sage','pond','sage')[j]
+                x2=x+s*(8+j*1.64 if s>0 else 2+j*.52)
+                y2=y-9.14-j*1.17-i%2*1.01
+                taper(mantle,ink,(x*.72,y+2,z*.67,1.93,2.67),(x,y,z*.91,3.92,2.22),
+                      ((x+x2)*.51,(y+y2)*.5,z+1.15,3.09,1.63),(x2,y2,z+1.43,.19,.42))
+                if j!=0 and (j+i)%2==0:
+                    taper(mantle,'reed' if s>0 else 'leaf',(x,y,z,1.17),
+                          (x2+s*1.18,y2+1,z+.67,.16))
+            taper(mantle,'leaf',(0,42,-2.3,1.57),(s*4.4,40,-5+i*1.33,3.27,1.63),
+                  (s*(9.2+i*.41),37.71-i,-4+i*1.19,.29))
+        taper(body,'gold',(0,41,-4.9,.52),(s*5,39,-6.14,.41),(s*7.16,39.66,-3.18,.31))
+        bevel(body,'gold',s*4.8,38.63,-6.23,.82,1.72,.83)
+    taper(body,'bird',(0,40,-1,4.16),(2.1,47,-3.54,4.61))
     head=body.joint('head',2,45.3,-3)
-    head.box('white',2.5,47.2,-4.44,8.49,8.3,9.24,ry=-26)
-    head.box('bird',4.2,45.4,-8.62,6.58,5.33,6.27,ry=-23)
+    keel(head,('bone','bone','bird'),(0,1.81,46.69,4.53,4.61,.29),
+         (-3.79,2.28,47.06,7.03,7.11,.3),(-8.87,4.14,46.6,6.32,5.21,.28),
+         (-11.09,5.13,45.77,3.41,2.86,.32))
     for s,n in SIDES:
-        head.box('night',4.6+s*2.28,47.44,-10.75+s*.77,2.77,3.32,2.41,rz=14*s)
-        head.box('sea',4.83+s*2.25,47.33,-11.86+s*.81,1.41,1.52,1.48,rz=14*s)
-    head.beam('bronze',(5,45.45,-10.89),(11.4,40.5,-17),3.32,3.01)
-    head.beam('gold',(5.31,46.29,-11.2),(11.62,41.44,-17.4),2.46,2.92)
-    head.beam('gold',(11.22,41,-17),(16.4,36.5,-22.78),1.83)
-    head.beam('bronze',(16.36,36.5,-22.73),(18.4,34.63,-25.32),.77)
+        x=4.29+s*2.31
+        z=-9.66+s*1.23
+        bevel(head,'night',x,46.62,z,2.38,1.77,2.37,.27,rx=-90,ry=-31+s*9)
+        bevel(head,'pond',x+.45,46.47,z-.91,1.49,.94,1.54,.27,rx=-90,ry=-31+s*8)
+        bevel(head,'sea',x+.66,46.47,z-1.44,.69,.46,.66,.29,rx=-90,ry=-31+s*8)
+        for k in range(3):
+            taper(head,'bone',(2+s*2.38,47-k*.72,-5.21-k*1.4,1.12),
+                  (1+s*(4.01+k*.22),44.57-k*.73,-3.51-k*1.5,1.17),
+                  (s*(5.41-k*.24),42.22-k*1.24,-2-k*1.37,.19))
+    taper(head,'bronze',(5.08,45.53,-10.86,2.58,2.27),(11.4,40.5,-17,1.42,1.41),
+          (16.4,36.5,-22.78,.68),(18.4,34.63,-25.32,.11))
+    taper(head,'gold',(5.32,46.16,-11.31,1.68,1.94),(11.59,40.88,-17.47,1.12),
+          (16.64,36.67,-23,.43),(18.4,34.63,-25.32,.09))
     crown=head.joint('hat',2,51,-3)
-    crown.box('rush',2,52,-3,16,5.38,15)
-    for i in range(16):
-        a=i*pi/8
-        x,z=2+9*sin(a),-3-9*cos(a)
-        crown.box('oak',x,51,z,4.64,2.33,7.85,ry=-i*22.5,rx=-18)
-        crown.box('gold',2+12.41*sin(a),49.89,-3-12.41*cos(a),5.16,.9,1.28,ry=-i*22.5)
+    bands(crown,('wood','oak','rush'),R(49.5,27.54,24,7.2,2,-3),R(50.4,27.69,24.26,7.31,2,-3),
+          R(53.26,16.42,14.54,4.73,2,-3),R(54.51,9.61,8.73,2.74,2,-3))
+    for i in range(20):
+        a=i*pi/10
+        sn,cs=sin(a),cos(a)
+        x,z=2+8.32*sn,-3-7.43*cs
+        taper(crown,'oak' if i%3 else 'bronze',(2+4*sn,54,-3-4*cs,1.45,.62),
+              (2+13.47*sn,49.67,-3-11.98*cs,2.53,.98))
         if i%2 or i%5==0:
             d=5+(i*7)%9
-            shoot=(x-4,53+d*.61,z+i%3)
-            crown.beam('leaf',(x,52,z),shoot,1)
-            crown.beam('reed',shoot,offset(shoot,x=-3,y=1.17),.97)
-            crown.beam('rush',offset(shoot,x=-2,y=.74),offset(shoot,x=-5,y=1.67),1.31)
-        if i in (5,8,10,14):
-            crown.box('leaf',2+12.1*sin(a),46,-3-12.1*cos(a),.9,9.53+i%4*2,.84,rz=-8)
+            shoot=(x-1.34-(i*23%6)*.63,52.79+d*.6,z+i%3)
+            tip=offset(shoot,x=-2.65-i%4,y=.29+(i*3%7)*.42-d*.07)
+            taper(crown,'sage',(x,52,z,.72),(*shoot,.46),(*tip,.29))
+            taper(crown,'oak',(*tip,.77),(*offset(tip,x=-2.62,y=.47),.43))
+        if i in (3,6,8,14):
+            x,z=2+12.81*sn,-3-11.71*cs
+            taper(crown,'leaf',(x*.54,53,z*.58,.64),(x,50.61,z,.57),
+                  (x+1.84,46,z+.41,.43),(x+1.39,42-(i%3)*1.72,z+.47,.23))
+    for i in range(6):
+        x=-5.2+2.78*i
+        z=-6.12+.83*(i%4)
+        taper(crown,'leaf' if i%2 else 'sage',(x,52.9,z,2.23,1.37),
+              (x-(2 if i%3 else -1.38),56.27,z+1.34,1.88,.82),
+              (x-(4.66 if i%3 else -2.42),58.79+i%3,z+2.23,.22))
     bloom(crown,5,54,-9)
-    bloom(crown,10,53,-5)
+    bloom(crown,10,52.71,-5)
     oar=body.joint('oar',-3,31,-10.23)
-    oar.beam('wood',(-18,49,-10),(20,4,-10.59),1.31)
-    oar.beam('bronze',(14,11,-10.54),(20,4,-10.59),3.66)
-    oar.beam('gold',(16,9,-10.54),(22.4,1.71,-10.61),4.27,1.86)
-    oar.beam('wood',(16,9,-11.54),(22.4,1.71,-11.61),.91,.92)
+    taper(oar,'wood',(-18,49,-10,1.12),(16,9,-10.59,1.27))
+    taper(oar,('oak','bronze'),(14,11,-10.54,1.61,1.41),(21,2.69,-10.61,4.31,1.66),
+          (25,-2,-10.67,3.91,1.12))
+    taper(oar,'gold',(15,10.32,-11.31,.76),(24,-1.87,-11.27,.27))
     for x,y in [(-14.64,45),(-3.73,32.11),(3.55,23.88),(12.5,13.1)]:
-        oar.box('gold',x,y,-10.52,2.36,1.29,2,rz=40)
+        bevel(oar,'bronze',x,y,-10.37,1.88,.77,1.73,rz=40)
     for x,y,s in [(-13,43,-1),(2.3,24.85,1)]:
-        oar.beam('night',(s*5,37,-2),(s*10,28,-6),3)
-        oar.beam('white',(s*10,28,-6),(x,y,-10.33),1.47)
-        for j in range(3):
-            oar.box('white',x+j*.74,y-j*.91,-11.26,3.31,.84,1.74,rz=40)
+        elbow=(-9,34,-7) if s<0 else (8,30,-5.32)
+        taper(oar,'night',(-3,31,-7.33,2.37),(*elbow,2.16))
+        taper(oar,'bone',(*elbow,1.31),(x,y,-10.33,1.14))
+        bevel(oar,'bird',x+.47,y-.61,-10.27,2.63,2.68,1.61,rz=40)
+        for j in range(4):
+            q=x+j*.51
+            w=y-j*.62
+            taper(oar,'bone',(q+s*1.22,w+s*.83,-10.26,.63),(q+s*.39,w+s*.28,-11.36,.58),
+                  (q-s*.79,w-s*.61,-11.02,.42))
+    for j in range(2):
+        x=-12.16+j*1.01
+        y=34.41-j*6.94
+        taper(body,'rush',(-6.36,40,-3.61,.54),(-10.62,38.84,-4.23,.56),(x,y,-4.29,.26))
+        bands(body,('bronze','gold'),R(y-2.83,1.66,1.64,.45,x,-4.28),
+              R(y-1.88,1.39,1.34,.41,x,-4.28),R(y,.79,.83,.21,x,-4.28))
     body.translate(0,5.52,0)
-    for s,n in SIDES:
-        hull.beam('night',(s*3.35,33.52,0),(s*3.4,25.55,0),2.12)
-        hull.beam('bronze',(s*3.35,28,0),(s*3.35,26,0),2.42)
-        head.beam('white',(2+s*2.76,46,-5.31),(s*5.8,42.8,-2.78),1.48)
-        head.beam('white',(s*5.8,42.8,-2.78),(s*6.1,40.67,.42),.86)
-    for j in range(5):
-        i=j-2
-        body.beam('reed' if j%2 else 'leaf',(6,37,i*1.31),(14+i*1.07,25,2+i*1.44),2.14,1.7)
-        body.beam('rush',(14+i*1.07,25,2+i*1.44),(20+i*1.63,20+i,3+i*1.43),1.27)
-    oar.beam('bronze',(21,4,-10.6),(25,-2,-10.67),3.81,1.9)
-    oar.beam('gold',(20,4,-11.6),(24,-2,-11.67),1.13,.78)
     for key,length,walk in [('idle',4.84,False),('walk',2.07,True)]:
         c=r.clip(key,length,True)
         c.sway(hull,(1.66,2.11,2.27),.11)

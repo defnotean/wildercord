@@ -4,6 +4,7 @@ from folk_troupe import (Actor, disc, line, buckle, purse, medallion, chart, fla
                          mount, ring)
 from folk_faces import profile, whiskers, parting, bun, lock, hoop
 from folk_manners import perform
+from folk_shrine import levels
 from folk_reeds import hat, basket, bamboo, fish
 from rig_art import SIDES, ZERO
 
@@ -73,6 +74,8 @@ def reedkeeper():
         strip(h,'raven',(s*.049,26.118,-3.978),(s*1.049,25.991,-3.697),.379,.379)
     hat(h,'straw','honey',8.289)
     p.vest('moss',7.971,8.238,5.37)
+    cut(p.body,'skin',R(20.146,1.131,.747,.177,-.051,-2.653),
+        R(23.358,3.707,1.979,.446,.219,-1.613))
     p.trousers('clove',stock='skin',shoe='strap',sandals=True,wrap='bark',flare=1.114)
     b=p.body
     flare(p.skirt,'chalk',6.769,12.717,8.436,16.437,8.829,6.537,slope=.046)
@@ -93,6 +96,17 @@ def reedkeeper():
                            (-1.631,13.184,-4.816),(-2.025,11.681,-5.047)],.489,.431)
     disc(p.skirt,'tea',-2.01,11.414,-5.031,.892,1.081)
     rushes(p,'sage','straw')
+    # Loose shoulder ends overlap the sleeve; the lower rank sits behind
+    # the hanging creel and never crosses the fishing line.
+    for s,_ in SIDES:
+        for j in range(5):
+            x=s*(3.241+.567*j)
+            z=-2.013+j*.427
+            strip(b,'sage' if j%2 else 'straw',(s*2.407,23.182,z),
+                  (x+s*2.494,20.344-j*.346,z-.676),1.576,1.397,end=(.743,.936))
+            strip(p.cape,'sage',(s*4.439,21.061,1.434+j*.343),
+                  (s*(7.839+j*.428),7.483+j*.731,1.643+j*.821),1.791,1.311,end=(1.106,.797))
+        bevel(b,'straw',s*4.056,22.468,-1.371,2.671,.534,3.541,rz=-16*s)
     creel(p)
     strip(b,'clove',(-3.374,22.694,-2.283),(3.429,16.869,-3.321),.917,.657)
     a=p.grip[1]
@@ -102,7 +116,7 @@ def reedkeeper():
     for j,m in enumerate(('carmine','chalk','flour','tea')):
         disc(bob,m,x,y-6.876-j*.671,z,1.263 if j!=3 else .573,.746)
     a=perform(p,5.35,(8.698,18.562,-4.284,-1,-1,-2),(-6.831,12.934,-2.329,2,42,3),
-              body=(1,-9,-2),look=(9,22,-3),speed=2.326,pace=1.137,phase=.358,blink=False,free=-1,
+              body=(1,-4,-2),look=(15,28,-3),speed=2.326,pace=1.137,phase=.358,blink=False,free=-1,
               r={.15:(8.93,18.84,-5.83,-11,-6,-22),.28:(8.913,23.239,-5.92,-5,-11,-18),
                  .47:(7.926,20.963,-6.124,7,9,5),.67:(8.31,19.151,-4.185,-2,1,-1)},
               walking={1:{0:(8.338,19.414,-5.81,8,-1,-8),.47:(8.496,20.193,-4.722,3,-1,-6),
@@ -112,7 +126,7 @@ def reedkeeper():
     a.rot('bob',{0:ZERO,.24:(46,3,-13),.31:(58,4,-12),.44:(-6,4,13),.54:(5,-4,9),
                  .71:(-4,-3,-6),.91:(3,2,3),1:ZERO})
     for k in p.rig.clips.values():
-        k.rot('brim',{0:(8,0,-16)})
+        k.rot('brim',{0:(5,0,-16)})
         if k is not a:k.sway('bob',(4.136,0,2.697),.163)
     return p
 
@@ -170,10 +184,11 @@ def cairnkeeper():
     p=Actor('cairnkeeper',1,'chestnut',4.931,2.386,4.851,mass=1.141,length=10.307,lead=.433,
             dyes={'iron':'251e2b 433442 605160 89737a b29691',
                   'mist':'40303f 534453 766575 9e8585 c6b49e',
-                  'chestnut':'3e211d 5d2e21 814427 aa6235 d88049'})
-    h=profile(p,8.139,mouth='quiet',age=True,brow=-3,gaze=-.246,cheek=.82,nose=1.067)
+                  'chestnut':'3e211d 5d2e21 814427 aa6235 d88049',
+                  'skin':'6b3020 8a4429 b86b3d db8c58 f7af74'})
+    h=profile(p,8.139,mouth='quiet',iris='bark',age=True,brow=-7,gaze=-.246,cheek=.82,nose=1.067)
     parting(p,side=-1,drop=.457)
-    whiskers(p,beard=1.738,w=.877)
+    whiskers(p,beard=1.738,w=.936,grin=True)
     cowl(p,'iron','chalk',soft=True)
     lock(h,'chestnut',[(-1.811,30.416,-3.841),(-3.219,30.069,-4.213),
                        (-4.682,30.176,-4.861)],1.291,1.312,.549)
@@ -201,7 +216,7 @@ def cairnkeeper():
     purse(b,-4.203,14.277,-3.741,2.712,2.751,angle=7)
     for s,_ in SIDES:
         p.sleeve(s,'mist',under='chalk',edge='flour',tip='mist',size=1.107)
-        p.hand(s,'strap','palm' if s<0 else 'grasp')
+        p.hand(s,'skin','palm' if s<0 else 'grasp',size=1.161)
         a=p.arms[s]
         bevel(a,'bark',p.x*s,p.elbow+1.616,0,3.981,1.164,4.712,rz=s*5)
         bevel(a,'velvet',p.x*s,21.631,.322,5.482,3.814,5.919,rz=-s*15)
@@ -239,8 +254,8 @@ def cairnkeeper():
         disc(q,'flour',x,6.469+j*.171,.016,.762,.152)
         disc(q,'strap',x,-.716,.017,1.928,.893)
     compass(p.grip[-1])
-    a=perform(p,5.7,(4.647,12.331,-4.461,-19,-9,31),(-8.677,19.998,-4.917,-4,3,-4),
-              body=(0,8,-2),look=(8,13,-1),phase=.42,pace=1.161,heavy=(-1,),
+    a=perform(p,5.7,(4.647,12.331,-4.461,-19,-9,31),(-9.397,20.068,-4.874,-4,1,-3),
+              body=(0,17,-2),look=(13,16,-1),phase=.42,pace=1.161,heavy=(-1,),
               l={.09:(-5.031,21.129,-6.224,1,3,1),.23:(-3.626,19.344,-6.136,7,8,-6),
                  .43:(-7.713,18.954,-5.383,-4,-11,-2),.78:(-8.318,17.418,-4.478,3,13,3)},
               watch={.14:(-16,16,-3),.32:(-23,12,0),.44:(8,-29,3),.66:(5,38,0),.81:(14,39,-6)},
@@ -261,7 +276,10 @@ def kiln_apron(p):
         R(21.566,6.342,.956,.181,0,-2.667))
     for s,_ in SIDES:
         strip(b,'bark',(s*2.379,20.777,-3.34),(s*2.683,23.265,-1.968),1.16,.659)
-        strip(b,'strap',(s*2.683,23.265,-1.968),(s*2.361,22.513,2.637),1.019,.556)
+        line(b,'strap',[(s*2.683,23.265,-1.968),(s*2.483,23.521,.163),
+                        (s*2.461,22.399,2.617),(s*2.181,20.743,2.837),
+                        (-s*.899,17.087,3.167)],1.032,.667,.263)
+        buckle(b,s*1.846,20.431,2.971,1.031,.937)
         buckle(b,s*2.481,21.333,-3.207,1.113,1.171)
     p.belt('bark',17.118,9.104,6.336,1.221,None)
     buckle(b,0,17.085,-3.618,1.913,1.743)
@@ -273,12 +291,12 @@ def kiln_apron(p):
         '.................','.................','.................','.................',
         '.................','.................','.................','.................'],
         {'h':('chalk',3),'o':('tea',2),'f':('flame',3),'r':('ochre',4),'l':('milk',3)})
-    cut(a,'strap',R(5.762,10.127,1.329,.271,.067,-4.213),
-        R(16.512,7.692,.923,.162,0,-3.039),north=furnace)
+    cut(a,'strap',R(5.462,10.431,1.517,.271,.067,-4.729),
+        R(16.512,7.692,.923,.162,0,-3.088),north=furnace)
     for s,_ in SIDES:
-        strip(a,'tea',(s*4.879,5.899,-4.779),(s*3.614,16.071,-3.388),.752,.512)
+        strip(a,'tea',(s*4.917,5.603,-5.311),(s*3.614,16.071,-3.463),.752,.512)
         for j in range(6):
-            bevel(a,'honey',s*(4.716-j*.192),6.647+j*1.734,-4.968+j*.216,.153,.27,.212,rz=s*6)
+            bevel(a,'honey',s*(4.716-j*.192),6.42+j*1.734,-5.631+j*.317,.153,.27,.212,rz=s*6)
     purse(a,5.79,9.842,-2.711,3.27,3.487,angle=-3)
     for j in range(3):
         x=4.292+j*1.372
@@ -289,7 +307,7 @@ def kiln_apron(p):
 
 def kilnkeeper():
     p=Actor('kilnkeeper',1,'copper',4.217,1.984,4.931,lead=.504,mass=1.052,length=10.383,
-            dyes={'skin':'813a2b ad5435 e18c60 f2ab78 ffc692',
+            dyes={'skin':'9b492e bf6840 e18c60 f7b77e ffd5a2',
                   'copper':'461720 78271b 9b3019 b94822 d8662f',
                   'strap':'471e1d 733625 944827 b7602e de8444'})
     h=profile(p,7.452,mouth='grin',brow=5,cheek=.507,freckle=True,chin=24.04,iris='strap')
@@ -303,16 +321,26 @@ def kilnkeeper():
     bun(q,'copper',3.799,31.024,2.937,2.663,-17)
     for j in range(8):
         t=(j-3.5)*.363
-        x=4.614+(j*5%7)*.334
-        y=31.976+t*3.534
+        x=5.268+(j*5%7)*.388
+        y=31.428+t*2.772
         z=.751+(j*3%7)*.657
         lock(q,'copper',[(3.627,31.674,2.931),(x,y,z),(x+1.372+j%3*.452,y+.317+.111*j,z-.251),
-                          (x+1.726+j%3*.544,y-2.286+.151*j,z-.937)],1.511+j%2*.297,1.66,.538)
+                          (x+1.726+j%3*.544,y-2.286+.151*j,z-.937)],1.771+j%2*.269,1.862,.594)
     bun(q,'copper',5.289,31.747,2.862,2.21,-26)
     lock(q,'copper',[(5.449,31.22,.821),(8.562,31.409,.467),(9.377,30.511,.354),
                       (9.584,28.456,.157)],1.137,.971,.463)
     lock(h,'copper',[(-2.881,29.011,-2.781),(-4.897,28.946,-3.269),
                       (-5.268,27.54,-3.872),(-4.878,27.191,-3.738)],.912,.891,.368)
+    # Wide fan of copper locs across the back of the head rather than
+    # leaving a flat exposed nape below the knot.
+    for j in range(5):
+        x=2.071-j*1.017
+        lock(h,'copper',[(x,25.311,2.552+.284*(j%2)),(x-.316,27.13,3.868),
+                         (x+1.226,29.742,4.161),(3.717,31.221,3.796)],1.58,1.372,.529)
+    lock(q,'copper',[(5.11,32.383,1.021),(8.618,33.131,.876),(10.173,32.176,.553),
+                      (10.436,29.632,.516)],1.367,1.517,.549)
+    lock(q,'copper',[(4.917,31.137,.923),(7.189,29.781,1.171),(8.121,28.173,1.138),
+                      (7.728,26.231,1.136)],1.483,1.751,.62)
     p.motion.append(('tail',(3.714,5.648,-4.701),.227))
     for s,_ in SIDES:
         x=2.172*s
@@ -325,7 +353,7 @@ def kilnkeeper():
     for s,_ in SIDES:
         p.sleeve(s,'flour',edge='chalk',rolled=True,cuff='clove')
         p.hand(s,'strap',size=1.091)
-    p.trousers('clove',shoe='bark',boot=True,flare=1.537)
+    p.trousers('clove',shoe='bark',boot=True,flare=1.366)
     kiln_apron(p)
     line(p.skirt,'clove',[(3.791,14.812,-3.179),(5.341,12.953,-2.678),(5.671,11.641,-2.731)],.721,.838)
     a=p.grip[-1]
@@ -343,7 +371,7 @@ def kilnkeeper():
         q=a.joint('lit_spark'+str(j),.592*j-.671,7.991,-1.086)
         bevel(q,'cinder',.592*j-.671,7.991,-1.086,.475,.521,.536,rz=37)
     a=perform(p,3.8,(4.872,15.092,-3.876,4,31,24,1.842,.52,.311),
-              (-8.267,18.163,-5.311,-9,5,14),body=(0,8,-1),look=(7,11,-6),
+              (-9.136,18.914,-4.773,-5,-6,11),body=(0,13,-1),look=(12,13,-6),
               speed=3.284,phase=.071,pace=.923,
               l={.19:(-7.141,19.407,-5.314,-16,11,17),.23:(-7.865,17.715,-6.191,-28,13,24),
                  .37:(-5.537,19.94,-6.21,-19,12,17),.59:(-4.767,18.776,-7.216,-32,13,15),
@@ -402,7 +430,7 @@ def belowkeeper():
                   'cloud':'988194 b9989c dcc3bd f1ded7 fff4ed',
                   'violet':'211725 39243e 4a3355 5c4261 926b88',
                   'wisp':'33868f 89dae2 e7ffff'})
-    h=profile(p,7.192,mouth='still',iris='wisp',arch='mist',brow=-13,depth=3.241,
+    h=profile(p,7.192,mouth='still',iris='wisp',arch='mist',brow=-17,gaze=-.317,depth=3.241,
               nose=.44,cheek=.436,chin=24.027,blush='cloudlet')
     parting(p,1,drop=.363)
     lock(h,'cloud',[(3.283,26.94,-3.761),(2.853,25.381,-4.229),(3.194,24.571,-4.185),
@@ -440,12 +468,17 @@ def belowkeeper():
         bevel(u,'indigo',p.x*s,21.816,0,4.77,2.887,4.571,rz=-13*s)
         bevel(u,'mist',p.x*s,20.703,0,4.857,.456,4.692,rz=-13*s)
         stair(u,p.x*s-.503*s,20.639,-2.234,s,'mist',.626)
-        v=p.hand(s,style='palm' if s>0 else 'grasp')
-        cut(v,'indigo',R(-8.131,3.961,3.324,.542,-s*1.361,2.061,s*.181),
-            R(.371,2.977,2.873,.517,-s*1.109,1.792))
-        strip(v,'mist',(s*.467,-7.812,.522),(s*.407,.116,.371),.428,.561)
-        strip(v,'mist',(s*.453,-7.771,.482),(-s*3.194,-8.412,.489),.592,.656)
-        stair(v,-s*1.239,-6.943,.37,s,'mist',1.011)
+        hand=p.hand(s,style='palm' if s>0 else 'grasp',size=1.317 if s>0 else 1.113)
+        v=hand.joint('drop_'+('right' if s>0 else 'left'),0,0,0)
+        # Lining is inside the loose end of the cuff. The fork and palm
+        # can now turn freely within the sleeve.
+        cut(v,'indigo',R(-8.331,4.917,3.894,.687,-s*2.581,2.077,-s*.181),
+            R(.646,3.562,3.101,.584,-s*1.813,1.841))
+        cut(v,'violet',R(-8.501,2.064,3.631,.552,-s*4.288,1.811,-s*.201),
+            R(.381,1.133,3.036,.414,-s*3.126,1.763))
+        strip(v,'mist',(-s*.341,-8.719,.013),(-s*.222,.182,.348),.781,.769)
+        strip(v,'mist',(-s*.328,-8.683,-.017),(-s*5.288,-7.779,-.211),.786,.631)
+        stair(v,-s*2.714,-7.638,-.237,s,'mist',1.211)
         cut(p.cape,'night',R(3.484,5.123,2.619,.547,s*8.373,3.464,s*.519),
             R(22.11,4.511,3.246,.603,s*3.241,.867))
         for j in range(2):
@@ -470,13 +503,14 @@ def belowkeeper():
         strip(a,'mist',(x,16.994,-3.06),(x-.253,9.527,-4.614),.296,.384)
     medallion(a,-3.128,9.139,-4.812,1.023,'mist','honey',4)
     tuning(p.grip[-1])
-    a=perform(p,6.42,(10.591,18.181,-3.914,-7,-71,7),(-9.006,21.372,-4.411,2,1,8),
-              body=(0,7,-1),look=(11,15,1),speed=1.947,phase=.341,pace=1.291,
+    a=perform(p,6.42,(11.641,17.961,-2.672,1,-88,5),(-9.347,21.481,-4.209,2,-1,11),
+              body=(0,15,-1),look=(16,13,1),speed=1.947,phase=.341,pace=1.291,
               l={.21:(-7.433,18.878,-6.081,-19,-6,12),.36:(-3.531,21.383,-7.391,-15,2,20),
                  .52:(-5.641,22.418,-5.743,-4,19,7),.78:(-9.637,19.616,-5.086,-3,4,18)},
               r={.21:(7.847,18.971,-5.149,-7,-31,6),.36:(.653,21.282,-7.112,-9,24,7),
                  .53:(2.398,23.143,-5.814,11,26,0),.77:(8.713,20.317,-5.113,12,-51,0)},
               watch={.17:(-6,21,3),.38:(-15,14,5),.59:(16,-4,7),.82:(6,-12,11)})
     a.move('lit_wisp',{0:ZERO,.28:(2.13,.41,0),.41:(2.58,4.91,2),.83:(3.11,1.26,0),1:ZERO})
+    levels(p)
     for clip in p.rig.clips.values():clip.sway('lit_wisp',(3.3,9.173,3.524),.257)
     return p

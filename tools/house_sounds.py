@@ -8,6 +8,8 @@ import foley
 
 BANK = "house"
 SOURCE = {
+    "filing": "8be7a27d120df0d73d94cab6c884468786e5b09a350d1086b35a7b588d0997e0",
+    "board": "80948211b32f857c94a5969c71648202fc3589b450603c5369a7f297eeaf40fa",
     "whittle": "45514c2b8066faf7e26581f14c6641cd139436e2246831f2fc07eee9e61bb312",
     "crafts": "d25d8003e355a214524ffef1ca97067a81f86613803d5aa7895fe289a5643a63",
     "mooring": "c7c3058ea5f546bb8444be8cd92c8888e0a3d282955424513c7aff54cccdf336",
@@ -25,9 +27,9 @@ SOURCE = {
 }
 # Subtitle, audible radius and mutually exclusive alternatives.
 CUES = {
-    "roll": ("Pin rolls over the board", 7, [("crafts", 0, 89)]),
-    "pestle": ("Pestle taps the bowl", 7, [("crafts", 956, 1019)]),
-    "file": ("File scrapes brass", 9, [("crafts", 1288, 1368)]),
+    "roll": ("Pin rolls over the board", 7, [("crafts", 0, 89), ("board", 5, 128)]),
+    "pestle": ("Pestle taps the bowl", 7, [("crafts", 956, 1019), ("board", 977, 1062), ("board", 1619, 1712)]),
+    "file": ("File scrapes brass", 9, [("crafts", 1288, 1368), ("filing", 3, 66), ("filing", 315, 381), ("filing", 636, 726), ("filing", 957, 1029)]),
     "spring": ("Clockwork winds", 7, [("whittle", 8, 68), ("whittle", 72, 124)]),
     "chip": ("Wood shaving breaks", 7, [("whittle", 138, 181), ("whittle", 319, 360)]),
     "brush": ("Brush on paper", 6, [("whittle", 667, 728)]),
@@ -86,7 +88,7 @@ CUES = {
     "heavy": ("Hammer strikes steel", 17, [("anvil", 317, 414), ("anvil", 637, 741)]),
     "sheet": ("Metal clangs", 21, [("anvil", 956, 1106)]),
     "quench": ("Quench hisses", 13, [("anvil", 1593, 1859)]),
-    "hone": ("Whetstone scrapes", 9, [("anvil", 1921, 2069)]),
+    "hone": ("Whetstone scrapes", 9, [("anvil", 1921, 2069), ("filing", 1935, 2075)]),
 }
 
 

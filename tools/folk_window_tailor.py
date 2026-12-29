@@ -24,11 +24,25 @@ def torso(p,f):
         cut(a,ink,R(12.797,f.hip,f.depth+.323,.189*f.depth),
             R(y+.129,waist+.17,f.depth,.201*f.depth))
     def r(h,width,deep,z=0):return R(h,width,deep,.209*deep,0,z)
-    bands(a,ink,r(bottom-.176,waist+.23,f.depth),
-          r(bottom+.866,waist+extra,f.depth+.213,-.039),
-          r(21.403,w,d,-.139),r(23.218,w+.618,d*.962),
-          r(24.423,w*.858,d*.868),r(25.087,n+.764,n+.751),
-          north='loft' if ink==U else None)
+    if j in (BREAD,IRON,CASH):
+        # A rounded shirt rolls in above the band. Bias the fullness
+        # rearward so wrists still reach a crowded counter cleanly.
+        bust=21.467 if j==CASH else 20.743
+        belly=.453 if j==BREAD else .187
+        bands(a,ink,r(bottom-.176,waist+.126,f.depth),
+              r(bottom+.744,waist+belly,f.depth+.17,-.016),
+              r((bust+bottom)*.497,w+.632,d+.32,.012),
+              r(bust,w+.851,d+.396,-.078),
+              r(22.921,w+.576,d*.969,.017),
+              r(24.066,w*.957,d*.892,.117),
+              r(24.718,w*.691,d*.701,.087),r(25.174,n+.747,n+.776),
+              north='loft' if ink==U else None)
+    else:
+        bands(a,ink,r(bottom-.176,waist+.23,f.depth),
+              r(bottom+.866,waist+extra,f.depth+.213,-.039),
+              r(21.403,w,d,-.139),r(23.218,w+.618,d*.962),
+              r(24.423,w*.858,d*.868),r(25.087,n+.764,n+.751),
+              north='loft' if ink==U else None)
     if j!=ROWER:
         collar(p,f,ink)
     if j==DANCER and f.girl:
@@ -107,7 +121,7 @@ def sleeves(p,f):
         wrist=p.fore[s]
         x=s*f.shoulder
         palm=f.palm
-        d=(3.748,1.829,2.153,3.952,2.243,2.309,2.648,2.684,2.019,2.019,
+        d=(4.384,1.829,2.153,4.539,2.437,2.309,2.648,2.939,2.019,2.019,
            1.928,1.781,3.754,2.141,1.974)[j]
         def section(y,q,z=0):
             return R(y,q,q*1.052,.209*q,x,z)
@@ -119,9 +133,9 @@ def sleeves(p,f):
         else:
             linen(p,f,s,d)
         if j==IRON:
-            cut(wrist,D,section(14.386,3.819,-.169),section(17.987,4.484,-.051))
+            cut(wrist,D,section(14.386,3.917,-.169),section(17.987,4.887,-.051))
             bevel(wrist,B,x,14.667,-.126,4.081,.542,4.289,.203)
-            bevel(wrist,B,x,17.686,-.048,4.686,.607,4.922,.217)
+            bevel(wrist,B,x,17.686,-.048,4.937,.607,5.181,.217)
             for k in range(2):
                 bevel(wrist,'suede',x,15.404+1.426*k,-.108,4.204+.241*k,.293,4.411+.26*k,.197)
         if j==ROWER and s>0:tattoo(p,f)
@@ -157,13 +171,25 @@ def linen(p,f,s,d):
     j=f.job
     a=p.arms[s]
     x=s*f.shoulder
-    w=d+(1.62 if f.stocky else 1.235)
+    w=d+(1.974 if j in (BREAD,IRON) else 1.62 if f.stocky else 1.235)
     y=20.089 if j in (BREAD,FISH,ROWER,IRON,READER) else 18.718
     def r(h,width,off=0,slant=0):
         return R(h,width,width*1.089,.196*width,x-s*off,.061,s*slant)
-    bands(a,U,r(y-.489,w*.89),r(y+.644,w*1.106,.061,-.03),
-          r(22.49,w*1.047,.203),r(23.98,w*.974,.467),r(24.861,w*.696,.777,-.139),
-          north='loft')
+    if j in (BREAD,IRON):
+        bands(a,U,r(y-.631,w*.891),r(y+.471,w*1.068,-.113,-.09),
+              r(21.369,w*1.092,-.217,-.11),r(22.861,w*1.019,-.197,-.142),
+              r(24.097,w*.936,.047,-.147),r(24.953,w*.81,.373,-.149),
+              r(25.468,w*.541,.742,-.157),north='loft')
+        # Roll away from the crook of the arm. The forearm itself
+        # transitions from a full elbow to the working wrist.
+        b=p.fore[s]
+        def wrist(y,q):return R(y,q,q*1.041,q*.237,x,-.079)
+        bands(b,H,wrist(14.61,2.37),wrist(15.873,d*.864),
+              wrist(17.593,d*1.069),wrist(18.726,d*.894),north='shell_light')
+    else:
+        bands(a,U,r(y-.489,w*.89),r(y+.644,w*1.106,.061,-.03),
+              r(22.49,w*1.047,.203),r(23.98,w*.974,.467),r(24.861,w*.696,.777,-.139),
+              north='loft')
     roll='flax' if j in (BREAD,READER,MUSIC,TEA) else U
     bevel(a,roll,x,y+.273,-.017,w*1.14,1.071,w*1.219,.237,rz=s*9)
     bevel(a,'wash',x,y-.217,-.066,w*1.156,.214,w*1.23,.239,rz=s*9)
@@ -196,12 +222,15 @@ def mantle(p,f,s,d):
     else:
         bands(a,A,r(18.024,w*.943),r(21.492,w*1.164),r(23.681,w*.959,-.138),
               r(24.495,w*.76,-.481))
-    if j in (INK,CASH):
+    if j==CASH:
+        damask(p,f,s,w)
+        return
+    if j==INK:
         bevel(a,F,x-s*.317,22.729,.12,w*1.20,1.921,w*1.338,.178,rz=-s*14)
         bevel(a,G,x-s*.244,22.077,.103,w*1.242,.286,w*1.359,.171,rz=-s*14)
     a=p.fore[s]
     y=15.071 if j in (PORTER,INK) else 15.756
-    width=w*(1.054 if j==PORTER else 1.484 if j in (CASH,CLOTH) else 1.314)
+    width=w*(1.054 if j==PORTER else 1.484 if j==CLOTH else 1.314)
     shift=(.197 if j==PORTER else .782)
     bands(a,A,r(y-.333,width*.939,shift),r(y+.431,width,shift),
           r(18.968,w*.943),north='wool')
@@ -211,11 +240,7 @@ def mantle(p,f,s,d):
     if j==PORTER:
         bevel(p.arms[s],G,x,21.266,.118,w*1.166,.631,w*1.207,.197,rz=-s*7)
         return
-    if j==CASH:
-        bevel(a,'marigold',x+s*shift,y+.988,.069,width,1.092,width*1.118,.169)
-        for k in range(4):
-            a.box(G,x+s*shift+(k-1.5),y+1.116,-width*.545,.512,.526,.082,rz=45)
-    if j in (DANCER,CLOTH,CASH):
+    if j in (DANCER,CLOTH):
         # The outside of the bell overhangs the elbow, opening toward
         # the wrist so the cuff never covers a working hand.
         cut(a,U if j==CLOTH else A,
@@ -223,6 +248,41 @@ def mantle(p,f,s,d):
             R(18.381,1.439,w*.872,.299,x+s*w*.417,.159))
         strip(a,cuff,(x+s*(shift+width*.418),y-.721,-width*.411),
               (x+s*(shift+width*.506),y+1.123,-width*.371),.547,.542)
+
+
+def damask(p,f,s,w):
+    """Curved shoulder cloth and bell cuffs with a visible dark lining.
+    Turn the gold embroidery around the seam, leaving the wrist open."""
+    x=s*f.shoulder
+    a=p.arms[s]
+    def r(y,q,c,z=.149,angle=-.18):
+        return R(y,q,q*1.137,.239*q,x+s*c,z,s*angle)
+    bands(a,[G,'grape',A,F],r(20.988,w*1.292,.364),
+          r(21.447,w*1.291,.306),r(21.863,w*1.223,.147),
+          r(23.773,w*1.107,-.119),r(24.831,w*.759,-.633))
+    for k in range(3):
+        a.box(G,x+s*(1.493-k*.987),22.117+.237*k,-2.931+.133*abs(1-k),
+              .381,.331,.251,rz=27*s)
+    fore=p.fore[s]
+    if s>0:
+        # The broad outside pleat falls clear of the bracelet hand.
+        low=15.417
+        width=6.37
+    else:
+        low=16.213
+        width=5.864
+    bands(fore,['grape',A],r(low,width,.709,.161,-.074),
+          r(low+.731,width*1.031,.737),r(18.991,w*1.046,.214))
+    bevel(fore,'grape',x+s*.713,low-.124,.132,width*.944,.337,width*1.056,.221,rz=-s*4)
+    bevel(fore,G,x+s*.734,low+.449,.117,width*1.043,.323,width*1.211,.221,rz=-s*5)
+    bevel(fore,'marigold',x+s*.751,low+1.192,.098,width*1.008,.726,width*1.174,.222,rz=-s*6)
+    for k in range(4):
+        fore.box(G,x+s*(2.317-k*1.104),low+1.137+.103*k,-width*.559+.071*(k-2)**2,
+                 .511,.546,.281,rz=45)
+    panel(fore,A,(x+s*3.633,low-2.717,.472,1.281),(x+s*2.741,19.033,.034,1.763),
+          d=4.123,fall=-s*.31)
+    strip(fore,G,(x+s*4.033,low-2.638,-1.711),(x+s*3.844,low+.604,-2.436),.291,.396)
+    strip(fore,'marigold',(x+s*3.643,low-2.401,-1.763),(x+s*3.222,low+.887,-2.776),.669,.481)
 
 
 def tattoo(p,f):

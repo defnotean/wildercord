@@ -397,13 +397,29 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     if(mc.level.getEntity(id)==null)throw new AssertionError("Lost "+portrait+" in profile");
                 });
                 c.takeScreenshot(TestScreenshotOptions.of("flank_"+portrait).disableCounterPrefix());
-                if (name.equals("gravekeeper")) spadeFrames(c,id,"side");
+                if (name.equals("gravekeeper")) {
+                    spadeFrames(c,id,"side");
+                    // The coffin hides the outside of the tool arm from
+                    // the lantern side. Look across the shovel hand too.
+                    double other=Math.toRadians(-72);
+                    server.runCommand("tp @a "+(Math.sin(other)*side)+" "+(181+eye-1.62)+" "+
+                        (Math.cos(other)*side)+" -108 "+dip);
+                    c.waitTicks(7);
+                    spadeFrames(c,id,"tool");
+                }
                 if (name.equals("mojito") || name.equals("ashen_stag") || name.equals("sword_master")){
                     server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                     c.waitTicks(6);
                 }
                 if (name.equals("mojito")) dogFrames(c,id);
-                if (name.equals("ashen_stag")) stagFrames(c,id);
+                if (name.equals("ashen_stag")) {
+                    stagFrames(c,id);
+                    double threeQuarter=Math.toRadians(-24);
+                    server.runCommand("tp @a "+(Math.sin(threeQuarter)*distance)+" "+(181+eye-1.62)+" "+
+                        (Math.cos(threeQuarter)*distance)+" -156 "+pitch);
+                    c.waitTicks(7);
+                    c.takeScreenshot(TestScreenshotOptions.of("stag_oblique").disableCounterPrefix());
+                }
                 if (name.equals("sword_master")) {
                     c.runOnClient(mc -> {
                         System.setProperty("wildercord.masterRig","true");

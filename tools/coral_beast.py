@@ -1,13 +1,15 @@
 """Painted jungle scales and the flowering cobra at the front of a 41-joint spine."""
 from math import sin, cos, pi, hypot, atan2, degrees
 from PIL import Image
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset, tone
 
 MOSS={
-    'jade':'091c23 0c3630 165244 288360 74ae64',
-    'pine':'071b21 112827 203a29 385833 759635',
-    'leaf':'0a271f 224025 4d722c 88a838 cacc45',
-    'pith':'354121 5b751d 9ea52d cac746 f6df77',
+    'jade':'0e261b 1e3b20 365325 59782c a5ba46',
+    'pine':'0f1b1b 16251b 253522 394528 607a30',
+    'leaf':'202b17 465924 69832b 98a53d cdd053',
+    'pith':'604b1d 906925 b68c29 e5b342 ffd876',
     'ochre':'603114 93541e cd8834 f6b559 ffde85',
     'bark':'230f18 432221 6f3621 984821 d17a3c',
     'ink':'0e0712 210e15 34131b',
@@ -23,14 +25,14 @@ MOSS={
 def bark_leaf(x,y):
     d=abs(x-7)
     vein=(y-d//2+1)%5
-    if d==0 and y<14:return 'pith',3 if y<8 else 2
-    if (x+3*y)%43==0:return 'jade',4
-    if y>=16-d:return 'pine',0
-    if y>=14-d:return 'pith',2
+    if d==0 and y<14:return 'leaf',3 if y<8 else 2
+    if (x+3*y)%47==0 and y<3:return 'leaf',3
+    if y>=17-d:return 'pine',2
+    if y>=16-d:return 'leaf',2
     if x==0 or x==14:return 'jade',1
-    if vein==0:return 'jade',2
-    if vein==1:return 'leaf',3
-    return ('leaf' if x<7 else 'jade'),2+(y<6)
+    if vein==0:return 'jade',1
+    if vein==1 and y<9:return 'jade',3
+    return ('jade' if x<7 else 'pine'),2+(y<7)
 
 
 def forest_scales(g):
@@ -65,119 +67,140 @@ def forest_scales(g):
 
 def flower(j,x,y,z,w,bright):
     for i in range(5):
-        t=i*2*pi/5
+        t=i*2*pi/5+.47
         u,v=sin(t),cos(t)
-        for d,a,l,mat in [(4.2,4.9,6.9,'coral'),(6.58,3.1,3.4,'rose'),(3.73,2.3,4.94,'rose')]:
-            off=(.97 if d<4 else .21)*w
-            j.box(mat,x+u*d*w,y+v*d*w,z-off,w*a,w*l,w*1.48,rz=-72*i)
-    j.box('ochre',x,y,z-2*w,4*w,4*w,3.84*w,rz=45)
-    j.box(bright,x,y,z-3.91*w,2.86*w,2.13*w,1.11*w)
-    for s,n in SIDES:
-        j.beam('pith',(x,y,z),(x+3*s*w,y+3.1*w,z-5*w),w*.51)
-        j.box('ochre',x+3*s*w,y+3.1*w,z-5*w,1.57*w,1.27*w,1.16*w)
+        def radial(d,a,h):return x+(u*d+v*a)*w,y+(v*d-u*a)*w,z-h*w
+        taper(j,('coral','coral','rose'),(*radial(0,0,0),1.61*w,1.66*w),
+              (*radial(3.34,0,1.94),4.9*w,1.67*w),
+              (*radial(5.97,.34,2.28),4.18*w,1.23*w),
+              (*radial(7.41,1.52,.31),.56*w,.61*w))
+        taper(j,'coral',(*radial(.48,0,1.32),1.28*w),
+              (*radial(5.51,.38,2.91),.37*w))
+    bevel(j,'ochre',x,y,z-2*w,3.21*w,3.22*w,2.76*w)
+    taper(j,'pith',(x,y,z-2*w,.76*w),(x-1.63*w,y+3.52*w,z-5.75*w,.49*w))
+    for a,b in [(-.71,2.73),(-2.46,3.07),(-1.79,4.28)]:
+        bevel(j,bright,x+a*w,y+b*w,z-5.52*w,.94*w,1.01*w,.91*w)
+
 
 def rootcoil_serpent():
     r=Rig('overhaul/rootcoil_serpent',MOSS,{'flame':'eyes','spore':'glow'})
     r.texture('blade',15,17,bark_leaf)
     h=r.root.joint('skull',0,0,0)
-    h.box('pine',0,1,0,18.4,13.86,17.3)
-    h.box('jade',0,2.13,-8.7,21.1,10.5,10.4)
-    h.box('jade',0,1.48,-15.31,14.5,6.26,7.21)
-    h.box('leaf',0,4.53,-15.91,13.34,2.12,7.12)
-    h.box('jade',0,1.82,-18.85,11.37,4.87,4.11)
-    h.box('leaf',0,3.97,-19.36,9.13,1.42,3.28)
-    h.box('pith',0,0,-19.58,12.71,1.63,3.37)
-    h.box('throat',0,-1.86,-12.93,13.57,1.74,14.36)
-    h.box('ink',0,-2.92,-9.65,11.58,3.32,6.11)
-    h.box('ink',0,-5.36,-10.35,11.61,5.4,3.89,rx=18)
+    keel(h,('pine','jade','jade','leaf','leaf'),
+         (8,0,1.71,13.83,9.47,.28),(0,0,1.2,20.24,14.51,.31),
+         (-9,0,1.23,22,11,.27),(-13,0,1.56,17.38,8.03,.28),
+         (-18,0,1.48,13.38,6.33,.23),(-21.01,0,.89,11.33,4.49,.23))
+    keel(h,'throat',(-7,0,-2.41,14.61,3.33,.24),(-15,0,-1.88,13.63,2.01,.2),
+         (-20,0,-1.48,11.7,1.24,.27))
+    cut(h,'ink',R(-10,10.97,5.24,1.16,0,-8.04),R(-2.78,12.54,7.17,1.38,0,-9.56))
     crown=h.joint('crown',0,7.66,-3.18)
-    crown.box('pine',0,7.43,-2,14.24,4.14,17)
-    crown.box('leaf',0,9.68,-5.32,11.88,2.81,11.53,rx=-9)
-    crown.box('pith',0,8.09,-11.53,4.12,4.12,5.77,rz=45)
-    crown.box('spore',0,8.13,-14.63,1.96,1.96,1.14,rz=45)
+    keel(crown,('pine','jade','leaf'),(7.77,0,5.62,10.46,5.26,.27),
+         (-2,0,6.46,17.33,7.19,.27),(-9,0,6.37,13.67,5.14,.21),
+         (-16.48,0,4.13,6.34,2.13,.26))
+    taper(crown,'jade',(0,8.92,-6.67,4.82,2.01),(0,8.62,-10.56,3.32,1.74),
+          (0,4.41,-16.32,.42))
     lower=h.joint('lower',0,-3.41,-7.34)
-    lower.box('jade',0,-5.93,-13.89,13.86,3.77,11.38)
-    lower.box('ochre',0,-7.28,-13.06,10.46,2.62,11)
-    lower.box('ochre',0,-7.01,-18.83,11.66,2.14,3.11)
-    lower.box('throat',0,-4.09,-14.37,10.66,1.61,10.21)
-    lower.box('ink',0,-3.83,-12.74,8.54,1.83,7.21)
+    keel(lower,('jade','leaf'),(-6,0,-5.37,15,5.46,.3),
+         (-15,0,-5.84,13.89,5.18,.22),(-21,0,-5.31,10.63,3.7,.31))
+    keel(lower,'ochre',(-7,0,-7.31,9.83,2.71,.22),(-17,0,-7.53,11.61,2.21,.18),
+         (-20.96,0,-6.49,9.87,1.87,.21))
+    keel(lower,('ink','throat'),(-6,0,-4.42,11.91,2.67,.24),(-14,0,-3.49,11.67,1.93,.27),
+         (-20.54,0,-3.82,10.03,1.26,.27))
     tongue=lower.joint('tongue',0,-3.16,-13)
-    tongue.box('coral',0,-3.03,-15.42,2.36,1.03,8.31)
-    tongue.box('rose',0,-2.8,-18.92,1.84,.87,5.11,rx=-9)
+    taper(tongue,'coral',(0,-3.56,-10.26,2.61,.96),(0,-3.01,-16.27,2.28,.91),
+          (0,-2.94,-21.3,1.08,.62))
     for s,n in SIDES:
-        h.box('ink',s*3.37,2.21,-21.08,2.07,1.32,.91,rz=-s*21)
-        h.box('pine',s*9.62,2.77,-11.37,6.54,8.03,7.32,ry=-s*22)
-        h.box('pith',s*8.84,.19,-14.91,6.72,2.19,2.56,ry=-s*22,rz=13*s)
-        # Black socket, amber surround, upright thin pupil, convex glint.
-        h.box('ink',s*8.58,4.4,-14.86,8.26,5.97,3.26,ry=-s*24,rz=19*s)
-        h.box('coral',s*8.47,4.23,-15.94,7.17,4.04,2.59,ry=-s*24,rz=17*s)
-        h.box('flame',s*8.33,4.02,-16.93,6.47,3.58,1.87,ry=-s*24,rz=16*s)
-        h.box('ink',s*8.2,4.11,-18.06,1.04,3.83,1.32,ry=-s*24,rz=6*s)
-        h.box('spore',s*7.05,4.62,-18.31,1.26,1.32,1.37)
+        bevel(h,'ink',s*3.1,1.91,-21.04,1.31,.62,1.21,rz=-s*21)
+        for i in range(3):
+            bevel(h,'leaf',s*(1.53+1.76*i),.03,-20.79+.19*i,1.76,1.92,.91,rz=-s*8)
+        bevel(h,'pine',s*8.87,2.18,-10.43,6.72,7.34,7.41,ry=-s*22)
+        taper(h,'leaf',(s*4.98,-.14,-17.41,2.17),(s*9.14,.81,-14.47,2.88),
+              (s*12.87,1.92,-10.46,.92))
+        for i in range(2):
+            bevel(h,'jade',s*(1.54+1.64*i),3.61+i*.16,-18.12,2.63,1.35,3.41,ry=-s*12,rz=5*s)
+        # The amber lens tucks behind the top scale, the iris remains
+        # upright while the brows pull back for a strike.
+        for ink,dia,dep,z in [('ink',5.66,2.66,-14.06),('coral',4.87,2.25,-15.09),
+                              ('flame',3.86,1.64,-16.08)]:
+            bevel(h,ink,s*(8.68+.39*(z+14)),3.62,z,dia,dep,dia*.83,.29,rx=-90,ry=-s*27,rz=14*s)
+        bevel(h,'ink',s*7.71,3.63,-16.88,.62,3.31,.74,ry=-s*24,rz=3*s)
+        bevel(h,'spore',s*7.11,4.25,-17.22,.81,.76,.74)
         brow=h.joint('brow_'+n,s*6,6,-13.16)
-        brow.box('jade',s*9.37,7.17,-14.35,11.91,2.83,6.77,ry=-s*27,rz=22*s)
-        brow.box('leaf',s*9.24,7.44,-16.28,12.68,1.82,4.42,ry=-s*27,rz=24*s)
-        brow.box('leaf',s*13.11,9.31,-9.47,7.23,2.82,6.91,ry=-s*27,rz=29*s)
-        # Double folding fangs emerge as the jaws open.
+        taper(brow,'jade',(s*4.11,4.21,-16.09,1.97,2.09),(s*9.36,6.59,-14.29,3.84,3.97),
+              (s*13.47,9.43,-10.82,3.09,2.61),(s*16.07,11.39,-8.38,.26))
+        taper(brow,'leaf',(s*4.42,5.13,-17.1,1.73),(s*10.74,7.12,-15.28,2.53,1.39),
+              (s*13.03,9.57,-12.76,.21))
         fang=h.joint('fang_'+n,s*5.52,-.98,-17.6)
-        fang.box('tooth',s*5.74,-3.17,-17.7,3.22,4.81,4.01,rx=9,rz=s*6)
-        fang.box('tooth',s*5.74,-7.41,-18.12,2.42,4.68,3.07,rz=-s*7)
-        fang.box('tooth',s*5.18,-10.61,-17.32,1.54,3.26,1.98,rx=-27,rz=-s*13)
-        fang.box('tooth',s*4.61,-12.48,-16.02,1,2.43,1.06,rx=-39,rz=-s*15)
-        fang.box('tooth',s*7.83,-3.37,-13.26,2.37,5.68,2.74)
-        fang.box('tooth',s*7.45,-6.71,-12.64,1.17,2.88,1.35,rx=-23,rz=-s*12)
+        taper(fang,'tooth',(s*5.34,-.8,-18.26,3.21,3.72),(s*5.51,-4.71,-18.67,2.86),
+              (s*5.39,-8.53,-17.86,1.73),(s*4.51,-11.63,-15.51,.14))
+        taper(fang,'tooth',(s*7.17,-1.28,-13.07,1.8),(s*6.88,-6.42,-12.31,.19))
         for j in range(3):
-            lower.box('tooth',s*(5.34-.12*j),-3.17,-18.86+3.32*j,1.23,3.82-j*.46,1.7,rx=21,rz=s*8)
-        tongue.beam('coral',(s*.41,-3.25,-21.1),(s*2.01,-4.78,-25.83),.78)
+            x=s*(3.19+j*.91)
+            z=-19.41+j*3.73
+            taper(lower,'tooth',(x,-4.89,z,2.09 if j==0 else 1.41),
+                  (x,-2.14,z-.37,1.34 if j==0 else .77),(x*.96,1.67-j*1.39,z+1.26,.17))
+        taper(tongue,'coral',(s*.41,-3.25,-21.1,.76),(s*2.01,-4.78,-25.83,.13))
         cheek=h.joint('cheek_'+n,s*10,2,-6)
         for j in range(3):
-            cheek.box('jade',s*(11.51+j*1.61),2.1-j*2.54,-8+j*2.61,6.88,8.31,2.54,
-                      ry=-s*24,rz=s*27,north='blade')
+            taper(cheek,'jade',(s*7.83,1.17,-11+j*2.21,4.42,2.87),
+                  (s*(11.33+j*1.71),-1.77,-8+j*2.51,5.96,2.47),
+                  (s*(14.43+j*1.72),-6.11-j*2.56,-5+j*2.38,.31,.57),north='blade')
 
         hood=h.joint('hood_'+n,s*8.5,4.93,.2)
         vein=hood.joint('rib_'+n,s*14.37,7.17,.8)
-        # Lobed, overlapping leaf fans. The upper ribs extend past the
-        # back of the raised neck. Lower blades fall in front like a bib.
+        # The main leaf flares beside the temple, follows a gold vein
+        # and turns down. Lobes overlap from the bottom row upward.
+        cut(hood,'pine',R(-13.1,14.03,4.62,1.84,s*14,1.1),R(2,24.33,5.13,1.59,s*17,1.41))
+        taper(vein,'jade',(s*6.01,8.74,1.54,6.74,3.31),(s*14.46,12.61,-.51,8.76,3.43),
+              (s*22.61,11.61,-.74,4.71,2.91),(s*26.64,9.08,-1.18,.27),north='blade')
+        taper(vein,'leaf',(s*8.16,11.07,-1.23,2.63),(s*14.11,12.27,-3.91,3.17),
+              (s*18.43,9.13,-5.73,.16))
         for k in range(5):
-            a=(16-k*23)*pi/180
             shade=vein if k<3 else hood
-            reach=23.28-k*.86
-            x=s*(7.53+cos(a)*reach*.76)
-            y=7.87+sin(a)*reach*.74
-            z=.84-k*.28
-            slope=s*(70-k*22)
-            shade.box('pine',x,y,z+2.32,12.67,18.54,4.61,ry=-s*13,rz=slope)
-            shade.box('jade',x,y,z,11.98,17.4,3.32,ry=-s*13,rz=slope,north='blade')
-            shade.box('pith',x+s*4.36*cos(a),y+4.36*sin(a),z-1.1,
-                      6.8,11.5,1.28,ry=-s*13,rz=slope,north='blade')
-            tip=(s*(7.53+cos(a)*(reach+5.13)),6.52+sin(a)*reach,-1.34)
-            shade.beam('leaf',(x,y,z),tip,3.76,2.28)
-            shade.box('pith',*tip,2.26,5.17,2.17,rz=s*(37-k*12))
-            shade.beam('pith',(s*9.77,6.3,-1.71),(x,y,z-2.02),1.18,1.24)
+            height=12.33-k*5.72
+            span=(29.44,33.41,34.67,30.62,24.87)[k]
+            z=-2.72+k*.37
+            taper(shade,'pine',(s*7,height-1,z+2.32,7.47,4.24),
+                  (s*span*.7,height,z+2.87,10.28,4.43),
+                  (s*span,height-5.21,z+2.33,.71,1.11))
+            taper(shade,'pith',(s*9.14,height-4.13,z-2.31,1.33),
+                  (s*span*.71,height-.13,z-2.03,1.11),(s*(span-1.37),height-4.87,z-1.53,.33))
+            for m in range(3):
+                u=8+(span-12.35)*m/3
+                v=height-1.29+max(0,2-m)*.34
+                taper(shade,'jade',(s*u,v,z+.84,6.47,2.87),
+                      (s*(u+5.94),v-3.98,z+.09,7.88,2.54),
+                      (s*(u+9.03),v-9.97+m*.52,z-.31,.32,.62),north='blade')
+            taper(shade,'leaf',(s*(span-8.61),height+1,z,5.4,2.67),
+                  (s*(span-2.11),height-2.33,z-.41,5.97,2.21),
+                  (s*(span+.66),height-8.42,z-1.02,.32))
+        taper(hood,'ochre',(s*11.73,8.01,-5.62,1.34),(s*14.27,-8.72,-4.87,1.46),
+              (s*11.66,-19.21,-4.61,.34))
         branch=hood.joint('branch_'+n,s*18,11,1)
-        branch.path('bark',[(s*x,y,z) for x,y,z in [(10,6,1),(15,15,0),(23,17,-2),(29,13,-3),(34,14,-2)]],1.85)
-        branch.path('bark',[(s*24,16,-2),(s*26,21,-2),(s*29,22,0)],1.27)
-        branch.box('leaf',s*30.5,21,1.6,6.21,1.88,3.66,rz=-s*27)
+        taper(branch,'bark',(s*9,6,1,2.8),(s*15,15,0,2.63),(s*23,17,-2,2.1),
+              (s*29,13,-3,1.47),(s*34,14,-2,1.19))
+        taper(branch,'bark',(s*24,16,-2,1.68),(s*26,21,-2,1.06),(s*29,22,0,.38))
+        taper(branch,'leaf',(s*26.02,20,-1,1.11),(s*30.5,21,1.6,3.16),
+              (s*33.71,19,2.47,.21),north='blade')
         tendril=branch.joint('ivy_'+n,s*33.17,15,-2)
-        tendril.path('bark',[(s*x,y,z) for x,y,z in [(33,14,-2),(37,10,-1),(36,6,-4),(37,1,-4),(36,-4,-6),(34,-7,-5)]],1.28)
+        taper(tendril,'bark',(s*33,14,-2,1.41),(s*37,10,-1,1.32),(s*36,6,-4,.97),
+              (s*37,1,-4,.94),(s*36,-4,-6,.79),(s*34,-7,-5,.36))
         for i in range(5):
-            tendril.box('leaf',s*(36+(1 if i%2 else -1)),9-4*i,-4-i*.27,2.54,4.18,2.19,
-                        rz=s*(26 if i%2 else -31))
-        tendril.box('pith',s*34,-9,-5,2.71,3.7,1.91,rz=s*33)
-        if s==1:
+            x=s*(36+(1 if i%2 else -1))
+            y=9-4*i
+            taper(tendril,'leaf',(x,y+1,-4-i*.27,1.78),
+                  (x+s*(1 if i%2 else -1),y-2.89,-4-i*.27,.18))
+        if s==-1:
             bloom=branch.joint('flower',s*21,15,-4)
-            flower(bloom,19,16.42,-6,1.24,'spore')
-            flower(bloom,26.61,11.86,-5,.57,'spore')
+            flower(bloom,-15.44,13.83,-7.71,1.17,'spore')
+            flower(bloom,-21.86,10.61,-5,.54,'spore')
         else:
-            flower(hood,-20,-6,-5,.72,'spore')
-            flower(tendril,-35,6,-7,.39,'spore')
-        # An antler of snapped wood grows through each temple.
-        points=[(s*x,y,z) for x,y,z in [(7,8,-2),(11,12,-1),(12,17,0),(17,19,2),(19,22,1)]]
-        crown.path('bark',points[:3],2.81)
-        crown.path('bark',points[2:],1.95)
-        crown.beam('bark',points[2],(s*8,22,2),1.46)
-        crown.box('jade',s*8,21.5,1,3.42,5.21,2.65,rz=s*36)
-        crown.box('leaf',s*5.1,17.1,-1.2,6.83,2.33,2.11,rz=s*29)
+            flower(hood,23.01,-13,-3.97,.66,'spore')
+        taper(crown,'bark',(s*7,8,-2,2.92),(s*11,12,-1,2.37),(s*18,16,0,1.88),
+              (s*19,20,1,1.41),(s*22.37,22,1,.49))
+        taper(crown,'bark',(s*11,12,-1,1.18),(s*10.09,17,2,.97),(s*7.11,21.41,1,.39))
+        taper(crown,'leaf',(s*9.73,16.33,1,1.07),(s*6.17,17.9,1.37,2.76),
+              (s*4.12,20.64,1,.24))
     for name,seconds,power in [('idle',3.47,1),('walk',1.52,1.79)]:
         c=r.clip(name,seconds,True)
         c.sway('skull',(2*power,1.43,1.3*power),.3)
@@ -223,25 +246,25 @@ def rootcoil_leaf():
     r=Rig('overhaul/rootcoil_leaf',MOSS,{})
     r.texture('blade',15,17,bark_leaf)
     c=r.root
-    c.box('jade',0,12.97,1,15.57,3.17,15.61,rx=-11,up='blade')
-    c.box('leaf',0,14.32,4.33,9.31,2.66,11.86,rx=-13,up='blade')
-    c.box('pith',0,15.48,6.87,1.32,1.27,10.38,rx=-13)
-    c.box('jade',0,15.21,10.52,5.91,1.73,6.17,rx=-19,ry=45)
+    # Rendered 38 times along the spine. Keep the number of surfaces
+    # modest and stagger the leaves so the coat closes over a bend.
+    taper(c,'jade',(0,11.98,-7.36,8.94,2.94),(0,13.63,4.73,14.69,3.52),
+          (0,15.18,13.41,.49,1.18),north='blade')
+    c.beam('leaf',(0,14.39,-4.31),(0,16.48,11.17),.86,.72)
     for s,_ in SIDES:
-        c.box('pine',s*9.2,10.68,2.72,11.36,3.61,16.42,rx=-13,ry=-s*18,rz=-s*32,up='blade')
-        c.box('jade',s*14.52,5.69,1.77,3.29,9.83,16.51,rx=-3,ry=-s*8,rz=s*27,east='blade',west='blade')
-        c.box('leaf',s*15.74,2.42,5.15,2.4,8.28,10.61,rx=22,ry=s*7,rz=s*14,east='blade',west='blade')
-        c.box('pith',s*14.28,-4.91,1.19,1.95,3.96,12.36,rx=17,rz=-s*23)
+        taper(c,'jade',(s*6.96,10.81,-6.72,7.41,3.74),(s*10.34,11.71,2.94,8.76,3.34),
+              (s*13.61,10.83,12.77,.72,.82),north='blade')
+        taper(c,'jade',(s*13.07,5.37,-6.91,3.41,9.72),(s*15.47,4.28,4.09,3.51,10.74),
+              (s*15.64,1.44,12.39,.54,.81),east='blade',west='blade')
+        c.box('leaf',s*14.66,-3.67,1.19,1.27,2.96,11.42,rx=13,rz=-s*23)
     return r
 
 
 def rootcoil_bloom():
     r=Rig('overhaul/rootcoil_bloom',MOSS,{})
     c=r.root
-    c.beam('bark',(-8,11,-4),(-3,16,5),2.13)
-    c.beam('bark',(-3,16,5),(6,19,3),1.85)
-    c.beam('bark',(-5,16,2),(-10,20,6),1.73)
-    c.box('leaf',-8,18,3,12,2.69,6,rz=-17)
-    c.box('pith',-11.62,19.16,3,6,2.66,3,ry=16)
-    flower(c,2.78,19,3,1,'ochre')
+    taper(c,'bark',(-8,11,-4,2.26),(-3,16,5,2.11),(6,19,3,1.42),(12.62,18,1,.53))
+    taper(c,'bark',(-5,16,2,1.78),(-10,20,6,1.24),(-14.32,18.87,6,.63))
+    taper(c,'leaf',(-3.86,16.19,2.13,1.42),(-9.6,19.12,2.14,4.65),(-15.57,18,3.47,.14))
+    flower(c,2.78,20.08,1.41,1.17,'ochre')
     return r

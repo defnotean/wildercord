@@ -86,10 +86,11 @@ public final class WatchWeapon {
                 .translate(dominant).rotate(rotation);
         }
     }
+    static final float SHOULDER=5.31F;
     private static Vector3f fit(Quaternionf spine,float lift,int side,Vector3f palm){
-        var shoulder=spine.transform(new Vector3f(7.36F*side,9.85F,.12F)).add(0,11.4F+lift,0);
+        var shoulder=FencerFit.shoulder(spine,lift,side,SHOULDER);
         var a=palm.sub(shoulder);
-        return a.mul(clamp(a.length(),1.47F,8.752F)/max(.0001F,a.length())).add(shoulder);
+        return a.mul(clamp(a.length(),1.47F,9.877F)/max(.0001F,a.length())).add(shoulder);
     }
     public static Pose pose(Action move,float time,boolean render){
         Form f=act(move,time);
@@ -114,19 +115,19 @@ public final class WatchWeapon {
         out.put("cape",new Quaternionf().rotateX((-8-push*17+phase*6)*DEG));
         out.put("crest",new Quaternionf().rotationZYX((-f.roll-phase*7)*DEG,0,-f.lean*.73F*DEG));
         out.put("hem",new Quaternionf().rotateX((-4-push*8)*DEG).rotateY(-f.yaw*DEG*.43F));
-        var fore=FighterRig.reach(out,spine,lift,1,r,7.36F);
+        var fore=FencerFit.reachAndOrient(out,spine,lift,1,r,SHOULDER);
         out.put("grip_right",new Quaternionf(fore).conjugate().mul(turn));
-        FighterRig.reach(out,spine,lift,-1,l,7.36F);
+        FencerFit.reach(out,spine,lift,-1,l,SHOULDER);
         if(move==Action.SIGNAL && time>3 && time<20){
             float wave=clamp((time-3)*.2F,0,1)*clamp((20-time)*.2F,0,1);
-            FighterRig.reach(out,spine,lift,-1,new Vector3f(l).lerp(new Vector3f(-9,27,-7),wave),7.36F);
+            FencerFit.reach(out,spine,lift,-1,new Vector3f(l).lerp(new Vector3f(-9,27,-7),wave),SHOULDER);
         }
         for(int side:new int[]{1,-1}){
             float stride=phase*side*(move==Action.YIELD?-1:1);
             float slope=max(0,(float)cos(time*4*PI/move.duration)*side)*1.823F;
             float high=step?slope:0;
             float z=step?stride*3.54F:side*(1.553F+push*1.031F);
-            FighterRig.plant(out,lift,side,side*(3.242F+.42F*push),1.62F+high,z,high*14);
+            FencerFit.plant(out,lift,side,2.07F,side*(3.242F+.42F*push),high,z,high*14);
         }
         return new Pose(out,lift,r,l,turn,gap);
     }

@@ -73,6 +73,21 @@ public final class CityDressGalleryTest extends BuildingGallery {
             waitPose(person,true);
             view(name+"_work",x-.413*range,height+.31,.98*range,x,height,0);
             view(name+"_family",x+3.76,1.27,8.28,x+3.76,1.11,0);
+            // The remaining three neighbours are distinct constructions, not
+            // palette replacements. Check the actual saved selection close up.
+            for(int j=1;j<4;j++){
+                var other=row.get(i+j);
+                double ox=other.x(),ratio=CityDress.height(other.job(),other.style())/scale;
+                double r=range*ratio;
+                String id=name+"_cut_"+other.cut();
+                view(id,ox-.484*r,height*ratio+.332,.886*r,ox,height*ratio,0);
+                view(id+"_turn",ox+.59*r,height*ratio+.2,.92*r,ox,height*ratio,0);
+                client.runOnClient(mc->{
+                    var e=mc.level.getEntity(other.network());
+                    check(e instanceof OathholdCitizen,id+" missing");
+                    match(other,(OathholdCitizen)e);
+                });
+            }
             if(person.job()==Archetype.CARPENTER_MASON){
                 server(()->((OathholdCitizen)level.getEntity(person.id())).triggerWorkSwing());
                 view(name+"_repair",x+2.16,1.32,3.6,x,1.14,0);

@@ -1,71 +1,77 @@
 """An agate-banded dune worm. Independent jaws hinge around an open throat."""
 from math import cos, sin, pi, radians, degrees, hypot, atan2
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset
 
 
 def sandmaw_wyrm():
     r=Rig('overhaul/sandmaw_wyrm',{
         'jet':'0c0712 1a1021 241c31 493444 836353',
-        'scale':'311521 5b3026 8a5231 b97b43 ecab69',
-        'sand':'54271a 83402a bf8049 e7b678 ffeaaf',
-        'cap':'814025 a55c36 de9c61 f4c184 ffdfa4',
-        'agate':'341220 581925 8e2424 c33d26 f5804c',
-        'scar':'451925 8c2638 b6392b dd5531 ff8541',
-        'gold':'663016 a2561b d4871a ffac36 ffe494',
-        'ivory':'924c31 d6a371 f7ddae fff1d4 fffff2',
-        'bone':'6f3225 9e5537 d68d55 e4bf85 fce0b5',
+        'scale':'3a201f 553029 7c4830 b27545 e6a666',
+        'sand':'643521 905138 c28557 e2ac76 f8d49e',
+        'cap':'85492c b77446 d99b68 ecb583 f9d39c',
+        'agate':'3b121c 701f24 a9342a d64b37 f48664',
+        'scar':'4c191c 91241c b83727 d5563a f79d7a',
+        'gold':'854111 ba681c e59923 faba3c ffe38e',
+        'ivory':'a36b45 d99e67 f3c692 f8dab3 fff3ce',
+        'bone':'814028 a46040 d0905b e2ae73 fce0ae',
         'dark':'09050b 150a10 22111b 361429 462132',
-        'pulp':'2d0817 571124 8c1c23 a93128 e64f2f',
+        'pulp':'1a0710 360f18 53101a 76211f aa3729',
         'vein':'bb380a f5801f fff498',
         'spark':'860b09 e42d0c ffc937'
     },{'vein':'glow','spark':'eyes'})
 
     def geode(x,y):
-        d=round(hypot((x-8)*1.05+1.22*sin(.75*y),y-8)*1.14)
-        if d<=7:
-            return [('agate',0),('agate',1),('scar',2),('scar',2),('scar',4),
-                    ('agate',2),('agate',3),('cap',4)][d]
-        if d==8:return 'sand',1
-        return 'sand',2 if y<5 else 1
+        r=hypot(x-14+1.83*sin(.43*y),y-14+1.34*sin(x*.48))
+        d=min(14,round(r))
+        if d<13:
+            ink='agate' if y<13 else 'scar'
+            return ink,(0,1,1,2,2,2,3,4,2,3,2,1,1)[d]
+        if r<14:return 'cap',4
+        return 'sand',1+(y<17)+(x//7+y//4)%5//4
 
     def stone(x,y):
-        if y==10:return 'scale',1
-        if y==9 or (y==8 and x%7<3):return 'gold',3
+        if y==12:return 'scale',2
         if y==0:return 'cap',4
-        if x in (0,12):return 'scale',1
-        if (x+2*y+3)%12<2:return 'cap',3
-        return 'sand',1+(x<7)+(y<6)
+        if x in (0,14):return 'scale',2
+        if (x+2*y+3)%17<2:return 'cap',3
+        return 'sand',1+(x<8)+(y<8)
 
     def enamel(x,y):
         if x==0 or x==8:return 'bone',2
         if y<2+int(x%3==1):return 'bone',2+(x%2)
         if x==6 and y<8:return 'bone',3
-        return 'ivory',3+int(x<4)
-    r.texture('strata',13,11,stone)
-    r.texture('geode',17,17,geode)
+        return 'ivory',2+int(x<4)
+    r.texture('strata',15,13,stone)
+    r.texture('geode',29,29,geode)
     r.texture('tooth',9,11,enamel)
 
     def segment(owner,i,x,y,z,rad):
-        owner.box('jet',x,y,z,rad*1.59,15.3,rad*1.58,ry=22.5*i)
+        # Each shoulder overlaps the vertebra below it. The stones sit
+        # flush in the face, continuing across the side of the collar.
+        bevel(owner,'jet',x,y,z,rad*1.83,17.18,rad*1.82,.3)
         for k in range(8):
-            angle=k*45+22.5*(i%2)
+            angle=k*45+9*(i%2)
             a=radians(angle)
             u,v=sin(a),-cos(a)
-            def panel(mat,d,up,width,height,thick,rx,**tex):
-                owner.box(mat,x+u*d,y+up,z+v*d,width,height,thick,rx,-angle,**tex)
-            panel('scale',rad*.91,-1,rad*.85,13.44,2.5,10)
-            panel('sand',rad,0,rad*.93,11.4,2.29,17,north='geode' if (k+2*i)%3==1 else 'strata')
-            panel('cap',rad+1.12,-2.11,rad*.62,9.8,1.47,17,north='geode' if k%3==1 else 'strata')
-            panel('gold',rad+2.07,-6.38,rad*.77,1.26,1.73,14)
-            panel('gold',rad+1.54,-7.13,2.27,2.27,2.28,0)
-            if v>.19:
-                base=(x+u*(rad-.4),y+2,z+v*(rad-.4))
-                tip=(x+u*(rad+5.84),y+7.24,z+v*(rad+5.84))
-                owner.beam('jet',base,tip,3.97)
-                owner.beam('jet',tip,offset(tip,u*2.29,3,v*2.29),1.98)
+            def local(d,h,w,t):
+                return R(y+h,w,t,min(w,t)*.19,x,z-d)
+            p=dict(ry=-angle,pivot=(x,y,z))
+            cut(owner,'scale',local(rad-.17,-6.69,rad*.91,3.61),
+                local(rad-1.48,7.29,rad*.69,3.08),**p)
+            d=rad+1.39
+            cut(owner,'sand',local(d,-5.64,rad*.99,1.96),
+                local(rad-.23,5.79,rad*.83,2.25),
+                north='geode' if (k+2*i)%4==1 or k==7 and i==0 else 'strata',**p)
+            cut(owner,'gold',local(d-.24,-6.43,rad*1.01,2.17),
+                local(d,-5.13,rad*1.02,2.32),**p)
+            if v>.18 or abs(u)>.98:
+                taper(owner,'jet',(x+u*(rad-.71),y+1.53,z+v*(rad-.71),4.78),
+                      (x+u*(rad+3.22),y+2.33,z+v*(rad+3.22),2.73),
+                      (x+u*(rad+7.51),y-.84,z+v*(rad+7.51),.16))
             elif k%2==0:
-                panel('vein',rad+1,1.76,.74,4.18,1.19,17)
-
+                bevel(owner,'vein',x+u*(rad+2.46),y-5.57,z+v*(rad+2.46),1.44,.57,.61,ry=-angle)
     # The first visible plates come out of the ground at an angle,
     # followed by progressively shorter vertebrae under the jaw.
     tail=r.root.joint('foot',0,0,0)
@@ -78,86 +84,93 @@ def sandmaw_wyrm():
     # The second arc breaks the surface off the right cheek. Shift
     # each vertebra so even a head-on silhouette has two humps.
     back=r.root.joint('back',-12,0,14)
-    back.beam('jet',(-11,3.4,13),(-42,2,43),15,16)
-    for j in range(9):
-        b=(j+1)*pi/10
-        z=29-16.5*cos(b)
-        x=-28+16*cos(b)
-        y=-3.1+24.8*sin(b)
-        def arc(mat,u,h,d,w,l,t,tilt=0,**faces):
-            # Column normals rotate up over the crown. Each plate
-            # meets the next under a narrow lap of dark gold.
+    # One continuous curve, open beneath the arch. Axis +Y runs along
+    # the tangent and the dorsal spikes point normal to it, never up
+    # through the animal at either end.
+    theta=pi*.243
+    for j in range(11):
+        b=j*pi/10
+        x,y,z=-30+17.96*cos(b),-2.11+22.26*sin(b),29-18.66*cos(b)
+        p=dict(rx=degrees(b),ry=-degrees(theta),pivot=(x,y,z))
+        rad=9.61-j*.21
+        def station(u,h):
+            w=2*(rad+u)
+            return R(y+h,w,w,.296*w,x,z)
+        bevel(back,'scale',x,y,z,rad*1.79,10.41,rad*1.81,.29,**p)
+        cut(back,'sand',station(1.53,-4.58),station(.04,4.49),
+            north='strata',south='strata',east='geode' if j%5 in (1,3) else 'strata',
+            west='geode' if j%5 in (2,4) else 'strata',**p)
+        cut(back,'gold',station(.97,-5.01),station(1.7,-3.79),**p)
+        def dorsal(u,d,h):
             dz=h*sin(b)-d*cos(b)
-            theta=pi*.243
-            back.box(mat,x+u*cos(theta)-dz*sin(theta),y+d*sin(b)+h*cos(b),
-                     z+u*sin(theta)+dz*cos(theta),w,l,t,rx=degrees(b)+tilt,ry=-degrees(theta),**faces)
-        arc('jet',0,0,0,18.61,9.42,19.58)
-        arc('scale',0,0,.73,20.8,8.73,20.7,east='geode',west='geode')
-        for side,_ in SIDES:
-            arc('sand',side*7.54,0,2.19,7.4,7.27,19.56,east='geode',west='geode')
-            arc('gold',side*10.54,-2.88,1.8,2.14,1.55,20.9)
-            arc('sand',side*11.2,.21,3.56,.92,5.63,13.6,east='strata',west='strata')
-            arc('cap',side*8.4,0,11.6,5.38,7.9,3.54)
-        arc('cap',0,0,11.73,15.8,8.54,4.24,north='strata')
-        arc('gold',0,-2.81,14.16,18.11,2.07,1.81)
-        arc('jet',0,0,16.27,4.61,4.1,8.31,21)
-        arc('jet',0,1.3,19.56,2.56,2.59,6.13,17)
+            return (x+u*cos(theta)-dz*sin(theta),y+d*sin(b)+h*cos(b),
+                    z+u*sin(theta)+dz*cos(theta))
+        if j not in (0,10):
+            taper(back,'jet',(*dorsal(0,rad,-.77),3.76),
+                  (*dorsal(0,rad+3.08,.1),2.23),(*dorsal(0,rad+5.92,2.97),.14))
+            for side,_ in SIDES:
+                taper(back,'jet',(*dorsal(side*rad*.63,rad-.77,-.72),2.47),
+                      (*dorsal(side*(rad*.63+2.2),rad+2.86,2.47),.13))
 
     # The cavity recedes past the ring of inner teeth. The last plate
     # hides the neck even viewed from below, but no face fills the mouth.
     y0=46.25
-    skull.box('dark',0,y0,-3,22.3,22.3,11.44)
-    skull.box('jet',0,y0,4,20.4,20.4,6.31,rz=45)
+    bevel(skull,'dark',0,y0,-1,24.5,11.2,24.5,.29,rx=-90)
+    bevel(skull,'jet',0,y0,4,24.07,11.61,24.07,.29,rx=-90)
     throat=skull.joint('throat',0,y0,-10)
-    for i in range(12):
-        a=i*30
+    for i in range(16):
+        a=i*22.5
         x,y=sin(radians(a)),cos(radians(a))
+        def radial(d,z):return d*x,y0+d*y,z
         def ring(owner,mat,d,z,w,h,length,rx=0,**surfaces):
-            owner.box(mat,d*x,y0+d*y,z,w,h,length,rx=rx,rz=-a,**surfaces)
-        ring(skull,'jet',12.08,-4.6,7.42,6.23,18.2)
-        ring(skull,'scale',15.22,-5.69,8.94,4.84,16.94,7)
-        ring(skull,'sand',16.94,-5.37,9.82,3.26,14.31,5,up='geode' if i%2==0 else 'strata')
-        ring(skull,'cap',17.43,-11.92,10.38,3.42,3.92,4,north='strata')
-        ring(skull,'gold',18.75,-12,10.41,1.47,2.16,5)
-        if i%3==0:
-            ring(skull,'jet',19.72,-3,5.19,7.17,4.75,34)
-            ring(skull,'jet',23,-.21,2.26,5.26,2.31,34)
-        ring(throat,'pulp',9.45,-12,5.84,3.77,7.18,-18)
-        ring(throat,'dark',7.53,-9.84,4.64,2.93,6.61,-17)
-        ring(throat,'pulp',6.04,-8.93,3.71,2.15,3.19,-11)
-        if i%2==0:ring(throat,'spark',6.63,-10.93,1.76,.88,1.33,4)
-        ring(throat,'bone',8.94,-14,2.71,4.82,2.76,-48)
-        ring(throat,'ivory',7.62,-12.89,1.4,2.84,1.68,-48)
-        ring(throat,'bone',6.1,-10.55,1.06,3.35,1.26,-51)
-    # Hooked mandibles have their own centres of rotation and a pair of
-    # recurved flanking blades. Each opens into the next mandible's gap.
+            bevel(owner,mat,*radial(d,z),w,h,length,rx=rx,rz=-a,**surfaces)
+        ring(skull,'jet',12.93,-3.04,6.11,5.74,19.82)
+        ring(skull,'scale',15.44,-4.79,7.51,4.44,17.34,6)
+        ring(skull,'sand',16.91,-5.37,7.89,3.16,15.78,5,up='geode' if i%3==0 else 'strata')
+        ring(skull,'gold',18.38,-12.21,7.23,1.36,2.17,5)
+        if i%2:
+            taper(skull,'jet',(*radial(17.33,.21),4.8),
+                  (*radial(20.01,2.26),3.39),(*radial(23.13,6.71),.16))
+        ring(throat,'pulp',10.22,-12,4.88,3.37,7.57,-18)
+        ring(throat,'dark',7.96,-9.84,4.17,3.16,6.61,-17)
+        ring(throat,'pulp',6.34,-8.93,3.06,2.01,3.19,-11)
+        if i%2==0:ring(throat,'spark',7.93,-11.43,1.28,.69,.84,4)
+        taper(throat,'bone',(*radial(10.06,-15.6),2.18),
+              (*radial(8.72,-15.84),1.51),(*radial(6.16+i%2,-14.21),.13))
+        taper(throat,'bone',(*radial(7.12,-11.03),1.28),(*radial(4.66,-9.63),.11))
+    # Four independently hinged quadrants. The fangs flare laterally,
+    # curve around the lip and turn back rather than plug the throat.
     for j in range(4):
         a=45+90*j
         x,y=sin(radians(a)),cos(radians(a))
         plate=skull.joint('jaw_'+str(j),x*13.83,y0+y*13.83,-9.43)
         tusk=plate.joint('tusk_'+str(j),x*14,y0+y*14,-17.32)
+        def tooth(u,d,z):return x*d+y*u,y0+y*d-x*u,z
         def jaw(owner,mat,off,d,z,w,h,length,rx=0,**tex):
-            owner.box(mat,x*d+y*off,y0+y*d-x*off,z,w,h,length,rx=rx,rz=-a,**tex)
-        jaw(plate,'jet',0,13.45,-13,16.49,7.71,11.92,14)
-        jaw(plate,'pulp',0,10.17,-15,13.24,3.98,8.25,14)
-        jaw(plate,'gold',0,16.7,-13.32,15.33,3.77,10.32,15)
-        jaw(plate,'sand',0,17.67,-13.11,13.43,3.7,9.46,15,up='geode')
-        jaw(plate,'agate',0,19.07,-12.82,8,2.14,7.92,15,up='geode')
-        jaw(plate,'cap',0,15.83,-18.28,13.84,4.92,4.92,north='geode')
-        jaw(plate,'vein',0,16.33,-20.54,11.44,.84,1.01)
-        jaw(tusk,'bone',0,13.4,-20.3,12.67,5.47,5.64,-3)
-        jaw(tusk,'ivory',0,13.16,-23.45,8.79,4.21,5.41,-14,north='tooth')
-        jaw(tusk,'ivory',0,11.72,-26.74,5.38,3.69,4.58,-31,north='tooth')
-        jaw(tusk,'ivory',0,9.56,-29.01,4.23,2.59,4.66,-47)
-        jaw(tusk,'ivory',0,7.07,-30.44,2.51,1.91,3.56,-66)
-        jaw(tusk,'ivory',0,5.11,-31.28,1.36,1.01,2.74,-73)
+            bevel(owner,mat,*tooth(off,d,z),w,h,length,rx=rx,rz=-a,**tex)
+        jaw(plate,'jet',0,14.03,-13,17.24,6.73,12.81,14)
+        jaw(plate,'pulp',0,10.96,-15,15.18,3.6,9.19,14)
+        jaw(plate,'gold',0,16.89,-13.32,16.21,3.86,10.32,15)
+        jaw(plate,'sand',0,17.91,-13.11,15.21,3.46,9.8,15,up='geode')
+        jaw(plate,'cap',0,16.17,-18.28,14.32,4.78,4.76,north='geode')
+        jaw(plate,'vein',0,16.33,-20.54,9.05,.62,.93)
+        jaw(tusk,'bone',0,14.11,-20.3,12.46,4.98,5.37,-3)
+        bend=1 if j in (0,1) else -1
+        upper=j in (0,3)
+        taper(tusk,('bone','ivory','ivory','ivory'),
+              (*tooth(0,14.47,-20.09),6.63,5.53),
+              (*tooth(.36*bend,15.19,-23.95),6.07,5.63),
+              (*tooth(1.46*bend,14.28 if upper else 15.19,-27.48),4.79,3.91),
+              (*tooth(3.11*bend,12.05 if upper else 15.87,-30.08),2.56,2.58),
+              (*tooth(5.91*bend,8.46 if upper else 17.36,-31.42),.14,.21),north='tooth')
         for s,_ in SIDES:
-            jaw(tusk,'bone',s*5.41,12.36,-21.24,3.91,3.55,5.12,-12)
-            jaw(tusk,'ivory',s*5.54,11.41,-23.92,2.51,3.19,4.42,-26)
-            jaw(tusk,'ivory',s*5.38,10.09,-26.16,1.67,1.67,2.91,-47)
-            jaw(plate,'bone',s*5.13,9.02,-18.53,2.19,4.67,2.84,-11)
-            jaw(plate,'ivory',s*4.64,6.52,-18.47,1.4,2.71,1.78,-2)
-            jaw(plate,'ivory',s*1.62,7.89,-20.08,1.78,5.78,1.91,-4)
+            taper(tusk,('bone','ivory','ivory'),(*tooth(s*4.46,13.25,-19.22),4.62),
+                  (*tooth(s*5.91,13.45,-22.51),3.07),(*tooth(s*6.71,12.96,-24.43),2.18),
+                  (*tooth(s*7.01,10.72,-25.46),.21))
+            for n in range(4):
+                u=s*(1.17+n*1.89)
+                taper(plate,('bone','ivory'),(*tooth(u,12.64,-20.1),2.47),
+                      (*tooth(u,10.61,-20.48),1.94),(*tooth(u*.9,7.71+n*.37,-19.03),.12))
 
     def flare(j,angle):
         a=pi/4+j*pi/2

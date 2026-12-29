@@ -101,7 +101,7 @@ public final class WorkingHandsTest extends FourTradesTest {
             observe(film,93,"closed");
             check(calls.isEmpty(),"empty shop "+calls);
         }finally{client.runOnClient(mc->mc.getSoundManager().removeListener(ear));}
-        var menu=new SoundSettingsScreen(null);
+        var menu=client.computeOnClient(mc->new SoundSettingsScreen(null));
         client.runOnClient(mc->mc.gui.setScreen(menu));
         try{
             client.waitTicks(6);

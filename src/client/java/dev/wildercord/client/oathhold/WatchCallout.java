@@ -41,7 +41,7 @@ public record WatchCallout(WatchWeapon.Pose pose,float angle) {
             stack.scale(unit,unit,unit);
             stack.translate(0,pose.lift(),0);
             collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                (root,out)->mesh.articulated(pose.body(),"",dye,root,out,light,overlay,-1));
+                (root,out)->mesh.articulated(pose.body(),"guard",dye,root,out,light,overlay,-1));
         }finally{stack.popPose();}
         return true;
     }

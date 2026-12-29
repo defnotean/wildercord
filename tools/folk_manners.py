@@ -109,6 +109,11 @@ def moving(p,a,s,base,beats,phase,swing,breath):
     # Sample between the authored contacts as well. Rapid elbow turns
     # need an intermediate wrist correction to keep a cup horizontal.
     keys=loop(base,beats)
+    # Include the default elbow direction between explicit overrides.
+    # Otherwise the shorter tuple drops the pole and the elbow snaps on
+    # the first and last samples of an action.
+    if any(len(v)>6 for v in keys.values()):
+        keys={t:v if len(v)>6 else (*v,s*.53,-1,.46) for t,v in keys.items()}
     samples=sorted(set(keys)|{j/12 for j in range(13)})
     if beats:
         samples+= [(u+v)*.5 for u,v in zip(sorted(keys),sorted(keys)[1:])]

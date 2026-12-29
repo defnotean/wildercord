@@ -1,13 +1,13 @@
 """Separate thigh, shin and sole blocks for each trade."""
 from carving import ring as R,cut,bands,bevel
 from folk_window_cut import (A,F,G,H,X,L,B,D,
-    BREAD,CLOTH,TEA,HORSE,INK,FISH,CASH,MUSIC,READER,LUNCH,DANCER,ROWER,BLOOMS,PORTER)
+    BREAD,CLOTH,TEA,IRON,HORSE,INK,FISH,CASH,MUSIC,READER,LUNCH,DANCER,ROWER,BLOOMS,PORTER)
 
 # Width at tops of boots, cuff at the knee, trouser fabric, length of the toe.
 LEGS=(
-    (3.367,4.028,'suede',5.049),(2.08,6.821,'berryred',3.943),
-    (2.37,4.379,D,4.322),(3.66,4.621,D,5.526),
-    (2.814,4.41,'cocoa',4.72),(2.429,5.91,'lap',4.439),
+    (3.572,4.128,'suede',5.318),(2.08,6.821,'berryred',3.943),
+    (2.37,4.379,D,4.322),(3.861,4.717,D,5.827),
+    (2.96,4.41,'cocoa',4.957),(2.429,5.91,'lap',4.439),
     (2.504,6.228,A,4.817),(2.71,5.746,'grape',4.164),
     (2.62,5.643,D,4.371),(2.17,6.628,D,4.324),
     (2.17,6.971,'seaweed',4.569),(1.886,6.684,F,3.868),
@@ -29,18 +29,34 @@ def shoes(p,f):
         bare=j in (LUNCH,FISH) or stage
         width=ankle*(.92 if bare else 1.08)
         def r(y,w,z=0):return R(y,w,w*1.096,.201*w,x,z)
-        bands(b,H if bare else D,r(1.161,width*.884),r(2.391,width*.916),
-              r(5.673,width*1.123,-.044),r(7.37,width))
+        if f.full and not stage and j!=READER:
+            # Inside a closed dress only the ankle is exposed. Avoid a
+            # false knee projecting past the fabric during a deep bow.
+            bands(b,D,r(1.161,width*.881),r(2.394,width*.916),r(3.796,width*.729,.084))
+        else:
+            bands(b,H if bare else D,r(1.161,width*.884),r(2.391,width*.916),
+                  r(5.673,width*1.123,-.044),r(7.37,width))
         if not f.full or stage or j==READER:
             pants=H if stage else ink
             h=6.941 if stage else hem
             inside=width*1.174
             outside=width*(1.235 if f.stocky else 1.491)
             if j in (LUNCH,FISH):outside*=1.289
-            bands(a,pants,r(max(6.481,h-.038),inside),r(8.214,outside,-.066),
-                  r(12.537,outside*1.016),r(15.072,min(4.113,outside*.914)))
+            if j in (BREAD,IRON):
+                # Keep slack at the side of the breeches. Above the
+                # turned knee the apron already covers the front.
+                def thigh(y,w,z,slack):return R(y,w,w*slack,.196*w,x,z)
+                bands(a,pants,thigh(6.481,inside,.453,.907),thigh(8.357,outside,.47,.917),
+                      thigh(12.532,outside*1.136,.306,1),thigh(15.079,4.553,.142,1.072))
+            else:
+                bands(a,pants,r(max(6.481,h-.038),inside),r(8.214,outside,-.066),
+                      r(12.537,outside*1.016),r(15.072,min(4.113,outside*.914)))
             if h<6.633:
-                bands(b,pants,r(h,inside*.988),r(h+.711,inside*1.114),r(7.581,outside*.947))
+                if j in (BREAD,IRON):
+                    bands(b,pants,r(h,inside*.936,.093),r(h+.711,inside*.989,.219),
+                          r(7.383,outside*.878,.353))
+                else:
+                    bands(b,pants,r(h,inside*.988),r(h+.711,inside*1.114),r(7.581,outside*.947))
             if j in (FISH,LUNCH,ROWER,HORSE,PORTER):
                 q=b if h<6.633 else a
                 w=outside*1.072

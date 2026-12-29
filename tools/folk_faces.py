@@ -45,6 +45,7 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
         x=s*(w*.207+(.048 if p.v==2 else -.049 if p.v else 0))
         y=27.368+lift
         z=-g
+        angle=-.042 if mouth in ('laugh','smile','grin') else .083 if mouth=='wry' else .163
         if squint:
             line(h,'pupil',[(x-.724,y-.147,z-.126),(x-.349,y+.241,z-.158),
                             (x+.244,y+.334,z-.167),(x+.777,y-.014,z-.121)],.209,.214)
@@ -54,13 +55,13 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
             xx=x+gaze-s*.077
             bevel(h,iris,xx,y+.029,z-.174,1.038,high-.041,.205)
             bevel(h,'pupil',xx,y+.176,z-.281,.827,high-.318,.151)
-            line(h,'pupil',[(x-.967,y+.387-.163*s,z-.222),
-                            (x-.229,y+.569,z-.287),(x+.967,y+.48+.163*s,z-.226)],.249,.222)
+            line(h,'pupil',[(x-.967,y+.387-angle*s,z-.222),
+                            (x-.229,y+.569,z-.287),(x+.967,y+.48+angle*s,z-.226)],.249,.222)
             f.box('white',xx+.234,y+.284,z-.387,.287,.313,.117)
             f.box('white',xx-.128,y-.252,z-.31,.112,.116,.115)
             if not age:
                 strip(f,'pupil',(x+s*.652,y+.544,z-.214),
-                      (x+s*1.289,y+.877,z-.132),.302,.244,end=(.071,.093))
+                      (x+s*1.237,y+(.629 if angle<0 else .844),z-.132),.302,.244,end=(.071,.093))
             p.lids.box('skin',x,y+1.347,z+.709,2.181,1.589,.314)
             p.lids.box('pupil',x,y+.798,z+.534,1.856,.167,.266)
         # Brow angle and height sit clear of the upper lash even in a frown.
@@ -85,8 +86,8 @@ def profile(p,w,*,mouth='smile',iris='chestnut',brow=7,lift=.1,squint=False,
         cut(f,'skin',R(26.046,nose,.547,.134,0,-g-.221),
             R(26.903,nose*.527,.45,.087,-.043,-g+.091))
     if mouth=='laugh':
-        cut(m,'laugh',R(24.627,1.726,.424,.097,0,-g+.139),R(25.966,3.21,.36,.073,0,-g-.074))
-        bevel(m,'white',0,25.754,-g-.273,2.537,.301,.177)
+        cut(m,'laugh',R(24.743,1.512,.424,.097,0,-g+.139),R(25.966,2.832,.36,.073,0,-g-.074))
+        bevel(m,'white',0,25.774,-g-.273,2.147,.278,.177)
         bevel(m,'tongue',.113,24.929,-g-.141,1.593,.389,.139)
     elif mouth=='grin':
         cut(m,'closed',R(25.064,1.083,.297,.083,0,-g+.028),
@@ -135,13 +136,17 @@ def bun(a,mat,x,y,z,r,angle=0):
     disc(a,mat,x,y+.427*r,z,1.483*r,1.117*r,1.437*r,rz=angle+4)
 
 
-def whiskers(p,*,beard=0,w=1,mat=None):
+def whiskers(p,*,beard=0,w=1,mat=None,grin=False):
     mat=mat or p.hair_color
     z=-p.depth
     h=p.head
     for s,_ in SIDES:
-        lock(h,mat,[(s*.129,26.076,z-.572),(s*1.23*w,26.072,z-.786),
-                    (s*2.333*w,26.324,z-.574),(s*2.618*w,26.847,z-.229)],.784*w,.714,.36)
+        if grin:
+            lock(h,mat,[(s*.157,26.277,z-.472),(s*1.361*w,26.389,z-.616),
+                        (s*2.323*w,26.114,z-.559),(s*2.654*w,25.436,z-.251)],.657*w,.719,.41)
+        else:
+            lock(h,mat,[(s*.129,26.076,z-.572),(s*1.23*w,26.072,z-.786),
+                        (s*2.333*w,26.324,z-.574),(s*2.618*w,26.847,z-.229)],.784*w,.714,.36)
         if beard:
             x=(p.temple-.391)*s
             strip(h,mat,(x,26.429,-1.626),(x*.884,24.609,-2.407),1.474,2.21)
@@ -150,7 +155,7 @@ def whiskers(p,*,beard=0,w=1,mat=None):
     if beard:
         for j in range(-2,3):
             x=j*.837
-            lock(h,mat,[(x,25.168,z-.032),(x*.987,24.064,z-.176),
+            lock(h,mat,[(x,24.791 if grin else 25.168,z-.032),(x*.987,24.064,z-.176),
                         (x*.869,24.033-beard+.211*abs(j),z+.329)],1.237,1.361,.549)
 
 

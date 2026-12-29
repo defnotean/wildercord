@@ -42,7 +42,10 @@ def files(bank, cues):
             yield f"{bank}_{key}", distance, f"{key}_{i+1}", (reel, start, end)
             if key in getattr(cues, "rooms", ()):
                 for env in ("hall", "behind"):
-                    yield f"{bank}_{env}_{key}", distance, f"{env}_{key}_{i+1}", (reel, start, end)
+                    # The listener already applies occlusion and an upper range
+                    # limit. Preserve a little headroom at the far side of a room.
+                    radius = max(12, distance) if env == "behind" else distance
+                    yield f"{bank}_{env}_{key}", radius, f"{env}_{key}_{i+1}", (reel, start, end)
 
 
 def add_sounds(bank, cues, events, kit):

@@ -14,8 +14,8 @@ class WatchWeaponTest {
     private static Vector3f hand(WatchWeapon.Pose p,int s){
         var j=p.body();
         String k=s==1?"right":"left";
-        return new Vector3f(0,-4.05F,-.24F).rotate(j.get("fore_"+k)).add(0,-4.73F,-.12F)
-            .rotate(j.get("arm_"+k)).add(7.36F*s,9.85F,.12F).rotate(j.get("body")).add(0,11.4F+p.lift(),0);
+        return new Vector3f(0,-4.85F,-.24F).rotate(j.get("fore_"+k)).add(0,-5.03F,-.12F)
+            .rotate(j.get("arm_"+k)).add(5.31F*s,9.26F,.12F).rotate(j.get("body")).add(0,14.18F+p.lift(),0);
     }
     @Test void everyWristMeetsItsRealGrip(){
         for(var move:values()){
@@ -45,7 +45,7 @@ class WatchWeaponTest {
                 var b=bone.getAsJsonObject();
                 String name=b.get("name").getAsString();
                 if(name.startsWith("arm_") || name.startsWith("fore_") || name.startsWith("grip_"))
-                    assertEquals(7.36,Math.abs(OathSteel.vec(b.get("pivot")).x),.0001);
+                    assertEquals(5.31,Math.abs(OathSteel.vec(b.get("pivot")).x),.0001);
                 if(name.equals("grip_right")){
                     assertTrue(b.getAsJsonArray("cubes").size()>16);
                     for(var box:b.getAsJsonArray("cubes"))box.getAsJsonObject().remove("uv");

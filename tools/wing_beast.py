@@ -1,6 +1,8 @@
 """A glacier hatchling. Three fingers of each sail pull sheets of blue
 ice taut. Smaller crystalline scales continue into the tail's vane."""
 from math import sin
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, offset
 
 
@@ -25,144 +27,163 @@ def frost_wyrmling():
         a=abs((x+4*j)%8-4)
         return ('deep',2) if y%5>=4-a//2 else ('skim' if j%2 else 'scale',min(4,4-y%5-int(a>=3)))
     def breast(x,y):
-        v=(y+(abs(x-8)+1)//2)%6
-        if v==5:return 'ivory',2
-        return 'ivorytip',min(4,2+(v<4)+(v==0))
-    def panel(x,y):
-        if (x*5+y*3)%103==13:return 'light',2
-        if y>19-x//5:return 'ice',3-(x%3==0)
-        return 'skim',min(4,1+y//6+(x+y//5)%5//4)
+        v=(y+(abs(x-8)+1)//2)%17
+        if v==16:return 'ivory',2
+        return 'ivorytip',max(1,min(4,3-(v>11)+(v<3)))
     r.texture('plates',16,20,mail)
-    r.texture('rib',17,25,breast)
-    r.texture('sail',14,27,panel)
+    r.texture('rib',17,19,breast)
 
     def point(b,base,tip,w,kinds=('scale','ice','snow')):
         def at(t):return tuple(a+t*(z-a) for a,z in zip(base,tip))
-        for i,(a,z,t) in enumerate([(0,.43,1),(.42,.77,.64),(.76,1,.32)]):
-            b.beam(kinds[i],at(a),at(z),w*t,w*t*.82)
+        taper(b,kinds,(*base,w*.79,w*.76),(*at(.46),w*.92,w*.71),
+              (*at(.74),w*.57,w*.46),(*tip,.18,.23))
 
     body=r.root.joint('keel',0,18,3)
-    body.box('deep',0,17.8,2,16,13.6,30.5,rx=-3)
-    body.box('scale',0,20.7,1.3,15.45,12.23,28,rx=5,west='plates',east='plates')
-    body.box('scale',0,16.71,-8,13.82,12.11,16.21,rx=11,north='plates')
-    body.box('scale',0,22.33,-11,14.81,13.22,12.55,rx=18,north='plates',west='plates',east='plates')
-    for j in range(5):
-        w=(6.74,9.16,10.97,9.44,7.47)[j]
-        body.box('ivorytip',0,13.54+j*3.35,-16.8-(2-abs(j-2))*.92,w,4.23,4.11,rx=13,north='rib')
+    keel(body,('deep','scale','scale','deep'),(17.56,0,18.19,9.64,8.27,.26),
+         (11.31,0,18.73,13.92,11.32,.29),(1.4,0,18.26,10.13,10.11,.28),
+         (-9.1,0,19.91,15.71,15.41,.29),(-16.19,0,21.58,10.73,14.27,.27),
+         east='plates',west='plates')
+    bands(body,'ivorytip',R(11.27,3.27,2.09,.41,0,-10.43),R(14.33,7.27,3.81,.69,0,-15.88),
+          R(19.31,9.61,3.41,.61,0,-17.14),R(25.69,7.31,3.12,.61,0,-17.83))
+    for j in range(3):
+        w=(3.61,4.69,4.11)[j]
         for s,n in SIDES:
-            body.box('scale',s*(w*.52+.36),14.14+j*3.27,-17.56,1.86,4.28,2.33,rz=s*(2-j)*6)
+            strip(body,'ivorytip',(s*w,16.11+j*4.3,-17.11),(0,13.62+j*4.17,-19.61),
+                  2.71,1.47,end=(2.19,1.04))
     for j in range(6):
-        point(body,(0,24,j*4-4),(0,31+j%2,6+j*4),4.32,('deep','blade','snow'))
-    # An S-curve from the thick base of the throat to a narrow fox-like muzzle.
+        point(body,(0,22,j*4-4),(0,29.41+j%2,4.51+j*4),3.31,('deep','blade','snow'))
+    # The smooth S begins at a broad shoulder and sweeps into a tapered
+    # muzzle. Each pale breast plate overlaps the next like the gorget.
     neck=body.joint('throat',0,24,-12)
-    neck.box('scale',0,31.2,-13.4,9.51,17,10.64,rx=7,north='plates',west='plates',east='plates')
-    neck.box('skim',0,38.82,-13.72,8.25,9.6,9.88,rx=-15,north='plates')
+    bands(neck,'scale',R(21.03,13.27,13.83,3.61,0,-12.67),R(28.27,10.24,11.37,2.84,0,-14.16),
+          R(35.31,7.61,9.41,2.21,0,-14.17),R(43.41,6.31,8.11,1.84,0,-16.36),
+          west='plates',east='plates')
     for j in range(5):
-        neck.box('ivorytip',0,27.8+j*3.33,-18.34+.81*sin(j*.91),6.67-j*.54,4.29,2.79,rx=12-j*4,north='rib')
+        y=23.21+j*4.04
+        z=-19.97+sin(j*.73)*.38
+        w=8.16-j*.93
+        cut(neck,'ivorytip',R(y,w-.46,1.44,.29,0,z),R(y+4.59,w+.31,1.74,.33,0,z+.11),north='rib')
     throat=neck.joint('crest',0,35,-12.35)
-    throat.box('skim',0,37,-15.88,10.5,12.55,10.37,rx=-36,north='rib')
+    bands(throat,'skim',R(30.51,6.73,8.69,2.14,0,-12.91),R(36.81,6.03,8.64,1.97,0,-15.61),
+          R(41.93,7.02,8.33,2.23,0,-20.43),north='rib')
     head=throat.joint('skull',0,41,-19)
-    head.box('scale',0,42.3,-20.2,12.22,10,12.5,rx=-5)
-    head.box('deep',0,41.8,-26.25,11.74,5.6,4.5,rx=-4)
-    head.box('ice',0,43.18,-27.5,7.28,4.73,10.5,rx=-11)
-    head.box('scale',0,40.75,-30.33,7.56,4.16,9.8,rx=-9)
-    head.box('skim',0,40.63,-34.62,7.81,3.2,3.3,rx=-11)
-    head.box('gullet',0,38.8,-29.64,6.41,1.9,10.21,rx=-11)
+    keel(head,('scale','deep','ice','skim'),(-14.92,0,42.51,6.47,7.23,.31),
+         (-21.11,0,42.33,10.41,8.57,.3),(-25.42,0,41.93,9.13,6.83,.27),
+         (-30.33,0,41.14,5.76,4.61,.28),(-35.16,0,40.14,3.73,2.73,.29))
+    keel(head,'gullet',(-24.73,0,39.14,6.63,1.76,.27),(-34.84,0,39.04,3.37,.94,.24))
     jaw=head.joint('jaw',0,39.1,-23.74)
-    jaw.box('ivorytip',0,37.56,-29.07,7.47,2.6,12,rx=-5)
-    jaw.box('gullet',0,38.46,-29.26,6.83,1.59,9.71,rx=-5)
-    point(head,(0,46.3,-21.6),(0,52,-11),3.23,('ice','snow','ice'))
+    keel(jaw,'ivorytip',(-23.19,0,38.19,6.63,3.01,.29),(-28.43,0,37.91,5.67,2.38,.26),
+         (-34.91,0,38.37,3.28,1.21,.27))
+    point(head,(0,45.69,-21.61),(0,51.34,-11),2.87,('ice','snow','ice'))
     for s,n in SIDES:
-        head.box('cave',4.51*s,42.49,-28.45,3.34,3.68,2.7,rz=29*s)
-        head.box('eye',4.33*s,42.54,-29.77,2.79,1.72,1,rz=26*s)
-        head.box('cave',4.51*s,42.49,-30.3,.69,2.1,.39,rz=9*s)
-        head.box('snow',5.26*s,44.98,-26.5,5.78,1.93,9.86,rx=11,rz=25*s)
-        head.box('deep',2.42*s,41,-36.26,1.27,1.32,.85,rz=16*s)
+        strip(head,'cave',(s*2.81,41.57,-30.71),(s*4.87,43.31,-24.38),1.48,2.63,end=(2.17,2.67))
+        strip(head,'eye',(s*3.03,41.91,-30.51),(s*5.16,42.92,-26.91),.63,.96,end=(.94,1.02))
+        bevel(head,'cave',s*4.43,42.41,-28.69,.41,1.16,.67,.24,rz=s*9)
+        taper(head,'snow',(s*2.13,42.87,-31.46,1.24,1.23),
+              (s*4.93,44.06,-26.14,1.67,1.69),(s*7.16,46.67,-20.47,.28,.41))
+        bevel(head,'deep',s*1.67,40.91,-34.54,.61,.57,1.31,.27,rz=s*14)
         for j in range(3):
-            head.box('ivorytip',s*3.3,38.77,-33+2.6*j,1.07,3.48-j*.52,1.17,rx=8)
+            strip(head,'ivorytip',(s*(1.63+.31*j),39.46,-33+2.41*j),
+                  (s*(1.42+.29*j),38.47,-32.67+2.41*j),.53,.72,end=(.17,.24))
         horn=head.joint('horn_'+n,s*4.53,44.7,-18)
-        horn.beam('ivory',(s*3.88,44.56,-19),(s*9.75,49,-11.8),3.86)
-        horn.beam('ivorytip',(s*9.75,49,-11.8),(s*12.88,50.8,-6),2.35)
-        horn.beam('ivorytip',(s*12.88,50.8,-6),(s*14.44,55,-2),1.21)
+        taper(horn,('ivory','ivorytip','ivory','ivorytip'),
+              (s*3.88,44.56,-19,2.61),(s*6.53,48.64,-13.67,2.36),
+              (s*9.81,50.66,-7.11,1.88),(s*12.04,52.41,-5.49,1.24),(s*12.81,55.69,-2.86,.16))
+        taper(horn,'ivorytip',(s*9.01,50.36,-8.11,1.36),(s*11.31,52.11,-7.73,.96),
+              (s*11.87,53.24,-8.21,.14))
         for j in range(4):
             point(head,(5*s,44-j*1.62,-19.5),
                   ((10+j*1.7)*s,47-j*3,-10+j*1.3),3.7,
                   ('scale','ice','snow') if j%2 else ('blade','snow','ice'))
         for j in range(4):
-            point(neck,(s*4.34,27+j*4.01,-11),((8+j)*s,31+j*5.36,1),4.29,
-                  ('deep','blade','snow'))
-        point(head,(4.72*s,44.5,-20),(17.77*s,52.41,-7),4.2,('blade','snow','light'))
-        point(head,(3.6*s,45.36,-16),(13.28*s,55,2),2.9,('ice','blade','snow'))
-        point(head,(s*6,41.47,-23),(s*14,38.62,-6.3),4.2,('scale','blade','snow'))
-        point(neck,(s*3.32,39.2,-12),(s*14.4,46,1),4.9,('deep','blade','snow'))
-        # The long thumb points skyward. A forearm carries the folded wing away
-        # from the spine. Layer the membrane behind the struts to reveal the veins.
+            point(neck,(s*3.41,28.54+j*4.01,-11.9),((5+j*.69)*s,32.37+j*4.31,-3.7),2.83,
+                  ('scale','ice','snow'))
+        for j in range(4):
+            point(head,(s*4.01,45.31-j*1.37,-21.47),
+                  (s*(8.63+j*.91),46.21-j*2.63,-6.18+j*1.37),3.46,('scale','blade','snow'))
+        # Continuous scalloped sheets, illuminated where the leading
+        # edge tears into little spurs of ice. Each spar sits in front.
         wing=body.joint('arm_'+n,s*6,23,-6)
-        wing.beam('deep',(s*5,23,-5),(s*21,34,3),5.32)
-        wing.beam('scale',(s*6,25,-6),(s*21,36,2),2.63)
-        wing.box('ice',s*19,34,1,5.54,4.1,6,rz=42*s)
+        cross(wing,'ice',s,(5.81,21.83,-2.77,3.91,1.27,.21),
+              (11.38,25.37,-.13,8.19,1.01,.21),(18.94,29.73,2.87,8.71,1.09,.21),
+              (22.08,30.73,3.21,9.24,.98,.21))
+        taper(wing,'deep',(s*5.03,23.51,-5,4.63),(s*11.41,30.18,-1.27,3.47),
+              (s*21.64,34.81,2.73,3.86))
+        strip(wing,'scale',(s*6,25,-6),(s*21.53,36,2),2.63,2.81,end=(1.43,1.69))
+        bevel(wing,'ice',s*19,34,1,4.71,3.67,4.54,.27,rz=42*s)
         sail=wing.joint('wrist_'+n,s*20,33,3)
-        sail.beam('deep',(s*20,33,2),(s*23,55,2),4.31)
-        sail.beam('ice',(s*19,35,.2),(s*22,54,.2),1.62)
-        point(sail,(s*22,53,1),(s*19,57,-4),3.2,('ivory','ivorytip','snow'))
-        # Variable hem lengths produce three arched scallops. Individual sheet
-        # panels catch different bands of blue under the upper arm.
-        for j,(start,end) in enumerate([(33,20),(39,22),(52,24),(53,20),
-                   (52,16),(51,24),(50,29),(48,30),(46,25),(43,17),(40,13),
-                   (38,22),(36,28),(34,31),(31,27),(29,22)]):
-            x=15.15+2.49*j
-            z=4.44+.15*j
-            sail.box('scale',s*x,(start+end)/2,z,2.57,start-end,1.3,north='sail',south='sail')
-            sail.box('ice',s*x,end+.24,z,2.57,1.44,1.58)
-        crown=(s*22,54,2)
-        sail.path('deep',[crown,(s*35,49,2.6),(s*47,38,4.13),(s*54,27,5)],3.25)
-        sail.path('scale',[offset(crown,y=1.42),(s*35,50.4,2.7),(s*47,39.5,4.13)],1.67)
-        for x,y in [(25,16),(40,13),(54,22)]:
-            sail.beam('deep',crown,(s*x,y,4.4),1.74)
-            point(sail,(s*x,y+2,4.4),(s*(x+2.2),y-3.9,3.6),2.33,('scale','ice','light'))
-        point(sail,crown,(s*36,54,8.3),2.27,('deep','scale','ice'))
+        strip(sail,'deep',(s*20,33,2),(s*16.57,57.11,2),3.64,4.03,end=(2.27,2.11))
+        strip(sail,'ice',(s*19,35,.2),(s*16.14,56.71,.2),1.49,1.17,end=(.64,.89))
+        point(sail,(s*16.57,57.11,1),(s*13.47,54.11,-2.11),2.01,('ivory','ivorytip','snow'))
+        def fabric(x,y,sign=s):
+            u=39-x if sign>0 else x
+            if (x*17+y*9)%67==5:return 'light',1
+            if u>36 or u>33 and y%5==3:return 'ice',4
+            return 'ice',max(0,min(4,u//9+((x*3+y*7)%23==2)))
+        cloth=r.texture('frost_'+n,40,9,fabric)
+        outline=[(9.51,25.51,27.69,3.27),(13.73,28.31,30.31,3.17),(16.41,27.83,56.83,2.63),
+                 (19.43,26.14,55.74,2.73),(22.69,21.31,53.14,2.97),(23.71,17.67,52.21,3.01),
+                 (24.93,21.63,51.41,3.16),(28.69,25.87,48.11,3.31),(31.91,27.01,45.11,3.66),
+                 (34.11,25.63,42.21,3.91),(37.97,22.13,37.71,4.27),(40.39,16.49,34.49,4.81),
+                 (41.91,8.67,32.21,5.11),(42.41,23.71,31.34,5.47),(43.31,26.67,29.61,5.71)]
+        cross(sail,'ice',s,*[(x,(low+high)*.5,z,high-low,1.01,.13) for x,low,high,z in outline],
+              north=cloth,south=cloth)
+        crown=(s*16.57,57.11,2)
+        taper(sail,'deep',(*crown,3.12),(s*28.74,48.76,2.55,2.37),
+              (s*37.41,39.16,3.47,1.69),(s*44.89,28.11,5.16,.31))
+        taper(sail,'scale',(s*16.47,58.29,2.21,1.73),(s*28.71,49.61,2.87,1.21),
+              (s*37.16,39.67,3.71,.43))
+        for x,y in ((23.71,17.67),(41.91,8.67),(43.31,26.67)):
+            taper(sail,'deep',(*crown,2.63),(s*(16.57+x)*.5,(57.11+y)*.5,1.93,1.48),
+                  (s*x,y,3.61,.57))
+            point(sail,(s*x,y+1.44,4.04),(s*(x+1.03),y-2.67,3.87),1.37,('scale','ice','light'))
+        point(sail,crown,(s*30.19,52.31,8.31),2.13,('deep','scale','ice'))
         for rear in [False,True]:
             stem=('back_' if rear else 'front_')+n
             z=11 if rear else -9
             leg=body.joint(stem,s*6.3,19,z)
             knee=(s*11,11,z+(4 if rear else -6))
-            leg.beam('scale',(s*6.3,20,z),knee,6.6 if rear else 5.45,7.22)
-            leg.box('deep',s*8.25,18.37,z,7.8,9.55,9.21,rx=16,rz=20*s,north='plates')
-            leg.box('skim',s*10,17,z-3,5.5,7,6,rx=23,rz=14*s,north='plates')
+            strip(leg,'scale',(s*6.3,20,z),knee,6.12 if rear else 4.86,6.31,end=(3.61,4.11))
+            bevel(leg,'deep',s*8.25,18.37,z,6.13,9.12,8.41,.27,rx=16,rz=20*s,north='plates')
+            strip(leg,'skim',(s*7.14,20.11,z-1.16),(s*10.61,14.37,z-3.57),4.19,5.17,end=(2.83,3.31))
             for j in range(2):
-                point(leg,(s*9,17+j*3,z),((14+j)*s,22+j*4,z+6),3.07,('deep','scale','light'))
-            leg.box('ice',*knee,5.11,5.74,5.36,rz=29*s)
+                point(leg,(s*9,17+j*3,z),((14+j)*s,22+j*4,z+6),3.43,('deep','scale','light'))
+            bevel(leg,'ice',*knee,3.84,4.46,4.14,.24,rz=29*s)
             foot=leg.joint('ankle_'+stem,*knee)
             a=(s*(12 if rear else 14),3,z-(10 if not rear else 2))
-            foot.beam('deep',knee,a,4.73)
-            foot.box('scale',*a,7.6,5.11,7.73,north='plates')
-            for i in [-1,0,1]:
-                toe=offset(a,x=i*2.41,z=-3.23)
-                foot.box('ivory',*toe,2.32,4.3,4.55,ry=-i*13,rx=-18)
-                foot.box('ivorytip',*offset(toe,x=i*.45,y=-1.12,z=-2.3),1.45,2.38,3.58,rx=-14)
+            strip(foot,'deep',knee,a,3.96,4.11,end=(2.67,3.11))
+            bevel(foot,'scale',*a,6.17,4.33,6.19,.27,north='plates')
+            for i in (-1,0,1):
+                toe=offset(a,x=i*2.21,z=-2.24)
+                taper(foot,('scale','ivorytip','ivorytip'),(*toe,2.36,2.21),
+                      (*offset(toe,x=i*.36,y=.17,z=-1.74),1.93,1.84),
+                      (*offset(toe,x=i*.71,y=-1.17,z=-3.66),1.29,1.24),
+                      (*offset(toe,x=i*.97,y=-2.97,z=-4.67),.16,.23))
     path=[(0,18,13),(-4,16,23),(-13,14,31),(-25,10,30),(-32,7,20),(-34,6,7),
           (-33,6,-4),(-28,6,-12),(-21,6,-20)]
     branch=body
     for j,(a,b) in enumerate(zip(path,path[1:])):
         branch=branch.joint('tail'+str(j),*a)
         w=10-j*.92
-        branch.beam('scale',a,b,w,w,lap=1.65)
-        branch.beam('skim',offset(a,y=w*.26),offset(b,y=w*.26),w*.8,w*.82,.57)
-        point(branch,offset(a,y=w*.31),offset(b,y=w*.88+3.6),3.76,('deep','blade','snow'))
-        if j>3:
+        strip(branch,'scale',a,b,w,w,end=(w-.92,w-.92),lap=1.67)
+        strip(branch,'skim',offset(a,y=w*.26),offset(b,y=w*.21),w*.76,w*.73,end=(w*.63,w*.61),lap=.71)
+        point(branch,offset(a,y=w*.31),offset(b,y=w*.71+3.16),3.34,('deep','blade','snow'))
+        if j>2:
             for s,n in SIDES:
-                point(branch,a,offset(b,x=s*5,y=1,z=-4),3.17,('blade','snow','ice'))
-    for i in [-2,-1,0,1,2]:
-        point(branch,path[-1],(-12+i*2.55,4+abs(i),-30+i*2.59),3.92,
-              ('scale','blade','snow') if i%2 else ('blade','snow','light'))
+                point(branch,a,offset(b,x=s*4.11,y=1.47,z=-3.37),3.43,('blade','snow','ice'))
+    for i in range(-4,5):
+        taper(branch,('blade','snow','ice' if i%2 else 'snow'),
+              (*path[-1],2.31,2.56),(-17+i*1.09,6.39-.26*abs(i),-25+i*2.11,3.83,2.12),
+              (-11+i*1.91,4.66-.31*abs(i),-28+i*2.47,2.93,1.87),
+              (-9+i*2.33,1.33+.21*abs(i),-34+i*2.31,.17,.23))
     throat.translate(0,7.88,-1.77)
     for s,n in SIDES:
         sail=r.joints['wrist_'+n]
         sail.translate(s*2.5,3.75,-1)
-        r.joints['arm_'+n].beam('scale',(s*20,33,3),(s*22.5,39,1.5),4.36)
-        for j in range(6):
-            point(sail,(s*(23+j*4),53-j*2.1,1),(s*(28+j*4.18),55.5-j*2.47,.86),
-                  1.47,('deep','scale','ice'))
+        strip(r.joints['arm_'+n],'scale',(s*20,33,3),(s*22.5,39,1.5),3.71,3.67,end=(2.11,2.31))
+        for j in range(5):
+            point(sail,(s*(17+j*4),57-j*3.47,1),(s*(22+j*4.11),57.11-j*3.53,.91),
+                  1.51,('deep','scale','ice'))
     for label,t,walk in [('idle',3.67,False),('walk',1.29,True)]:
         c=r.clip(label,t,True)
         c.sway(body,(0,1.21 if walk else .51,0),.3,(0,.65,0),cycles=2 if walk else 1,move=True)
