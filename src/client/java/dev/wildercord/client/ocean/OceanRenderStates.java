@@ -43,6 +43,7 @@ public final class OceanRenderStates {
 
 	public static class PearlPupState extends LivingEntityRenderState {
 		public boolean sniffing;
+		public float lure;
 	}
 
 	public static class MoonWhaleState extends LivingEntityRenderState {

@@ -5,8 +5,7 @@ from carving import ring as R, cut, bands, strip, bevel
 from sect_art import C, M, Y
 from sect_anatomy import HIP, SHOULDER, PALM, set_pose, stand, yarn
 from sect_court_stitch import LINEN, boots, fist, lozenge
-from sect_court_heads import lock, sweep
-from sect_court_watch import braids
+from sect_court_houses import plait
 from sect_court_pose import carry, matrix, ease, place, local, mul, plus, scale
 from folk_art import HAND
 
@@ -21,18 +20,38 @@ def colours(p):
             'oak':'381f22 633827 8d502f ad703f d2905b',
             'bamboo':'683726 8e502a bd7c3c e4a554 f6c873',
             'rush':'8d4f2c b4763e de9f53 f6be6b ffe0a0'})
-    # Sashiko stalks stitched into the front of the apron. Golden
-    # thread follows the character's house rather than the green cloth.
-    chart=('       1     ','      13     ','     133  13 ','     134 133 ',
-           ' 133 13 133  ','  133 1133   ','   13313     ','     13   14 ',
-           '     13 133  ','  34 13133   ','  133313     ','   1331      ',
-           '     13      ','     13      ','     13      ','     13      ')
-    def leaf(x,y):
-        code=chart[y][x]
-        if code!=' ':return 'mend',int(code)
-        if x in (0,12):return M,3
-        return 'leaf',2+int(x in (2,3))-int(x==11)
-    p.rig.texture('garden',13,len(chart),leaf)
+    # A bud on the bodice and a second, climbing pair of marigolds
+    # below the knot. Edge thread carries the house colours.
+    top=('         4         ','       44444       ','      4411144      ',
+         '     441333144     ','     343333343     ','       13331       ',
+         '    3   232   3    ','   341  23   34    ','   3341 23  343    ',
+         '     34123 343     ','      342334       ','        23         ',
+         '   4    23    4    ','    33  23  33     ','      332333       ',
+         '        23         ','        23         ','        23         ')
+    strands=('             3     ','            3      ','           3       ',
+             '      4    34      ','    3444  1333     ','    44334 23 3     ',
+             '   343233423       ','    4333413        ','     233 13  334   ',
+             '      23 13 341    ','    1  3213341     ','    41   2341      ',
+             '    331  23        ','     331 23        ','       3123   4    ',
+             '        123  444   ','         23 43234  ','         234322344 ',
+             '    34    134334   ','     341  13 34    ','      341 23 3     ',
+             '       343133      ','         132       ','     3    23  34   ',
+             '     43   23 343   ','      331 23341    ','       332133      ',
+             '          23       ','          23       ','          23       ',
+             '          23       ','          23       ','          23       ')
+    def stitch(name,chart):
+        def leaf(x,y):
+            code=chart[y][x]
+            if code!=' ':
+                flower=(name=='gardens' and (4<=y<=8 and x<=9 or 15<=y<=19 and x>=11)
+                        or name=='bud' and y<=5)
+                return ('pollen' if flower else 'mend'),int(code)
+            if x in (0,18):return M,3 if y%3 else 2
+            return 'leaf',2+int(x in (3,4,13))-int(x in (1,10,16))
+        assert all(len(row)==19 for row in chart)
+        p.rig.texture(name,19,len(chart),leaf)
+    stitch('bud',top)
+    stitch('gardens',strands)
     def woven(x,y):
         across=x%5 in (0,1)
         return ('oak',2 if y%6==0 else 3) if across and y%6<3 else ('bamboo',3-(y%3==0)-(x%5==0))
@@ -100,60 +119,135 @@ def pannier(p):
         leaf(a,((x+tip)*.5,h-2.963,q),(tip-1.628*direction,h-2.197,q-1.29),1.07)
         bloom(a,tip,h,q,1.371 if j%2==0 else 1.116)
     for s,_ in SIDES:
-        x=s*3.138
-        strip(p.trim,'leather',(x,23.814,3.675),(x,23.947,-1.704),.763,.724)
-        strip(p.trim,'leather',(x,24.122,-1.764),(x*.894,17.872,-2.113),.671,.628)
-        bevel(p.trim,M,x*.963,21.316,-2.154,.871,.791,.427)
-        bevel(p.trim,'leather',x*.963,21.324,-2.483,.419,.369,.346)
-        strip(a,'leather',(x,23.892,3.571),(x*1.34,21.33,4.116),.816,.771)
+        # The shoulder leathers lie over the linen, then turn under
+        # the apron ties. Three holes are punched above each buckle.
+        x=s*2.549
+        strip(p.trim,'leather',(x,24.09,3.748),(x,24.183,-1.427),.727,.699)
+        strip(p.trim,'leather',(x,24.248,-1.489),(2.269*s,22.173,-2.008),.647,.631)
+        strip(p.trim,'leather',(2.269*s,22.184,-2.008),(s*2.187,17.882,-1.719),.453,.53)
+        for j in range(3):
+            bevel(p.trim,'grout',(2.269+.062*j)*s,22.29+.317*j,-2.332+.079*j,.194,.15,.139)
+        bevel(p.trim,M,x*.89,21.729,-2.235,.823,.746,.339)
+        bevel(p.trim,'leather',x*.89,21.761,-2.433,.398,.328,.234)
+        strip(a,'leather',(x,24.083,3.571),(x*1.54,21.33,4.116),.732,.665)
 
 
 def apron(p):
+    # Fit the lining from hip through the natural waist and ribcage.
+    # The narrow neck rises inside a folded red kerchief.
     a=p.body
-    bands(a,'sedge',R(13.653,7.439,5.121,.814),R(17.691,5.944,4.029,.726),
-          R(23.57,7.817,4.51,.673),R(24.617,5.132,3.603,.689))
-    cut(a,'skin',R(23.77,2.67,2.689,.523),R(26.73,2.181,2.373,.516))
-    bevel(a,C,0,24.153,-.126,5.624,1.358,3.996,rz=-7)
+    bands(a,'sedge',R(13.989,6.883,4.381,1.043,0,.049),
+          R(15.273,6.607,4.283,.939,0,.056),
+          R(16.263,5.846,3.996,.832,0,.041),
+          R(17.634,5.152,3.456,.841,0,.039),
+          R(19.256,5.69,3.793,.864,0,-.061),
+          R(21.291,6.378,4.187,1.035,0,-.112),
+          R(22.547,6.582,3.871,.943,0,-.023),
+          R(23.539,6.957,3.576,.919,0,.041),
+          R(24.316,4.631,3.114,.701,0,.098))
+    cut(a,'skin',R(23.717,2.182,2.296,.568),R(26.737,1.894,2.153,.474))
     a=p.trim
+    bands(a,C,R(23.639,4.491,3.296,.687,0,-.156),
+          R(24.439,3.936,3.379,.838,0,-.102,-.078),
+          R(24.793,3.34,3.081,.8,0,-.046,-.136))
     for s,_ in SIDES:
-        strip(a,LINEN,(2.213*s,24.54,-1.37),(-s*1.323,19.37,-2.274),1.516,.911)
-        strip(a,C,(2.827*s,24.183,-1.572),(-.74*s,19.088,-2.537),.269,.716)
-    bevel(a,LINEN,0,17.681,-.119,6.481,1.023,4.337,rz=-4)
-    bevel(a,'leaf',0,17.849,-.119,6.662,.383,4.404,rz=-4)
-    cut(a,'leaf',R(17.611,5.011,.58,.106,0,-2.81),R(22.513,4.587,.571,.101,0,-2.753),north='garden')
+        mid=(.297*s,22.311,-1.928)
+        strip(a,LINEN,(1.843*s,24.268,-1.057),mid,1.213,.662)
+        strip(a,LINEN,mid,(-1.519*s,20.433,-2.159),1.28,.689)
+        strip(a,C,(1.711*s,24.483,-1.352),(.226*s,22.661,-2.126),.583,.433)
+        strip(a,C,(.226*s,22.712,-2.123),(-.557*s,21.713,-2.332),.574,.451)
+        strip(a,'mend',(2.238*s,24.041,-1.296),(.849*s,22.224,-2.19),.186,.19)
+    # Let the embroidered bib hang in front of both layers. A leather
+    # knot holds the tied ends off to the wearer's left.
+    cut(a,'leaf',R(17.682,4.187,.381,.107,0,-1.986),
+        R(21.811,3.694,.451,.117,0,-2.514,.049),north='bud')
+    strip(a,'mend',(-1.892,21.741,-2.746),(1.897,21.923,-2.746),.181,.213)
     for s,_ in SIDES:
-        bevel(a,M,s*1.847,22.408,-2.919,.393,.466,.276)
+        strip(a,'leaf',(1.526*s,21.317,-2.465),(2.177*s,22.674,-1.792),.532,.419)
+        bevel(a,M,1.607*s,21.686,-2.796,.312,.312,.297)
+    bands(a,LINEN,R(17.064,5.933,4.303,.788,0,-.101,-.046),
+          R(17.742,5.713,4.279,.869,0,-.093,-.117),
+          R(18.017,5.829,4.211,.821,0,-.084,-.058))
+    bevel(a,'leaf',0,17.673,-.091,5.972,.452,4.451,rz=-5)
+    bevel(a,'mend',0,17.661,-.106,6.007,.123,4.469,rz=-5)
+    for s,_ in SIDES:
+        strip(a,'leaf',(-2.269,17.84,-1.992),(-2.293+1.099*s,18.409,-2.534),
+              .384,.514,end=(.787,.57))
+        strip(a,'mend',(-2.336,17.742,-2.179),(-2.591+1.074*s,18.033,-2.824),
+              .216,.159,end=(.218,.114))
+    bevel(a,'leaf',-2.351,17.739,-2.514,.862,.827,.731,rz=-14)
+    bevel(a,M,-2.451,17.698,-2.913,.364,.432,.213,rz=-17)
+    bevel(a,'leather',2.638,16.314,-1.854,1.92,2.083,1.497,rz=-13)
+    bevel(a,'oak',2.661,16.897,-2.556,2.068,.86,.479,rz=-13)
+    lozenge(a,2.647,16.595,-2.931,.606,'sedge')
+    # The short lining stays with the hips. Below it the skirting is
+    # parted, so the raised knee carries its own side instead of
+    # pushing straight through a hollow cone when the gardener stoops.
+    bands(p.body,'sedge',
+          R(13.697,7.419,4.756,.954,0,.043),
+          R(15.181,6.829,4.49,.986,0,.097),
+          R(17.307,5.693,4.206,.788,0,.067))
     a=p.skirt
-    cut(a,'sedge',R(7.852,10.796,6.427,.869,0,.168,.083),
-        R(17.617,6.041,4.217,.792))
-    for j in range(5):
-        u=j-2
-        x=2.107*u
-        y=7.427+.423*u
-        q='sedge' if j%2 else 'leaf'
-        cut(a,q,R(y,2.708,.897,.188,x,-3.18+.289*abs(u),.181),
-            R(17.691,1.26,.82,.17,x*.596,-1.94))
-        a.box('mend',x,y+.571,-3.532+.266*abs(u),2.723,.453,.349,rz=11)
-    cut(a,'leaf',R(6.969,5.059,.691,.091,-.18,-3.732,.177),
-        R(17.731,4.028,.441,.077,0,-2.639),north='garden')
-    a.box('mend',-.183,7.18,-4.091,5.192,.373,.396,rz=10)
-    bevel(a,'leather',3.164,15.744,-2.669,2.304,2.394,1.653,rz=8)
-    bevel(a,'oak',3.118,16.42,-3.438,2.46,1.01,.593,rz=9)
-    lozenge(a,3.079,16.117,-3.816,.767,'sedge')
+    cut(a,'leaf',R(7.97,5.408,.467,.114,.218,-3.481,.072),
+        R(17.369,4.313,.397,.088,0,-2.441),north='gardens')
+    for s,_ in SIDES:
+        x=s*2.119
+        cut(a,'sedge',R(8.151+.477*s,1.54,.747,.185,x*1.418,-3.087,.143*s),
+            R(17.297,.696,.653,.154,x,-2.126))
+        strip(a,'mend',(x*.997,17.231,-2.636),
+              (.218+s*2.674,7.943+s*.193,-3.694),.137,.148)
+        strip(a,'leaf',(-2.413,17.832,-2.223),
+              (-2.107-s*.689,13.17-.682*s,-3.22),.419,.299,end=(.758,.367))
+    strip(a,'mend',(-2.541,7.898,-3.729),(2.937,8.307,-3.729),.253,.288)
+    strip(a,'sedge',(-2.479,8.422,-3.683),(2.88,8.809,-3.683),.173,.138)
+
+
+def trousers(p,s):
+    a=p.legs[s]
+    x=HIP*s
+    bands(a,'leather',R(6.359,2.672,2.962,.612,x),
+          R(7.861,3.052,3.07,.687,x+.083*s),
+          R(11.783,3.156,3.308,.777,x+.027*s),R(14.852,2.994,3.497,.737,x))
+    bands(a,'sedge',R(8.717,4.437,4.846,.938,x+.414*s,.049,.168*s),
+          R(11.377,4.016,4.643,.958,x+.192*s,.089),
+          R(15.207,3.62,4.542,.972,x,.108))
+    for j in range(3):
+        z=(j-1)*1.532
+        flared=(.596 if j==1 else .151)*s
+        cut(a,'leaf' if j==1 else 'sedge',
+            R(8.941+j*.219,1.244,1.713,.381,x+1.609*s+flared,z,.147*s),
+            R(15.06,.797,1.249,.193,x+1.244*s+flared*.528,z*.81))
+    bevel(a,'mend',x+s*.438,9.367,.078,4.548,.223,4.936,rz=9*s)
+    strip(a,'leaf',(x+s*.79,14.961,2.041),(x+s*1.064,8.851,2.249),.746,.381)
 
 
 def roll_up(p,s):
     a=p.arms[s]
     x=s*SHOULDER
-    cut(a,'skin',R(17.838,2.143,2.314,.427,x),R(20.918,2.463,2.619,.521,x))
-    bands(a,LINEN,R(19.662,3.678,3.849,.859,x),R(21.021,4.174,4.593,.817,x),
-          R(23.576,3.163,3.526,.686,x),R(24.141,1.428,2.73,.354,x))
-    bevel(a,'leaf',x,19.881,0,3.84,1.306,3.973,rz=-s*6)
-    bevel(a,'mend',x,19.603,0,3.941,.266,4.073,rz=-s*6)
+    bands(a,'skin',R(17.75,1.477,1.57,.372,x),
+          R(18.654,1.882,2.091,.441,x),R(20.884,1.973,2.17,.506,x))
+    bands(a,LINEN,R(19.287,2.566,2.737,.61,x),
+          R(20.627,2.981,3.18,.768,x+.084*s),
+          R(21.76,2.744,2.87,.646,x+.041*s),
+          R(22.689,2.736,2.959,.676,x-.046*s),
+          R(23.544,2.142,2.36,.561,x-.299*s),
+          R(23.991,1.41,1.658,.354,x-.617*s))
+    for j in range(2):
+        bevel(a,LINEN,x+.032*s,19.588+.582*j,.037,3.116+.127*j,
+              .703,3.331+.132*j,rz=-s*(7-j*3))
+    bevel(a,'leaf',x,19.38,0,2.964,.641,3.211,rz=-s*6)
+    bevel(a,'mend',x,19.211,0,3.01,.184,3.283,rz=-s*6)
+    strip(a,'leaf',(x+s*1.377,19.421,0),(x+s*1.331,21.532,.178),
+          .487,.781,end=(.371,.538))
+    bevel(a,M,x+s*1.51,21.064,.183,.241,.323,.384)
     a=p.fore[s]
-    cut(a,'skin',R(13.658,1.686,1.837,.403,x,-.198),R(18.884,2.269,2.363,.49,x))
-    bevel(a,'leather',x,14.992,-.156,2.177,1.04,2.322)
-    bevel(a,'sedge',x,14.869,-.156,2.249,.368,2.39)
+    bands(a,'skin',R(13.658,1.538,1.672,.353,x,-.198),
+          R(14.581,1.41,1.516,.388,x,-.178),
+          R(16.986,1.91,2.083,.438,x,-.036),
+          R(18.771,1.976,2.086,.486,x,.039))
+    bevel(a,'leather',x,14.989,-.156,1.857,.864,2.031,rz=s*6)
+    bevel(a,'sedge',x,14.869,-.156,1.933,.361,2.102,rz=s*6)
+    bevel(a,M,x+s*.371,14.856,-1.223,.35,.376,.146,rz=s*6)
     if s<0:
         fist(p,s,.981)
         return
@@ -170,17 +264,14 @@ def roll_up(p,s):
 
 def gardener(p):
     colours(p)
-    sweep(p,20)
     for s,_ in SIDES:
-        lock(p.head,1.669*s,33.761,.294,3.849,2.013,3.873,-13*s,9)
-        lock(p.head,3.838*s,29.421,-1.11,1.329,2.776,1.824,21*s,-8)
-        braids(p,s,True)
-        x=HIP*s
-        bands(p.legs[s],'leather',R(6.298,3.25,3.298,.684,x),
-              R(8.362,3.844,3.933,.671,x+.216*s),R(15.177,3.181,3.857,.626,x))
+        plait(p,s,True)
+        trousers(p,s)
         boots(p,s,.93,tall=False)
         roll_up(p,s)
-    bloom(p.head,3.551,31.443,-3.896,.938)
+    bloom(p.head,3.17,31.543,-3.327,1.183)
+    bloom(p.head,3.77,30.651,-3.259,.768)
+    strip(p.head,'stem',(3.047,31.148,-3.079),(3.799,31.632,-1.347),.464,.487)
     apron(p)
     pannier(p)
     plant(p)

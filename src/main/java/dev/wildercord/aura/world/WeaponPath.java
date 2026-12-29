@@ -54,6 +54,14 @@ public final class WeaponPath {
         return step.see(actor.level().dimension(),actor.level().getGameTime(),actor.getBoundingBox());
     }
 
+    /** Only read this pass's saved observation. A response must never
+     * advance the movement history used by the next weapon. */
+    static AABB previousBounds(LivingEntity target){
+        var step=target.getAttached(Data.STEP);
+        return step!=null && step.tick==target.level().getGameTime()
+            && step.world==target.level().dimension() && step.prior!=null?step.prior:target.getBoundingBox();
+    }
+
     /** Last actual meeting point this tick, for synchronized reactions. */
     static BladeSweep.@Nullable Touch contact(LivingEntity actor,LivingEntity target){
         var step=target.getAttached(Data.STEP);

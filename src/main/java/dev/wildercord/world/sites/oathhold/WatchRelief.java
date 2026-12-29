@@ -93,12 +93,15 @@ final class WatchRelief {
     static boolean visible(Mob guard,Mob danger){
         return !danger.isInvisible() && guard.hasLineOfSight(danger);
     }
+    static boolean local(GarrisonRoll.Task duty){
+        return duty==GarrisonRoll.Task.POST || duty==GarrisonRoll.Task.BRIEF;
+    }
     /** Only a lookout on an active beat crosses the square on a call.
-     * A guard holding the gate breaks ranks to help someone beside it.
+     * An officer at the gate or briefing protects people beside them.
      * A patrol can still clear an unattended monster from its own lane. */
     static boolean onDuty(GarrisonRoll.Task duty,double distanceSq,boolean attacked,boolean called){
+        if(local(duty))return attacked && Reach.LANDING.permits(distanceSq);
         if(!duty.station())return false;
-        if(duty==GarrisonRoll.Task.POST)return attacked && distanceSq<=64;
         return distanceSq<=(called?324:attacked?784:196);
     }
     static boolean admits(int present,boolean called,boolean reserved,boolean immediate,boolean directlyThreatened){
@@ -164,6 +167,14 @@ final class WatchRelief {
         }
     }
 
+    // Measure from where the officer took the call, never from the
+    // moving threat. A gate or relief can only fight on its doorstep.
+    enum Reach {
+        LANDING(8,156), STREET(30,440);
+        final int radiusSq,ticks;
+        Reach(int radius,int ticks){this.radiusSq=radius*radius;this.ticks=ticks;}
+        boolean permits(double distanceSq){return distanceSq<=radiusSq;}
+    }
     /** A posted knight loses the live target on the first sight break.
      * The navigation goal may inspect only the last witnessed position. */
     static final class Pursuit {
@@ -171,11 +182,13 @@ final class WatchRelief {
         private Vec3 from,seen;
         private long until;
         private boolean lost,spent;
+        private Reach reach;
         void start(Mob knight){
             if(posted(knight) && knight.level() instanceof ServerLevel l && knight.getTarget() instanceof Mob target){
                 danger=target;
                 from=knight.position();seen=target.position();
-                until=l.getGameTime()+440;
+                reach=KnightBeat.holdsPost(knight,l)?Reach.LANDING:Reach.STREET;
+                until=l.getGameTime()+reach.ticks;
                 lost=spent=false;
                 knight.removeAttached(Data.LAST);
                 arrive(l,knight,target);
@@ -184,8 +197,11 @@ final class WatchRelief {
         boolean current(Mob knight){
             if(danger==null)return true;
             if(knight.getTarget()!=danger || !posted(knight) || !enemy(knight,danger))return false;
-            if(knight.level().getGameTime()>=until || knight.distanceToSqr(from)>30*30){spent=true;return false;}
+            if(knight.level().getGameTime()>=until || !reach.permits(knight.distanceToSqr(from))){
+                spent=true;return false;
+            }
             if(!visible(knight,danger)){lost=true;return false;}
+            if(!reach.permits(danger.distanceToSqr(from))){spent=true;return false;}
             seen=danger.position();
             return true;
         }

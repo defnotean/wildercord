@@ -57,6 +57,18 @@ public final class BladeSweep {
                 foot.x+maxX,foot.y+maxY,foot.z+maxZ);
     }
 
+    /** Read-only witnesses for material and air feedback. Do not expose
+     * the mutable matrices or resample a different animation for sound. */
+    int frameCount() { return frames.size(); }
+
+    Vec3 vertex(Vec3 foot,int frame,int offset) {
+        var m=frames.get(frame);
+        float x=steel[offset],y=steel[offset+1],z=steel[offset+2];
+        return foot.add(m.m00()*x+m.m10()*y+m.m20()*z+m.m30(),
+            m.m01()*x+m.m11()*y+m.m21()*z+m.m31(),
+            m.m02()*x+m.m12()*y+m.m22()*z+m.m32());
+    }
+
     public boolean hits(Vec3 foot,AABB target) {
         return crosses(foot,target,target,new Box(target,target,false));
     }

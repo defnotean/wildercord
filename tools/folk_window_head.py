@@ -31,7 +31,7 @@ SHAPES=(
 )
 
 
-def portrait(p,f,*,coif=True):
+def portrait(p,f,*,coif=True,chin_line=None):
     j=f.job
     width,jaw,chin,top,slope,opening,mouth,smile=SHAPES[j]
     h=p.head
@@ -49,7 +49,7 @@ def portrait(p,f,*,coif=True):
     r2=R(26.218,jaw*.484+width*.538,5.697,.817,0,-.396)
     r3=R(27.246,width,6.102,.757,0,-.266)
     r4=R(top,width+.332,6.619,.799,0,-.022)
-    bands(h,H,r1,r2,r3,north='shell_light')
+    bands(h,H,*(chin_line or (r1,r2)),r3,north='shell_light')
     cut(h,H,r3,r4,north='skin_face')
     bevel(h,K,0,30.981,1.621,width+1.356,3.727,4.26,.249)
     cut(h,K,R(26.771,width-.176,2.83,.432,0,1.549),

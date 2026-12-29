@@ -49,6 +49,10 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	private static final EntityDataAccessor<Integer> TELL=SynchedEntityData.defineId(DrownedBellWarden.class,EntityDataSerializers.INT);
 	/** Whether it has torn its bell open, half beaten. */
 	private static final EntityDataAccessor<Boolean> CRACKED=SynchedEntityData.defineId(DrownedBellWarden.class,EntityDataSerializers.BOOLEAN);
+	/** Once per cast, share the fixed drop in the local nave frame. Avoids
+	 * precision loss at large world coordinates and stale client raycasts. */
+	private static final EntityDataAccessor<org.joml.Vector3fc> LANDING=
+			SynchedEntityData.defineId(DrownedBellWarden.class,EntityDataSerializers.VECTOR3);
 	private static final EntityDimensions KNEELING=EntityDimensions.scalable(2.4F,3.2F).withEyeHeight(2.6F),STANDING=EntityDimensions.scalable(2.4F,4.6F).withEyeHeight(4.0F);
 	private final ServerBossEvent bar=new ServerBossEvent(getUUID(),getType().getDescription(),BossEvent.BossBarColor.BLUE,BossEvent.BossBarOverlay.NOTCHED_10);
 	private boolean bound;
@@ -106,6 +110,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	public int move(){return entityData.get(MOVE);}
 	public int tell(){return entityData.get(TELL);}
 	public boolean cracked(){return entityData.get(CRACKED);}
+	public org.joml.Vector3fc landing(){return entityData.get(LANDING);}
 	void setCracked(boolean active){
 		entityData.set(CRACKED,active);
 		bar.setColor(active?BossEvent.BossBarColor.PURPLE:BossEvent.BossBarColor.BLUE);
@@ -116,6 +121,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 
 	@Override protected void defineSynchedData(SynchedEntityData.Builder b){
 		super.defineSynchedData(b);b.define(MOVE,BellWardenRules.DORMANT);b.define(BEGAN,0L);b.define(TELL,0);b.define(CRACKED,false);
+		b.define(LANDING,new org.joml.Vector3f(3.5F,0,0));
 	}
 	@Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(MOVE.equals(key))refreshDimensions();}
 	@Override protected EntityDimensions getDefaultDimensions(Pose pose){return move()==BellWardenRules.DORMANT?KNEELING:STANDING;}
@@ -342,6 +348,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 				double reach=target==null?BellWardenRules.COVER_NEAR:
 						BellWardenRules.drop(Math.sqrt(distanceToSqr(target.getX(),getY(),target.getZ())));
 				drop=floor(level,position().add(ahead(aim).scale(reach)));
+				entityData.set(LANDING,new org.joml.Vector3f((float)reach,(float)(drop.y-getY()),aim));
 				Omen.BELL.field(level,drop,0,BellWardenRules.COVER_RADIUS,Height.FULL,0xF7C068,tell()+1,false);
 				sound(level,b,SoundEvents.BELL_RESONATE,1.4F,.6F);Feels.sound(level,b,"aura_bell_warden_rise",1.3F,.7F);
 			}

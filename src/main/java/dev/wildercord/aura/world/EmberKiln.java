@@ -2,7 +2,6 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -92,7 +91,8 @@ final class EmberKiln {
 		finished = true; released = true; // Consume before damage/parry callbacks can re-enter.
 		draw(true, now);
 		dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
-		Feels.sound(level, origin, "aura_slash", 1, .7F);
+		var ring=SignatureSound.kiln(origin,yaw,sectors);
+		if(ring!=null) SignatureSound.field(level,master,ring,0,null);
 		// Snapshot eligible victims before the first reaction. A callback cannot move a previously safe
 		// player into this already-resolving pulse, while a later escape or new cover still prevents harm.
 		List<UUID> victims = roster.stream().sorted(Comparator.naturalOrder())

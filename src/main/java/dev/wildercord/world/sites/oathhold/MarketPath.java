@@ -1,0 +1,180 @@
+package dev.wildercord.world.sites.oathhold;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.PriorityQueue;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+import static dev.wildercord.world.sites.oathhold.CivicRoads.*;
+import static java.lang.Math.*;
+
+/** A short walk along public paving, possibly up onto a dining dais.
+ * The large mapped road network handles doorways and longer trips. */
+final class MarketPath {
+    private MarketPath(){}
+    private static final int LIMIT=35;
+    private record Step(BlockPos at,int walked,int left,@Nullable Step prior) {}
+    private static final Comparator<Step> ORDER=Comparator.comparingInt((Step a)->a.walked+a.left)
+        .thenComparingInt(Step::left);
+    private static boolean level(OathholdCitizen p,BlockPos at){
+        var l=p.level();
+        if(!l.hasChunkAt(at) || !l.getBlockState(at).isAir() || !l.getBlockState(at.above()).isAir())return false;
+        var floor=at.below();
+        var state=l.getBlockState(floor);
+        return state.isCollisionShapeFullBlock(l,floor) && state.getFluidState().isEmpty() &&
+            !state.is(Blocks.MAGMA_BLOCK) && !state.is(Blocks.CACTUS);
+    }
+    static boolean place(OathholdCitizen p,BlockPos at){
+        if(!level(p,at))return false;
+        var l=p.level();
+        for(var dir:Direction.Plane.HORIZONTAL){
+            var next=at.relative(dir);
+            if(!l.hasChunkAt(next) || l.getBlockState(next).getBlock() instanceof DoorBlock)return false;
+        }
+        var box=p.getBoundingBox().move(Vec3.atBottomCenterOf(at).subtract(p.position())).inflate(.174,0,.174);
+        return l.getEntitiesOfClass(LivingEntity.class,box,e->e!=p && e.isAlive() && !e.isSpectator()).isEmpty();
+    }
+    static @Nullable Walk find(OathholdCitizen p,BlockPos base,BlockPos to){
+        var from=p.blockPosition();
+        // On reloading a seated actor the centre of that block is
+        // the back of the chair. First step out onto its approach.
+        var edge=StreetSeat.Place.facing(p.level().getBlockState(from));
+        if(edge!=null && level(p,from.relative(edge)))from=from.relative(edge);
+        if(from.getY()==to.getY())return across(base,from,to,q->level(p,q));
+        if(abs(from.getY()-to.getY())!=1 || from.distManhattan(to)>20)return null;
+        boolean up=from.getY()<to.getY();
+        var low=up?from:to;
+        var high=up?to:from;
+        int tries=0;
+        var l=p.level();
+        for(var step:BlockPos.withinManhattan(low,7)){
+            if(step.getY()!=low.getY() || !l.hasChunkAt(step))continue;
+            var face=StreetSeat.Place.facing(l.getBlockState(step));
+            if(face==null || !l.getBlockState(step.above()).isAir() ||
+                    !l.getBlockState(step.above(2)).isAir())continue;
+            var foot=step.relative(face);
+            var top=step.above().relative(face.getOpposite());
+            if(!level(p,foot) || !level(p,top))continue;
+            if(++tries>3)break;
+            var path=landing(base,from,to,step.above(),up?foot:top,up?top:foot,q->level(p,q));
+            if(path!=null)return path;
+        }
+        return null;
+    }
+    static @Nullable Walk landing(BlockPos base,BlockPos from,BlockPos to,BlockPos step,BlockPos before,
+                                  BlockPos after,Predicate<BlockPos> open){
+        var start=across(base,from,before,open);
+        if(start==null)return null;
+        var finish=across(base,after,to,open);
+        if(finish==null || start.last()+finish.last()+2>LIMIT)return null;
+        var points=new ArrayList<BlockPos>();
+        for(int i=0;i<=start.last();i++)points.add(local(start.step(i)));
+        int turn=points.size();
+        points.add(step.subtract(base));
+        for(int i=0;i<=finish.last();i++)points.add(local(finish.step(i)));
+        return new Walk(points,turn,turn);
+    }
+    static @Nullable Walk across(BlockPos origin,BlockPos start,BlockPos end,Predicate<BlockPos> open){
+        if(start.getY()!=end.getY() || start.distManhattan(end)>LIMIT || !open.test(end))return null;
+        var checked=new HashSet<BlockPos>();
+        var heap=new PriorityQueue<>(ORDER);
+        heap.add(new Step(start,0,start.distManhattan(end),null));
+        checked.add(start);
+        int budget=198;
+        while(!heap.isEmpty() && --budget>=0){
+            var current=heap.remove();
+            if(current.left==0){
+                var points=new ArrayList<BlockPos>(current.walked+1);
+                for(var k=current;k!=null;k=k.prior){
+                    var here=k.at.subtract(origin);
+                    if(pack(here.getX(),here.getY(),here.getZ())==0)return null;
+                    points.add(here);
+                }
+                return new Walk(points.reversed(),-1,-1);
+            }
+            for(var dir:Direction.Plane.HORIZONTAL){
+                var next=current.at.relative(dir);
+                int left=next.distManhattan(end);
+                if(left+current.walked>=LIMIT || !checked.add(next) || !open.test(next))continue;
+                heap.add(new Step(next,current.walked+1,left,current));
+            }
+        }
+        return null;
+    }
+    /** Find seats facing the performance, on the visitor's own side
+     * of the street. The seated pose belongs to the visitor, so an
+     * unloading citizen never leaves a vehicle behind on the bench. */
+    record Spot(BlockPos stop,@Nullable Direction toward) {
+        boolean seated(){return toward!=null;}
+        BlockPos seat(){return toward==null?stop:stop.relative(toward.getOpposite());}
+        Vec3 here(){
+            return toward==null?Vec3.atBottomCenterOf(stop):Vec3.atBottomCenterOf(seat())
+                .add(toward.getStepX()*.345,.5,toward.getStepZ()*.345);
+        }
+        boolean free(OathholdCitizen p){
+            return place(p,stop) && (toward==null || StreetSeat.vacant(p,seat(),toward));
+        }
+    }
+    static @Nullable Spot watch(OathholdCitizen p,BlockPos stage,boolean sit,int offset){
+        var view=stage.getZ()>=p.getZ()?Direction.SOUTH:Direction.NORTH;
+        var side=view.getClockWise();
+        if(sit)for(int d=6;d<=8;d++)for(int k=0;k<7;k++){
+            int shift=floorMod(k+offset,7)-3;
+            var seat=stage.relative(view.getOpposite(),d).relative(side,shift);
+            if(!p.level().hasChunkAt(seat) || StreetSeat.Place.facing(p.level().getBlockState(seat))!=view)continue;
+            var spot=new Spot(seat.relative(view),view);
+            if(spot.free(p))return spot;
+        }
+        for(int k=0;k<7;k++){
+            var near=stage.relative(view.getOpposite(),5).relative(side,floorMod(k+offset,7)-3);
+            if(place(p,near))return new Spot(near,null);
+        }
+        return null;
+    }
+    static @Nullable Spot nearby(OathholdCitizen p,BlockPos at,int offset){
+        // A short search around a workroom, counter or study table.
+        // No furniture index to invalidate if the player rebuilds.
+        for(int radius=2;radius<=12;radius++){
+            int side=2*radius;
+            for(int k=0;k<4*side;k++){
+                int n=floorMod(k+offset,4*side),u=n%side;
+                if(radius>7 && abs(radius-u)>3)continue;
+                var seat=switch(n/side){
+                    case 0->at.offset(u-radius,0,-radius);
+                    case 1->at.offset(radius,0,u-radius);
+                    case 2->at.offset(radius-u,0,radius);
+                    default->at.offset(-radius,0,radius-u);
+                };
+                if(!p.level().hasChunkAt(seat))continue;
+                for(int rise=0;rise<=(radius>7?0:1);rise++){
+                    var step=seat.above(rise);
+                    var face=StreetSeat.Place.facing(p.level().getBlockState(step));
+                    if(face==null || !StreetSeat.vacant(p,step,face))continue;
+                    var spot=new Spot(step.relative(face),face);
+                    if(place(p,spot.stop()))return spot;
+                }
+            }
+        }
+        return null;
+    }
+    static @Nullable Spot counter(OathholdCitizen p,BlockPos at){
+        Spot best=null;
+        double distance=Double.POSITIVE_INFINITY;
+        for(var dir:Direction.Plane.HORIZONTAL)for(int x=-1;x<=1;x++){
+            var q=at.relative(dir,x==0?2:1).relative(dir.getClockWise(),x);
+            double far=q.distToCenterSqr(p.position());
+            if(far<distance && place(p,q)){
+                distance=far;best=new Spot(q,null);
+            }
+        }
+        return best;
+    }
+}

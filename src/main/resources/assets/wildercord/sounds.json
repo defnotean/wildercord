@@ -8925,6 +8925,175 @@
       }
     ]
   },
+  "yard_fault": {
+    "subtitle": "subtitles.wildercord.yard_fault",
+    "sounds": [
+      {
+        "name": "wildercord:yard/fault_1",
+        "attenuation_distance": 18
+      },
+      {
+        "name": "wildercord:yard/fault_2",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "yard_conductor": {
+    "subtitle": "subtitles.wildercord.yard_conductor",
+    "sounds": [
+      {
+        "name": "wildercord:yard/conductor_1",
+        "attenuation_distance": 19
+      },
+      {
+        "name": "wildercord:yard/conductor_2",
+        "attenuation_distance": 19
+      }
+    ]
+  },
+  "yard_undertow": {
+    "subtitle": "subtitles.wildercord.yard_undertow",
+    "sounds": [
+      {
+        "name": "wildercord:yard/undertow_1",
+        "attenuation_distance": 17
+      },
+      {
+        "name": "wildercord:yard/undertow_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_bloom": {
+    "subtitle": "subtitles.wildercord.yard_bloom",
+    "sounds": [
+      {
+        "name": "wildercord:yard/bloom_1",
+        "attenuation_distance": 17
+      },
+      {
+        "name": "wildercord:yard/bloom_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_rewind": {
+    "subtitle": "subtitles.wildercord.yard_rewind",
+    "sounds": [
+      {
+        "name": "wildercord:yard/rewind_1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "wildercord:yard/rewind_2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "yard_pass_light": {
+    "subtitle": "subtitles.wildercord.yard_pass_light",
+    "sounds": [
+      {
+        "name": "wildercord:yard/pass_light_1",
+        "attenuation_distance": 6
+      },
+      {
+        "name": "wildercord:yard/pass_light_2",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "yard_pass_heavy": {
+    "subtitle": "subtitles.wildercord.yard_pass_heavy",
+    "sounds": [
+      {
+        "name": "wildercord:yard/pass_heavy_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:yard/pass_heavy_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "yard_pass_point": {
+    "subtitle": "subtitles.wildercord.yard_pass_point",
+    "sounds": [
+      {
+        "name": "wildercord:yard/pass_point_1",
+        "attenuation_distance": 6
+      },
+      {
+        "name": "wildercord:yard/pass_point_2",
+        "attenuation_distance": 6
+      }
+    ]
+  },
+  "yard_scrape_stone": {
+    "subtitle": "subtitles.wildercord.yard_scrape_stone",
+    "sounds": [
+      {
+        "name": "wildercord:yard/scrape_stone_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "wildercord:yard/scrape_stone_2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_scrape_wood": {
+    "subtitle": "subtitles.wildercord.yard_scrape_wood",
+    "sounds": [
+      {
+        "name": "wildercord:yard/scrape_wood_1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "wildercord:yard/scrape_wood_2",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_scrape_metal": {
+    "subtitle": "subtitles.wildercord.yard_scrape_metal",
+    "sounds": [
+      {
+        "name": "wildercord:yard/scrape_metal_1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "wildercord:yard/scrape_metal_2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "yard_scrape_soil": {
+    "subtitle": "subtitles.wildercord.yard_scrape_soil",
+    "sounds": [
+      {
+        "name": "wildercord:yard/scrape_soil_1",
+        "attenuation_distance": 9
+      },
+      {
+        "name": "wildercord:yard/scrape_soil_2",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "yard_lever": {
+    "subtitle": "subtitles.wildercord.yard_lever",
+    "sounds": [
+      {
+        "name": "wildercord:yard/lever_1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "wildercord:yard/lever_2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
   "yard_tap": {
     "subtitle": "subtitles.wildercord.yard_tap",
     "sounds": [
@@ -11480,5 +11649,145 @@
         "attenuation_distance": 44
       }
     ]
+  },
+  "kharvok_breath": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/kharvok_breath_1",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      },
+      {
+        "name": "wildercord:guardian/kharvok_breath_2",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      }
+    ],
+    "subtitle": "subtitles.wildercord.kharvok_breath"
+  },
+  "kharvok_hurt": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/kharvok_hurt_1",
+        "attenuation_distance": 16,
+        "volume": 0.77
+      },
+      {
+        "name": "wildercord:guardian/kharvok_hurt_2",
+        "attenuation_distance": 16,
+        "volume": 0.77
+      }
+    ],
+    "subtitle": "subtitles.wildercord.kharvok_hurt"
+  },
+  "kharvok_rise": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/kharvok_rise_1",
+        "attenuation_distance": 22,
+        "volume": 0.89
+      }
+    ],
+    "subtitle": "subtitles.wildercord.kharvok_rise"
+  },
+  "kharvok_death": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/kharvok_death_1",
+        "attenuation_distance": 24,
+        "volume": 0.91
+      }
+    ],
+    "subtitle": "subtitles.wildercord.kharvok_death"
+  },
+  "nyxara_breath": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/nyxara_breath_1",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      },
+      {
+        "name": "wildercord:guardian/nyxara_breath_2",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      }
+    ],
+    "subtitle": "subtitles.wildercord.nyxara_breath"
+  },
+  "nyxara_hurt": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/nyxara_hurt_1",
+        "attenuation_distance": 16,
+        "volume": 0.77
+      }
+    ],
+    "subtitle": "subtitles.wildercord.nyxara_hurt"
+  },
+  "nyxara_rise": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/nyxara_rise_1",
+        "attenuation_distance": 22,
+        "volume": 0.89
+      }
+    ],
+    "subtitle": "subtitles.wildercord.nyxara_rise"
+  },
+  "nyxara_death": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/nyxara_death_1",
+        "attenuation_distance": 24,
+        "volume": 0.91
+      }
+    ],
+    "subtitle": "subtitles.wildercord.nyxara_death"
+  },
+  "vaelkhor_breath": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/vaelkhor_breath_1",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      },
+      {
+        "name": "wildercord:guardian/vaelkhor_breath_2",
+        "attenuation_distance": 12,
+        "volume": 0.46
+      }
+    ],
+    "subtitle": "subtitles.wildercord.vaelkhor_breath"
+  },
+  "vaelkhor_hurt": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/vaelkhor_hurt_1",
+        "attenuation_distance": 16,
+        "volume": 0.77
+      }
+    ],
+    "subtitle": "subtitles.wildercord.vaelkhor_hurt"
+  },
+  "vaelkhor_rise": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/vaelkhor_rise_1",
+        "attenuation_distance": 22,
+        "volume": 0.89
+      }
+    ],
+    "subtitle": "subtitles.wildercord.vaelkhor_rise"
+  },
+  "vaelkhor_death": {
+    "sounds": [
+      {
+        "name": "wildercord:guardian/vaelkhor_death_1",
+        "attenuation_distance": 24,
+        "volume": 0.91
+      }
+    ],
+    "subtitle": "subtitles.wildercord.vaelkhor_death"
   }
 }

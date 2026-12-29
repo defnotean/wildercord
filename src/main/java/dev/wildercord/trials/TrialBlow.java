@@ -2,6 +2,8 @@ package dev.wildercord.trials;
 
 import dev.wildercord.world.sites.oathhold.SlippingSteel;
 import dev.wildercord.aura.world.OathForm;
+import dev.wildercord.aura.world.TrialLandmark;
+import dev.wildercord.aura.world.WeaponPath;
 import dev.wildercord.combat.Omen;
 import dev.wildercord.combat.StrikeCue;
 import dev.wildercord.combat.StrikeField;
@@ -15,7 +17,6 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +33,7 @@ final class TrialBlow {
     private final OathForm.VecMotion bearing;
     private final Set<UUID> struck=new HashSet<>();
     private @Nullable StrikeCue crack;
+    private boolean landed;
 
     TrialBlow(ServerLevel level,Mob boss,TrialStroke form,float yaw,float stride){
         this.form=form;
@@ -42,8 +44,8 @@ final class TrialBlow {
         limit=form.through;
         inspect(level,boss,0);
         boolean forge=form==TrialStroke.HAMMER;
-        level.playSound(null,boss.blockPosition(),forge?SoundEvents.ANVIL_PLACE:SoundEvents.BELL_BLOCK,
-            SoundSource.HOSTILE,1.25F,forge?.61F:.75F);
+        (forge?TrialSound.LIFT:TrialSound.BRACE).at(level,boss,TrialLandmark.ready(boss,form,yaw),
+            forge?SoundEvents.ANVIL_PLACE:SoundEvents.BELL_BLOCK);
     }
 
     int limit(){return limit;}
@@ -90,7 +92,7 @@ final class TrialBlow {
                 Vec3 point=boss.position().add(form.tip(yaw,limit));
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,
                     point.x,point.y,point.z,9,.2,.18,.2,.1);
-                level.playSound(null,boss.blockPosition(),SoundEvents.SHIELD_BLOCK.value(),SoundSource.HOSTILE,1.4F,.55F);
+                TrialSound.OBSTACLE.at(level,boss,point,SoundEvents.SHIELD_BLOCK.value());
             }
             return age>=form.duration;
         }
@@ -100,13 +102,25 @@ final class TrialBlow {
             if(step>1.e-6)boss.move(MoverType.SELF,bearing.forward().scale(step));
             Vec3 delta=boss.position().subtract(was);
             var edge=form.sweep(age,yaw,delta);
-            if(age==form.tell+3)level.playSound(null,boss.blockPosition(),
-                SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.HOSTILE,1.8F,.54F);
+            if(age==form.tell+3) {
+                var air=form==TrialStroke.HAMMER?TrialSound.SWING:TrialSound.CLEAVE;
+                air.at(level,boss,boss.position().add(form.tip(yaw,age)),SoundEvents.PLAYER_ATTACK_SWEEP);
+            }
             for(var player:participants){
-                if(struck.contains(player.getUUID()) || !SlippingSteel.contact(boss,edge,was,player,form.through-age)
+                if(struck.contains(player.getUUID()))continue;
+                // Same trace and dodge observation as SlippingSteel.contact.
+                // Retain the meeting point without sweeping the weapon twice.
+                var touch=WeaponPath.meet(boss,edge,was,player);
+                if(!SlippingSteel.observe(boss,edge,was,player,form.through-age,touch!=null)
                         || !boss.hasLineOfSight(player))continue;
                 struck.add(player.getUUID());
                 if(!player.hurtServer(level,boss.damageSources().mobAttack(boss),power))continue;
+                // Several challengers can be struck on the same pass. Confirm
+                // only the first admitted contact, never a blocked attempt.
+                if(form==TrialStroke.HALBERD && !landed && touch!=null) {
+                    landed=true;
+                    TrialSound.BITE.at(level,boss,touch.point(),SoundEvents.PLAYER_ATTACK_STRONG);
+                }
                 Vec3 along=bearing.forward();
                 Vec3 drive=form==TrialStroke.HAMMER?along.scale(.33).add(0,.46,0)
                     :along.scale(.29).add(along.z*.68,.2,-along.x*.68);
@@ -117,14 +131,13 @@ final class TrialBlow {
         }
         if(form==TrialStroke.HAMMER){
             if(age==form.through){
-                level.playSound(null,boss.blockPosition(),SoundEvents.ANVIL_LAND,SoundSource.HOSTILE,1.75F,.59F);
+                TrialSound.PLANT.at(level,boss,boss.position().add(form.tip(yaw,age)),SoundEvents.ANVIL_LAND);
                 crack=new StrikeCue(boss.position(),bearing.forward(),TrialStroke.CRACK);
                 crack.show(level,Omen.MAGMA,form.light,KharvokRules.FRACTURE_TELL_TICKS,false);
             }
             if(crack!=null && age==form.through+KharvokRules.FRACTURE_TELL_TICKS){
                 crack.show(level,Omen.MAGMA,form.light,8,true);
-                level.playSound(null,boss.blockPosition(),SoundEvents.MACE_SMASH_GROUND,
-                    SoundSource.HOSTILE,1.1F,.79F);
+                TrialSound.FISSURE.at(level,boss,TrialSound.source(crack),SoundEvents.MACE_SMASH_GROUND);
                 for(var player:participants){
                     if(crack.hits(player) && boss.hasLineOfSight(player)
                             && player.hurtServer(level,boss.damageSources().mobAttack(boss),power*.56F)){
@@ -134,8 +147,8 @@ final class TrialBlow {
                 }
                 crack=null;
             }
-        } else if(age==form.through){
-            level.playSound(null,boss.blockPosition(),SoundEvents.BELL_BLOCK,SoundSource.HOSTILE,1.55F,.94F);
+        } else if(age==form.through && !landed){
+            TrialSound.FOLLOW_THROUGH.at(level,boss,boss.position().add(form.tip(yaw,age)),SoundEvents.BELL_BLOCK);
         }
         return age>=form.duration;
     }

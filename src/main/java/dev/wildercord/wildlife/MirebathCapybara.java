@@ -1,6 +1,18 @@
 package dev.wildercord.wildlife;
 
 import dev.wildercord.cast.Fx;
+import dev.wildercord.folk.Everyday;
+import dev.wildercord.folk.Life;
+import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.folk.Temperament;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.pathfinder.Path;
+import java.util.ArrayList;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -62,6 +74,11 @@ public class MirebathCapybara extends Animal {
 	private int bathLength = CapybaraRules.BATH_MIN;
 	private int still;
 	private long rideAt = -1;
+	private static final EntityDataAccessor<Long> NOTICE = SynchedEntityData.defineId(MirebathCapybara.class, EntityDataSerializers.LONG);
+	private long nextRide;
+	private boolean carried, lingered, takingApple;
+	private Optional<GlobalPos> pool = Optional.empty();
+	private MirebathDays.@Nullable Company company;
 
 	/** Client: how far settled into its bath and how far its apple's up, eased, this tick's and last. */
 	public float bathe, batheO, apple, appleO;
@@ -80,6 +97,7 @@ public class MirebathCapybara extends Animal {
 		super.defineSynchedData(builder);
 		builder.define(BATHING, false);
 		builder.define(APPLE, false);
+		builder.define(NOTICE, 0L);
 	}
 
 	public boolean bathing() {
@@ -88,6 +106,50 @@ public class MirebathCapybara extends Animal {
 
 	public boolean wearsApple() {
 		return entityData.get(APPLE);
+	}
+
+	MirebathDays days() {
+		return new MirebathDays(bathing() ? bathAt : -1, bathLength, bathEndedAt, wearsApple(), lingered,
+			getVehicle() instanceof MirebathCapybara ? rideAt : -1, carried, pool).at(level().getGameTime());
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput out) {
+		super.addAdditionalSaveData(out);
+		var day = days();
+		if (day != MirebathDays.NONE) out.store("Mirebath", MirebathDays.CODEC, day);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput in) {
+		super.readAdditionalSaveData(in);
+		var day = in.read("Mirebath", MirebathDays.CODEC).orElse(MirebathDays.NONE).at(level().getGameTime());
+		bathAt = day.began();
+		bathLength = day.duration();
+		bathEndedAt = day.last();
+		lingered = day.lingered();
+		rideAt = day.ride();
+		carried = day.carried();
+		pool = day.pool();
+		still = 0;
+		nextRide = 0;
+		company = null;
+		takingApple = false;
+		entityData.set(NOTICE, 0L);
+		entityData.set(BATHING, bathAt >= 0);
+		entityData.set(APPLE, day.apple());
+	}
+
+	public float notice(float partial) {
+		return isAlive() ? MirebathDays.wave(entityData.get(NOTICE), level().getGameTime(), partial) : 0;
+	}
+
+	private void notice(LivingEntity friend) {
+		long now = level().getGameTime();
+		long prior = entityData.get(NOTICE);
+		if (prior > 0 && now - (prior - 1) < 100) return;
+		getLookControl().setLookAt(friend, 23, 16);
+		entityData.set(NOTICE, now + 1);
 	}
 
 	@Override
@@ -120,6 +182,19 @@ public class MirebathCapybara extends Animal {
 		}
 	}
 
+	/** FloatGoal can lift the feet a fraction above open water.
+	 * Do not treat that instant as leaving and eating the apple. */
+	private boolean inPool(ServerLevel level) {
+		if (isPassenger()) return false;
+		if (isInWater()) return true;
+		if (!bathing() && still == 0) return false;
+		var feet = blockPosition();
+		if (!level.getBlockState(feet).is(Blocks.WATER)) feet = feet.below();
+		if (!level.getBlockState(feet).is(Blocks.WATER)) return false;
+		double top = feet.getY() + level.getFluidState(feet).getHeight(level, feet);
+		return MirebathDays.surface(getY(), top, getDeltaMovement().y);
+	}
+
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		super.customServerAiStep(level);
@@ -127,7 +202,7 @@ public class MirebathCapybara extends Animal {
 		if (isBaby() || isPassenger()) {
 			ride(level, now);
 		}
-		boolean inWater = isInWater();
+		boolean inWater = inPool(level);
 		if (bathing()) {
 			if (!CapybaraRules.staysBathing(inWater, now - bathAt, bathLength)) {
 				endBath(level, now);
@@ -140,7 +215,9 @@ public class MirebathCapybara extends Animal {
 		still = resting ? still + 1 : 0;
 		if (!isPassenger() && CapybaraRules.settles(inWater, still, bathEndedAt < 0 ? -1 : now - bathEndedAt)) {
 			bathAt = now;
-			bathLength = CapybaraRules.bathLength(getRandom().nextDouble());
+			lingered = false;
+			bathLength = MirebathDays.length(Life.trait(this, Temperament.Trait.PATIENCE),
+				Everyday.ground(this).energy(), getRandom().nextDouble());
 			entityData.set(BATHING, true);
 			getNavigation().stop();
 			playSound(SoundEvents.GENERIC_SPLASH, 0.4F, 0.8F);
@@ -152,6 +229,9 @@ public class MirebathCapybara extends Animal {
 	private void endBath(ServerLevel level, long now) {
 		entityData.set(BATHING, false);
 		bathEndedAt = now;
+		bathAt = -1;
+		lingered = false;
+		company = null;
 		still = 0;
 		if (wearsApple()) {
 			entityData.set(APPLE, false);
@@ -173,36 +253,107 @@ public class MirebathCapybara extends Animal {
 				continue;
 			}
 			e.addEffect(new MobEffectInstance(MobEffects.REGENERATION, CapybaraRules.SOAK_TICKS, 0, true, true), this);
+			boolean relieved = false;
 			if (cleansing) {
-				e.removeEffect(MobEffects.POISON);
-				e.removeEffect(MobEffects.HUNGER);
-				e.removeEffect(MobEffects.NAUSEA);
+				relieved = e.removeEffect(MobEffects.POISON);
+				relieved |= e.removeEffect(MobEffects.HUNGER);
+				relieved |= e.removeEffect(MobEffects.NAUSEA);
 			}
+			if (e instanceof ServerPlayer guest && !guest.isInvisible() && hasLineOfSight(guest))
+				beside(level, guest, relieved);
 		}
 		if (getRandom().nextInt(3) == 0) {
 			Fx.send(level, ParticleTypes.BUBBLE_POP, getX(), getY() + 0.6, getZ(), 3, 0.4, 0.05, 0.4, 0.01);
 		}
 	}
 
+	private void rememberPool(ServerLevel level) {
+		BlockPos feet = blockPosition();
+		if (!level.getFluidState(feet).is(FluidTags.WATER)) feet = feet.below();
+		if (level.getFluidState(feet).is(FluidTags.WATER)) pool = Optional.of(GlobalPos.of(level.dimension(), feet.immutable()));
+	}
+
+	/** These visits use the same nearby, in-water checks as the bath.
+	 * A passing stranger never gets a permanent note just for walking by. */
+	private void beside(ServerLevel level, ServerPlayer p, boolean relieved) {
+		if (company == null) company = new MirebathDays.Company();
+		long now = level.getGameTime();
+		var tie = Life.toward(this, p.getUUID());
+		boolean warm = tie.familiarity() >= 3 && tie.affection() >= 4 && tie.trust() > 0
+			&& tie.fear() < 8 && tie.resentment() < 12;
+		var visit = company.near(p.getUUID(), now, warm);
+		if (relieved) {
+			var before = Life.history(p).last(Life.identity(this), LifeHistory.Event.HELP);
+			if (before == null || now - before.when() >= 24000)
+				Life.remember(p, this, LifeHistory.Event.HELP, "apple_water");
+		}
+		if (visit == MirebathDays.Visit.RECOGNISE) {
+			notice(p);
+			return;
+		}
+		if (visit != MirebathDays.Visit.SOAK && visit != MirebathDays.Visit.RETURN) return;
+		if (tie.fear() >= 8 || tie.resentment() >= 12) return;
+		boolean back = visit == MirebathDays.Visit.RETURN;
+		var event = back ? LifeHistory.Event.RETURN : LifeHistory.Event.SHARED;
+		var previous = Life.history(this).last(p.getUUID(), event);
+		if (previous != null && now - previous.when() < (back ? 2400 : 12000)) return;
+		if (!Life.remember(this, p, event, back ? "back_in_the_reeds" : "chin_deep")) return;
+		Life.remember(p, this, event, back ? "same_pool" : "a_quiet_soak");
+		rememberPool(level);
+		notice(p);
+		if (warm && !lingered) {
+			lingered = true;
+			bathLength = MirebathDays.extend(bathLength, Life.trait(this, Temperament.Trait.SOCIABILITY), tie.affection());
+		}
+	}
+
 	/** A youngster climbs up onto a grown one's back, and rides there a while. */
 	private void ride(ServerLevel level, long now) {
 		if (getVehicle() instanceof MirebathCapybara carrier) {
-			if (CapybaraRules.hopsDown(isBaby(), rideAt < 0 ? CapybaraRules.RIDE_TICKS : now - rideAt, carrier.hurtTime > 0)) {
+			if (CapybaraRules.hopsDown(isBaby(), rideAt < 0 ? CapybaraRules.RIDE_TICKS : now - rideAt,
+					carrier.hurtTime > 0 || !carrier.isAlive())) {
 				stopRiding();
 				rideAt = -1;
-			}
-			return;
-		}
-		if (isPassenger() || tickCount % 20 != 0 || getRandom().nextInt(6) != 0) {
-			return;
-		}
-		for (MirebathCapybara carrier : level.getEntitiesOfClass(MirebathCapybara.class, getBoundingBox().inflate(CapybaraRules.CLIMB_RANGE),
-				c -> c != this && !c.isBaby() && c.isAlive())) {
-			if (CapybaraRules.climbs(isBaby(), isPassenger(), !carrier.isVehicle(), distanceTo(carrier)) && startRiding(carrier)) {
-				rideAt = now;
-				playSound(SoundEvents.ARMADILLO_LAND, 0.5F, 1.6F);
+				nextRide = now + 130;
 				return;
 			}
+			if (!carried && now - rideAt >= 80) {
+				carried = true;
+				Life.remember(this, carrier, LifeHistory.Event.SHARED, "napped_on_your_back");
+				Life.remember(carrier, this, LifeHistory.Event.SHARED, "carried_a_little_one");
+				carrier.notice(this);
+			}
+			return;
+		}
+		if (isPassenger() || isLeashed() || hurtTime > 0 || !isBaby() || now < nextRide) return;
+		int wait = MirebathDays.climbInterval(Life.trait(this, Temperament.Trait.PLAYFULNESS),
+			Life.trait(this, Temperament.Trait.INDEPENDENCE));
+		if (nextRide == 0) {
+			nextRide = now + 15 + Math.floorMod(getUUID().hashCode(), wait);
+			return;
+		}
+		nextRide = now + wait;
+		MirebathCapybara best = null;
+		int score = Integer.MIN_VALUE;
+		var adults = new ArrayList<MirebathCapybara>(12);
+		level.getEntities(CapybaraContent.MIREBATH_CAPYBARA, getBoundingBox().inflate(CapybaraRules.CLIMB_RANGE),
+			e -> e != this && !e.isBaby() && e.isAlive() && !e.isPassenger() && !e.isVehicle()
+				&& !e.isNoAi() && e.hurtTime == 0 && !e.isOnFire(), adults, 12);
+		for (var adult : adults) {
+			double d = distanceTo(adult);
+			if (!CapybaraRules.climbs(isBaby(), isPassenger(), !adult.isVehicle(), d) || !hasLineOfSight(adult)) continue;
+			var id = Life.identity(adult);
+			int rank = MirebathDays.score(Life.history(this).raisedBy(id), Life.toward(this, id),
+				Life.trait(adult, Temperament.Trait.COMPASSION), d);
+			if (rank > score || rank == score && best != null && id.compareTo(Life.identity(best)) < 0) {
+				best = adult;
+				score = rank;
+			}
+		}
+		if (best != null && startRiding(best)) {
+			rideAt = now;
+			carried = false;
+			playSound(SoundEvents.ARMADILLO_LAND, 0.5F, 1.6F);
 		}
 	}
 
@@ -234,15 +385,38 @@ public class MirebathCapybara extends Animal {
 		return hit;
 	}
 
+	private boolean present(ServerLevel level, ServerPlayer p) {
+		return isAlive() && !isRemoved() && level.getEntity(getUUID()) == this
+			&& p.level() == level && p.isAlive() && !p.isSpectator() && level.getEntity(p.getUUID()) == p
+			&& p.distanceToSqr(this) <= 16 && p.hasLineOfSight(this);
+	}
+
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
 		if (held.is(Items.APPLE) && bathing() && !wearsApple() && !isBaby()) {
 			if (level() instanceof ServerLevel level) {
-				held.consume(1, player);
-				entityData.set(APPLE, true);
-				playSound(SoundEvents.ARMADILLO_PEEK, 0.6F, 1.2F);
-				Fx.send(level, ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+				if (!(player instanceof ServerPlayer p) || takingApple || !present(level, p)) return InteractionResult.FAIL;
+				takingApple = true;
+				try {
+					int count = held.getCount();
+					var body = position();
+					var giver = p.position();
+					held.consume(1, p);
+					int spent = count - held.getCount();
+					if (!present(level, p) || !bathing() || wearsApple() || isBaby() || !body.equals(position())
+							|| !giver.equals(p.position()) || spent != (p.getAbilities().instabuild ? 0 : 1)
+							|| held != p.getItemInHand(hand) && !(held.isEmpty() && p.getItemInHand(hand).isEmpty()))
+						return InteractionResult.SUCCESS_SERVER;
+					entityData.set(APPLE, true);
+					rememberPool(level);
+					Life.remember(this, p.getUUID(), LifeHistory.Event.GIFT, "apple_on_the_crown", null, spent);
+					notice(p);
+					playSound(SoundEvents.ARMADILLO_PEEK, 0.6F, 1.2F);
+					Fx.send(level, ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+				} finally {
+					takingApple = false;
+				}
 			}
 			return level().isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
 		}
@@ -308,44 +482,57 @@ public class MirebathCapybara extends Animal {
 
 	/** Dry a while, it ambles off to the nearest water it can find for a soak. */
 	private final class GoBathe extends Goal {
+		private @Nullable Path path;
 		GoBathe() {
 			setFlags(EnumSet.of(Goal.Flag.MOVE));
 		}
 
 		@Override
 		public boolean canUse() {
-			if (isBaby() || isPassenger() || isInWater() || bathing() || getRandom().nextInt(reducedTickDelay(80)) != 0) {
-				return false;
+			if (isBaby() || isPassenger() || isInWater() || isLeashed() || bathing() || isInLove()
+					|| getRandom().nextInt(reducedTickDelay(pool.isPresent() ? 48 : 80)) != 0) return false;
+			if (!CapybaraRules.wantsBath(bathEndedAt < 0 ? -1 : level().getGameTime() - bathEndedAt)) return false;
+			var home = pool.orElse(null);
+			int radius = CapybaraRules.WATER_SEARCH;
+			if (home != null && home.dimension().equals(level().dimension())
+					&& home.pos().distSqr(blockPosition()) <= radius * radius && find(home.pos())) return true;
+			var origin = blockPosition();
+			for (int i = 0; i < 24; i++) {
+				var water = origin.offset(getRandom().nextInt(2 * radius + 1) - radius,
+					getRandom().nextInt(6) - 3, getRandom().nextInt(2 * radius + 1) - radius);
+				if (suitable(water)) return find(water);
 			}
-			if (!CapybaraRules.wantsBath(bathEndedAt < 0 ? -1 : level().getGameTime() - bathEndedAt)) {
-				return false;
-			}
-			BlockPos water = findWater();
-			return water != null && getNavigation().moveTo(water.getX() + 0.5, water.getY(), water.getZ() + 0.5, 0.9);
+			return false;
+		}
+
+		private boolean suitable(BlockPos at) {
+			return level().isInWorldBounds(at) && level().getWorldBorder().isWithinBounds(at) && level().hasChunkAt(at)
+				&& level().getFluidState(at).is(FluidTags.WATER) && level().getBlockState(at.above()).isAir()
+				&& !level().getBlockState(at).is(Blocks.BUBBLE_COLUMN)
+				&& !level().getBlockState(at.below()).is(Blocks.MAGMA_BLOCK);
+		}
+
+		private boolean find(BlockPos at) {
+			if (!suitable(at)) return false;
+			path = getNavigation().createPath(at, 0);
+			return path != null && path.canReach();
+		}
+
+		@Override
+		public void start() {
+			if (path != null) getNavigation().moveTo(path, 0.9);
 		}
 
 		@Override
 		public boolean canContinueToUse() {
-			return !getNavigation().isDone() && !isInWater();
+			return path != null && !getNavigation().isDone() && !isInWater() && !isLeashed()
+				&& !isPassenger() && !isInLove() && suitable(path.getTarget());
 		}
 
 		@Override
 		public void stop() {
-			if (isInWater()) {
-				getNavigation().stop();
-			}
-		}
-
-		private @Nullable BlockPos findWater() {
-			BlockPos home = blockPosition();
-			int r = CapybaraRules.WATER_SEARCH;
-			for (int i = 0; i < 24; i++) {
-				BlockPos pos = home.offset(getRandom().nextInt(2 * r + 1) - r, getRandom().nextInt(6) - 3, getRandom().nextInt(2 * r + 1) - r);
-				if (level().getFluidState(pos).is(FluidTags.WATER) && level().getBlockState(pos.above()).isAir()) {
-					return pos;
-				}
-			}
-			return null;
+			if (getNavigation().getPath() == path) getNavigation().stop();
+			path = null;
 		}
 	}
 }

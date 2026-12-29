@@ -22,6 +22,7 @@ public final class LumiSeahorseModel extends EntityModel<OceanRenderStates.LumiS
 	private final ModelPart head;
 	private final ModelPart dorsalFin;
 	private final ModelPart saddle;
+	private final ModelPart cheekLeft, cheekRight, crestLeft, crestRight;
 	private final ModelPart[] tailSegs = new ModelPart[7];
 
 	public LumiSeahorseModel(ModelPart root) {
@@ -29,6 +30,10 @@ public final class LumiSeahorseModel extends EntityModel<OceanRenderStates.LumiS
 		this.chest = root.getChild("chest");
 		this.neck = this.chest.getChild("neck");
 		this.head = this.neck.getChild("head");
+		this.crestLeft = this.head.getChild("crown_left");
+		this.crestRight = this.head.getChild("crown_right");
+		this.cheekLeft = this.head.getChild("cheek_fin_l");
+		this.cheekRight = this.head.getChild("cheek_fin_r");
 		this.dorsalFin = this.chest.getChild("dorsal_fin");
 		this.saddle = this.chest.getChild("saddle");
 		ModelPart cur = this.chest;
@@ -117,7 +122,11 @@ public final class LumiSeahorseModel extends EntityModel<OceanRenderStates.LumiS
 	@Override
 	public void setupAnim(OceanRenderStates.LumiSeahorseState state) {
 		super.setupAnim(state);
-		float t = state.ageInTicks;
+		var fins = state instanceof LumiSeahorseRenderer.Manner f ? f : null;
+		float t = state.ageInTicks * (fins == null ? 1 : fins.pace);
+		float response = fins == null ? 0 : fins.answer;
+		float tilt = response * (fins == null ? 0 : fins.side);
+		float nod = fins != null && fins.calling ? -response : response;
 		float dash = state.dashTicks > 0 ? 1.5F : 1.0F;
 		chest.y = 0.0F + Mth.sin(t * 0.16F) * 1.4F;
 		chest.xRot = 0.12F + (state.dashTicks > 0 ? 0.28F : state.walkAnimationSpeed * 0.18F);
@@ -126,13 +135,22 @@ public final class LumiSeahorseModel extends EntityModel<OceanRenderStates.LumiS
 		head.yRot = state.yRot * Mth.DEG_TO_RAD * 0.6F;
 		head.xRot = -0.32F + state.xRot * Mth.DEG_TO_RAD * 0.5F;
 
-		dorsalFin.yRot = Mth.sin(t * 0.55F * dash) * 0.48F;
+		neck.xRot += nod * 0.17F;
+		head.xRot += nod * 0.14F;
+		head.zRot = tilt * 0.11F;
+		cheekLeft.yRot = 0.48F + response * 0.38F;
+		cheekRight.yRot = -cheekLeft.yRot;
+		crestLeft.zRot = 0.45F + response * 0.16F;
+		crestRight.zRot = -crestLeft.zRot;
+
+		dorsalFin.yRot = Mth.sin(t * 0.55F * dash) * (0.48F + response * 0.16F);
 		saddle.visible = state.saddled;
 
 		float uncurl = state.dashTicks > 0 ? -0.18F : Mth.sin(t * 0.12F) * 0.04F;
 		float[] baseX = {0.35F, 0.55F, 0.65F, 0.72F, 0.75F, 0.78F, 0.80F};
 		for (int i = 0; i < 7; i++) {
-			tailSegs[i].xRot = baseX[i] + uncurl * (1.0F + i * 0.12F);
+			tailSegs[i].xRot = baseX[i] + (uncurl - response * 0.05F) * (1.0F + i * 0.12F);
+			tailSegs[i].yRot = tilt * Mth.sin(t * .18F - i * .45F) * .09F;
 		}
 	}
 }

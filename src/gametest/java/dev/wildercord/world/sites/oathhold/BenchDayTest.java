@@ -148,13 +148,13 @@ public final class BenchDayTest extends BenchViewTest {
                 if(elapsed>(minute+1)*60_000_000_000L)frame("minute_"+(++minute));
             }
             String channels=client.computeOnClient(mc->mc.getSoundManager().getChannelDebugString());
-            System.out.printf(Locale.ROOT,"SEAT total seconds=%.3f ticks=%d cpuSeconds=%.3f gcMs=%d "+
+            System.out.println(String.format(Locale.ROOT,"SEAT total seconds=%.3f ticks=%d cpuSeconds=%.3f gcMs=%d "+
                 "frameMs=%s tickMs=%s rx=%s tx=%s citizens42=%s heapMiB=%s audio=%s channels=%s "+
-                "unique=%d moved=%d seen=%d/%d remarks=%d frames=%d%n",
+                "unique=%d moved=%d seen=%d/%d remarks=%d frames=%d",
                 (System.nanoTime()-began)/1e9,stamp-start,(cpu()-initialCpu)/1e9,gc()-initialGc,
                 summary(frameMs,1e6),summary(tickMs,1e6),summary(rx,1),summary(tx,1),summary(people,1),
                 summary(heapMb,1048576),calls,channels,seen.size(),
-                walked.values().stream().filter(d->d>2).count(),nearest,observations,lines,sequence);
+                walked.values().stream().filter(d->d>2).count(),nearest,observations,lines,sequence));
             frame("after");
             check(seen.size()>=3 && observations>800,"no street");
         }finally{

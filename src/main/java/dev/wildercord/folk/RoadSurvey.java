@@ -65,9 +65,23 @@ final class RoadSurvey {
         };
     }
 
+    /** The apiary's settling shed is nine blocks up the terraces.
+     * Only its honey-side barrel qualifies outside the normal search. */
+    private static boolean settling(ServerLevel level,BlockPos at){
+        if(!level.getBlockState(at).is(Blocks.BARREL))return false;
+        for(var side:SIDES){
+            var neighbour=at.relative(side);
+            if(level.isLoaded(neighbour) && level.getBlockState(neighbour).is(Blocks.HONEY_BLOCK))return true;
+        }
+        return false;
+    }
+
     private static void benches(ServerLevel l,RoadHand role,BlockPos origin,List<Site> options){
-        for(var cursor:BlockPos.betweenClosed(origin.offset(-7,-2,-7),origin.offset(7,2,7))){
+        int radius=role==RoadHand.BEEKEEPER?10:7;
+        for(var cursor:BlockPos.betweenClosed(origin.offset(-radius,-2,-radius),origin.offset(radius,2,radius))){
             if(!table(l,role,cursor))continue;
+            if((Math.abs(origin.getX()-cursor.getX())>7 || Math.abs(origin.getZ()-cursor.getZ())>7)
+                    && !settling(l,cursor))continue;
             for(var edge:SIDES){
                 var near=cursor.relative(edge).immutable();
                 if(clear(l,near))options.add(new Site(near,cursor.immutable(),Place.TABLE,-(int)origin.distSqr(near)));

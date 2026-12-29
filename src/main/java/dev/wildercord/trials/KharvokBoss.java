@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.aura.world.TrialLandmark;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.monster.Tempering;
 import net.minecraft.ChatFormatting;
@@ -12,8 +13,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -83,6 +84,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		TrialLandmark.prepare(SCORE);
 		return createMobAttributes()
 			.add(Attributes.MAX_HEALTH, BASE_HEALTH)
 			.add(Attributes.ARMOR, 12.0)
@@ -145,6 +147,26 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		setYHeadRot(getYRot());
 		yBodyRot = getYRot();
 		this.readyAtTick = (level() != null ? level().getGameTime() : 0L) + 12L;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return move() >= 2 || staggered() ? null : TrialSound.voice(SCORE, "breath", super.getAmbientSound());
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return TrialSound.voice(SCORE, "hurt", super.getHurtSound(source));
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return level().isClientSide() ? null : TrialSound.voice(SCORE, "death", super.getDeathSound());
+	}
+
+	@Override
+	public void makeSound(@Nullable SoundEvent sound) {
+		if (!TrialSound.vocal(this, SCORE, sound, getSoundVolume())) super.makeSound(sound);
 	}
 
 	public int move() { return entityData.get(MOVE); }
@@ -220,7 +242,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 			server.sendParticles(ParticleTypes.FLAME, sx, sy, sz, 1, 0.04, 0.04, 0.04, 0.01);
 		}
 		if (move() == STRIDE && now % 16 == 0) {
-			server.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 1.1F, 0.55F);
+			TrialSound.STEP.at(server, this, TrialLandmark.talon(this), SoundEvents.IRON_GOLEM_STEP);
 		}
 		if (staggered()) {
 			getNavigation().stop();
@@ -232,7 +254,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		if (isPhaseTwo(getHealth(), getMaxHealth()) && !phaseTwo()) {
 			entityData.set(PHASE_TWO, true);
 			bar.setColor(BossEvent.BossBarColor.RED);
-			server.playSound(null, blockPosition(), SoundEvents.ANVIL_USE, SoundSource.HOSTILE, 1.3F, 0.55F);
+			TrialSound.rise(server, this, SCORE, SoundEvents.ANVIL_USE);
 		}
 
 		int currentMove = move();
@@ -297,7 +319,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 		if (pattern != null) {
 			exchange = new EncounterExchange(pattern, server, this, target,
 				Vec3.atBottomCenterOf(effectiveCenter()), ARENA_RADIUS - 2.1, SCORE.color);
-			server.playSound(null, blockPosition(), SoundEvents.ANVIL_PLACE, SoundSource.HOSTILE, 1.2F, 0.6F);
+			TrialSound.field(server, this, exchange, null);
 		} else if (move == CHAIN_SHACKLE) {
 			int count = ventCount(Math.max(partySize, challengers.size()), apex());
 			int mask = 0;
@@ -308,11 +330,11 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 				setVentLit(server, idx, true);
 			}
 			entityData.set(VENT_MASK, mask);
-			server.playSound(null, blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
+			TrialSound.SHACKLES.call(server, this, SoundEvents.CHAIN_BREAK);
 		} else if (move == CRUCIBLE_MELTDOWN) {
 			entityData.set(SOAK_COUNT, soakRingCount(Math.max(partySize, challengers.size()), apex()));
 			entityData.set(SOAK_FILLED, 0);
-			server.playSound(null, blockPosition(), SoundEvents.BLAZE_AMBIENT, SoundSource.HOSTILE, 1.6F, 0.55F);
+			TrialSound.MELTDOWN.call(server, this, SoundEvents.BLAZE_AMBIENT);
 		}
 	}
 
@@ -335,7 +357,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 				}
 				var at = hit.cue().origin();
 				server.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.65, at.z, 14, 1.15, 0.46, 1.15, 0.04);
-				server.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5F, 0.55F + .1F * hit.index());
+				TrialSound.field(server, this, exchange, hit);
 			}
 			if (el >= exchange.pattern().duration()) {
 				finishMove(now, VaelkhorRules.scaleCooldown(15L, apexMode));
@@ -354,7 +376,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 				}
 				clearVentLights(server);
 				entityData.set(VENT_MASK, 0);
-				server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4F, 0.7F);
+				TrialSound.SCALD.call(server, this, SoundEvents.GENERIC_EXPLODE.value());
 				finishMove(now, VaelkhorRules.scaleCooldown(16L, apexMode));
 			}
 		} else if (move == CRUCIBLE_MELTDOWN) {
@@ -393,7 +415,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 					}
 				}
 				server.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.8, getZ(), 40, 4.5, 1.0, 4.5, 0.08);
-				server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, 0.65F);
+				(unsoaked == 0 ? TrialSound.VENTED : TrialSound.ERUPT).call(server, this, SoundEvents.GENERIC_EXPLODE.value());
 			}
 			if (el >= MELTDOWN_TELL_TICKS + MELTDOWN_RECOVERY_TICKS) {
 				entityData.set(SOAK_COUNT, 0);
@@ -426,7 +448,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 				setVentLit(server, idx, false);
 				contributors.add(player.getUUID());
 				server.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.05);
-				server.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.2F, 1.1F);
+				if (nextMask != 0) TrialSound.QUENCH.station(server, this, pos, SoundEvents.FIRE_EXTINGUISH);
 				if (nextMask == 0) {
 					long now = server.getGameTime();
 					entityData.set(STAGGER_UNTIL, now + STAGGER_TICKS);
@@ -434,7 +456,7 @@ public final class KharvokBoss extends PathfinderMob implements Enemy, TrialBoss
 					entityData.set(BEGAN, now);
 					completedAttacks++;
 					readyAtTick = now + STAGGER_TICKS;
-					server.playSound(null, blockPosition(), SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 1.6F, 0.65F);
+					TrialSound.FREE.call(server, this, SoundEvents.SHIELD_BREAK.value());
 					broadcastArena(server, Component.translatable("message.wildercord.trial.vent_broken").withStyle(ChatFormatting.GREEN));
 				} else {
 					broadcastArena(server, Component.translatable("message.wildercord.trial.vent_quenched", Integer.bitCount(nextMask))

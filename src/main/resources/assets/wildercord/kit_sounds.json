@@ -2193,6 +2193,18 @@
     "incant_whisper": {
       "part": "neutral"
     },
+    "kharvok_breath": {
+      "part": "monster"
+    },
+    "kharvok_death": {
+      "part": "monster"
+    },
+    "kharvok_hurt": {
+      "part": "monster"
+    },
+    "kharvok_rise": {
+      "part": "monster"
+    },
     "life_auth_ancient_seed_cue": {
       "part": "life"
     },
@@ -2979,6 +2991,18 @@
     "note_shape": {
       "part": "neutral"
     },
+    "nyxara_breath": {
+      "part": "monster"
+    },
+    "nyxara_death": {
+      "part": "monster"
+    },
+    "nyxara_hurt": {
+      "part": "monster"
+    },
+    "nyxara_rise": {
+      "part": "monster"
+    },
     "overchannel_backfire": {
       "part": "neutral"
     },
@@ -3248,6 +3272,18 @@
     },
     "time_wind": {
       "part": "time"
+    },
+    "vaelkhor_breath": {
+      "part": "monster"
+    },
+    "vaelkhor_death": {
+      "part": "monster"
+    },
+    "vaelkhor_hurt": {
+      "part": "monster"
+    },
+    "vaelkhor_rise": {
+      "part": "monster"
     },
     "voice_alix_come": {
       "part": "voice"
@@ -4041,7 +4077,13 @@
     "yard_bind": {
       "part": "yard"
     },
+    "yard_bloom": {
+      "part": "yard"
+    },
     "yard_check": {
+      "part": "yard"
+    },
+    "yard_conductor": {
       "part": "yard"
     },
     "yard_cut": {
@@ -4050,13 +4092,28 @@
     "yard_draw": {
       "part": "yard"
     },
+    "yard_fault": {
+      "part": "yard"
+    },
     "yard_glance": {
       "part": "yard"
     },
     "yard_grip": {
       "part": "yard"
     },
+    "yard_lever": {
+      "part": "yard"
+    },
     "yard_loose": {
+      "part": "yard"
+    },
+    "yard_pass_heavy": {
+      "part": "yard"
+    },
+    "yard_pass_light": {
+      "part": "yard"
+    },
+    "yard_pass_point": {
       "part": "yard"
     },
     "yard_pivot": {
@@ -4071,7 +4128,22 @@
     "yard_pressure": {
       "part": "yard"
     },
+    "yard_rewind": {
+      "part": "yard"
+    },
     "yard_rise": {
+      "part": "yard"
+    },
+    "yard_scrape_metal": {
+      "part": "yard"
+    },
+    "yard_scrape_soil": {
+      "part": "yard"
+    },
+    "yard_scrape_stone": {
+      "part": "yard"
+    },
+    "yard_scrape_wood": {
       "part": "yard"
     },
     "yard_seat": {
@@ -4093,6 +4165,9 @@
       "part": "yard"
     },
     "yard_turn": {
+      "part": "yard"
+    },
+    "yard_undertow": {
       "part": "yard"
     }
   }

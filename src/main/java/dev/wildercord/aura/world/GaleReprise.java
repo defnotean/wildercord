@@ -84,7 +84,7 @@ final class GaleReprise {
 			replyOrigin = master.position();
 			warnedReach = clippedReach(replyOrigin);
 			master.plantReply(aim,GaleRepriseRules.REPLY_TELL);
-			Feels.sound(level, replyOrigin, "duelist_knight_windup", 1, 1.5F);
+			SignatureSound.ready(level,master,replyOrigin.add(0,1.14,0));
 			AuraFx.banner(master, Component.translatable("boss.wildercord.master.crosswind_reply"),
 				Component.translatable("message.wildercord.master.crosswind_hint"), master.auraColor(), AuraFxRules.BannerKind.ART);
 		}
@@ -95,12 +95,14 @@ final class GaleReprise {
 			if (replyOrigin == null) return false;
 			dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
 			AuraFx.trail(master, AuraFxRules.Stroke.THRUST, false, master.auraColor(), master.stage(), 1);
-			Feels.sound(level, replyOrigin, "aura_slash", 1, 1.2F);
+			var steel=new SignatureSound.Reply(level,master,FenceSound.Cut.THRUST,0,0.69);
 			Vec3 delta = target.position().subtract(replyOrigin);
-			if (master.replyTouches(target) && delta.dot(aim) <= warnedReach
+			if (steel.touches(target) && delta.dot(aim) <= warnedReach
 				&& master.hasLineOfSight(target) && EmberAfterburn.clear(level, master, replyOrigin.add(0, .9, 0), target.getBoundingBox().getCenter())) {
-				Effects.withSource(master, () -> master.projected(target, GaleRepriseRules.DAMAGE));
+				float lost=Effects.withSource(master, () -> master.bladeHit(target, GaleRepriseRules.DAMAGE));
+				if(lost>0) steel.hit(target);
 			}
+			steel.finish();
 			return false;
 		}
 		return true;

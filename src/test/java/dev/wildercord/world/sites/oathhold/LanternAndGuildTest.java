@@ -2,6 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.WallBannerBlock;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -63,6 +65,79 @@ class LanternAndGuildTest {
         clear(p,-5,0,5);
         clear(p,-7,0,4);
         assertTrue(p.at(-12,4,-16).isAir());
+    }
+
+    private static boolean open(CivicPlan p,int x,int y,int z){
+        var b=p.at(x,y,z);
+        return b==null || b.isAir();
+    }
+
+    @Test void everyPlaceHasAProperBenchAnAisleAndASurface(){
+        var p=LanternHouse.PLAN;
+        int garden=0;
+        for(int y:new int[]{1,6,11,17}){
+            int count=0;
+            for(int x=-18;x<=18;x++)for(int z=-16;z<=34;z++){
+                var b=p.at(x,y,z);
+                if(b==null || !b.is(SPRUCE_STAIRS))continue;
+                var face=StreetSeat.Place.facing(b);
+                assertNotNull(face);
+                int u=face.getStepX(),v=face.getStepZ();
+                var left=p.at(x-v,y,z+u);
+                var right=p.at(x+v,y,z-u);
+                assertTrue(left!=null && StreetSeat.Place.row(b,left) || right!=null && StreetSeat.Place.row(b,right));
+                for(int i=0;i<2;i++){
+                    assertTrue(open(p,x,y+i+1,z),"low beam over "+x+" "+y+" "+z);
+                    assertTrue(open(p,x+u,y+i,z+v),"no dismount at "+x+" "+y+" "+z);
+                }
+                assertTrue(p.at(x+u,y-1,z+v).isSolidRender());
+                assertTrue(p.at(x+2*u,y,z+2*v).isSolidRender());
+                var back=p.at(x-u,y+1,z-v);
+                assertFalse(back!=null && face==StreetSeat.Place.facing(back));
+                if(z>=23)garden++;
+                count++;
+            }
+            assertEquals(switch(y){case 1->88;case 6->21;case 11->20;default->24;},count);
+        }
+        assertEquals(40,garden);
+    }
+
+    @Test void laundryHangsAboveTheLoomAndTheOldStairHasItsFooting(){
+        var p=LanternHouse.PLAN;
+        for(int x=-16;x<=-11;x++){
+            var cloth=p.at(x,9,-11);
+            assertTrue(cloth.getBlock() instanceof WallBannerBlock);
+            assertEquals(Direction.SOUTH,cloth.getValue(WallBannerBlock.FACING));
+            assertTrue(p.at(x,9,-12).isSolidRender());
+            assertTrue(open(p,x,8,-11));
+        }
+        assertTrue(p.at(-14,6,-12).is(LOOM));
+        assertTrue(p.at(-15,6,-12).is(WATER_CAULDRON));
+        assertTrue(p.at(7,1,-9).is(CARTOGRAPHY_TABLE));
+        assertTrue(p.at(11,1,-10).is(SPRUCE_PLANKS));
+        assertTrue(p.at(9,1,13).is(JUKEBOX));
+        assertTrue(p.at(10,1,13).is(NOTE_BLOCK));
+    }
+
+    @Test void theInnAndItsGardenStillCarryTheDailyWalks(){
+        var p=LanternHouse.PLAN;
+        int halls=0,garden=0;
+        for(var h:CivicRoads.all())for(var walk:java.util.List.of(h.sleep,h.dinner,h.wash,h.leisure,h.visit)){
+            for(int i=0;i<=walk.last();i++){
+                int cell=walk.step(i);
+                int x=CivicRoads.x(cell)-55,y=CivicRoads.y(cell),z=CivicRoads.z(cell)-113;
+                boolean inside=Math.abs(x)<=18 && Math.abs(z)<=16;
+                boolean outside=Math.abs(x)<=16 && z>=23 && z<=34;
+                if(!inside && !outside)continue;
+                var floor=p.at(x,y-1,z);
+                assertTrue(floor!=null && !floor.isAir(),"no floor at "+x+" "+y+" "+z);
+                assertTrue(open(p,x,y,z) || p.at(x,y,z).is(CARPET.blue()),"furniture at "+x+" "+y+" "+z);
+                assertTrue(open(p,x,y+1,z));
+                if(inside)halls++;
+                else garden++;
+            }
+        }
+        assertTrue(halls>0 && garden>0);
     }
 
     @Test void allPostsRemainUsable(){

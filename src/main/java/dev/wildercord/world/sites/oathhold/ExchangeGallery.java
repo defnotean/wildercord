@@ -34,6 +34,8 @@ final class ExchangeGallery {
             ends(side);
             facade(p.facade(0,0,s*21,s<0?NORTH:SOUTH));
         }
+        // Work from the finished gables, after the corner turrets.
+        for(int s:SIDES)reveal(p.facade(63*s,0,0,s<0?WEST:EAST));
         pitch(p.facade(0,0,0,EAST),0,39,65,-65,23,23,BLUE,SKY);
         for(int x=24;x<=60;x+=12)for(int s:SIDES){
             p.box(s*x-1,36,-20,s*x+1,37,20,OAK);
@@ -75,10 +77,60 @@ final class ExchangeGallery {
                 p.put(x*s,5,15*t,LANTERN);
             }
             for(int z:new int[]{6,14}){
-                p.box(s*61,13,t*z-2,s*61,19,t*z+2,BOOKSHELF);
+                // Retain the two lower courses of books below the
+                // sills. The tall shelves fit between two windows.
+                p.box(s*61,13,t*z-2,s*61,14,t*z+2,BOOKSHELF);
+                if(z==6){
+                    p.box(s*61,15,t*z-1,s*61,19,t*z+1,BOOKSHELF);
+                    p.put(s*61,20,t*z,LANTERN);
+                }
                 p.put(s*60,13,t*z,CRAFTING_TABLE);
                 p.put(s*60,14,t*z,LANTERN);
             }
+        }
+        readingRoom(p);
+    }
+
+    static void readingRoom(Stonework p){
+        for(int s:SIDES){
+            int x=61*s;
+            Direction back=s>0?EAST:WEST;
+            for(int z=-2;z<=2;z++)p.stair(x,13,z,SPRUCE_STAIRS,back);
+            for(int t:SIDES){
+                p.put(x,13,t*3,t<0?CARTOGRAPHY_TABLE:SMITHING_TABLE);
+                p.put(x,14,t*3,LANTERN);
+                for(int z=9;z<=10;z++)p.stair(x,13,t*z,SPRUCE_STAIRS,back);
+                p.put(x,14,t*13,t<0?POTTED_BLUE_ORCHID:POTTED_FERN);
+                // The four jewellers wait on the long landings, too
+                // far from the end benches for a short work break.
+                int z=19*t;
+                for(int u=52;u<=54;u++)p.stair(s*u,13,z,SPRUCE_STAIRS,t<0?NORTH:SOUTH);
+                p.put(51*s,13,z,BARREL);
+                p.put(51*s,14,z,t<0?POTTED_FERN:POTTED_BLUE_ORCHID);
+                p.put(55*s,13,z,CARTOGRAPHY_TABLE);
+                p.put(56*s,13,z,OAK);
+                p.put(56*s,14,z,LANTERN);
+            }
+        }
+    }
+
+    private static void reveal(Stonework q){
+        // The roses project one block beyond a double wall. Preserve
+        // the glass and all outer leading. Bring the brass rim inside.
+        ring(q,0,42,-1,10,BRASS);
+        for(int u=-9;u<=9;u++)for(int v=-9;v<=9;v++){
+            if(u*u+v*v<=82)q.along(u,42+v,-1,0,AIR);
+        }
+        for(int i:new int[]{-12,0,12}){
+            for(int u=-4;u<=4;u++){
+                q.box(i+u,15,-1,i+u,23+profile(u,5,6),0,AIR);
+            }
+            mould(q,i,15,-1,5,9,6,PALE);
+            q.across(i-4,14,-1,i+4,TEAL);
+            if(i==0)continue;
+            // On the street the glass sits one course further back.
+            for(int u=-3;u<=3;u++)q.post(i+u,3,-1,6+profile(u,4,4),AIR);
+            mould(q,i,3,-1,4,4,4,PALE);
         }
     }
 
@@ -186,7 +238,7 @@ final class ExchangeGallery {
                     p.post(s*x,j+1,z,21,AIR);
                 }
                 for(int x:new int[]{51,57}){
-                    p.put(x*s,j,z,OAK);
+                    p.put(x*s,j,z,j%4==3?BRASS:OAK);
                     p.put(x*s,j+1,z,DARK_OAK_FENCE);
                 }
             }
@@ -211,6 +263,13 @@ final class ExchangeGallery {
                     for(int b:new int[]{14,18})p.put(s*x,41,b*t,DARK_OAK_FENCE);
                 }
             }
+        }
+        railLamps(p);
+    }
+
+    static void railLamps(Stonework p){
+        for(int s:SIDES)for(int x:new int[]{51,57}){
+            for(int j=3;j<=11;j+=4)p.put(s*x,j+2,j-12,LANTERN);
         }
     }
 }

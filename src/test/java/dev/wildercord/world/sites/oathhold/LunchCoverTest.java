@@ -44,18 +44,20 @@ class LunchCoverTest {
     }
 
     @Test void enoughTimeForTheOwnerToQueueEatAndReturnAndTheVisitorToGetHome(){
-        var g=CivicRoads.find(-420,1,645,FISHMONGER_SAILOR);
-        var d=CivicRoads.find(-416,1,641,FISHMONGER_SAILOR);
-        var r=CivicRoads.find(-420,1,668,CLOTHIER_TAILOR);
-        var helper=rota(g,62);
-        var owner=rota(d,56);
-        var neighbour=rota(r,514);
-        int start=4860,meet=start+60;
+        var g=CivicRoads.find(79,1,-593,CLOTHIER_TAILOR);
+        var d=CivicRoads.find(87,1,-603,CLOTHIER_TAILOR);
+        var r=CivicRoads.find(90,1,-604,STREET_SWEEPER);
+        var helper=rota(g,1023);
+        var owner=rota(d,108);
+        var neighbour=rota(r,1973);
+        int start=4860,meet=start+119;
         assertTrue(CounterRelief.separate(g,d,d.dinner));
         assertEquals(r.dinner.end(),d.dinner.end());
+        assertEquals(CivicRoads.local(d.dinner.end()).west(2),CivicRoads.local(g.dinner.end()));
+        assertNotEquals(r.dinner.step(r.dinner.last()-1),d.dinner.step(d.dinner.last()-1));
         assertEquals(VISIT,helper.plan(start,false,false,19,13));
         assertEquals(DUTY,owner.plan(start,false,false,19,13));
-        assertEquals(DINNER,owner.plan(start+369,false,false,19,13));
+        assertEquals(DINNER,owner.plan(start+420,false,false,19,13));
         assertEquals(DINNER,neighbour.plan(start+282,false,false,19,13));
         assertTrue(helper.free(meet));
         assertFalse(owner.free(meet));
@@ -67,7 +69,7 @@ class LunchCoverTest {
         assertEquals(VISIT,helper.plan(meet+span+home,false,false,27,19));
         assertEquals(DINNER,helper.plan(start+1781,false,false,29,23));
         assertEquals(0,budget(g,helper,d,owner,start-905));
-        assertEquals(0,budget(g,helper,d,owner,start+225));
+        assertEquals(0,budget(g,helper,d,owner,start+260));
         assertEquals(0,budget(d,owner,g,helper,meet));
         // A helper with an earlier lunch cannot volunteer at the cost
         // of their own break, even when already at the correct post.

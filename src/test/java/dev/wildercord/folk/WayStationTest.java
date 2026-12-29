@@ -43,6 +43,34 @@ final class WayStationTest {
             <WayStation.score(Duty.VISIT,floor,floor,floor,2,0,false));
     }
 
+    @Test void aVisitorCanBreakTheMotionWithoutUndoingTheSewing(){
+        var fingers=new WayLife.BenchWork();
+        var guest=request(GUEST,"cairnkeeper",Phase.SUPPLIED,3770);
+        for(int i=0;i<=7;i++)assertEquals(8*i,fingers.tend(guest,i*8));
+        assertEquals(56,fingers.tend(guest,216));
+        assertEquals(56,fingers.tend(guest,216));
+        for(int i=1;i<=7;i++)assertEquals(56+8*i,fingers.tend(guest,216+8*i));
+        assertEquals(112,fingers.done());
+        assertEquals(0,fingers.tend(request(OTHER,"cairnkeeper",Phase.SUPPLIED,3770),280));
+        assertEquals(0,fingers.tend(guest,288));
+        assertEquals(8,fingers.tend(guest,296));
+        assertEquals(0,fingers.tend(request(GUEST,"cairnkeeper",Phase.SUPPLIED,3771),304));
+        fingers.clear();
+        assertEquals(0,fingers.tend(guest,312));
+    }
+
+    @Test void walkTheLastStepBeforeTakingTheTool(){
+        var floor=new net.minecraft.core.BlockPos(4,169,-2);
+        var tool=new WayStation(floor,floor.north(),1);
+        var edge=new net.minecraft.world.phys.Vec3(3.5300483898922854,169.,-1.528134212024871);
+        assertTrue(tool.inReach(edge));
+        var mid=net.minecraft.world.phys.Vec3.atBottomCenterOf(floor);
+        assertTrue(tool.arrived(mid.add(0,0,.86)));
+        assertFalse(tool.inReach(mid.add(0,0,.86)));
+        assertFalse(tool.inReach(mid.add(0,1,0)));
+        assertTrue(tool.inReach(mid));
+    }
+
     @Test void seventeenDistinctRolesKeepTheirPlaceInBothExistingRenderTables(){
         assertEquals(17,WayRole.ALL.length);
         int i=0;

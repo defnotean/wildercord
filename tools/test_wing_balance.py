@@ -67,8 +67,14 @@ class WingBalanceTest(unittest.TestCase):
     def test_podium_clearance(self):
         self.measure('storm_conductor')
 
+    def test_star_and_guard_satellites(self):
+        self.measure('star_eater')
+
     def test_nyxara_streamers_and_wings(self):
         self.measure('nyxara')
+
+    def test_archivist_wings_and_keys(self):
+        self.measure('archivist')
 
     def test_vaelkhor_and_his_weapon(self):
         self.measure('vaelkhor')
@@ -128,6 +134,10 @@ class WingBalanceTest(unittest.TestCase):
                         row=ordinate(world[bone.get('parent')],bone,channels,time)
                         world[key]=row
                         a,b,c,d=row
+                        if actor=='star_eater' and key=='pupil' and name.endswith('.idle'):
+                            self.assertAlmostEqual((b*26.15-c*7.24+d)*.93/16,1.52,delta=.104)
+                        if actor=='archivist' and key=='gaze' and name.endswith('.idle'):
+                            self.assertAlmostEqual((b*28.67-c*6.87+d)*1.12/16,2.05,delta=.15)
                         if actor=='nyxara' and key=='mask' and name.endswith('.idle'):
                             self.assertAlmostEqual((b*34.94-c*9.47+d)/16,2.68,delta=.135)
                         low=min((a*x+b*y+c*z+d for x,y,z in points[key]),default=100.)

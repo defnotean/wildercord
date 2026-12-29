@@ -1,6 +1,7 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.SchoolCadence;
+import dev.wildercord.aura.world.MasterCrossing;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -29,6 +30,12 @@ final class SchoolGuard {
 
     static Ready stance(MasterRig rig, MasterRig.Pose base, String name, Stance s,
                         float age,float travel,float moving,float block,float dash,float stagger) {
+        return stance(rig,base,name,s,age,travel,moving,block,dash,stagger,MasterCrossing.Reaction.NONE);
+    }
+
+    static Ready stance(MasterRig rig, MasterRig.Pose base, String name, Stance s,
+                        float age,float travel,float moving,float block,float dash,float stagger,
+                        MasterCrossing.Reaction answer) {
         var style=SchoolCadence.of(name);
         var defence=SchoolSteps.defence(style);
         float phase=age*2*Mth.PI/s.cycle();
@@ -142,7 +149,21 @@ final class SchoolGuard {
         }
 
         // Open the body for a block or an evasion before the next load.
-        float braced=block*(1-stagger);
+        // An admitted parry arrests the wrist before the planted knee
+        // takes the weight. A late check yields instead of winding up.
+        float stop=answer.stop(),press=answer.press(),liftBack=answer.rise(),arc=answer.arc();
+        int hand=answer.side();
+        // The wrist moves on impact. Swinging the whole guard into a
+        // catch in one frame would whip a trailing point through 170°.
+        float braced=Math.min(block,1-stagger);
+        if(hand!=0){
+            float turn=hand*(press*9.2F-liftBack*13.4F);
+            sway+=hand*(-.76F*press+.46F*liftBack);
+            squat+=-1.21F*press+.56F*liftBack;
+            pitch+=9.3F*press-5.8F*liftBack;
+            tie+=hand*(5.3F*press-4.7F*liftBack);
+            yaw+=turn;
+        }
         float skid=defence.slip()*dash;
         yaw+=stepShape.open()*moving+(defence.hip()-s.turn())*braced+skid;
         tie+=defence.roll()*stagger-.32F*skid;
@@ -178,12 +199,32 @@ final class SchoolGuard {
                 .rotateX(-.16F-.086F*Math.abs(stride)-.097F*lift).rotateZ(side*(.1F+apart*.033F)));
         }
         // Guarding changes the weapon line without erasing the school's profile.
-        g=g.mix(defence.bind(),braced);
+        g=present(s.guard(),g,defence.bind(),braced);
         if(stagger>0 || dash>0) g=g.vary(-2*stagger,-2.7F*stagger,3*dash,
             defence.roll()*stagger-skid*.75F,-.67F*defence.fold()*stagger-11*dash,skid);
+        if(hand!=0){
+            // Draw the flat in on impact, return it across the body
+            // on the rise. Re-solve both elbows against the new chest.
+            g=g.vary(hand*(.76F*stop-1.56F*arc),-.69F*press+1.62F*liftBack,
+                1.04F*stop-.75F*liftBack,hand*(7.1F*stop-16.2F*arc),-6*press+12*liftBack,
+                hand*(-12*stop+19*arc));
+        }
         if(braced>0) open+=braced*(defence.hip()*.08F-open);
+        open+=.82F*stop-.66F*press+1.27F*liftBack;
         Palm free=s.free()==null?null:new Palm(s.free().x()+.67F*pass,s.free().y()+open+.77F*step,s.free().z()+1.15F*pass);
         return new Ready(g,free);
+    }
+
+    /** Choose the route out of the school's rest once. A passing
+     * breath must not flip a half-turn to its opposite mid-guard. */
+    private static Grip present(Grip rest,Grip from,Grip to,float amount){
+        if(amount<=0)return from;
+        if(amount>=1)return to;
+        float arc=rest.bearing()+Mth.wrapDegrees(to.bearing()-rest.bearing());
+        return new Grip(Mth.lerp(amount,from.x(),to.x()),Mth.lerp(amount,from.y(),to.y()),
+            Mth.lerp(amount,from.z(),to.z()),Mth.lerp(amount,from.bearing(),arc),
+            Mth.lerp(amount,from.elevation(),to.elevation()),
+            from.twist()+Mth.wrapDegrees(to.twist()-from.twist())*amount);
     }
 
     /** Close the kinematic chain after the spine, hips and cloth have moved.

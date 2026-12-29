@@ -60,7 +60,7 @@ public record SupperBook(List<Seat> guests,Optional<Seat> promise,List<Long> day
             b->b.persistent(CODEC).copyOnDeath());
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();WindowOrder.init();}
     public static SupperBook of(ServerPlayer p){return p.getAttachedOrElse(Data.BOOK,EMPTY);}
     void keep(ServerPlayer p){p.setAttached(Data.BOOK,this);}
 

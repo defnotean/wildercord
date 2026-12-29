@@ -3,7 +3,6 @@ package dev.wildercord.aura.world;
 import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
 import static dev.wildercord.combat.StrikeField.Height.FULL;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -128,9 +127,9 @@ final class ElementalSignature {
 		taken.merge(player.getUUID(), damage, Double::sum);
 	}
 
-	private void release(Vec3 at) {
+	private void release(Vec3 at,int pulse,SignatureSound.Accent material) {
 		dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
-		Feels.sound(level, at, "aura_slash", 1, .7F);
+		SignatureSound.field(level,master,at,pulse,material);
 	}
 
 	// ---- Rime: mark a plus under each challenger, freeze it twelve ticks later.
@@ -140,11 +139,15 @@ final class ElementalSignature {
 			marks.get(marking).add(new double[] {player.getX() - origin.x, player.getZ() - origin.z});
 		for (int pulse = 0; pulse < RimeLatticeRules.PULSES; pulse++) {
 			int from = RimeLatticeRules.markAt(pulse), at = RimeLatticeRules.freezeAt(pulse);
-			if(age==from) for(double[] mark:marks.get(pulse)) drawPlus(mark,false,at-from+1);
+			if(age==from) {
+				for(double[] mark:marks.get(pulse)) drawPlus(mark,false,at-from+1);
+				iceSound(pulse,false);
+			}
 		}
 		int freezing = RimeLatticeRules.freezingPulse(age);
 		if (freezing < 0) return;
-		release(origin);
+		dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
+		iceSound(freezing,true);
 		List<double[]> pulseMarks = marks.get(freezing);
 		for (double[] mark : pulseMarks) drawPlus(mark, true, 5);
 		for (ServerPlayer player : challengers()) {
@@ -154,10 +157,14 @@ final class ElementalSignature {
 		}
 	}
 
+	private void iceSound(int pulse,boolean impact) {
+		var sources=marks.get(pulse).stream().map(mark -> SignatureSound.ice(origin,mark)).distinct().toList();
+		SignatureSound.marks(level,master,sources,impact,pulse);
+	}
+
 	private void drawPlus(double[] mark, boolean impact, int life) {
-		int cx = RimeLatticeRules.cell(mark[0]), cz = RimeLatticeRules.cell(mark[1]);
 		double size=RimeLatticeRules.CELL;
-		var middle=origin.add((cx+.5)*size,0,(cz+.5)*size);
+		var middle=SignatureSound.ice(origin,mark);
 		int color=impact?master.auraColor():0x83e5ff;
 		// Five frozen cells in three non-overlapping pieces.
 		Omen.ICE.path(level,middle.add(-1.5*size,0,0),middle.add(1.5*size,0,0),size*.5,FULL,color,life,impact);
@@ -175,7 +182,7 @@ final class ElementalSignature {
 		Vec3 at = rodAt(rod);
 		Omen.STATIC.field(level,at,0,ThunderChainRules.ROD,FULL,master.auraColor(),6,true);
 		dev.wildercord.cast.ElementFx.arc(level,at.add(0,7,0),at,master.auraColor(),.17,3,false,5);
-		release(at);
+		release(at,rod,SignatureSound.Accent.CONDUCTOR);
 		List<ServerPlayer> players = challengers();
 		int n = players.size();
 		double[] xs = new double[n], zs = new double[n], heights = new double[n];
@@ -203,7 +210,7 @@ final class ElementalSignature {
 			return;
 		}
 		Omen.BLOOM.field(level,centre,0,VerdantBloomRules.RADIUS,FULL,master.auraColor(),7,true);
-		release(centre);
+		release(centre,0,SignatureSound.Accent.BLOOM);
 		for (ServerPlayer player : challengers()) {
 			if (!VerdantBloomRules.hits(player.getX() - centre.x, player.getZ() - centre.z, player.getY() - centre.y)) continue;
 			strike(player, VerdantBloomRules.DAMAGE);
@@ -231,7 +238,7 @@ final class ElementalSignature {
 			return;
 		}
 		Omen.SHADE.field(level,origin,0,HollowPullRules.CORE,FULL,master.auraColor(),7,true);
-		release(origin);
+		release(origin,0,null);
 		for (ServerPlayer player : challengers())
 			if (HollowPullRules.hits(player.getX() - origin.x, player.getZ() - origin.z, player.getY() - origin.y))
 				strike(player, HollowPullRules.DAMAGE);

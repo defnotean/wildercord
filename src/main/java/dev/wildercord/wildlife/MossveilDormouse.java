@@ -35,6 +35,15 @@ public final class MossveilDormouse extends TamableAnimal {
   if(!isTame())greeting=null;
   else if(greeting==null)greeting=new KeeperGreeting();
   long welcome=greeting==null?0:greeting.tick(l,this,"caught_your_scent",isOrderedToSit()&&isInSittingPose()&&!operating);
+  // The animal stays on its paws. Track only a present keeper while
+  // greeting, and let the usual goals take the gaze back afterwards.
+  if(DormousePosture.attention(welcome,l.getGameTime(),.5F)>0
+    && getOwner() instanceof ServerPlayer keeper && isOwnedBy(keeper)
+    && keeper.level()==l && l.getEntity(keeper.getUUID())==keeper && keeper.isAlive()
+    && !keeper.isRemoved() && !keeper.isSpectator() && !keeper.isInvisible()
+    && distanceToSqr(keeper)<=16 && hasLineOfSight(keeper)){
+   getLookControl().setLookAt(keeper,12,44);
+  }
   if(welcome!=entityData.get(WELCOME)){
    entityData.set(WELCOME,welcome);
    if(welcome!=0){if(entityData.get(SNIFF)==0)voice("sniff");entityData.set(SNIFF,14);return;}
@@ -43,6 +52,7 @@ public final class MossveilDormouse extends TamableAnimal {
   if(sniffLeft>0)entityData.set(SNIFF,sniffLeft-1);
   else if(welcome==0&&tickCount%80==getId()%80){entityData.set(SNIFF,12);voice("sniff");}
  }
+ public float attention(float partial){return isTame()&&isInSittingPose()&&isAlive()?DormousePosture.attention(entityData.get(WELCOME),level().getGameTime(),partial):0;}
  public float welcome(float partial){return isTame()&&isInSittingPose()&&isAlive()?KeeperGreeting.pulse(entityData.get(WELCOME),level().getGameTime(),partial):0;}
  public static long clock(Level l){return l instanceof ServerLevel s?s.getServer().overworld().getGameTime():l.getGameTime();}
  public int feedings(){return fed;}public UUID claimant(){return claimant;}public long feedReady(){return feedReady;}public long claimUntil(){return claimUntil;}public long filterReady(){return filterReady;}

@@ -103,6 +103,9 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     }
 
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
+        if(route>=TamiInn.OPEN && resident instanceof Mob station)return new TamiInn(station,p).page(route);
+        if(route>=PaxTable.OPEN && resident instanceof Mob m)return new PaxTable(m,p).page(route);
+        if(route>=MossWork.OPEN && resident instanceof Mob helper)return new MossWork(helper,p).page(route);
         if(route>=NumberNineDesk.OPEN && resident instanceof Mob who)return NumberNine.desk(who,p,route);
         var replies=resident instanceof Mob m?new RoadReplyVoice(m,p):null;
         if(replies!=null && route>=RoadReplyVoice.OPEN)return replies.page(route);
@@ -169,7 +172,12 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         if(visit!=null)welcome=visit.greeting(menu,welcome);
         else if(local!=null)welcome=local.greeting(menu,welcome);
         if(replies!=null)replies.greeting(menu);
-        if(resident instanceof Mob who)NumberNine.greeting(who,p,menu);
+        if(resident instanceof Mob who){
+            NumberNine.greeting(who,p,menu);
+            if(TamiLatch.read(p)!=null)new TamiInn(who,p).greeting(menu);
+            if(RoadHand.look(who)==RoadHand.DELVER)new PaxTable(who,p).greeting(menu);
+            if(MossPatch.works(RoadHand.look(who)))new MossWork(who,p).greeting(menu);
+        }
         return new Page(welcome,menu,memory.find(key())==0?VISIT:0);
     }
 }

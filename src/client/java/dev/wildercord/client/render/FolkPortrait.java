@@ -185,7 +185,7 @@ public final class FolkPortrait {
             var witness=citizen.portrait();
             snap=witness!=null
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
-                :resident(citizen,v,citizen.atSill()!=null?citizen.atSill().rig(style):CityDress.rig(job,style),
+                :resident(citizen,v,citizen.atSill()!=null?citizen.atSill().rig(style):QuayOilskin.rig(citizen,job,style),
                 CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),citizen.atSill()!=null?citizen.atSill().palette(citizen.skinTone(),style)
                     :CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
@@ -493,6 +493,11 @@ public final class FolkPortrait {
             talk?1:w,drill?0:.61F,"kit_steel",0,hand);
     }
 
+    /** The actual rig selected during extraction, for scene diagnostics. */
+    public static String displayedRig(LivingEntityRenderState state){
+        var frame=state.getData(KEY);
+        return frame==null?"":frame.role();
+    }
     public static boolean present(LivingEntityRenderState state){return state.getData(KEY)!=null;}
 
     private BedrockGeoRig model(String name,boolean distant){

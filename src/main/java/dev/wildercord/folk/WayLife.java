@@ -68,7 +68,36 @@ public final class WayLife {
     static long clock(ServerPlayer p){return p.level().getOverworldClockTime();}
     static String call(Mob m,WayRole job){return job.call(Life.identity(m));}
 
+    /** Time with hands on the current order. Visitors, danger and errands
+     * can interrupt a job. Never wind a motion clip across such a gap, or
+     * lose the work done before the interruption. Same eight-tick cadence
+     * as the staggered station checks. Stored goods survive a chunk unload
+     * independently of this transient partial work. */
+    static final class BenchWork {
+        private @Nullable WayFavor order;
+        private long previous;
+        private int ticks;
+
+        int tend(WayFavor funded,long tick){
+            if(!funded.equals(order)){
+                order=funded;
+                ticks=0;
+            }else if(tick-previous==8){
+                ticks=Math.min(112,ticks+8);
+            }
+            previous=tick;
+            return ticks;
+        }
+        void clear(){order=null;ticks=0;}
+        int done(){return ticks;}
+    }
+    static int worked(Mob worker){
+        var shift=group(worker).get(worker);
+        return shift==null?0:shift.hands.done();
+    }
+
     private static final class Shift {
+        final BenchWork hands=new BenchWork();
         long next,wait,observed,revision,until,moving;
         int stalled;
         double remaining=Double.POSITIVE_INFINITY;
@@ -335,6 +364,7 @@ public final class WayLife {
         var pending=book(m).pending();
         boolean helping=pending!=null && pending.trade().equals(job.id) && pending.phase()==Phase.SUPPLIED;
         var work=plan(m,job,l);
+        if(!helping)state.hands.clear();
         if(helping && (work!=Duty.REST || job==WayRole.CARAVANEER))work=Duty.CRAFT;
         if(state.place==null || state.duty!=work || now>=state.until){
             state.duty=work;
@@ -366,6 +396,14 @@ public final class WayLife {
         state.stalled=0;
         state.remaining=Double.POSITIVE_INFINITY;
         stand(m);
+        if(helping && work==Duty.CRAFT && !station.inReach(m.position())){
+            // Navigation can finish on the far edge of the adjacent tile.
+            // Take the last step by walking. Never lift a tool from there.
+            animate(m,-1);
+            var feet=station.floor();
+            m.getMoveControl().setWantedPosition(feet.getX()+.5,feet.getY(),feet.getZ()+.5,.32);
+            return;
+        }
         if(!station.floor().equals(station.tool())){
             var tool=station.tool();
             m.getLookControl().setLookAt(tool.getX()+.5,tool.getY()+.68,tool.getZ()+.5);
@@ -373,9 +411,8 @@ public final class WayLife {
         boolean busy=work==Duty.SETUP || work==Duty.CRAFT || work==Duty.CLOSE;
         if(!busy){animate(m,-1);return;}
         if(working(m)<0)animate(m,now);
-        if(now-working(m)>=105){
-            WayHall.work(m,clock);
-            if(helping)finish(m,job,pending,clock,true);
-        }
+        boolean made=helping && work==Duty.CRAFT && state.hands.tend(pending,now)>=105;
+        if(made || now-working(m)>=105)WayHall.work(m,clock);
+        if(made)finish(m,job,pending,clock,true);
     }
 }

@@ -11,7 +11,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import static dev.wildercord.client.SpeakingPace.text;
@@ -29,14 +31,20 @@ public final class ConversationScreen extends Screen {
     private Say page;
     private List<FormattedCharSequence> lines=List.of();
     private DialogueSize box;
+    private record Meter(Component name,Component value,int amount,DialogueSize.Meter slot){}
+    private final List<Meter> meters=new ArrayList<>(4);
     private int left,top,age,offset,openFor,waitingSince,headerEnd;
     private float fontSize=1;
-    private boolean waiting,closed,all,contrast;
+    private boolean waiting,closed,all,contrast,keyboard,reading;
+    private double lastX=Double.NaN,lastY=Double.NaN;
     private int[] starts;
+    private Button[] replies=new Button[0];
+    private final List<List<FormattedCharSequence>> previews=new ArrayList<>();
+    private int preview=-1,previewAt,speakerHurt;
 
     public static void register(){
-        WalkingTalk.register();
         dev.wildercord.client.oathhold.StreetVoices.register();
+        WalkingTalk.register();
         ClientPlayNetworking.registerGlobalReceiver(Say.TYPE,(message,context)->{
             Minecraft mc=Minecraft.getInstance();
             if(mc.level==null || mc.player==null)return;
@@ -61,6 +69,7 @@ public final class ConversationScreen extends Screen {
     private ConversationScreen(LivingEntity speaker,Say page){
         super(heading(speaker.getName(),page.place()));
         this.speaker=speaker;
+        speakerHurt=speaker.hurtTime;
         this.page=page;
         SpeakingPace.log(title,page.words());
     }
@@ -90,17 +99,33 @@ public final class ConversationScreen extends Screen {
         boolean large=SpeakingPace.large;
         fontSize=large?1.25F:1;
         contrast=minecraft.options.highContrast().get();
-        int n=live()?page.answers().size():view==View.LOG?1:3;
-        int longest=0;
-        if(live())for(var c:page.answers())longest=Math.max(longest,(int)Math.ceil(fontSize*font.width(c)));
-        else longest=large?127:102;
+        String[] names={"speed","auto","scale"},hints={"speed_hint","pages","bigger"};
+        var labels=new ArrayList<Component>();
+        if(live())labels.addAll(page.answers());
+        else if(view==View.LOG)labels.add(text("replay"));
+        else for(int i=0;i<names.length;i++)
+            labels.add(text(names[i]).copy().append("  ").append(text(SpeakingPace.setting(i))));
+        int n=labels.size();
+        int[] lengths=new int[n];
+        for(int i=0;i<n;i++)lengths[i]=(int)Math.ceil(fontSize*font.width(labels.get(i)));
         boolean show=live() && page.meters()!=0;
-        int span=DialogueSize.fit(width,height,n,longest,0,show,large).textWidth();
+        int span=DialogueSize.textWidth(width,large);
         lines=split(span);
-        box=DialogueSize.fit(width,height,n,longest,lines.size(),show,large);
+        box=DialogueSize.fit(width,height,lengths,lines.size(),show,large);
         if(box.pages()){
-            lines=split(span-34);
-            box=DialogueSize.fit(width,height,n,longest,lines.size(),show,large);
+            span-=34;
+            lines=split(span);
+            box=DialogueSize.fit(width,height,lengths,lines.size(),show,large);
+        }
+        meters.clear();
+        if(show)measureMeters();
+        replies=new Button[live()?n:0];
+        preview=-1;
+        keyboard=reading=false;
+        previews.clear();
+        for(int i=0;i<replies.length;i++){
+            var full=Component.empty().append(Component.literal((i+1)+"  ").withColor(0xE0A75D)).append(labels.get(i));
+            previews.add(lengths[i]<=box.label(i)?List.of():font.split(full,(int)(span/fontSize)));
         }
         left=(width-box.width())/2;
         top=height-box.height()-Math.min(9,Math.max(3,height/39));
@@ -117,26 +142,24 @@ public final class ConversationScreen extends Screen {
             if(WalkingTalk.bound())right=tab(right,"walk",text("walk_hint",WalkingTalk.key()),this::walk);
             for(int i=0;i<n;i++){
                 int j=i;
-                var label=page.answers().get(i);
-                button(left+box.x(i),top+box.y(i),box.cell(),box.reply()-1,i,label,null,()->reply(j));
+                button(left+box.x(i),top+box.y(i),box.cell(i),box.reply()-1,i,labels.get(i),null,()->reply(j));
             }
         }else{
             right=tab(right,"back",text("continue",title),()->change(View.LIVE));
             if(view==View.SETTINGS){
-                String[] names={"speed","auto","scale"},hints={"speed_hint","pages","bigger"};
-                for(int i=0;i<3;i++){
+                for(int i=0;i<n;i++){
                     int j=i;
-                    var setting=text(names[i]).copy().append("  ").append(text(SpeakingPace.setting(i)));
-                    button(left+box.x(i),top+box.y(i),box.cell(),box.reply()-1,i,setting,text(hints[i]),()->adjust(j));
+                    button(left+box.x(i),top+box.y(i),box.cell(i),box.reply()-1,i,labels.get(i),text(hints[i]),()->adjust(j));
                 }
-            }else button(left+box.x(0),top+box.y(0),box.cell(),box.reply()-1,-1,
-                text("replay"),null,()->{change(View.LIVE);all=false;});
+            }else button(left+box.x(0),top+box.y(0),box.cell(0),box.reply()-1,-1,
+                labels.getFirst(),null,()->{change(View.LIVE);all=false;});
         }
         headerEnd=right-2;
         if(box.pages()){
-            int x=left+box.width()-37,at=top+box.header()+(box.lines()*box.step()-13)/2;
-            button(x,at,14,13,-1,Component.literal("<"),text("previous"),()->page(-1));
-            button(x+16,at,14,13,-1,Component.literal(">"),text("next"),()->page(1));
+            int room=box.lines()*box.step(),size=Math.min(13,room);
+            int x=left+box.width()-37,at=top+box.header()+(room-size)/2;
+            button(x,at,14,size,-1,Component.literal("<"),text("previous"),()->page(-1));
+            button(x+16,at,14,size,-1,Component.literal(">"),text("next"),()->page(1));
         }
     }
     private List<FormattedCharSequence> split(int space){
@@ -166,15 +189,21 @@ public final class ConversationScreen extends Screen {
         g.pose().popMatrix();
     }
     private int label(GuiGraphicsExtractor g,Component label,int x,int y,int max,int color,int mx,int my){
+        int used=fitted(g,label,x,y,max,color);
+        if(used>max && mx>=x && mx<x+max && my>=y-2 && my<y+box.step())
+            g.setTooltipForNextFrame(font,label,mx,my);
+        return Math.min(used,Math.max(0,max));
+    }
+    private int fitted(GuiGraphicsExtractor g,Component label,int x,int y,int max,int color){
         if(max<6)return 0;
         int used=(int)Math.ceil(font.width(label)*fontSize);
-        boolean clip=used>max;
-        var display=clip?Component.literal(font.plainSubstrByWidth(label.getString(),
-            Math.max(0,(int)(max/fontSize)-font.width("…")))+"…"):label;
-        draw(g,display.getVisualOrderText(),x,y,color);
-        if(clip && mx>=x && mx<x+max && my>=y-2 && my<y+box.step())
-            g.setTooltipForNextFrame(font,label,mx,my);
-        return Math.min(used,max);
+        if(used<=max)draw(g,label.getVisualOrderText(),x,y,color);
+        else{
+            var end=Component.literal("…");
+            var cut=font.substrByWidth(label,Math.max(0,(int)(max/fontSize)-font.width(end)));
+            draw(g,Language.getInstance().getVisualOrder(FormattedText.composite(cut,end)),x,y,color);
+        }
+        return used;
     }
     private void button(int x,int y,int span,int high,int index,Component label,Component hint,Runnable action){
         var b=new Button(x,y,span,high,label,button->action.run(),supplier->supplier.get()){
@@ -190,29 +219,42 @@ public final class ConversationScreen extends Screen {
                 }else{
                     g.fill(a,b,a+span,b+high,over?0xFF513A26:contrast?0xFF102C36:0xD627444C);
                     g.fill(a,b,a+2,b+high,over?BRASS:0xFF69A9A5);
-                    int col=SpeakingPace.large?20:16;
+                    int col=box.inset()-4;
                     draw(g,Component.literal(Integer.toString(index+1)).getVisualOrderText(),a+5,dy,ink);
                     g.fill(a+col-3,b+3,a+col-2,b+high-3,over?BRASS:0xFF639396);
-                    label(g,label,a+col+1,dy,span-col-4,over?SILK:LETTER,mx,my);
-                    if(over && font.width(label)*fontSize>span-col-4)g.setTooltipForNextFrame(font,label,
-                        isHovered()?mx:a+span/2,isHovered()?my:b);
+                    fitted(g,label,a+col+1,dy,box.label(index),over?SILK:LETTER);
                 }
                 if(over)g.outline(a,b,span,high,BRASS);
                 if(over && hint!=null)g.setTooltipForNextFrame(font,hint,isHovered()?mx:a+span/2,isHovered()?my:b);
             }
         };
+        if(index>=0 && live())replies[index]=b;
+        b.setTabOrderGroup(index<0?1:0);
         addRenderableWidget(b);
     }
 
     private void reply(int choice){
         if(waiting || closed || !live() || choice<0 || choice>=page.answers().size())return;
+        if(interrupted(minecraft)){onClose();return;}
         waiting=true;waitingSince=age;
         SpeakingPace.log(text("you"),page.answers().get(choice));
         ClientPlayNetworking.send(new FolkTalk.Reply(page.offer(),choice));
     }
     private void walk(){if(!waiting && live())WalkingTalk.tuck(this);}
+    @Override public void mouseMoved(double x,double y){
+        if(x!=lastX || y!=lastY){
+            lastX=x;lastY=y;
+            keyboard=reading=false;
+        }
+        super.mouseMoved(x,y);
+    }
     @Override public boolean keyPressed(KeyEvent event){
         int key=event.key(),index=key-InputConstants.KEY_1;
+        if(key==InputConstants.KEY_UP || key==InputConstants.KEY_DOWN || key==InputConstants.KEY_LEFT
+                || key==InputConstants.KEY_RIGHT || key==InputConstants.KEY_TAB){
+            keyboard=true;
+            reading=false;
+        }
         if(index>=0 && index<6){
             if(live())reply(index);
             else if(view==View.SETTINGS && index<3)adjust(index);
@@ -222,6 +264,11 @@ public final class ConversationScreen extends Screen {
         if(key==InputConstants.KEY_L){change(view==View.LOG?View.LIVE:View.LOG);return true;}
         if(key==InputConstants.KEY_BACKSPACE && !live()){change(View.LIVE);return true;}
         if(WalkingTalk.matches(event)){walk();return true;}
+        if(getFocused()==null && replies.length!=0 && (key==InputConstants.KEY_DOWN || key==InputConstants.KEY_UP)){
+            setInitialFocus(replies[key==InputConstants.KEY_DOWN?0:replies.length-1]);
+            return true;
+        }
+        if(key==InputConstants.KEY_PAGEDOWN || key==InputConstants.KEY_PAGEUP || key==InputConstants.KEY_SPACE)reading=true;
         if(key==InputConstants.KEY_PAGEDOWN){page(1);return true;}
         if(key==InputConstants.KEY_PAGEUP){page(-1);return true;}
         if(key==InputConstants.KEY_SPACE && live()){
@@ -231,13 +278,18 @@ public final class ConversationScreen extends Screen {
         return super.keyPressed(event);
     }
     @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
-        if(box.pages() && dy!=0){page(dy>0?-1:1);return true;}
+        if(box.pages() && dy!=0){reading=true;page(dy>0?-1:1);return true;}
         return super.mouseScrolled(mx,my,dx,dy);
     }
-    boolean expired(Minecraft mc){
+    private boolean interrupted(Minecraft mc){
         return mc.player==null || mc.level==null || !mc.player.isAlive() || mc.player.isSpectator() ||
             speaker.isRemoved() || !speaker.isAlive() || speaker.level()!=mc.level || mc.player.hurtTime>0 ||
-            speaker.distanceToSqr(mc.player)>36 || ++age>=FolkTalk.TIMEOUT-5 || waiting && age-waitingSince>186;
+            speaker.hurtTime>speakerHurt || speaker.distanceToSqr(mc.player)>36;
+    }
+    boolean expired(Minecraft mc){
+        if(interrupted(mc))return true;
+        speakerHurt=speaker.hurtTime;
+        return ++age>=FolkTalk.TIMEOUT-5 || waiting && age-waitingSince>186;
     }
     int panelHeight(){return box.height();}
     int lineIndex(){return offset;}
@@ -245,10 +297,17 @@ public final class ConversationScreen extends Screen {
     public long offer(){return page.offer();}
     /** Selectable responses on this turn, excluding navigation and settings. */
     public int answerCount(){return live()?page.answers().size():0;}
-    int walkAge(){return age;}
+    int speakerId(){return speaker.getId();}
+    boolean abbreviated(int i){return !previews.get(i).isEmpty();}
+    int focusedAnswer(){
+        for(int i=0;i<replies.length;i++)if(replies[i].isFocused())return i;
+        return -1;
+    }
+    int showingReply(){return preview;}
     private int pageLength(){return starts[Math.min(offset+box.lines(),lines.size())]-starts[offset];}
     @Override public void tick(){
         if(expired(minecraft)){onClose();return;}
+        if(preview>=0)return;
         openFor++;
         if(live() && SpeakingPace.auto && box.pages() && !all && openFor>53+pageLength() &&
             SpeakingPace.letters(openFor-38)>=pageLength())page(1);
@@ -266,24 +325,58 @@ public final class ConversationScreen extends Screen {
         super.removed();
     }
     @Override public Component getNarrationMessage(){
-        return title.copy().append(". ").append(page.place()).append(". ").append(page.words());
+        var narration=title.copy().append(". ").append(page.place()).append(". ").append(page.words());
+        for(var meter:meters)narration.append(". ").append(meter.name).append(" ").append(meter.value);
+        return narration;
     }
 
-    private void bars(GuiGraphicsExtractor g,int x,int y,int width,int mx,int my){
+    private void measureMeters(){
+        var names=new Component[4];
+        var values=new Component[4];
+        int[] widths=new int[4],digits=new int[4],amounts=new int[4];
         for(int i=0;i<4;i++){
-            int a=x+i*width/4,b=x+(i+1)*width/4-4;
-            int amount=(page.meters()>>(i*7))&127;
-            int max=i==0?20:100;
-            var name=Component.translatable("sect.wildercord.bar."+LABELS[i]);
-            var read=Component.literal(Integer.toString(amount));
-            int end=b-(int)Math.ceil(font.width(read)*fontSize);
-            int span=Math.min((int)(fontSize*font.width(name)),end-a-19);
-            label(g,name,a,y,span,JADE,mx,my);
-            draw(g,read.getVisualOrderText(),end,y,LETTER);
-            int begin=a+span+3,stop=end-3;
-            g.fill(begin,y+3,stop,y+6,0xff091719);
-            g.fill(begin,y+3,begin+Math.min(stop-begin,(stop-begin)*amount/max),y+6,COLORS[i]);
+            amounts[i]=(page.meters()>>(i*7))&127;
+            names[i]=Component.translatable("sect.wildercord.bar."+LABELS[i]);
+            values[i]=Component.literal(Integer.toString(amounts[i]));
+            widths[i]=(int)Math.ceil(font.width(names[i])*fontSize);
+            digits[i]=(int)Math.ceil(font.width(values[i])*fontSize);
         }
+        var slots=DialogueSize.meters(box.textWidth(),widths,digits);
+        for(int i=0;i<4;i++)meters.add(new Meter(names[i],values[i],amounts[i],slots.get(i)));
+    }
+    boolean readableMeters(){
+        return meters.size()==4 && meters.stream().allMatch(m->font.width(m.name)*fontSize<=m.slot.label());
+    }
+    private void bars(GuiGraphicsExtractor g,int x,int y,int mx,int my){
+        for(int i=0;i<meters.size();i++){
+            var m=meters.get(i);
+            var at=m.slot;
+            label(g,m.name,x+at.x(),y,at.label(),JADE,mx,my);
+            draw(g,m.value.getVisualOrderText(),x+at.valueX(),y,LETTER);
+            int begin=x+at.barStart(),stop=x+at.barEnd(),max=i==0?20:100;
+            int bar=at.below()?y+box.meter()-3:y+3;
+            int bottom=at.below()?bar+2:bar+3;
+            g.fill(begin,bar,stop,bottom,0xFF091719);
+            g.fill(begin,bar,begin+Math.min(stop-begin,(stop-begin)*m.amount/max),bottom,COLORS[i]);
+        }
+    }
+    /** If a translation is wider than the entire row, let focus reveal
+     * the full response in the existing reading area. No tooltip over
+     * the actor, moving buttons or extra click to select an answer. */
+    private boolean preview(GuiGraphicsExtractor g,int mx,int my){
+        int index=-1;
+        if(reading){preview=-1;return false;}
+        if(keyboard)index=focusedAnswer();
+        else for(int i=0;i<replies.length;i++)if(replies[i].isMouseOver(mx,my)){index=i;break;}
+        if(index>=0 && !abbreviated(index))index=-1;
+        if(index!=preview){preview=index;previewAt=age;}
+        if(preview<0)return false;
+        var full=previews.get(preview);
+        int n=box.previewRows();
+        int first=DialogueSize.passage(full.size(),n,age-previewAt,46+22*n);
+        for(int i=first;i<Math.min(full.size(),first+n);i++)
+            draw(g,full.get(i),left+7,top+box.header()+1+(i-first)*box.step(),LETTER);
+        return true;
     }
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){}
 
@@ -301,6 +394,10 @@ public final class ConversationScreen extends Screen {
             g.fill(from-3,y+4,from-2,y+box.header()-4,0xFF86754F);
             label(g,page.place(),from+2,y+4,headerEnd-from-2,JADE,mx,my);
         }
+        if(!preview(g,mx,my))words(g,x,y,mx,my);
+        super.extractRenderState(g,mx,my,partial);
+    }
+    private void words(GuiGraphicsExtractor g,int x,int y,int mx,int my){
         int visible=all || !live()?Integer.MAX_VALUE:SpeakingPace.letters(openFor);
         for(int i=offset;i<Math.min(lines.size(),offset+box.lines());i++){
             int remain=visible-(starts[i]-starts[offset]);
@@ -310,11 +407,10 @@ public final class ConversationScreen extends Screen {
                 x+7,y+box.header()+1+(i-offset)*box.step(),LETTER);
         }
         if(box.pages()){
-            int base=x+7,span=box.textWidth()-34,at=y+box.header()+box.step()*box.lines()+1;
+            int base=x+7,span=box.textWidth()-34,at=y+box.header()+box.step()*box.lines();
             g.fill(base,at,base+span,at+1,0x885C797A);
             g.fill(base+span*offset/lines.size(),at,base+span*(offset+box.lines())/lines.size(),at+1,BRASS);
         }
-        if(box.meter()>0)bars(g,x+7,y+box.header()+box.step()*box.lines()+2,box.textWidth(),mx,my);
-        super.extractRenderState(g,mx,my,partial);
+        if(box.meter()>0)bars(g,x+7,y+box.header()+box.step()*box.lines()+2,mx,my);
     }
 }

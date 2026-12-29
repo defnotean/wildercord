@@ -123,6 +123,7 @@ public final class QuiltFire {
             }
             var spread=new Spread(GlobalPos.of(level.dimension(),fire.immutable()),now,b.sewn(),b.reverse(),b.lead(),side(fire,p.position()));
             p.setAttached(Data.FIRE,spread);
+            dev.wildercord.folk.PaxNest.light(p,spread);
             p.setAttached(Data.SERVED,new HashSet<>());
             p.setAttached(Data.READY,now+REST);
             level.playSound(null,fire,SoundEvents.WOOL_PLACE,SoundSource.PLAYERS,1,.84F);
@@ -146,10 +147,12 @@ public final class QuiltFire {
         if(present==null || !a.active(now) || a.hearth.dimension()!=l.dimension() || !lit(l,tile)
                 || !tile.closerToCenterThan(p.position(),9) || !free(p)){
             p.removeAttached(Data.FIRE);
+            dev.wildercord.folk.PaxNest.douse(p);
             p.removeAttached(Data.SERVED);
             return;
         }
         if(!a.offer(now) || !near(p,tile,5))return;
+        dev.wildercord.folk.MossRest.visit(p,a);
         var b=a.cloth();
         for(var e:l.getEntitiesOfClass(LivingEntity.class,new AABB(tile).inflate(5),v->
             v instanceof Player || v instanceof OwnableEntity || v instanceof SectMember)){

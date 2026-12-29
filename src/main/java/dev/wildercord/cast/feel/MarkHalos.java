@@ -84,19 +84,26 @@ public final class MarkHalos {
 		TRACKED.put(target.getUUID(), target);
 		if (fresh) {
 			show(level, target, mark);
-			MaterialSound.fresh(level, target.getBoundingBox().getCenter(), switch (mark) {
-				case FROZEN -> "crunch";
-				case RESONANT -> "chime";
-				case EXPOSED -> "glint";
-				case WINDSWEPT, AIRBORNE -> "drift";
-				case PULLED -> "inhale";
-				case SOAKED, WET -> "spray";
-				case BLEEDING -> "heart";
-				case SHADOWED -> "breath";
-				case IONISED -> "arc";
-				case CRACKED -> "scree";
-			});
+			MaterialSound.fresh(level, target.getBoundingBox().getCenter(), firstMark(mark));
 		}
+	}
+
+	/** A fresh coat of ice should crack at the victim's position. Reusing
+	 * the launch crunch here used to replay the caster's release whenever
+	 * the lance flew longer than the spatial mixer’s four-tick window. */
+	static String firstMark(Reactions.Mark mark) {
+		return switch (mark) {
+			case FROZEN -> "shelf";
+			case RESONANT -> "chime";
+			case EXPOSED -> "glint";
+			case WINDSWEPT, AIRBORNE -> "drift";
+			case PULLED -> "inhale";
+			case SOAKED, WET -> "spray";
+			case BLEEDING -> "heart";
+			case SHADOWED -> "breath";
+			case IONISED -> "arc";
+			case CRACKED -> "scree";
+		};
 	}
 
 	/** One halo of {@code mark} on {@code target}, now. */

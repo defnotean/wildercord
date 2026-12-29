@@ -3,6 +3,8 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -177,12 +179,21 @@ final class AbbeyHouse {
     private static void meal(Stonework p,boolean cook){
         p.box(-10,0,-14,10,0,14,PALE);
         p.box(-9,0,-13,9,0,13,STRIPPED_SPRUCE_LOG);
-        p.box(-10,17,-14,10,17,14,BOND);
+        // The pendant chains hang from these two beams. The open
+        // strip between them admits the light of both rose windows.
+        for(int s:SIDES){
+            p.box(7*s-2,17,-14,7*s+2,17,14,BOND);
+            p.along(4*s,17,-13,13,OAK);
+            for(int z:new int[]{-8,0,8})p.put(4*s,17,z,BRASS);
+        }
         for(int s:SIDES){
             var a=p.facade(0,0,s*14,s>0?SOUTH:NORTH);
             a.box(-10,1,0,10,17,0,PALE);
             arch(a,0,1,0,3,6,5,1,LOW,WHITE);
             for(int x=-10;x<=10;x++)a.post(x,18,0,28-Math.abs(x),BOND);
+            for(int x=-4;x<=4;x++)for(int h=-4;h<=4;h++){
+                if(x*x+h*h<=16)a.put(x,18+h,0,AIR);
+            }
             wheel(a,0,18,1,5,8,cook);
             for(int k:SIDES){
                 lancet(a,k*7,3,0,2,6,4,HONEY,PEARL);
@@ -192,16 +203,26 @@ final class AbbeyHouse {
             var wall=p.facade(s*10,0,0,s>0?EAST:WEST);
             wall.box(-13,1,0,13,17,0,BOND);
             for(int j=-9;j<=9;j+=9)lancet(wall,j,2,0,4,8,5,HONEY,WATERGLASS);
+            // The old oak platforms carry the published daily walks.
+            // Keep the full width and height of both walks. Broad
+            // cross aisles lead to the serving counter and the ovens.
             p.box(4*s-1,1,-9,4*s+1,1,9,DARK_OAK_PLANKS);
-            for(int z=-8;z<=8;z+=2){
-                p.stair(2*s,1,z,SPRUCE_STAIRS,s>0?WEST:EAST);
-                p.stair(6*s,1,z,SPRUCE_STAIRS,s>0?EAST:WEST);
-                p.put(4*s,2,z,z%6==0?LANTERN:cook?CAKE:POTTED_FERN);
-                p.put(3*s,2,z,cook?BIRCH_PRESSURE_PLATE:FLOWER_POT);
+            for(int z:new int[]{-2,6}){
+                p.stair(2*s,1,z,BIRCH_STAIRS,s>0?EAST:WEST);
+                p.stair(6*s,1,z,BIRCH_STAIRS,s>0?WEST:EAST);
+            }
+            if(s<0){
+                table(p,s,-8,-4,cook);
+                table(p,s,-1,1,cook);
+                table(p,s,4,5,cook);
+            }else{
+                table(p,s,-6,-4,cook);
+                table(p,s,0,4,cook);
             }
             for(int z:new int[]{-8,0,8})panier(p,4*s,16,z,9);
         }
         pitch(p,0,17,15,-15,12,13,TEAL,MINT);
+        pantry(p,cook);
         for(int z:new int[]{-9,9}){
             p.box(-8,1,z-2,-8,6,z+2,LOW);
             p.post(-8,2,z,5,cook?SMOKER:BOOKSHELF);
@@ -210,5 +231,45 @@ final class AbbeyHouse {
             p.put(-7,2,z-1,LANTERN);
             p.put(-7,1,z+1,CRAFTING_TABLE);
         }
+    }
+
+    private static void table(Stonework p,int s,int start,int end,boolean cook){
+        for(int z=start;z<=end;z++){
+            boolean leg=z==start || z==end;
+            p.put(2*s,1,z,leg?OAK:SPRUCE_PLANKS);
+            p.put(6*s,1,z,leg?OAK:SPRUCE_PLANKS);
+            p.stair(2*s,2,z,SPRUCE_STAIRS,s>0?WEST:EAST);
+            p.stair(6*s,2,z,SPRUCE_STAIRS,s>0?EAST:WEST);
+            p.put(4*s,2,z,leg?OAK:DARK_OAK_PLANKS);
+            if(z==start)p.put(4*s,3,z,LANTERN);
+            else if(z==end)p.put(4*s,3,z,cook?CAKE:s>0?POTTED_BLUE_ORCHID:POTTED_FERN);
+            else if(z%2!=0)p.put(4*s,3,z,cook?BIRCH_PRESSURE_PLATE:FLOWER_POT);
+        }
+    }
+
+    // Face the open kitchens, leaving a full aisle at x=7. The east
+    // cooks set out cakes here. The herbalists dry leaves over their
+    // water and keep notes for the infirmary on the chart table.
+    private static void pantry(Stonework p,boolean cook){
+        for(int s:SIDES){
+            p.post(8,1,5*s,5,OAK);
+            p.put(8,4,5*s,BRASS);
+            p.put(8,1,4*s,BARREL);
+            p.put(8,2,4*s,cook?s<0?PUMPKIN:MELON:s<0?POTTED_ALLIUM:POTTED_BLUE_ORCHID);
+            p.put(8,1,3*s,STRIPPED_SPRUCE_LOG);
+            p.put(8,2,3*s,s<0?LANTERN:cook?CAKE:BREWING_STAND);
+            p.put(8,1,s,SPRUCE_PLANKS);
+            p.put(8,2,s,cook?BIRCH_PRESSURE_PLATE:FLOWER_POT);
+        }
+        if(cook)p.put(8,1,-2,SMOKER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING,WEST));
+        else p.put(8,1,-2,CARTOGRAPHY_TABLE);
+        p.put(8,1,2,cook?CRAFTING_TABLE:BOOKSHELF);
+        p.put(8,1,0,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+        p.along(8,5,-4,4,cook?BRASS:TEAL);
+        for(int z=-4;z<=4;z+=2){
+            p.put(8,6,z,z==0?LIT:cook?BARREL:BOOKSHELF);
+            if(!cook && z!=0)p.leaf(8,4,z,FLOWERING_AZALEA_LEAVES);
+        }
+        p.lamp(8,4,0,1,false);
     }
 }

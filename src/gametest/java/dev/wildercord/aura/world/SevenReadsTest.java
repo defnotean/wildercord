@@ -287,7 +287,7 @@ public final class SevenReadsTest implements FabricClientGameTest {
     }
     @Override public void runTest(ClientGameTestContext c){
         var saved=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
-        try(var w=c.worldBuilder().create()){
+        try(var rig=new MasterLens(c);var w=c.worldBuilder().create()){
             c.waitTicks(30);
             for(String cmd:List.of("difficulty normal","gamerule spawn_mobs false",
                     "gamerule natural_health_regeneration false","gamerule advance_time false","time set 3000","weather clear"))

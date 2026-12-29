@@ -174,7 +174,9 @@ public final class ButtercupTest extends BuildingGallery {
         visit("cold");
         view("ear",5.1,1.88,15.17,7,1.61,17);
         view("pella",12.38,2.14,19.39,11,2,17);
-        view("sleeping",4.99,1.596,15.719,7,1.589,17);
+        view("sleeping",5.27,1.496,15.193,7,1.412,16.924);
+        view("curled",8.39,1.491,15.207,7,1.408,16.928);
+        view("paws",7.31,1.352,15.339,7,1.288,16.769);
         view("keeper",11.57,2.183,19.56,11,2.017,17);
         view("profile",13.323,2.066,17.945,11,2.017,17);
         server(()->{
@@ -183,7 +185,8 @@ public final class ButtercupTest extends BuildingGallery {
             sister.setYHeadRot(-29);
         });
         client.waitTicks(11);
-        view("bonnet",11.18,2.094,19.52,11,2.024,17);
+        view("bonnet",11.263,1.921,19.377,11,2.026,17);
+        view("braid",10.86,2.119,19.484,11,2.035,17);
         view("seams",11.342,2.169,18.678,11,2.184,17);
         server(this::still);
         client.waitTicks(9);
@@ -255,6 +258,9 @@ public final class ButtercupTest extends BuildingGallery {
         });
         visit("standing");
         view("blanket",5.29,1.673,15.331,7,1.665,17);
+        client.waitTicks(22); // The nine happy-villager particles have dispersed.
+        view("watching",8.449,1.713,15.014,7,1.521,16.841);
+        view("eyes",7.581,1.671,15.242,7,1.541,16.791);
         server(this::approach);
         client.waitTicks(10);
     }

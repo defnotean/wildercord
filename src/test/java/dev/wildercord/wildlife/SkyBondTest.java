@@ -48,6 +48,14 @@ class SkyBondTest {
             assertTrue(Math.abs(nextTrip.hover(t,0))<.0051);
         }
     }
+    @Test void aSeatedFoxLooksUpForAWholeBeatThenRests(){
+        long began=(1L<<36)+7;
+        assertFalse(FoxFriend.tilt(original,began,-1));
+        assertFalse(FoxFriend.tilt(original,began-1,began));
+        for(int t=0;t<25;t++)assertTrue(FoxFriend.tilt(original,began+t,began));
+        assertFalse(FoxFriend.tilt(original,began+36,began));
+        assertFalse(FoxFriend.tilt(original,began+200,began));
+    }
     @Test void foxRecognizesFishWithoutForgettingHarm(){
         var fed=book(FED);
         var after=fed.toward(original,keeper,600);

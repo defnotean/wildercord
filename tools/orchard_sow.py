@@ -165,6 +165,14 @@ def face(b):
 
 def feet(r):
     for s in (-1,1):
+        # A sleeping sow tucks the shoulders against her chest. The hocks
+        # fold towards the belly while the two trotters cradle the jaw.
+        fold=r.root.joint('haunch_'+str(s),s*3.581,6.81,-.62)
+        for z,x,w,d in ((-6.02,3.414,3.756,6.459),(3.81,3.626,4.031,6.728)):
+            bands(fold,'rose',R(3.933,w*.716,d*.794,.648,s*x,z),
+                  R(4.647,w*.969,d,.816,s*x,z),
+                  R(6.341,w,d,.725,s*x,z),
+                  R(7.656,w*.825,d*.71,.714,s*x,z+.264))
         for i,z in enumerate((-3.67,5.21)):
             x=s*3.68
             leg=r.root.joint('hoof_'+str(s)+'_'+str(i),x,5.87,z)
@@ -191,8 +199,8 @@ def ground(c,s,j,walk,low_pose):
                 for y,z,width in profile)
         lift=.89*max(0,s*(1-2*j)*cos(t*2*pi))**2 if walk else 0
         offset=list(c.tracks['root']['position'].values())[step*(2 if walk else 1)][1]
-        reach=-1.39 if low_pose and not j else 0
-        moves[t]=(0,(.13 if walk else .066)+lift-low-offset,reach)
+        reach=(-4.12 if not j else -2.06) if low_pose else 0
+        moves[t]=((-.656 if not j else -.147)*s if low_pose else 0,(.13 if walk else .066)+lift-low-offset,reach)
     c.move(name,moves)
 
 
@@ -200,22 +208,22 @@ def poses(r):
     # Allow the ears to wake before the patient can get up. The first
     # two clips turn the feet forward and apart beneath the snout.
     for name,sec,height,drop,ear in (
-          ('cold',2.76,-3.62,-23,87),('awake',3.2,-3.59,-9,61),
-          ('standing',3.84,-.09,11,8),('idle',4.85,0,11,0),('walk',1.04,.27,7,0)):
+          ('cold',2.76,-3.806,-14,79),('awake',3.2,-3.706,-7,55),
+          ('standing',3.84,-.09,6,4),('idle',4.85,0,8,0),('walk',1.04,.27,7,0)):
         a=r.clip(name,sec,True)
         walk=name=='walk'
         sick=name=='cold'
         low=height<-2
         a.sway('root',(0,.22 if walk else .04,0),.31,(0,height,0),2 if walk else 1,True)
-        a.sway('body',(1.21 if sick else 1.63,0,2.93 if walk else .71),.73)
+        a.sway('body',(.86 if sick else 1.63,0,2.93 if walk else .71),.73)
         if sick:
-            a.move('body',{t:(0,y,0) for t,y in ((0,0),(.11,.19),(.22,.11),(.32,.33),
-                                                  (.42,.22),(.55,.38),(.89,0),(1,0))})
+            a.move('body',{t:(0,y,0) for t,y in ((0,0),(.11,.082),(.22,.046),(.32,.122),
+                                                  (.42,.092),(.55,.146),(.89,0),(1,0))})
         a.sway('tail',(2.7 if low else 11,4 if low else 14,6 if low else 21),.28,(0,2,1),2)
-        a.sway('head',(1.4 if sick else 4,2 if sick else 9,1.4 if sick else 5),
-               .43,(drop,0,-8 if not low else 5))
-        a.sway('head',(0,.067,0),.43,(0,-.4 if sick else 0 if low else 1.44,.47 if not low else 0),move=True)
-        a.sway('bell',(1 if low else 14,1.96,3 if low else 19),.11,(35 if low else 0,0,0),2)
+        a.sway('head',(.72 if sick else 4,2 if sick else 9,.74 if sick else 5),
+               .43,(drop,-6 if sick else 0,-8 if not low else 3))
+        a.sway('head',(0,.058,0),.43,(0,-1.494 if sick else -.614 if low else 1.052,.27 if not low else -.593),move=True)
+        a.sway('bell',(1 if low else 14,1.96,3 if low else 19),.11,(46 if low else 0,0,0),2)
         a.sway('ear_-1',(3,7,5 if low else 12),.64,(0,0,ear))
         a.rot('ear_1',{0:(0,0,13),.52:(0,0,14),.58:(0,1,21 if sick else 36),
                        .61:(2,-2,17),.69:(0,1,22),.75:(1,0,13),1:(0,0,13)})
@@ -224,11 +232,13 @@ def poses(r):
         else:a.move('blink',{0:(0,0,0),.33:(0,0,0),.35:shut,.39:shut,.42:(0,0,0),1:(0,0,0)})
         for s in (-1,1):
             a.sway('fringe_'+str(s),(1 if low else 14,0,.71 if low else 6*s),s*.21)
+            # In walking clips these masses retract into the barrel.
+            a.move('haunch_'+str(s),{0:(0,0,0) if low else (-s*2.9,2.923,1.063)})
             for j in range(2):
                 k=1 if j==0 else -1
-                rest=k*((74 if not j else 88) if low else 16 if name=='standing' else 3)
+                rest=k*((83 if not j else 73) if low else 8 if name=='standing' else 3)
                 foot=a.sway('hoof_'+str(s)+'_'+str(j),(33*s*k if walk else .8,0,0),0,
-                            (rest,-s*k*15 if low else -s*k*4,0))
+                            (rest,-s*k*6 if low else -s*k*4,0))
                 ground(foot,s,j,walk,low)
 
 

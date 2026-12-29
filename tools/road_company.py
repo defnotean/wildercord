@@ -1,5 +1,8 @@
 """Private visits, promises and joint craft marks for the sixteen road workers."""
 
+import pax_boot
+import tami_latch
+import moss_sleeve
 import number_nine
 import road_replies
 import way_station
@@ -416,4 +419,7 @@ LINES.update({
 LINES.update(way_station.LINES)
 LINES.update(road_replies.LINES)
 LINES.update(number_nine.LINES)
+LINES.update(moss_sleeve.LINES)
+LINES.update(pax_boot.LINES)
+LINES.update(tami_latch.LINES)
 LANG = {PREFIX + key: line for key, line in LINES.items()}

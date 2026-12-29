@@ -89,6 +89,17 @@ public final class StreetSeat extends Entity {
                Place.row(state,level.getBlockState(p.relative(face.getCounterClockWise())));
     }
 
+    static boolean vacant(LivingEntity person,BlockPos at,Direction face){
+        var l=person.level();
+        if(!clear(l,at,face) || !stands(l,at.relative(face)))return false;
+        return vacant(person,Place.on(at,face));
+    }
+    private static boolean vacant(LivingEntity person,Vec3 here){
+        var l=person.level();
+        var volume=new AABB(here.x-.39,here.y-.46,here.z-.39,here.x+.39,here.y+1.32,here.z+.39);
+        return l.getEntities(person,volume,e->e.isAlive() && !e.isSpectator() &&
+            (e instanceof LivingEntity || e instanceof StreetSeat)).isEmpty();
+    }
     static InteractionResult trySit(ServerPlayer player,BlockPos at,BlockState state){
         Direction f=Place.facing(state);
         if(f==null || player.isPassenger() || !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty() ||
@@ -105,9 +116,7 @@ public final class StreetSeat extends Entity {
         var hit=l.clip(new ClipContext(player.getEyePosition(),here,ClipContext.Block.COLLIDER,
             ClipContext.Fluid.NONE,player));
         if(hit.getType()!=HitResult.Type.MISS && !hit.getBlockPos().equals(at))return InteractionResult.PASS;
-        var volume=new AABB(here.x-.39,here.y-.46,here.z-.39,here.x+.39,here.y+1.32,here.z+.39);
-        if(!l.getEntities(player,volume,e->e.isAlive() && !e.isSpectator() &&
-             (e instanceof LivingEntity || e instanceof StreetSeat)).isEmpty())return InteractionResult.FAIL;
+        if(!vacant(player,here))return InteractionResult.FAIL;
         var chair=new StreetSeat(TYPE,l);
         chair.place=at.immutable();
         chair.front=f;

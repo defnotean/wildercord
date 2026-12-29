@@ -83,6 +83,41 @@ public final class GarthWalkTest extends ANewDay {
         }
     }
 
+    private void pear(){
+        var origin=new BlockPos(0,169,-580);
+        server(()->{
+            var walk=new CityFootpath(level,169,74,-559,94,-540).from(85,0,-550);
+            for(int z=-557;z<=-543;z++)walk.steps(76,0,z);
+            walk.steps(78,0,-550);
+            walk.steps(87,0,-549);
+            walk.steps(87,0,-548);
+            check(FrostPear.hooks(level,origin)==7,"three honey pegs");
+            for(var b:FrostPear.BOUGHS){
+                var peg=b.hook(origin);
+                var ray=level.clip(new ClipContext(pos(85,2.62,-550),Vec3.atBottomCenterOf(peg).add(0,-1,0),
+                    ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,user()));
+                check(ray.getType()==HitResult.Type.MISS,"honey cord blocked at "+ray.getBlockPos());
+            }
+        });
+        client.waitFor(mc->FrostPear.hooks(mc.level,origin)==7,80);
+        view("pear",88.264,2.62,-546.73,77.89,5.534,-550.17);
+        view("jars",85,2.62,-550,78.116,4.293,-550);
+        view("knot",81.68,2.62,-551.566,78.081,3.884,-550.173);
+
+        // Remove the middle hook only in the disposable scene. Restore
+        // the original oriented timber before visiting the other rooms.
+        var hook=FrostPear.BOUGHS.get(1).hook(origin);
+        var old=world.getServer().computeOnServer(s->level.getBlockState(hook));
+        server(()->level.setBlock(hook,AIR.defaultBlockState(),2));
+        try{
+            client.waitFor(mc->FrostPear.hooks(mc.level,origin)==5,60);
+            view("released",85,2.62,-550,78.116,4.293,-550);
+        }finally{
+            server(()->level.setBlock(hook,old,2));
+        }
+        client.waitFor(mc->FrostPear.hooks(mc.level,origin)==7,60);
+    }
+
     private void collectFleece(){
         var pad=new BlockPos(82,170,-605);
         server(()->{
@@ -145,6 +180,7 @@ public final class GarthWalkTest extends ANewDay {
         view("walk",83.47,3.334,-550,86,4.792,-573);
         view("bees",87,2.975,-545,91,2.215,-549);
         view("apples",82,3.914,-543,88,4,-555);
+        pear();
         view("turn",80.829,3.471,-559,84,4.366,-573);
         view("white",80.712,3.11,-562,78,3.19,-567);
         view("billow",76,3.329,-564,81,3.674,-566);
@@ -177,7 +213,13 @@ public final class GarthWalkTest extends ANewDay {
         view("dusk",84,4,-622,85,5,-574);
         view("cloister",-82.28,4.441,-546,-85,4.127,-570);
         loaded(-89,6,-580);
-        view("machine",-86,2.63,-550,-91,2.631,-548);
+        // Look between the posts, at the turning wheel in the first bay.
+        server(()->{
+            var ray=level.clip(new ClipContext(pos(-86.24,2.62,-546.58),pos(-90.194,3.54,-547),
+                ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,user()));
+            check(ray.getType()==HitResult.Type.MISS,"press hidden by "+ray.getBlockPos());
+        });
+        view("machine",-86.24,2.62,-546.58,-91,2.83,-547);
         view("paper",-81.763,3.774,-558,-79,3.2,-566);
         view("gate",-80.74,3.857,-561,-88,5.151,-574);
         view("counters",-83.05,3.103,-582.739,-87,2.632,-584);

@@ -9,6 +9,7 @@ import static java.lang.Math.*;
 
 
 import dev.wildercord.world.sites.oathhold.GateHours;
+import dev.wildercord.world.sites.oathhold.BridgeTurn;
 import static dev.wildercord.world.sites.oathhold.GateHours.Job.LEDGER;
 import static dev.wildercord.world.sites.oathhold.GateHours.Job.LENS;
 import org.joml.Vector3f;
@@ -22,7 +23,12 @@ final class TowerHands {
         double u=(t+f.offset())%34;
         return span(u,1,16,17,23);
     }
-    static double bow(GateHours f,double t,double work){
+    static double bow(GateHours f,double t,double work,int scene){
+        if(scene!=0){
+            double lift=BridgeTurn.lift(scene);
+            double nod=BridgeTurn.speaking(scene)?-.099*lift:.058*BridgeTurn.gesture(scene);
+            return work*(.044+.03*sin(t*.127+f.id())+nod);
+        }
         double v=f.visit(t),b=sin(t*.209+f.id());
         double pose=switch(f.job()){
             case LEDGER -> .214+.053*b-.318*v;
@@ -37,15 +43,21 @@ final class TowerHands {
         };
         return work*(pose-.138*f.call(t));
     }
-    static double gaze(GateHours f,double t){
+    static double gaze(GateHours f,double t,int scene){
+        if(scene!=0){
+            double answer=BridgeTurn.gesture(scene);
+            return BridgeTurn.speaking(scene)?.092*answer:-(BridgeTurn.test(scene)?.149:.054)*answer;
+        }
         double v=f.visit(t);
         if(f.job()==GateHours.Job.SKY || f.job()==LENS)return .335-.702*v;
         if(f.job().crossing())return .251*v-.235;
         return -.273+.451*f.call(t)+(f.job()==LEDGER?.517*v:0);
     }
     static Vector3f hand(LampHands p,GateHours f,int s,boolean lead){
-        double w=p.work(),t=p.t(),v=f.visit(t);
-        double b=sin(t*.213+f.id()),c=cos(t*.213+f.id()),g=f.call(t);
+        int scene=p.settlement();
+        double w=p.work(),t=p.t(),v=scene==0?f.visit(t):1;
+        double b=sin(t*.213+f.id()),c=cos(t*.213+f.id());
+        double g=scene==0?f.call(t):BridgeTurn.speaking(scene)?BridgeTurn.gesture(scene):0;
         double x=6.37,y=14.183+.233*p.breath(),z=-2.112+s*p.speed()*cos(p.stride())*3.269;
         double u=4.21,r=19.83,h=-7.163;
         switch(f.job()){
@@ -101,6 +113,17 @@ final class TowerHands {
                 h=lead?-6.768:-6.152;
             }
         }
+        if(scene!=0 && f.atDrum()){
+            // The working hand leads a demonstration. The spare hand
+            // keeps the line steady even when the captain turns to look.
+            double lift=BridgeTurn.lift(scene),test=BridgeTurn.test(scene)?lift:0;
+            boolean boss=f.job()==GateHours.Job.DRUM;
+            double sway=sin(t*.072+f.id());
+            u=lead?(boss?5.8:3.84)+.33*sway-.76*lift:3.69+.42*test;
+            r=lead?(boss?19.41:21.23)+.23*sway+(boss?1.56:3.4)*lift:
+                (boss?19.42:17.77)+.16*p.breath()+1.28*test;
+            h=lead?-6.29-1.24*lift-.94*test:-5.73-.78*test;
+        }
         if(lead){
             if(f.job()!=LENS && !f.job().crossing())r+=2.258*g;
             u+=.674*g;
@@ -113,6 +136,25 @@ final class TowerHands {
         for(int i=0;i<5;i++)d.box(-.39,.972-i*.669,-.131,3.31-.307*(i%3),.177,.151,WatchCabinet.INK);
         for(int s:SIDE)d.box(0,3.067*s,0,6.211,.499,.501,COPPER);
         d.box(1.43,-1.597,-.26,1.178,1.082,.337,ink);
+        d.pop();
+    }
+    // The cord has two crossed tails and an overhand knot. The sliding
+    // weight has a squared shoulder and a hanging brass tongue. Silhouette
+    // and motion distinguish the two decisions even without colour.
+    private static void measure(FairPaint d,Vector3f hi,int mark,double sway){
+        d.push(hi.x,hi.y+2.045,hi.z-1.127).tip(PI);
+        if((mark&1)!=0){
+            d.box(-1.87,0,.36,.88,.94,.82,0x921e28);
+            d.box(-1.85,0,.69,1.048,.363,.322,0xffbd83);
+            rod(d,0xb52a39,.28,-1.828,.11,.38,-2.41+sway,3.33,.47);
+            rod(d,0xfe704a,.33,-1.73,.16,.58,-.991+sway,2.82,.994);
+        }
+        if((mark&2)!=0){
+            d.box(1.873,0,.361,.711,1.172,.957,BRASS);
+            d.box(1.873,.088,.894,.449,.661,.254,0x197677);
+            rod(d,GOLD,.222,1.873,.498,.53,1.873+sway,2.446,.612);
+            d.box(1.873+sway,2.446,.61,1.227,.667,.844,GOLD);
+        }
         d.pop();
     }
     private static void ring(FairPaint d,Vector3f hi,boolean lit){
@@ -177,7 +219,13 @@ final class TowerHands {
                 if(lod>0 && w>.81 && a>=23 && a<28)glint(d,lo.x+s*3.018,lo.y+1.979,lo.z-1.24,(28-a)*.391,LIGHT);
             }
             case ROPE,BRASS -> {
-                ring(d,hi,v>.9 && w>.8);
+                int scene=p.settlement();
+                ring(d,hi,(scene==0?v>.9:BridgeTurn.lift(scene)>.82) && w>.8);
+                if(BridgeTurn.test(scene)){
+                    int mark=BridgeTurn.mark(scene);
+                    if(mark==3 || (mark==1)==(f.job()==GateHours.Job.ROPE))
+                        measure(d,hi,mark,.441*sin(t*.151+f.id())*BridgeTurn.lift(scene));
+                }
                 d.push(lo.x,lo.y,lo.z);
                 for(int i=-1;i<=1;i++){
                     d.push(0,-1.861,i*.431).scale(2.634);
@@ -200,9 +248,15 @@ final class TowerHands {
             }
             case DRUM -> {
                 scroll(d,lo,m.shade());
-                d.push(hi.x,hi.y,hi.z).lean(w*.462*b);
+                int scene=p.settlement();
+                d.push(hi.x,hi.y,hi.z).lean(scene==0?w*.462*b:s*(.12+.37*BridgeTurn.lift(scene)));
                 d.box(0,1.821,0,.794,10.592,.801,GOLD);
                 d.box(0,6.145,0,1.145,2.438,1.098,m.dye());
+                if(BridgeTurn.test(scene)){
+                    int mark=BridgeTurn.mark(scene);
+                    if((mark&1)!=0)d.box(0,4.656,0,1.552,.464,1.524,0xe64131);
+                    if((mark&2)!=0)d.box(0,3.972,0,1.559,.491,1.524,0x197677);
+                }
                 d.pop();
             }
         }

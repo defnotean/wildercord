@@ -3,6 +3,9 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LoomBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -296,7 +299,10 @@ final class LanternHouse {
         for(int t=0;t<=8;t++){
             int x=-15+t;
             p.put(x,2,9,t%4==0?LANTERN:t%4==1?FLOWER_POT:CARPET.yellow());
-            if(t%2==1)p.stair(x,1,7,SPRUCE_STAIRS,NORTH);
+            if(x>=-14 && x<=-9){
+                p.stair(x,1,6,SPRUCE_STAIRS,NORTH);
+                if(t%2==1)p.put(x,2,8,BIRCH_PRESSURE_PLATE);
+            }
         }
         p.box(-16,1,14,-7,3,15,BARREL);
         for(int x=-16;x<=-7;x+=3)p.post(x,1,14,4,SILL);
@@ -304,38 +310,86 @@ final class LanternHouse {
         p.put(-12,3,13,IRON_CHAIN);
         p.put(-12,2,13,BRASS);
         p.put(-12,1,13,GOLD);
-        table(p,-5,0,10,2);
-        table(p,5,0,-9,2);
-        table(p,10,0,10,2);
-        table(p,10,0,-9,2);
-        for(int z:new int[]{-4,4}){
-            table(p,11,0,z,2);
-            if(z==-4)table(p,-15,0,-3,2);
-        }
+        table(p,-5,0,11,2,CARPET.red(),CAKE,DARK_OAK_PLANKS);
+        table(p.facade(7,0,-9,EAST),0,0,0,2,CARPET.blue(),FLOWER_POT,CARTOGRAPHY_TABLE);
+        table(p,10,0,10,2,CARPET.yellow(),POTTED_BLUE_ORCHID,DARK_OAK_PLANKS);
+        // The old north row ran through the foot of the stair. Move
+        // that table beside the hearth to leave the flight intact.
+        table(p,-15,0,-10,2,BIRCH_PRESSURE_PLATE,CAKE,DARK_OAK_PLANKS);
+        table(p,11,0,-3,2,CARPET.green(),POTTED_FERN,CRAFTING_TABLE);
+        table(p,-14,0,-4,2,CARPET.cyan(),FLOWER_POT,DARK_OAK_PLANKS);
+        table(p,11,0,4,2,CARPET.red(),POTTED_ALLIUM,DARK_OAK_PLANKS);
         p.post(16,1,11,3,BARREL);
         p.put(16,4,11,LANTERN);
         p.put(9,1,13,JUKEBOX);
         p.put(10,1,13,NOTE_BLOCK);
         for(int u:new int[]{-14,-7,0,7,14})for(int z:new int[]{-12,11}){
             if(z<0 && u==14)continue;
-            p.put(u,4,z,LIT);
-            p.put(u,3,z,OathholdStreetscape.trapdoorShelf(SPRUCE_TRAPDOOR,SOUTH));
+            int lampZ=u==-14 && z<0?z-1:z;
+            p.put(u,4,lampZ,LIT);
+            p.put(u,3,lampZ,OathholdStreetscape.trapdoorShelf(SPRUCE_TRAPDOOR,SOUTH));
         }
     }
 
-    private static void table(Stonework p,int cx,int y,int z,int half){
+    // The aisle between a bench and its board is a real standing
+    // place. The long sides have two independent entrances.
+    private static void table(Stonework p,int cx,int y,int z,int half,Block runner,Block end,Block work){
         p.across(cx-half,y+1,z,cx+half,DARK_OAK_PLANKS);
         for(int i=-half;i<=half;i++){
-            p.put(cx+i,y+2,z,i==0?LANTERN:Math.abs(i)==half?FLOWER_POT:CARPET.red());
+            int x=cx+i;
+            if(i==0){
+                if(work==DARK_OAK_PLANKS)p.put(x,y+2,z,LANTERN);
+                else p.put(x,y+1,z,work);
+            }else if(i==-half)p.put(x,y+2,z,work==DARK_OAK_PLANKS?FLOWER_POT:LANTERN);
+            else p.put(x,y+2,z,i==half?end:runner);
             if(Math.abs(i)<half)for(int s:SIDES)
-                p.stair(cx+i,y+1,z+s,SPRUCE_STAIRS,s>0?SOUTH:NORTH);
+                p.stair(x,y+1,z+2*s,SPRUCE_STAIRS,s>0?SOUTH:NORTH);
         }
+    }
+
+    // A Table for Six Crews. Each set of laundry still has its
+    // own colour. A wet basket can go straight to the mending bench.
+    private static void mending(Stonework p){
+        p.post(-16,6,-12,9,BEAM);
+        p.post(-10,6,-12,9,BEAM);
+        p.across(-16,9,-12,-10,SILL);
+        Block[] sheets={WALL_BANNER.white(),WALL_BANNER.blue(),WALL_BANNER.white(),
+            WALL_BANNER.yellow(),WALL_BANNER.cyan(),WALL_BANNER.white()};
+        for(int i=0;i<sheets.length;i++){
+            p.put(i-16,9,-11,sheets[i].defaultBlockState().setValue(WallBannerBlock.FACING,SOUTH));
+        }
+        p.put(-15,6,-12,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+        p.put(-14,6,-12,LOOM.defaultBlockState().setValue(LoomBlock.FACING,SOUTH));
+        p.put(-13,6,-12,BARREL);
+        p.put(-13,7,-12,WOOL.white());
+        p.put(-12,6,-12,CRAFTING_TABLE);
+        p.put(-11,6,-12,SPRUCE_PLANKS);
+        p.put(-11,7,-12,LANTERN);
+    }
+
+    private static void writingDesk(Stonework p,int u,int y,int s){
+        // The south gallery has a walk across all four window seats.
+        // Turn these desks to the side wall and leave that walk open.
+        boolean side=y==10 && s>0;
+        var desk=side?p.facade(u,y,10,EAST):p.facade(u,y,s*11,s>0?SOUTH:NORTH);
+        desk.across(-1,1,3,1,SPRUCE_PLANKS);
+        desk.put(1,2,3,LANTERN);
+        desk.put(-1,2,3,POTTED_BLUE_ORCHID);
+        for(int i=0;i<2;i++)desk.stair(i,1,1,SPRUCE_STAIRS,NORTH);
     }
 
     private static void bedrooms(Stonework p){
-        table(p,-11,5,-7,2);
-        table(p,1,5,-9,2);
-        table(p,-12,5,2,2);
+        mending(p);
+        // Short writing ledge for the traveller between the first
+        // two flights. The near aisle and outside stair stay clear.
+        p.along(7,6,2,4,DARK_OAK_PLANKS);
+        p.put(7,7,2,POTTED_AZURE_BLUET);
+        p.put(7,6,3,BOOKSHELF);
+        p.put(7,7,4,LANTERN);
+        for(int z=2;z<=4;z++)p.stair(9,6,z,SPRUCE_STAIRS,EAST);
+        table(p,-11,5,-7,2,CARPET.yellow(),CAKE,DARK_OAK_PLANKS);
+        table(p,1,5,-9,2,CARPET.blue(),FLOWER_POT,CARTOGRAPHY_TABLE);
+        table(p,-12,5,2,2,CARPET.red(),POTTED_FERN,DARK_OAK_PLANKS);
         for(int x:new int[]{-13,-1,11}){
             p.box(x-2,6,12,x+4,6,13,DARK_OAK_PLANKS);
             p.put(x-2,7,12,BOOKSHELF);
@@ -359,10 +413,7 @@ final class LanternHouse {
                     p.put(x,y+3,5*s,LIT);
                     if(x==15)continue;
                     int u=x+4;
-                    p.across(u-1,y+1,back,u+1,SPRUCE_PLANKS);
-                    p.put(u+1,y+2,back,LANTERN);
-                    p.put(u-1,y+2,back,POTTED_BLUE_ORCHID);
-                    p.stair(u,y+1,back-s,SPRUCE_STAIRS,s>0?NORTH:SOUTH);
+                    writingDesk(p,u,y,s);
                     p.post(x+1,y+1,s*7,y+3,BOOKSHELF);
                     p.put(x+6,y+1,s*8,CRAFTING_TABLE);
                     p.put(x+6,y+2,s*8,LANTERN);
@@ -374,8 +425,8 @@ final class LanternHouse {
         p.put(15,12,-15,LANTERN);
         p.put(16,11,-12,CARTOGRAPHY_TABLE);
         for(int u:new int[]{-15,-11,-7,7,11,15})p.put(u,14,0,LIT);
-        table(p,-12,10,-1,2);
-        table(p,2,16,1,3);
+        table(p,-12,10,-1,2,CARPET.orange(),POTTED_ALLIUM,DARK_OAK_PLANKS);
+        table(p,2,16,1,3,CARPET.cyan(),POTTED_BLUE_ORCHID,CARTOGRAPHY_TABLE);
     }
 
     private static void garden(Stonework p){
@@ -407,10 +458,19 @@ final class LanternHouse {
             p.along(15*s,5,24,34,BEAM);
             p.along(3*s,5,24,34,SILL);
             for(int k=3;k<=15;k+=3)p.along(k*s,6,24,33,SPRUCE_FENCE);
-            for(int z:new int[]{26,31}){
-                table(p,s*9,0,z,3);
-                p.lamp(9*s,4,z==26?25:32,1,false);
-            }
+            for(int z:new int[]{25,32})p.lamp(s<0?-9:8,4,z,1,false);
+        }
+        table(p,-9,0,26,3,CARPET.green(),POTTED_ALLIUM,DARK_OAK_PLANKS);
+        table(p,-9,0,31,3,CARPET.yellow(),CAKE,DARK_OAK_PLANKS);
+        // The two lanes through the east pergola carry real traffic.
+        // Four shorter boards leave the central crossing at 28/29.
+        for(int z:new int[]{25,30})for(int x:new int[]{8,13}){
+            p.along(x,1,z,z+2,DARK_OAK_PLANKS);
+            p.put(x,2,z+1,x==8?CARPET.yellow():CARPET.green());
+            if(x==13)p.put(x,2,z,z==25?POTTED_FERN:CAKE);
+            boolean leaveAisle=x==8?z==25:z==30;
+            for(int i=leaveAisle?1:0;i<=2;i++)p.stair(x-2,1,z+i,SPRUCE_STAIRS,WEST);
+            for(int i=x==13?1:0;i<=2;i++)p.stair(x+2,1,z+i,SPRUCE_STAIRS,EAST);
         }
     }
 }

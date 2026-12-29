@@ -84,7 +84,10 @@ public class GroundEndPlayTest extends SingerWalkTest {
         time(3200);
     }
     private void opening(){
-        if(branch()!=ANCHOR || miss()){until("talk",1240,d->d.turn()>=5);return;}
+        if(branch()!=ANCHOR || miss()){
+            until("talk",2300,d->d.turn()==LAST && level.getGameTime()>=d.next());
+            return;
+        }
         int previous=0;
         int[] frames={0};
         try(var roll=new StreetSoundRoll(client)){
@@ -123,10 +126,27 @@ public class GroundEndPlayTest extends SingerWalkTest {
                 Life.history(june).last(silk,Event.CONFIDENCE)!=null,"not shared");
         });
     }
+    // Stay in range and leave the current screen alone through the
+    // recorded take. A new time command or Escape can cut off a reply.
+    private void hearReply(String key){
+        var clip=Speech.get(key);
+        if(clip==null){client.waitTicks(81);return;}
+        int id=ids[key.startsWith("june/")?0:1];
+        client.waitFor(mc->{
+            var v=StreetVoices.status(id);
+            return v!=null && v.key().equals(key) && v.playing();
+        },clip.ticks()+12);
+        client.waitFor(mc->StreetVoices.status(id)==null,clip.ticks()+66);
+        until("finished "+key,clip.ticks()+40,d->
+            !dev.wildercord.folk.Utterance.speaking(id==ids[0]?june:willow));
+        System.out.println("GROUND heard "+key+" "+clip.duration()+" ms");
+    }
     private void ask(boolean hearWillow,String label){
         UUID id=hearWillow?silk:standard;
         meet(hearWillow?"Willow":"June",name(label),v->v.getUUID().equals(id));
         pick(3);picture(name(label+"_answer"));
+        if(!hearWillow)hearReply("june/following");
+        else if(branch()==QUIET && !label.equals("ask"))hearReply("willow/secret");
     }
     @SuppressWarnings("unchecked")
     private void receipt(Class<?> owner,String field,int value){
@@ -177,9 +197,11 @@ public class GroundEndPlayTest extends SingerWalkTest {
             user().setGameMode(GameType.SURVIVAL);
         });
         client.waitTicks(14);
-        server(()->check(day().pledge()==WAIT && user().blockPosition().equals(gold(origin).above()),"short stay "+details()));
+        server(()->check(day().pledge()==WAIT && onStud(user().position(),gold(origin).above()),
+            "short stay "+details()+" grounded="+user().onGround()));
         until("kept",156,d->d.pledge()==HELD);
         picture(name("here"));
+        hearReply("willow/here");
         server(()->{
             check(Life.history(willow).last(owner,Event.KEPT)!=null && Life.history(june).last(owner,Event.HELP)!=null,
                 "forgot showing up");
@@ -213,6 +235,10 @@ public class GroundEndPlayTest extends SingerWalkTest {
             System.out.println("GROUND "+tag+" "+details());
         });
         picture(name(tag+"_rest"));
+        if(part!=ENCORE){
+            hearReply(result==STALLED?"june/wait":result==LEARNING?"june/turn":"willow/ready");
+            until("last word "+tag,190,d->level.getGameTime()>=d.next());
+        }
     }
     private void rehearsal(){
         server(()->user().setGameMode(GameType.SPECTATOR));
@@ -230,7 +256,7 @@ public class GroundEndPlayTest extends SingerWalkTest {
             if(miss()){
                 time(51160);
                 ask(true,"apology");
-                pick(0);picture(name("space"));leave();
+                pick(0);picture(name("space"));hearReply("willow/apology");leave();
                 server(()->check(day().sorry() && day().confidence()==STALLED,"instant forgiveness"));
                 day=2;
             }else{

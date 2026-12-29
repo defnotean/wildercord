@@ -40,9 +40,15 @@ public final class FoxFriend {
         return bond.familiarity()>0 && bond.fear()<=Math.max(6,bond.trust())
             && (injured || curiosity+bond.affection()+bond.trust()>=38);
     }
+    /** Fox.aiStep clears the hunting flag before every goal update.
+     * The keeper gesture has its own short, continuous attention span. */
+    public static boolean tilt(UUID fox,long now,long began){
+        return began>=0 && now>=began && now-began<25+Math.floorMod(fox.hashCode(),12);
+    }
     public static boolean watches(Fox fox,Player p){
         if(!(p instanceof ServerPlayer owner) || !keeper(fox).equals(p.getUUID()) || !Everyday.close(owner,fox)
-                || fox.isSleeping() || fox.getTarget()!=null || !fox.hasLineOfSight(p))return false;
+                || !fox.isSitting() || fox.hurtTime>0 || fox.isSleeping() || fox.isInWater() || fox.isOnFire()
+                || fox.getTarget()!=null || !fox.hasLineOfSight(p))return false;
         boolean injured=p.getHealth()<p.getMaxHealth()*.55;
         return (injured || FoxCompanions.fish(p.getMainHandItem()) || FoxCompanions.fish(p.getOffhandItem()))
             && attentive(Life.trait(fox,CURIOSITY),Life.toward(fox,p.getUUID()),injured);

@@ -65,8 +65,10 @@ final class Returns {
             for(var player:level.players()){
                 if(!eligible(player,mob))continue;
                 Long hit=hands.get(player.getUUID());
-                if(player==last || hit!=null && level.getGameTime()-hit<=2400L)
-                    Postbag.grant(player,gift);
+                if(player==last || hit!=null && level.getGameTime()-hit<=2400L){
+                    boolean first=Postbag.grant(player,gift);
+                    if(gift==Keepsake.BOOT)dev.wildercord.folk.PaxSteps.witness(player,mob,first);
+                }
             }
         });
     }

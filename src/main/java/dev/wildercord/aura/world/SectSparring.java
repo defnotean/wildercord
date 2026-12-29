@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** A training bout, with real steps and two willing partners. Either
@@ -20,6 +21,8 @@ public final class SectSparring {
     private SectMember peer;
     private FencingPass pass;
     private LiftBind bind;
+    private BladeSweep slipping;
+    private AABB entered;
     private long stepped=Long.MIN_VALUE,agreement=Long.MIN_VALUE,restUntil;
     private PracticeTalk talk;
     private int said=-1,leadNext=-1;
@@ -218,7 +221,10 @@ public final class SectSparring {
             halt(m,now,"partner unavailable",peer.position());
             return false;
         }
-        if(m.seat()==pass.leader() && PracticeLane.occupied(level,m,peer)){
+        // Initiative changes during a lesson. Check the gap once, before
+        // either pupil advances, regardless of this tick's entity order.
+        boolean first=peer.sparring().stepped!=now;
+        if(first && PracticeLane.occupied(level,m,peer)){
             halt(m,now,"occupied",peer.position());
             return true;
         }
@@ -247,10 +253,16 @@ public final class SectSparring {
             halt(m,now,"unsupported foot",at);
             return true;
         }
-        if(!PracticeLane.clear(level,m,peer,m.matchMark(),code,pass,age,lead,h,steel,floor)){
+        var swath=PracticeLane.clearance(level,m,peer,m.matchMark(),code,pass,age,lead,h,steel,floor);
+        if(swath==null){
             halt(m,now,"weapon clearance",at);
             return true;
         }
+        // The swept interval ends on this tick. Include the final
+        // release frame, which already samples the recovery pose.
+        boolean slip=age>0 && pass.sample(age-1).slipping();
+        slipping=slip?swath:null;
+        entered=slip?m.getBoundingBox():null;
         m.face(bearing(code));
         m.setXxa(0);
         m.setZza(0);
@@ -277,7 +289,7 @@ public final class SectSparring {
         stepped=now;
         // One report, after both roots have actually arrived. The actor
         // that ticked first must not announce an interrupted crossing.
-        if(age>=0 && peer.sparring().stepped==now){
+        if(age>=0 && !first){
             var front=lead?m:peer;
             front.sparring().punctuate(front,level,age);
         }
@@ -310,7 +322,20 @@ public final class SectSparring {
         return true;
     }
 
+    private boolean cleared(SectMember m){
+        var before=peer.sparring().entered;
+        return slipping!=null && before!=null &&
+            slipping.touch(Vec3.atBottomCenterOf(m.matchMark()),before,peer.getBoundingBox())==null;
+    }
+
     private void punctuate(SectMember m,ServerLevel level,int age){
+        // A planned miss can be spoiled by a clipped step or a shove.
+        // Neither actor scores, flashes or sounds an impact on that pass.
+        if((slipping!=null || peer.sparring().slipping!=null) &&
+                (!cleared(m) || !peer.sparring().cleared(peer))){
+            halt(m,level.getGameTime(),"partner entered cut",peer.position());
+            return;
+        }
         var beat=pass.cue(age);
         if(beat!=null && beat.cue()==FencingPass.Cue.CROSS){
             if(!pass.answered()){
@@ -397,6 +422,8 @@ public final class SectSparring {
         peer=null;
         pass=null;
         bind=null;
+        slipping=null;
+        entered=null;
         stepped=Long.MIN_VALUE;
         next=now+(interrupted?23:42)+(rounds%4)*4;
         if(interrupted){

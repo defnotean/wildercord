@@ -360,20 +360,52 @@ public final class RoadFighterTest extends BuildingGallery {
         client.waitTicks(4);
     }
 
-    private void photo(String name,long tick,int t){
-        server(()->player().connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of())));
-        int signal=mark;
-        int id=fighter.getId();
-        client.waitFor(mc->{
-            if(mc.level.getGameTime()!=tick)return false;
-            if(signal==0)return true;
+    record Frame(long tick,boolean frozen,boolean present,long start,int signal,float impact) {
+        boolean matches(long stamp,long expected,int contact){
+            return frozen && present && tick==stamp && start==expected && signal==contact
+                && (contact==0 || impact==RoadRecovery.time(contact));
+        }
+    }
+
+    private Frame observe(int id){
+        return client.computeOnClient(mc->{
             var actor=mc.level.getEntity(id);
             var observed=actor instanceof AuraFighter f?f.crossing():
                 actor instanceof MageHunter h?h.crossing():null;
-            return observed!=null && observed.reaction()==signal && observed.recovery()!=null
-                && observed.recovery().time()==RoadRecovery.time(signal);
-        },15);
-        client.takeScreenshot(TestScreenshotOptions.of("road_"+name+"_"+String.format(Locale.ROOT,"%03d",t)).disableCounterPrefix());
+            var recovery=observed==null?null:observed.recovery();
+            var rate=mc.level.tickRateManager();
+            return new Frame(mc.level.getGameTime(),!rate.runsNormally() && !rate.isSteppingForward(),
+                observed!=null,observed==null?-1:observed.start(),observed==null?-1:observed.reaction(),
+                recovery==null?-1:recovery.time());
+        });
+    }
+
+    /** A periodic level-time packet and the end of a one-step freeze
+     * can cross. Re-announce only the unchanged server clock. Actor
+     * identity, launch and contact must arrive through normal tracking. */
+    private void photo(String name,long tick,int t){
+        int id=fighter.getId(),signal=mark;
+        long expected=tick-t;
+        Frame frame=null;
+        for(int poll=0;poll<16;poll++){
+            if(poll==0 || poll%4==0 && frame.tick()!=tick){
+                server(()->{
+                    check(level.getGameTime()==tick && road.start()==expected && road.reaction()==signal,
+                        "server changed during capture "+name+" "+t);
+                    player().connection.send(new ClientboundSetTimePacket(level.getGameTime(),java.util.Map.of()));
+                });
+                if(poll!=0)System.out.println("ROAD CLOCK "+name+" "+t+" want "+tick+" saw "+frame);
+            }
+            client.waitTicks(1);
+            frame=observe(id);
+            if(frame.matches(tick,expected,signal)){
+                client.takeScreenshot(TestScreenshotOptions.of("road_"+name+"_"+String.format(Locale.ROOT,"%03d",t))
+                    .disableCounterPrefix());
+                return;
+            }
+        }
+        throw new AssertionError("ROAD FRAME "+name+" age "+t+" actor "+id+" tick "+tick+
+            " start "+expected+" signal "+signal+" observed "+frame);
     }
 
     private long next(){

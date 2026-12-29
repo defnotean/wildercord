@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.aura.world.TrialLandmark;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.monster.Tempering;
 import net.minecraft.ChatFormatting;
@@ -12,8 +13,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -78,6 +79,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		TrialLandmark.prepare(SCORE);
 		return createMobAttributes()
 			.add(Attributes.MAX_HEALTH, BASE_HEALTH)
 			.add(Attributes.ARMOR, 10.0)
@@ -134,6 +136,26 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		setYHeadRot(getYRot());
 		yBodyRot = getYRot();
 		this.readyAtTick = (level() != null ? level().getGameTime() : 0L) + 12L;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return move() >= 2 || staggered() ? null : TrialSound.voice(SCORE, "breath", super.getAmbientSound());
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return TrialSound.voice(SCORE, "hurt", super.getHurtSound(source));
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return level().isClientSide() ? null : TrialSound.voice(SCORE, "death", super.getDeathSound());
+	}
+
+	@Override
+	public void makeSound(@Nullable SoundEvent sound) {
+		if (!TrialSound.vocal(this, SCORE, sound, getSoundVolume())) super.makeSound(sound);
 	}
 
 	public int move() { return entityData.get(MOVE); }
@@ -200,7 +222,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		if (isPhaseTwo(getHealth(), getMaxHealth()) && !phaseTwo()) {
 			entityData.set(PHASE_TWO, true);
 			bar.setColor(BossEvent.BossBarColor.PINK);
-			server.playSound(null, blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.3F, 1.4F);
+			TrialSound.rise(server, this, SCORE, SoundEvents.BEACON_POWER_SELECT);
 		}
 
 		int currentMove = move();
@@ -254,7 +276,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 		if (pattern != null) {
 			exchange = new EncounterExchange(pattern, server, this, target,
 				Vec3.atBottomCenterOf(effectiveCenter()), ARENA_RADIUS - 2.1, SCORE.color);
-			server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.3F, 1.3F);
+			TrialSound.field(server, this, exchange, null);
 		} else if (move == PRISM_CONVERGENCE) {
 			int count = prismCount(Math.max(partySize, challengers.size()), apex());
 			int mask = 0;
@@ -265,11 +287,11 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 				setPrismLit(server, idx, true);
 			}
 			entityData.set(PRISM_MASK, mask);
-			server.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.7F, 1.25F);
+			TrialSound.PRISMS.call(server, this, SoundEvents.AMETHYST_BLOCK_CHIME);
 		} else if (move == TOTAL_ECLIPSE) {
 			entityData.set(SOAK_COUNT, soakRingCount(Math.max(partySize, challengers.size()), apex()));
 			entityData.set(SOAK_FILLED, 0);
-			server.playSound(null, blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.5F, 1.35F);
+			TrialSound.ECLIPSE.call(server, this, SoundEvents.END_PORTAL_SPAWN);
 		}
 	}
 
@@ -288,7 +310,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 				}
 				var at = hit.cue().origin();
 				server.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.65, at.z, 14, 1.15, 0.46, 1.15, 0.04);
-				server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.5F, 1.2F + .1F * hit.index());
+				TrialSound.field(server, this, exchange, hit);
 			}
 			if (el >= exchange.pattern().duration()) {
 				finishMove(now, VaelkhorRules.scaleCooldown(13L, apexMode));
@@ -307,7 +329,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 				}
 				clearPrismLights(server);
 				entityData.set(PRISM_MASK, 0);
-				server.playSound(null, blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.HOSTILE, 1.5F, 0.8F);
+				TrialSound.REFRACT.call(server, this, SoundEvents.ILLUSIONER_CAST_SPELL);
 				finishMove(now, VaelkhorRules.scaleCooldown(15L, apexMode));
 			}
 		} else if (move == TOTAL_ECLIPSE) {
@@ -346,7 +368,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 					}
 				}
 				server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.0, getZ(), 42, 4.5, 1.2, 4.5, 0.08);
-				server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, 1.1F);
+				(unsoaked == 0 ? TrialSound.FILTERED : TrialSound.BLACKOUT).call(server, this, SoundEvents.GENERIC_EXPLODE.value());
 			}
 			if (el >= ECLIPSE_TELL_TICKS + ECLIPSE_RECOVERY_TICKS) {
 				entityData.set(SOAK_COUNT, 0);
@@ -378,7 +400,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 				setPrismLit(server, idx, false);
 				contributors.add(player.getUUID());
 				server.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 12, 0.25, 0.35, 0.25, 0.05);
-				server.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.2F, 1.5F);
+				if (nextMask != 0) TrialSound.ALIGN.station(server, this, pos, SoundEvents.AMETHYST_CLUSTER_BREAK);
 				if (nextMask == 0) {
 					long now = server.getGameTime();
 					entityData.set(STAGGER_UNTIL, now + STAGGER_TICKS);
@@ -386,7 +408,7 @@ public final class NyxaraBoss extends PathfinderMob implements Enemy, TrialBoss 
 					entityData.set(BEGAN, now);
 					completedAttacks++;
 					readyAtTick = now + STAGGER_TICKS;
-					server.playSound(null, blockPosition(), SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 1.6F, 1.0F);
+					TrialSound.SHATTER.call(server, this, SoundEvents.SHIELD_BREAK.value());
 					broadcastArena(server, Component.translatable("message.wildercord.trial.prism_broken").withStyle(ChatFormatting.GREEN));
 				} else {
 					broadcastArena(server, Component.translatable("message.wildercord.trial.prism_aligned", Integer.bitCount(nextMask))

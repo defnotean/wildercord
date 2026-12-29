@@ -319,6 +319,7 @@ public class OathholdCitizenRenderer
         }
         var tower=entity.watch();
         if(tower!=null){
+            if(dev.wildercord.world.sites.oathhold.BridgeTurn.active(entity))return;
             float w=(float)tower.call(entity.level().getGameTime()+(double)partial);
             if(w<=.06 || !inEarshot(entity))return;
             float alpha=w*Math.clamp((9-(float)Math.sqrt(state.distanceToCameraSq))*.502F,0,1);

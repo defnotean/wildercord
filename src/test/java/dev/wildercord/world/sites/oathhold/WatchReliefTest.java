@@ -73,7 +73,7 @@ class WatchReliefTest {
     }
     @Test void keepTheGateStaffedAndLeaveBarracksAndMealsAlone(){
         for(var duty:GarrisonRoll.Task.values()){
-            if(!duty.station())assertFalse(WatchRelief.onDuty(duty,1,true,true));
+            if(duty!=BRIEF && !duty.station())assertFalse(WatchRelief.onDuty(duty,1,true,true));
         }
         assertTrue(WatchRelief.onDuty(POST,64,true,false));
         assertFalse(WatchRelief.onDuty(POST,65,true,true));
@@ -91,6 +91,62 @@ class WatchReliefTest {
             var post=GarrisonRoll.ALL.get(slot);
             assertTrue(post.plan(2343,false,false).station(),post.name());
         }
+    }
+    @Test void aHandedOverPostStartsWalkingBeforeTheClockMoves(){
+        for(var in:GarrisonRoll.ALL){
+            if(in.training())continue;
+            var out=in.mate(in.slot()-1);
+            for(long shift:new long[]{in.arrival()-24000L,in.arrival(),in.arrival()+72000L}){
+                long sky=shift+706;
+                var receipt=new KnightBeat.Receipt(shift,501);
+                var json=KnightBeat.Receipt.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE,receipt).getOrThrow();
+                var restored=KnightBeat.Receipt.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,json).getOrThrow();
+                assertEquals(receipt,restored);
+                assertEquals(BRIEF,in.plan(sky,false,false),in.name());
+                assertEquals(BRIEF,out.plan(sky,false,false),out.name());
+                assertFalse(restored.current(in,sky,500));
+                assertEquals(BRIEF,restored.resume(in,sky,529,BRIEF));
+                assertEquals(ROUND,restored.resume(in,sky,530,BRIEF));
+                assertEquals(BRIEF,restored.resume(out,sky,565,BRIEF));
+                assertEquals(ROUND,restored.resume(out,sky,566,BRIEF));
+                assertEquals(BRIEF,restored.resume(in,sky+in.span(),900,BRIEF));
+                assertEquals(BRIEF,restored.resume(out,sky+24000,900,BRIEF));
+                for(var duty:GarrisonRoll.Task.values())if(duty!=BRIEF)
+                    assertEquals(duty,restored.resume(in,sky,900,duty));
+            }
+        }
+    }
+    @Test void noDistrictIgnoresALocalAttackDuringItsHandover(){
+        for(var group:GarrisonRoll.GROUPS){
+            var post=GarrisonRoll.ALL.get(group[0]);
+            if(post.training())continue;
+            for(int sky=0;sky<24000;sky++){
+                boolean answered=false;
+                for(var number:group){
+                    var duty=GarrisonRoll.ALL.get(number).plan(sky,false,false);
+                    if(WatchRelief.onDuty(duty,16,true,false)){answered=true;break;}
+                }
+                if(!answered)fail(post.district()+" at "+sky);
+            }
+        }
+    }
+    @Test void aLocalRescueCannotPullBothEndsOfTheWatchDownTheRoad(){
+        for(var local:new GarrisonRoll.Task[]{POST,BRIEF}){
+            assertTrue(WatchRelief.local(local));
+            assertFalse(WatchRelief.onDuty(local,1,false,true));
+            assertFalse(WatchRelief.onDuty(local,1,false,false));
+            assertTrue(WatchRelief.onDuty(local,64,true,false));
+            assertFalse(WatchRelief.onDuty(local,64.01,true,true));
+        }
+        assertFalse(WatchRelief.local(ROUND));
+        var landing=WatchRelief.Reach.LANDING;
+        var street=WatchRelief.Reach.STREET;
+        assertTrue(landing.permits(64));
+        assertFalse(landing.permits(64.01));
+        assertTrue(street.permits(900));
+        assertFalse(street.permits(900.01));
+        assertTrue(landing.ticks<street.ticks);
+        assertEquals(440,street.ticks);
     }
     private static LifeHistory note(LifeHistory h,LifeHistory.Event type,String text,long when){
         return h.learn(A,new LifeHistory.Memory(B,B,type,text,BlockPos.ZERO,when,0));

@@ -55,11 +55,13 @@ final class InPassing {
     static int room(int rows,double scale,double spacing){
         return max(52,46+(int)ceil(rows*ceil(9*(1+spacing))*scale));
     }
-    static boolean paint(Minecraft mc,GuiGraphicsExtractor g,boolean voice){
-        if(latest==null || voice && !latest.direct())return false;
+    static int actor(){return latest==null?-1:latest.id();}
+    /** Top edge of the actual caption, or -1 if a voice takes this turn. */
+    static int paint(Minecraft mc,GuiGraphicsExtractor g,boolean voice){
+        if(latest==null || voice && !latest.direct())return -1;
         var font=mc.font;
         int limit=min(356,g.guiWidth()-24);
-        if(limit<84)return false;
+        if(limit<84)return -1;
         var what=line(latest);
         int width=min(limit,max(94,max(font.width(what),question==null?0:font.width(line(question)))+17));
         int rows=max(2,min(6,(g.guiHeight()/4-9)/10));
@@ -83,6 +85,6 @@ final class InPassing {
             g.fill(x,top-1,x+2,top+9,i<start?0xFFDDB56E:latest.direct()?0xFF74DABB:0xFFB1BBD4);
             g.text(font,lines.get(i),x+7,top,0xFFFFFFFF,false);
         }
-        return true;
+        return y;
     }
 }

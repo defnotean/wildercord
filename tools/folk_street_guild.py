@@ -202,6 +202,42 @@ def register(p,f):
     p.motion.append(('ribbon',(5.3,3.14,4.76),.36))
 
 
+def gatekey(a,x):
+    # The staff's ferrule touches the floor at Y-18.593. The open
+    # wards face outboard, leaving the keeper room to step beside it.
+    z=-1.077
+    bevel(a,D,x,Y-.147,z,1.232,20.136,1.309,.221)
+    bevel(a,'marigold',x,Y-14.017,z,1.291,7.447,1.414,.213)
+    strip(a,L,(x+.292,Y-9.832,z-.641),(x+.292,Y+9.719,z-.638),.237,.179)
+    for dy,h in ((-17.887,1.412),(-10.337,.938),(4.017,.946),(8.924,1.214)):
+        bevel(a,'marigold',x,Y+dy,z,1.981,h,1.827,.184)
+        bevel(a,G,x,Y+dy+h*.316,z-.021,2.064,.241,1.916,.186)
+    # The illustrated bow has three square lobes and a fork above
+    # the socket. Join them in depth so the opening reads in profile.
+    def bar(dx,dy,w,h,d):
+        bevel(a,'marigold',x+dx,Y+dy,z,w,h,d,.081)
+        # Flat brass inlay sits below the chamfer. Only the casting
+        # itself needs a silhouette when viewed across the square.
+        a.box(G,x+dx+.024,Y+dy+.127,z-d*.496,w*.921,h-.188,.257)
+    bar(0,8.994,4.473,.962,1.901)
+    bar(0,14.281,2.684,.896,1.912)
+    for s in S:
+        bar(s*1.129,13.337,.861,1.927,1.881)
+        bar(s*2.061,12.561,2.717,.863,1.813)
+        bar(s*3.117,11.329,.917,2.647,1.914)
+        bar(s*2.601,10.038,1.662,.876,1.773)
+        bar(s*1.831,9.561,.836,1.372,1.862)
+        strip(a,'marigold',(x+s*.083,Y+9.448,z-.077),
+              (x+s*.594,Y+10.661,z-.086),.544,1.084,end=(.491,1.242))
+        bevel(a,G,x+s*.629,Y+10.626,z-.147,.641,.729,1.243,.184,rz=-s*9)
+    # Two blunt teeth with a deep rectangular bite between them.
+    bar(1.769,-12.114,3.847,1.031,1.649)
+    bar(1.73,-15.334,3.881,1.064,1.677)
+    bar(3.333,-12.684,.976,1.449,1.733)
+    bar(3.318,-14.916,.991,1.367,1.751)
+    bar(1.116,-13.667,1.021,2.793,1.689)
+
+
 def keeper(p,f):
     x=f.shoulder
     crest=badge(p)
@@ -233,13 +269,20 @@ def keeper(p,f):
     line=goldleaf(p)
     for s in S:
         for index,(dx,h,z) in enumerate(((4.83,25.567,-2.227),(6.872,25.081,-3.378),
-                (8.231,24.017,-3.043),(9.394,23.421,-1.873))):
+                (8.231,24.017,-3.043),(9.394,23.138,-1.873))):
             bevel(a,'cream',s*dx,h,z,3.427,2.716,3.796,.273,
                   rz=-s*(14+index*4),ry=s*(12-index*7))
             strip(a,'pique' if index%2 else U,(s*(dx-.627),h+.36,z-.921),
                   (s*(dx-.267),h-1.821,z-1.693),1.992,2.103,end=(1.517,1.337))
             strip(a,'cream',(s*(dx+.079),h-.591,z-1.274),
-                  (s*(dx+.671),h-2.741,z-1.931),1.839,2.083,end=(.786,1.037))
+                  (s*(dx+.671),h-2.761-.223*index,z-1.931),1.839,2.083,end=(.786,1.037))
+        # A short fur fringe folds over the farthest sleeve. Keep the
+        # deepest tips behind the moving fist and in front of the cape.
+        for n in range(3):
+            edge=8.253+.866*n
+            strip(a,U if n==2 else 'cream',(s*edge,23.137-.29*n,-3.321+.837*n),
+                  (s*(edge+.846),20.393-.307*n,-4.181+.874*n),
+                  1.551,1.741,end=(1.041-.149*n,1.131))
         panel(a,A,(s*5.339,17.327,-5.114,5.327),(s*4.473,22.967,-4.064,4.412),
               d=1.132,face=line)
         strip(a,G,(s*7.923,17.541,-5.428),(s*2.634,17.871,-5.597),.639,.542)
@@ -286,22 +329,7 @@ def keeper(p,f):
     p.motion.append(('guild_pennon',(5.271,3.841,3.127),.117))
     a=p.grip[1]
     planted_grip(p,f,1,Y,-1.077,False)
-    bevel(a,L,x,Y-3.736,-1.077,1.13,28.268,1.182,.252)
-    strip(a,'marigold',(x+.231,Y-17.711,-1.672),(x+.231,Y+9.737,-1.668),.157,.139)
-    for dy,h in ((-17.887,1.412),(-10.736,.768),(3.877,.772),(9.463,1.311)):
-        bevel(a,G,x,Y+dy,-1.077,1.756,h,1.711,.202)
-        bevel(a,'marigold',x,Y+dy+h*.316,-1.088,1.848,.181,1.816,.202)
-    # The key bow is open in the centre. Short teeth engage the lower shaft.
-    path=[(-1.503,11.734),(-3.231,13.341),(-3.231,15.211),(-1.397,15.641),
-          (-1.397,17.314),(1.397,17.314),(1.397,15.641),(3.231,15.211),
-          (3.231,13.341),(1.503,11.734),(-1.503,11.734)]
-    a.path(G,[(x+q,Y+d-2.428,-1.044) for q,d in path],1.121,1.891,.324)
-    a.box(G,x,Y+10.391,-1.062,.972,2.141,1.298)
-    a.box(G,x,Y+11.117,-1.062,1.597,.716,1.217)
-    for s in S:
-        bevel(a,'marigold',x+s*.647,Y+11.193,-1.293,.477,.439,1.081,.196,rz=s*26)
-    a.path(G,[(x,Y-12.489,-1.072),(x+3.127,Y-12.489,-1.072),
-              (x+3.127,Y-14.697,-1.072),(x+1.327,Y-14.697,-1.072)],1.134,1.494,.38)
+    gatekey(a,x)
     if not f.first:
         scroll(p.grip[-1],-x,Y,-1.286,1.248,23)
     else:

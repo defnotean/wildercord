@@ -617,6 +617,36 @@ public final class BedrockGeoRig {
         }
 	}
 
+    /** A prop may leave its carrier to land on an authoritative mark.
+     * The immutable correction is relative to its parent, in model pixels.
+     * Apply it identically to the rendered geometry and its sockets.
+     */
+    public record Shift(String joint,float x,float y,float z)
+            implements java.util.function.BiPredicate<String,PoseStack> {
+        @Override public boolean test(String name,PoseStack stack) {
+            if(joint.equals(name))stack.translate(x,y,z);
+            return true;
+        }
+    }
+
+    public synchronized void poseAndSubmit(
+        String base,float age,String clip,float sec,float weight,From from,Shift extra,
+        PoseStack.Pose rootPose,VertexConsumer consumer,int light,int overlay,int color
+    ){
+        var previous=shape;
+        shape=extra;
+        try{poseAndSubmit(base,age,clip,sec,weight,from,rootPose,consumer,light,overlay,color);}
+        finally{shape=previous;}
+    }
+
+    public synchronized Matrix4f socket(String joint,String base,float age,String clip,
+                                       float sec,float weight,Shift extra){
+        var previous=shape;
+        shape=extra;
+        try{return socket(joint,base,age,clip,sec,weight);}
+        finally{shape=previous;}
+    }
+
     public synchronized void poseAndSubmit(
         String base,float age,String clip,float sec,float weight,From from,
         PoseStack.Pose rootPose,VertexConsumer consumer,int light,int overlay,int color
@@ -686,6 +716,7 @@ public final class BedrockGeoRig {
 			// the parent's rotation and then translation on the left.
 			Quaternionf q = joints == null ? quatBuffer[node.index] : joints.getOrDefault(node.name, quatBuffer[node.index]);
 			result.rotateLocal(q);
+            if(shape instanceof Shift d && node.name.equals(d.joint))result.translateLocal(d.x,d.y,d.z);
 			result.translateLocal(node.relPivotX + posBuffer[off], node.relPivotY + posBuffer[off + 1], node.relPivotZ + posBuffer[off + 2]);
 		}
 		return used;
@@ -766,6 +797,42 @@ public final class BedrockGeoRig {
         } finally {
             shape=null;
         }
+    }
+
+    /** Return an interrupted bout to its ordinary watch animation.
+     * The outgoing rotations and offsets are already in the school
+     * figure's proportions. Blend in that space exactly once. */
+    public synchronized void settleSchool(Map<String,Quaternionf> rotations,String clip,float seconds,
+            float blend,PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,Drape drape){
+        poseClip(clip,seconds,null,0,0);
+        // settleBone edits the sampled clip in place. A paused redraw needs the original.
+        lastBaseSec=Float.NaN;
+        scratchStack.last().pose().set(root.pose());
+        scratchStack.last().normal().set(root.normal());
+        var from=schoolFrame?FencerFit.school(rotations):new FencerFit.Pose(rotations,Map.of());
+        float amount=Math.clamp(blend,0,1);
+        for(var bone:roots)settleBone(bone,from,amount);
+        var previous=shape;
+        shape=(name,stack)->{
+            if(schoolFrame)drape.at(from,name,stack);
+            return true;
+        };
+        carried="";
+        try{submit(scratchStack,consumer,light,overlay,-1);}
+        finally{shape=previous;carried=null;}
+    }
+
+    private void settleBone(BoneNode node,FencerFit.Pose from,float amount){
+        var old=from.angles().get(node.name);
+        var q=quatBuffer[node.index];
+        if(old==null)q.slerp(scratchSample.identity(),1-amount);
+        else q.slerp(old,1-amount);
+        var shift=from.shifts().get(node.name);
+        int off=node.index*3;
+        posBuffer[off]=Mth.lerp(amount,shift==null?0:shift.x,posBuffer[off]);
+        posBuffer[off+1]=Mth.lerp(amount,shift==null?0:shift.y,posBuffer[off+1]);
+        posBuffer[off+2]=Mth.lerp(amount,shift==null?0:shift.z,posBuffer[off+2]);
+        for(var child:node.children)settleBone(child,from,amount);
     }
 
     @FunctionalInterface public interface Drape {
@@ -849,8 +916,13 @@ public final class BedrockGeoRig {
         if((asleep || "ration".equals(carried) || "key_ring".equals(carried)) &&
                 (node.name.equals("haft") || node.name.equals("board") || node.name.equals("edge")
                 || node.name.equals("pommel")))return;
+        // Holding a puppet pole uses both hands. Put work packs and
+        // trays down without removing the hair, sash or cloak.
+        boolean nearPole="festival_voice".equals(carried);
+        if((nearPole || "festival".equals(carried)) && (node.name.equals("pack") ||
+                node.name.startsWith("grip_") || node.name.equals("apples") || node.name.equals("loaves")))return;
         // The near face has separate eyelids, brows, pupils and lips.
-        boolean handPose="expression_hands".equals(carried) || "talking_worker".equals(carried);
+        boolean handPose=nearPole || "expression_hands".equals(carried) || "talking_worker".equals(carried);
         if(handPose && node.name.startsWith("static_fingers_"))return;
         if((performing || "expression".equals(carried) || handPose) && ("fine_face".equals(node.name) || "blink".equals(node.name)
                 || "mouth".equals(node.name) || "still_eyes".equals(node.name)))return;

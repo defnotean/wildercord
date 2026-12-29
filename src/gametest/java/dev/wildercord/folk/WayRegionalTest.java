@@ -216,6 +216,27 @@ public final class WayRegionalTest extends BuildingGallery {
             check(WayLife.working(potter)<0 || new WayStation(floor,tool,0).arrived(potter.position()),
                 "working while off the floor "+potter.position());
         });
+        // A customer takes the cairnkeeper away from her stonecutter.
+        // No work may accrue while speaking, or pass to a different order.
+        final int[] before={0};
+        for(int i=0;i<74 && before[0]<16;i++){
+            server(()->before[0]=WayLife.worked(people.get(CAIRNKEEPER)));
+            if(before[0]<16)client.waitTicks(3);
+        }
+        server(()->{
+            check(before[0]>=16 && before[0]<105,"could not start shift "+before[0]);
+            var actor=people.get(CAIRNKEEPER);
+            WayLife.listen(actor,user(),false);
+            before[0]=WayLife.worked(actor);
+        });
+        client.waitTicks(19);
+        server(()->{
+            var actor=people.get(CAIRNKEEPER);
+            check(WayLife.working(actor)<0 && WayLife.worked(actor)==before[0]
+                && WayLife.stored(actor)!=null,"made progress during a visit");
+            WayLife.listen(actor,user(),true);
+            System.out.println("WAY paused at "+before[0]+" with material retained");
+        });
         for(int i=0;i<130 && !ready;i++){
             server(()->ready=people.entrySet().stream().allMatch(e->e.getKey()==REEDKEEPER
                     || WayLife.mine(e.getValue(),e.getKey(),user()).phase()==READY));
@@ -227,7 +248,7 @@ public final class WayRegionalTest extends BuildingGallery {
             for(var job:ALL){
                 var m=people.get(job);
                 check(level.getEntity(m.getUUID())==m && WayLife.stored(m)==null,"unworked "+job+" "+m.position()+" clock "+WayLife.working(m)+
-                    " home "+WayLife.home(m,level)+" shift "+WayLife.current(m,job)+" order "+WayLife.mine(m,job,p));
+                    " work "+WayLife.worked(m)+" home "+WayLife.home(m,level)+" shift "+WayLife.current(m,job)+" order "+WayLife.mine(m,job,p));
                 var status=WayLife.mine(m,job,p);
                 check(status.phase()==(job==REEDKEEPER?PROMISED:READY),"work status "+job+" "+status);
                 if(Life.history(m).last(Life.identity(p),LifeHistory.Event.INVITED)!=null)notices++;

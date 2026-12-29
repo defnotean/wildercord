@@ -29,6 +29,24 @@ SIDE = {"FIREFLIES": "Help three people", "MILEPOST": "Return all eight letters"
 EXTRA = {"DIVIDER": "First Rain", "QUILL": "First Rain", "RODS": "Pocket Monsoon", "CANTEEN": "Pocket Monsoon"}
 
 
+# WardVoice, field conversation, player ledger, native scene and unit test.
+# New routes must be added here before they appear in the coverage table.
+VISITS = {
+    "KEY": ("The second key", "TamiLatch", "TamiInn", "TamiRecord", "TamiJourneyTest",
+            "TamiRecordTest", "latch.pattern",
+            "Carry a memorial lesson to an inn. Test both faces of its door, choose one permanent supplier and leave a share for the Courier."),
+    "PAW": ("Cal’s sleeve", "MossSleeve", "MossWork", "MossPatch", "MossJourneyTest",
+            "MossPatchTest", "moss.offer",
+            "Make signed wool and a candle with two workers. Fit a warm lining, learn its falling catch and share the quilt by firelight."),
+    "WHORL": ("Number Nine", "NumberNine", "NumberNineDesk", "NumberNineMap", "NumberNineJourneyTest",
+              "NumberNineTest", "nine.our_door",
+              "Bring the Surveyor an impression from the Dune Temple. Choose words or a picture, then show Ketti the next doorstep."),
+    "BOOT": ("The tenants of Old Shoe", "PaxSteps", "PaxTable", "PaxLedger", "PaxJourneyTest",
+             "PaxLedgerTest", "pax.house",
+             "Read giant tracks with the Delver, give the mice a room and mend worn boots at a shared supper."),
+}
+
+
 def check(ok, message):
     if not ok:
         raise ValueError(message)
@@ -59,6 +77,38 @@ def drops(root, source):
                 names.append(name)
     check(names, f"No entity table entries for {source}")
     return ", ".join(names)
+
+
+def return_visits(root, read, lang, quilts):
+    ward = read(CITY + "WardVoice")
+    road = read("folk/RoadVoice")
+    hand = read("folk/RoadHand")
+    hooks = set(re.findall(r"\b(\w+)\.bedside\(", ward))
+    known = {row[1] for row in VISITS.values()}
+    check(hooks == known, f"Review bedside routes. New {sorted(hooks-known)}, missing {sorted(known-hooks)}")
+    catalog = json.loads((root / "tools/client_suite_catalog.json").read_text(encoding="utf-8"))
+    rows = ["\n## Visits beyond the first patch\n",
+            "Each row has a bedside conversation, a field contact and a persistent personal record. "
+            "The suite name identifies a test to run. Only a separate receipt establishes a pass.\n",
+            "| Person and visit | What can change | Saved record | Unit test | Native suite |",
+            "|---|---|---|---|---|"]
+    for gift, (title, hook, field, state, scene, unit, prompt, outcome) in VISITS.items():
+        source = read("folk/" + hook)
+        check(re.search(r"gift\(\)\s*==\s*Keepsake\." + gift + r"\b[^;]*?" + hook + r"\.bedside\(", ward),
+              f"Missing {gift} conversation with {hook}")
+        check(f"{hook}.init()" in hand and f"{field}.OPEN" in road, f"Missing {gift} field route")
+        check(f"Quilt.read(p).done(Keepsake.{gift})" in source and
+              f"Keepsake.{gift}.earned(" in source and f".persistent({state}.CODEC)" in source and
+              ".copyOnDeath()" in source, f"Review {gift} proof and save path")
+        check(f"Codec<{state}>" in read("folk/" + state), f"Missing ledger for {gift}")
+        check(lang.get("company.wildercord." + prompt, "").strip(), f"Missing {gift} invitation")
+        for folder, name in (("gametest", scene), ("test", unit)):
+            check((root / f"src/{folder}/java/dev/wildercord/folk/{name}.java").is_file(),
+                  f"Missing {folder} class {name}")
+        suites = [name for name, spec in catalog.items() if f"dev.wildercord.folk.{scene}" in spec.get("entries", [])]
+        suite = ", ".join(sorted(suites)) if suites else f"Registration pending for {scene}"
+        rows.append(f"| {quilts[gift][0]} · {title} | {outcome} | {state} | {unit} | {suite} |")
+    return rows
 
 
 def build(root):
@@ -99,6 +149,11 @@ def build(root):
     known = {actor(s) for k, s, _, _ in slots.values() if k not in SIDE and k != "SATCHEL"}
     observed = present - EVENTS - HELPERS
     check(observed == known, f"Review boss paths. New {sorted(observed-known)}, missing {sorted(known-observed)}")
+    visits = return_visits(root, read, lang, quilts)
+    tomb = re.sub(r"\s+", "", read("aura/world/TombReliquaryEntity"))
+    check(all(step in tomb for step in ('Grimoire.unlock(p,"aura:sword_tomb")', 'claimed.add(p.getUUID())',
+        "AuraApi.techniqueScroll(first)", "AuraApi.techniqueScroll(second)", "newItemStack(AuraWorld.AURA_SHARD,3)",
+        "SwordTombs.history()")), "Review Gravekeeper reliquary claim")
     title = [OVERVIEW, "## Encounters and service rewards\n",
              "| Slot | Receipt source | Gift and recovery | Direct result or loot pool | School reader | Lamp | Other links |",
              "|---:|---|---|---|---|---|---|"]
@@ -129,10 +184,12 @@ def build(root):
             extra.append(bells[key][0].capitalize()+" bell")
         if key in EXTRA:
             extra.append(EXTRA[key])
-        if key == "WHORL" and (root / BASE / "folk/NumberNine.java").is_file():
-            extra.append("Number Nine")
+        if key in VISITS:
+            extra.append(VISITS[key][0])
         if number < 8:
             result = "Guardian, " + drops(root, source)
+            if key == "KEY":
+                result += ". Separate reliquary claim"
         elif key in REGIONAL:
             folder, learned, ingredient = REGIONAL[key]
             check("learned:"+learned in read("world/"+folder+"/"+actor(source)), f"Missing regional receipt {source}")
@@ -158,7 +215,7 @@ def build(root):
                      f"{result} | {reader} | {lamps[key]} | {', '.join(extra) or '—'} |")
         stories.append(f"| {line('name')} | {line('memory')} | {home} | {patches} | {line('power')} |")
         line("source")
-    return "\n".join(title + stories + [SCOPE])
+    return "\n".join(title + visits + stories + [SCOPE])
 
 
 OVERVIEW = """# Personal boss rewards and return visits
@@ -177,6 +234,7 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 
 - An entity table names possible results. Bonus rolls, conditions and quantities still apply. Other players can collect loose drops. The satchel is independent of loot-table luck.
 - Guardians pay shards and crystals by tier, one torn page and one manual page, doubled for Heroic and Dread, plus a rune with a Tier III or Tier IV threshold. Gravekeeper uses Apprentice supplies and its own 100 XP value. Nearby bystanders can qualify for guardian materials without a satchel receipt.
+- The Buried Keeper has a separate reliquary claim for a registered participant. It gives two different technique scrolls, three additional Aura shards and the Keeper’s Testament. A participant can claim once per clear. The latch visit checks the Testament discovery and personal receipt independently.
 - The four regional encounters award contributors a compass, 180 XP, two shards, two crystals, a torn page, three regional reagents and a manual page when available. Ferryman can add a shared-victory shard. Their journal entries feed Postbag.restore during the regular poll.
 - The five dungeon bosses pay eligible fighters a Tier IV rune, two shards and a manual page when available. Table loot goes to the killer or altar. Additional rolls include a 45% staff chance and a 25% chance of a Sacred Pig Map. The 250 XP is dropped at the altar. Archivist uses separate shared drops.
 - A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim.
@@ -189,7 +247,7 @@ SCOPE = """
 
 The Java bar and superclass check also finds event encounters in RiftSiege, Tribulation and InnRaid. These have separate event payouts. Oathbound elites, local knight ranks, unbarred hostiles, vanilla mobs and third-party entities are outside this receipt registry. The scan cannot establish that every new mob has a boss bar.
 
-Run `python tools/audit_boss_returns.py` to check the source paths. Use `--report docs/audit/boss-returns.md` to regenerate these tables. Review numeric notes against Guardians, MasterVictories, BladeSmithingRules, DungeonBoss, Archivist, TrialTreasuryBlockEntity, ShrineCat, Giants and the regional handlers after balance changes.
+Run `python tools/audit_boss_returns.py` to check the source paths. Use `--report docs/audit/boss-returns.md` to regenerate these tables. Review numeric notes against Guardians, TombReliquaryEntity, MasterVictories, BladeSmithingRules, DungeonBoss, Archivist, TrialTreasuryBlockEntity, ShrineCat, Giants and the regional handlers after balance changes.
 """
 
 

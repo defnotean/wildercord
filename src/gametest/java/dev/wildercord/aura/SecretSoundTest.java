@@ -114,6 +114,9 @@ public final class SecretSoundTest extends BuildingGallery {
             default -> throw new AssertionError("Add a response check for "+id);
         };
         verify(id,release,response);
+        if (secret.id().equals("glacial_lance"))
+            check(Collections.frequency(watch.requested(), "matter_shelf")==1,
+                    "Frozen target must have one audible ice crack " + watch.requested());
     }
 
     private void listen(int count,String id) {

@@ -1,32 +1,142 @@
 package dev.wildercord.client;
 
-/** Sizes in GUI pixels. Keep room for the speaker above the panel,
- * including the six-reply student pages. Never shrink the font to
- * make a paragraph fit. The reader can turn the text independently. */
-record DialogueSize(int width,int height,int columns,int rows,int lines,int header,int step,
-                    int reply,int meter,int textWidth,int cell,boolean pages) {
+import java.util.ArrayList;
+import java.util.List;
+
+/** GUI pixels. Never shrink the text or reorder the server's replies.
+ * Each of at most six choices may begin a new row. This leaves just
+ * 32 possible arrangements, computed on a page change or resize. */
+record DialogueSize(int width,int height,int rows,int lines,int header,int step,
+                    int reply,int meter,int textWidth,int inset,boolean pages,List<Cell> cells) {
+    record Cell(int x,int row,int span){}
+    private static final int GAP=3,MIN=66;
+
     /** Ordinary city names may already carry their job after a dash. */
     static String speaker(String name,String place){
         String tail=" — "+place;
         return !place.isBlank() && name.length()>tail.length() && name.endsWith(tail)
             ?name.substring(0,name.length()-tail.length()):name;
     }
-
-    static DialogueSize fit(int width,int height,int choices,int longest,int words,boolean bars,boolean large){
-        if(choices<0 || choices>6)throw new IllegalArgumentException("Unexpected replies");
-        int w=Math.max(144,Math.min(large?662:556,width-(width<400?8:16)));
-        int head=large?19:16,step=large?13:10,reply=large?18:14,meter=bars?(large?15:12):0;
-        int full=w-12;
-        int minimum=(choices+1)/2;
-        int cols=choices==0?1:Math.clamp((full+3)/Math.max(1,longest+(large?26:22)),Math.max(1,minimum),Math.min(4,choices));
-        int rows=(choices+cols-1)/cols;
-        int fixed=head+rows*reply+meter+5;
-        int limit=(int)Math.floor(height*(large?.445:.30));
-        int n=Math.max(1,Math.min(Math.max(2,words),(limit-fixed)/step));
-        int h=fixed+step*n;
-        return new DialogueSize(w,h,cols,rows,n,head,step,reply,meter,full-2,(full+3)/cols-3,n<words);
+    private static int width(int window,boolean large){
+        return Math.max(96,Math.min(large?662:556,window-(window<400?8:16)));
     }
-    int x(int i){return 6+(i%columns)*(cell+3);}
-    int y(int i){return height-4-(rows-i/columns)*reply;}
+    static int textWidth(int window,boolean large){return width(window,large)-14;}
+
+    static DialogueSize fit(int window,int height,int[] labels,int words,boolean bars,boolean large){
+        int n=labels.length;
+        if(n>6)throw new IllegalArgumentException("Unexpected replies");
+        int w=width(window,large),full=w-12,inset=large?23:20;
+        int head=large?19:15,step=large?13:10,reply=large?18:14,meter=bars?(large?15:12):0;
+        int limit=(int)Math.floor(height*(large?.445:.30));
+        int across=Math.min(4,(full+GAP)/(MIN+GAP));
+        int budget=limit-head-meter-5-step;
+        // At 320×240, four enlarged replies fit on independent rows
+        // with three pixels of padding on each side of the glyphs.
+        int compact=large?17:reply;
+        int room=Math.max((n+across-1)/across,budget/compact);
+        int rows=0;
+        var cells=List.<Cell>of();
+        long best=Long.MAX_VALUE;
+        int[] widths=new int[n];
+        // A bit after reply i starts the next row. Prefer a complete
+        // label, then the smallest loss of text, then fewer even rows.
+        for(int mask=(1<<Math.max(0,n-1))-1;mask>=0 && n>0;mask--){
+            int count=1+Integer.bitCount(mask);
+            if(count>room)continue;
+            long cost=count*256L;
+            int start=0;
+            for(int i=0;i<n;i++){
+                if(i+1<n && (mask&(1<<i))==0)continue;
+                int size=i+1-start;
+                if(size>across){cost=Long.MAX_VALUE;break;}
+                share(labels,widths,start,i+1,full-GAP*(size-1),inset,MIN);
+                cost+=size*size;
+                for(int j=start;j<=i;j++){
+                    int cut=labels[j]-(widths[j]-inset);
+                    if(cut>0)cost+=1_000_000_000L+64L*cut;
+                }
+                start=i+1;
+            }
+            if(cost>=best)continue;
+            best=cost;
+            rows=count;
+            var shape=new ArrayList<Cell>(n);
+            for(int j=0,x=6,row=0;j<n;j++){
+                shape.add(new Cell(x,row,widths[j]));
+                if((mask&(1<<j))!=0){x=6;row++;}
+                else x+=widths[j]+GAP;
+            }
+            cells=List.copyOf(shape);
+        }
+        if(rows*reply>budget)reply=compact;
+        int fixed=head+rows*reply+meter+5;
+        int lines=Math.max(1,Math.min(Math.max(2,words),(limit-fixed)/step));
+        return new DialogueSize(w,fixed+step*lines,rows,lines,head,step,reply,meter,full-2,inset,lines<words,cells);
+    }
+
+    /** Give short answers only the width they need before sharing the
+     * rest. Similar-sized buttons stay aligned if they all fit. */
+    private static void share(int[] labels,int[] widths,int from,int to,int available,int inset,int minimum){
+        int remaining=available,longest=0;
+        for(int i=from;i<to;i++)longest=Math.max(longest,labels[i]);
+        int base=longest<=available/(to-from)-inset?available/(to-from):minimum;
+        for(int i=from;i<to;i++){widths[i]=base;remaining-=base;}
+        while(remaining>0){
+            int need=0;
+            for(int i=from;i<to;i++)if(labels[i]>widths[i]-inset)need++;
+            if(need==0){
+                for(int i=from;i<to;i++){
+                    int extra=remaining/(to-i);
+                    widths[i]+=extra;
+                    remaining-=extra;
+                }
+                break;
+            }
+            int slice=Math.max(1,remaining/need);
+            for(int i=from;i<to && remaining>0;i++){
+                int extra=Math.min(remaining,Math.min(slice,labels[i]-(widths[i]-inset)));
+                if(extra>0){widths[i]+=extra;remaining-=extra;}
+            }
+        }
+    }
+    record Meter(int x,int label,int valueX,int barStart,int barEnd,boolean below){}
+    /** Preserve every digit and let shorter translations lend their
+     * unused width to longer ones. If necessary put the bars under
+     * the text in the existing meter strip, without growing the panel. */
+    static List<Meter> meters(int width,int[] labels,int[] values){
+        if(labels.length!=4 || values.length!=4)throw new IllegalArgumentException("Four meters required");
+        int free=width-3*4,wanted=0;
+        for(int i=0;i<4;i++){free-=values[i];wanted+=labels[i];}
+        boolean below=free<wanted+4*18;
+        int[] spans=labels.clone();
+        if(free<wanted+4*4)share(labels,spans,0,4,Math.max(0,free-4*4),0,0);
+        for(int span:spans)free-=span;
+        var slots=new ArrayList<Meter>(4);
+        for(int i=0,x=0;i<4;i++){
+            int gap=free/(4-i);
+            int end=x+spans[i]+gap,edge=end+values[i];
+            slots.add(new Meter(x,spans[i],end,below?x:x+spans[i]+3,below?edge:end-3,below));
+            free-=gap;
+            x=edge+4;
+        }
+        return List.copyOf(slots);
+    }
+    int x(int i){return cells.get(i).x;}
+    int y(int i){return height-3-(rows-cells.get(i).row)*reply;}
+    int cell(int i){return cells.get(i).span;}
+    int label(int i){return cell(i)-inset;}
+    int previewRows(){return lines+meter/step;}
     int offset(int off,int count){return Math.clamp(off,0,Math.max(0,count-lines));}
+    /** A stowed prompt must not cover the crosshair, a warning or
+     * the action bar. Yield its wording first, then the whole prompt. */
+    static int walkingRows(int height,int bottom,float scale,boolean sameVoice,int lines){
+        int room=(int)Math.floor((bottom-height/2-6)/scale);
+        if(room<17)return -1;
+        return sameVoice?0:Math.min(Math.min(2,lines),(room-17)/10);
+    }
+    static int passage(int count,int rows,int elapsed,int duration){
+        if(count<=rows)return 0;
+        int pages=(count+rows-1)/rows;
+        return (Math.max(0,elapsed)/duration%pages)*rows;
+    }
 }

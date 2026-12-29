@@ -27,8 +27,23 @@ public final class MarigoldTest extends CrewWalkTest {
     private UUID guest;
     private int frames;
     @Override protected int distance(){return 6;}
-    @Override protected int fieldOfView(){return 65;}
+    @Override protected int fieldOfView(){return 68;}
     @Override protected int delay(boolean first){return first?51:8;}
+    // The dragon crosses more than six blocks of paving in one turn.
+    // Stand just behind the row of seats, at normal walking eye height.
+    // The line of sight stays below the silk and above the dialogue.
+    private void audience(String name){
+        view(name,-42,2.62,620.92,-42,1.88,628);
+    }
+    private void frame(){
+        var eye=user().getEyePosition();
+        for(var performer:new OathholdCitizen[]{tyne,nash}){
+            double depth=performer.getZ()-eye.z;
+            double extent=Math.abs(performer.getX()-eye.x)+.6;
+            check(depth>3.35 && extent<1.13*depth && user().distanceToSqr(performer)<=121,
+                "outside the audience view "+eye+" "+detail());
+        }
+    }
 
     private OathholdCitizen cast(Mummer role){
         var home=role.home();
@@ -57,7 +72,11 @@ public final class MarigoldTest extends CrewWalkTest {
         int bits=0,audio=0,played=0;
         int a=tyne.getId(),b=nash.getId();
         for(int i=0;i<810;i++){
-            if(!world.getServer().computeOnServer(s->tyne.day().stage().lines()==lines))break;
+            if(!world.getServer().computeOnServer(s->{
+                boolean here=tyne.day().stage().lines()==lines;
+                if(here)frame();
+                return here;
+            }))break;
             if(roll.enabled())roll.throttle();
             int flags=client.computeOnClient(mc->{
                 int seen=0;
@@ -105,17 +124,23 @@ public final class MarigoldTest extends CrewWalkTest {
             OathholdSectorPiece.homes(c);
         });
         time(1980);
-        view("street",-42,2.62,622.98,-42,2.53,628);
+        audience("street");
         loaded(-44,0,628);
+        server(()->{
+            OathholdLaw.registerCityNow(level,0,169,0);
+            user().setGameMode(GameType.SURVIVAL);
+            guest=user().getUUID();
+            user().getInventory().clearContent();
+            user().getInventory().setItem(14,new ItemStack(Items.STRING,2));
+        });
+        // Let the first city welcome and recipe unlock complete during
+        // setup. Do not hide the HUD or clear anything during a turn.
+        client.waitTicks(103);
+        client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         if(hidden)client.runOnClient(mc->mc.gui.hud.toggle());
         try(var roll=new StreetSoundRoll(client)){
             server(()->{
-                OathholdLaw.registerCityNow(level,0,169,0);
-                user().setGameMode(GameType.SURVIVAL);
-                guest=user().getUUID();
-                user().getInventory().clearContent();
-                user().getInventory().setItem(14,new ItemStack(Items.STRING,2));
                 tyne=cast(Mummer.of(-1,5));nash=cast(Mummer.of(-1,6));
             });
             world.getServer().runCommand("gamerule advance_time true");
@@ -132,7 +157,7 @@ public final class MarigoldTest extends CrewWalkTest {
             check(client.computeOnClient(mc->mc.level.getEntity(tyne.getId()) instanceof OathholdCitizen t
                 && t.masqueWrap()==STRING && t.mask()==Mummer.of(-1,5)),"wrong client mask");
             leave();
-            view("poles",-42,2.62,622.98,-42,2.53,628);
+            audience("poles");
             server(()->user().setGameMode(GameType.SURVIVAL));
             listen(roll,SWEET,"pink");
             server(()->check(!tyne.day().stage().grip().tried(),"trial before next shift"));

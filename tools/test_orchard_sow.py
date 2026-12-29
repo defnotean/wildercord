@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from PIL import Image
 from folk_vigil import buttercup
+from test_oath_steps import sample, pose
 
 ASSETS=Path(__file__).resolve().parents[1]/'src/main/resources/assets/wildercord'
 
@@ -34,6 +35,34 @@ class OrchardSowTest(unittest.TestCase):
             self.assertEqual(pose=='cold',max(z for _,_,z in eyes)<0)
             for part in ('tail','head','bell','ear_1','ear_-1','fringe_1','fringe_-1'):
                 self.assertGreater(len(tracks[part]['rotation']),2,part)
+
+    def test_the_sleeping_jaw_rests_beside_the_two_front_feet(self):
+        # Follow the chin through its full ancestry. Checking only the root
+        # or one toe misses the high jaw and floating belly in the old rest.
+        model=self.pig
+        def height(t,part,point):
+            while part:
+                joint=model.joints[part]
+                keys=self.clips['cold'].get(part,{})
+                point=pose(point,joint.point,sample(keys,'position',t),sample(keys,'rotation',t))
+                part=joint.data.get('parent')
+            return point[1]
+        def base(name,t):
+            cube=model.joints[name].boxes[0]
+            dx,dz,width,depth,cut,*_=cube['wildercord_sections'][0]
+            x,y,z=cube['origin']
+            x+=cube['size'][0]/2+dx
+            z+=cube['size'][2]/2+dz
+            return min(height(t,name,(x+s*u,y,z+j*v)) for s in (-1,1) for j in (-1,1)
+                       for u,v in ((width/2-cut,depth/2),(width/2,depth/2-cut)))
+        for i in range(97):
+            t=2.76*i/96
+            self.assertTrue(0<base('head',t)<.38)
+            for s in (-1,1):
+                self.assertTrue(0<base('haunch_'+str(s),t)<.21)
+                toe='hoof_'+str(s)+'_0'
+                self.assertLess(sample(self.clips['cold'][toe],'position',t)[2],-3.9)
+                self.assertEqual(sample(self.clips['standing'][toe],'position',t)[2],0)
 
     def test_hooves_touch_the_bed_or_road(self):
         # At rest the hind heel touches first. In bed the edge of a

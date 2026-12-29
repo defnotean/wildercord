@@ -11,6 +11,6 @@ public final class MossveilDormouseRenderer extends MobRenderer<MossveilDormouse
  public MossveilDormouseRenderer(EntityRendererProvider.Context c){super(c,new MossveilDormouseModel(c.bakeLayer(LAYER)),.25F);}
  public MossveilDormouseState createRenderState(){return new MossveilDormouseState();}
  public Identifier getTextureLocation(MossveilDormouseState s){return Wildercord.id("textures/entity/mossveil_dormouse.png");}
- public void extractRenderState(MossveilDormouse e,MossveilDormouseState s,float p){super.extractRenderState(e,s,p);s.curl=Mth.lerp(p,e.curlO,e.curl);s.sniff=Mth.lerp(p,e.sniffO,e.sniff);s.welcome=e.welcome(p);}
+ public void extractRenderState(MossveilDormouse e,MossveilDormouseState s,float p){super.extractRenderState(e,s,p);s.curl=Mth.lerp(p,e.curlO,e.curl);s.sniff=Mth.lerp(p,e.sniffO,e.sniff);s.welcome=e.welcome(p);s.attention=e.attention(p);}
  public static void init(){ModelLayerRegistry.registerModelLayer(LAYER,MossveilDormouseModel::createLayer);EntityRendererRegistry.register(MossveilContent.DORMOUSE,MossveilDormouseRenderer::new);}
 }

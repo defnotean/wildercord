@@ -1,7 +1,10 @@
 package dev.wildercord.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.oathhold.StreetVoices;
+import dev.wildercord.folk.Aside;
 import dev.wildercord.folk.FolkTalk;
+import net.minecraft.client.gui.components.Button;
 import dev.wildercord.world.sites.FourTradesTest;
 import dev.wildercord.world.sites.oathhold.*;
 import java.util.List;
@@ -32,14 +35,111 @@ public final class ReadingTest extends FourTradesTest {
             var screen=(ConversationScreen)mc.gui.screen();
             double p=1.*screen.panelHeight()/screen.height;
             check(p<=(large?.45:.30),"coverage "+tag+" "+p);
+            if(screen.answerCount()==6)check(screen.readableMeters(),"clipped meter in "+tag);
             System.out.println("READING "+tag+" "+screen.width+" x "+screen.height+" panel "+screen.panelHeight()+" fraction "+p);
         });
         picture(tag);
+    }
+    private void marigold(long offer,boolean legacy){
+        // Actual pre- and post-edit wording against the live GUI font.
+        // Only the client layout is exercised. No fake route is submitted.
+        String first=legacy?"Let me wind one plain string round it.":"Tie on one plain string.";
+        String second=legacy?"Fold the cuff of the torn glove over it.":"Fold over your old cuff.";
+        var words=Component.literal("That nail held the ferry rope. Six of us clung to it. I need to feel it under my thumb, "+
+            "but I’m through my last glove. How would you wrap it?");
+        var labels=List.<Component>of(Component.literal(first),Component.literal(second),Component.literal("You and Nash decide."));
+        server(()->ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,offer,false,
+            Component.literal("Marigold   ·   Pole 5"),words,labels,0)));
+        client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen b && b.children().stream()
+            .anyMatch(child->child instanceof Button button && button.getMessage().getString().equals(first)));
+        String name=legacy?"original":"current";
+        for(int i=0;i<3;i++){
+            String tag="marigold_"+name+"_"+i;
+            if(i==0)sizes(tag,1280,720,3,false);
+            else if(i==1)sizes(tag,854,480,2,false);
+            else sizes(tag,960,720,3,true);
+            client.runOnClient(mc->{
+                var screen=(ConversationScreen)mc.gui.screen();
+                check(screen.answerCount()==labels.size() && screen.offer()==offer,"lost reply "+tag);
+                for(int j=0;j<labels.size();j++)check(!screen.abbreviated(j),"truncated "+tag+" "+labels.get(j));
+                System.out.println("READING "+tag+" full replies "+labels.stream().map(mc.font::width).toList()
+                    +" contrast "+mc.options.highContrast().get());
+            });
+        }
+    }
+    private void loaves(long offer){
+        var choices=List.<Component>of(Component.literal("Send the loaf in my hand."),Component.literal("Agree on the time."),
+            Component.literal("Let each look after their own."),Component.literal("I'll leave you to it."));
+        var words=Component.literal("I can bring the bread. Who's going to mind the counter?");
+        server(()->ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,offer,false,
+            Component.literal("At the door"),words,choices,0)));
+        client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen b && b.answerCount()==4);
+        sizes("loaves_enlarged",960,720,3,true);
+        client.runOnClient(mc->{
+            var b=(ConversationScreen)mc.gui.screen();
+            for(int i=0;i<4;i++)check(!b.abbreviated(i),"loaf reply "+i);
+        });
+    }
+    private void focus(long offer){
+        client.runOnClient(mc->mc.gui.screen().clearFocus());
+        key(InputConstants.KEY_TAB);
+        client.runOnClient(mc->{
+            var screen=(ConversationScreen)mc.gui.screen();
+            check(screen.focusedAnswer()==0 && screen.showingReply()==0,"first translation is not readable via Tab");
+        });
+        picture("focus");
+        key(InputConstants.KEY_RIGHT);
+        client.runOnClient(mc->{
+            var screen=(ConversationScreen)mc.gui.screen();
+            check(screen.focusedAnswer()==1 && screen.offer()==offer,"directional focus submitted or skipped a reply");
+            screen.clearFocus();
+        });
+        double[] at=client.computeOnClient(mc->{
+            var button=mc.gui.screen().children().stream().filter(c->c instanceof Button b &&
+                b.getMessage().getString().startsWith("The very long name")).map(c->(Button)c).findFirst().orElseThrow();
+            var scale=mc.getWindow().getGuiScale();
+            return new double[]{(button.getX()+button.getWidth()*.5)*scale,(button.getY()+button.getHeight()*.5)*scale};
+        });
+        client.getInput().setCursorPos(at[0],at[1]);
+        client.waitTicks(5);
+        check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).showingReply()==0),"mouse preview");
+        picture("hover");
+        key(InputConstants.KEY_PAGEDOWN);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen s
+            && s.lineIndex()>0 && s.showingReply()<0),"reading control hidden behind the preview");
+        client.getInput().setCursorPos(12,12);
+    }
+    private void danger(){
+        // Only the actor's real offer is held. The local warning takes
+        // precedence over it, then actual damage must clear both ends.
+        key(InputConstants.KEY_APOSTROPHE);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"walking controls still captured");
+        server(()->{
+            var person=(OathholdCitizen)level.getEntity(actor);
+            check(FolkTalk.listening(user(),person),"offer lost before warning");
+            Aside.to(user(),person,person.getName().getString(),
+                "¡Cuidado con el carro! Ponte junto a la pared hasta que pase.",true);
+        });
+        client.waitFor(mc->StreetVoices.captioning(actor),40);
+        picture("walking_warning");
+        server(()->{
+            check(user().hurtServer(level,level.damageSources().generic(),1),"hit rejected");
+            check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor))
+                && !FolkTalk.inConversation(user()),"server waited for a client close after damage");
+        });
+        client.waitTicks(12);
+        key(InputConstants.KEY_APOSTROPHE);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"wounded visitor resumed a stale turn");
+        server(()->check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor)),"danger left an offer live"));
+        System.out.println("READING warning during walk, injury dismissed the original turn");
     }
     private void stress(){
         // Keep the speaker in an actual conversation across the
         // translation test. The only reply here is Escape.
         long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
+        marigold(offer,true);
+        marigold(offer,false);
+        loaves(offer);
         server(()->{
             var body=Component.literal(("Hay que guardar las cartas antes de que llegue la primera barca. "+
                 "La tinta tarda en secarse y el patrón siempre salpica en el último peldaño. "+
@@ -56,9 +156,9 @@ public final class ReadingTest extends FourTradesTest {
         check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()>0),"next lines");
         key(InputConstants.KEY_PAGEUP);
         check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()==0),"first lines");
-        key(InputConstants.KEY_TAB);
-        picture("focus");
+        focus(offer);
         sizes("enlarged",800,480,2,true);
+        sizes("meter_minimum",960,720,3,true);
         sizes("wide",1680,720,2,false);
         key(InputConstants.KEY_ESCAPE);
     }
@@ -106,6 +206,8 @@ public final class ReadingTest extends FourTradesTest {
             meet(f.name(),"after_reload",a->a.atSill()==f);
             stress();
             server(()->check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor)),"large page closed"));
+            meet(f.name(),"before_warning",a->a.atSill()==f);
+            danger();
             System.out.println("READING walked "+distance+" and kept the original reply");
         }finally{
             client.runOnClient(mc->{

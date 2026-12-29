@@ -69,6 +69,7 @@ final class WinterGarden {
             if(east){
                 pool(p);
                 apiary(p);
+                FrostPear.grow(p);
             }else{
                 press(p);
                 oak(p);

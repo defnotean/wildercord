@@ -6,7 +6,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import dev.wildercord.client.oathhold.StreetVoices;
+import net.minecraft.locale.Language;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ final class WalkingTalk {
     private WalkingTalk(){}
     private static KeyMapping answer;
     private static ConversationScreen held;
+    private static int reading;
     static void register(){
         SpeakingPace.load();
         answer=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wildercord.conversation",InputConstants.KEY_APOSTROPHE,
@@ -30,7 +32,7 @@ final class WalkingTalk {
             held=null;
             SpeakingPace.clear();
         });
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,Wildercord.id("on_the_way"),WalkingTalk::draw);
+        HudElementRegistry.attachElementAfter(Wildercord.id("neighbourhood_words"),Wildercord.id("on_the_way"),WalkingTalk::draw);
     }
     static boolean holding(ConversationScreen b){return b==held;}
     static Component key(){return answer.getTranslatedKeyMessage();}
@@ -39,6 +41,7 @@ final class WalkingTalk {
     static void tuck(ConversationScreen book){
         if(!bound())return;
         held=book;
+        reading=0;
         Minecraft.getInstance().gui.setScreen(null);
     }
     static void clear(){
@@ -56,24 +59,38 @@ final class WalkingTalk {
             var book=held;
             held=null;
             mc.gui.setScreen(book);
-        }
+        }else reading++;
     }
     private static void draw(GuiGraphicsExtractor g,DeltaTracker delta){
         if(held==null)return;
         var mc=Minecraft.getInstance();
         if(mc.gui.screen()!=null || mc.player==null || mc.gui.hud.isHidden())return;
         var font=mc.font;
-        var tip=text("follow",key()).getString();
-        int w=Math.min(g.guiWidth()-22,384);
+        float scale=SpeakingPace.large?1.25F:1;
+        int w=Math.min((int)((g.guiWidth()-22)/scale),384);
+        if(w<96)return;
         var lines=font.split(held.words(),w-14);
-        int n=Math.min(2,lines.size());
-        int x=(g.guiWidth()-w)/2,y=g.guiHeight()-66-n*10;
-        g.fill(x,y,x+w,y+17+n*10,0xCB07161A);
-        g.fill(x,y,x+2,y+17+n*10,0xFFE7A651);
+        int edge=StreetVoices.walkingEdge(mc,g.guiHeight());
+        int rows=DialogueSize.walkingRows(g.guiHeight(),edge,scale,StreetVoices.captioning(held.speakerId()),lines.size());
+        if(rows<0)return;
+        int h=17+rows*10;
+        var tip=text("follow",key());
+        // Even a long translated instruction must retain the binding.
+        if(font.width(tip)>w/2)tip=key();
         int label=Math.min(w/2,font.width(tip));
-        g.text(font,font.plainSubstrByWidth(held.getTitle().getString(),w-24-label),x+7,y+4,0xFFFFD797,false);
-        g.text(font,font.plainSubstrByWidth(tip,label),x+w-7-label,y+4,0xFFB1F5E5,false);
-        int first=lines.size()<=n?0:Math.min(lines.size()-n,(held.walkAge()/84)%lines.size());
-        for(int i=0;i<n;i++)g.text(font,lines.get(first+i),x+7,y+15+i*10,0xFFFBF1DD,false);
+        var language=Language.getInstance();
+        g.pose().pushMatrix();
+        g.pose().translate((g.guiWidth()-w*scale)/2,edge-(float)Math.ceil(h*scale));
+        g.pose().scale(scale,scale);
+        g.fill(0,0,w,h,mc.options.highContrast().get()?0xFA070D11:0xDA07161A);
+        g.fill(0,0,2,h,0xFFE7A651);
+        g.text(font,language.getVisualOrder(font.substrByWidth(held.getTitle(),w-24-label)),7,4,0xFFFFD797,false);
+        g.text(font,language.getVisualOrder(font.substrByWidth(tip,label)),w-7-label,4,0xFFB1F5E5,false);
+        if(rows>0){
+            int first=DialogueSize.passage(lines.size(),rows,reading,rows==1?65:90);
+            for(int i=0;i<rows && first+i<lines.size();i++)
+                g.text(font,lines.get(first+i),7,15+i*10,0xFFFBF1DD,false);
+        }
+        g.pose().popMatrix();
     }
 }

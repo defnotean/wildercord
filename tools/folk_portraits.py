@@ -123,9 +123,13 @@ class Citizen(Person):
             super().bend_knees()
 
 
-def figure(name,i,v,swatches):
+def figure(name,i,v,swatches,*,rain=False):
     cloth=Cut(i,v)
     shades=LIVERY[i]
+    if rain:
+        assert i==SAILOR and v==0
+        name+='_rain'
+        shades=(shades[0],'gear','asea')
     if i==SAILOR and v:
         shades=(('haircoal','saffronred','lapis'),('powder','deep','goldfoil'),
                 ('haircoal','breadcloth','indigo'))[v-1]
@@ -154,7 +158,7 @@ def figure(name,i,v,swatches):
         guild(p,cloth)
     elif i==SAILOR:
         from folk_street_wharf import wharf
-        wharf(p,cloth)
+        wharf(p,cloth,rain=rain)
     elif i<=BANKER:
         from folk_street_stalls import stalls
         stalls(p,cloth)

@@ -19,11 +19,28 @@ public record WatchVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var f=actor.watch();
         return Component.literal(f.district()+"   ·   "+f.job().office);
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        var talk=BridgeBook.meet(actor);
+        if(talk==null)actor.listenAtWindow(p,first,done);
+        else if(done)talk.leave(p,actor);
+    }
+    @Override public long context(){
+        var talk=BridgeBook.meet(actor);
+        return talk==null?0:talk.context();
+    }
     @Override public Page page(int n,VisitorBook record){return words(actor.watch(),n,record,FirstPost.EMPTY);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook record){
         var f=actor.watch();
-        if(f.job()!=GateHours.Job.DRUM && !f.job().crossing())return words(f,n,record,FirstPost.read(p));
+        if(!f.atDrum())return words(f,n,record,FirstPost.read(p));
+        var talk=BridgeBook.meet(actor);
+        if(talk!=null){
+            if(n!=BridgeTalk.BOOK || !talk.canReadBook(p,actor))return talk.page(p,actor,n);
+            talk.end();
+            n=0;
+        }
+        return BridgeTalk.report(p,actor,f,watch(p,n,record,f),n);
+    }
+    private Page watch(ServerPlayer p,int n,VisitorBook record,GateHours f){
         if(n==6){
             int score=FifthBell.score(p);
             FindTheBell.read(p);

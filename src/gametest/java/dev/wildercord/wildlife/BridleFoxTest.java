@@ -61,7 +61,7 @@ public final class BridleFoxTest extends BuildingGallery {
             if(Temperament.innate(id,CURIOSITY)>=61){fox.setUUID(id);break;}
         }
         vixen=fox.getUUID();
-        fox.snapTo(.5,169,1.5,0,0);fox.setOnGround(true);
+        fox.snapTo(.5,169,1.5,0,0);
         check(level.addFreshEntity(fox),"fox spawn");
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.COD,64));
         for(int n=0;n<64 && !fox.hasAttached(FoxCompanions.BOND);n++)
@@ -73,9 +73,21 @@ public final class BridleFoxTest extends BuildingGallery {
         p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.COD,2));
         waiting=fox.position();
     }
+    private void watch(String phase,boolean tilt){
+        String status="BRIDLE "+phase+" tick="+fox.tickCount+" start="+waiting+" now="+fox.position()
+                +" grounded="+fox.onGround()+" sitting="+fox.isSitting()+" interested="+fox.isInterested()
+                +" bond="+fox.getAttached(FoxCompanions.BOND)+" idle="+AnimalDay.doing(fox)
+                +" goals="+fox.getGoalSelector().getAvailableGoals().stream().filter(g->g.isRunning())
+                    .map(g->g.getGoal().getClass().getName()).toList();
+        System.out.println(status);
+        check(fox.getAttached(FoxCompanions.BOND).sitting(),"sit order lost "+status);
+        check(fox.isSitting() && fox.onGround(),"left sitting pose "+status);
+        check(fox.distanceToSqr(waiting)<.4,"slid off place "+status);
+        check(AnimalDay.doing(fox)==AnimalDay.Action.WAIT,"idle plan overrode sit "+status);
+        check(fox.isInterested()==tilt,"head tilt "+status);
+    }
     private void tend(){
-        check(fox.isSitting() && fox.distanceToSqr(waiting)<.4 && AnimalDay.doing(fox)==AnimalDay.Action.WAIT,
-                "idle plan overrode sit");
+        watch("relaxed",false);
         var history=Life.history(fox);
         fox.setHealth(fox.getMaxHealth());
         FoxCompanions.use(fox,p,InteractionHand.MAIN_HAND);
@@ -103,10 +115,20 @@ public final class BridleFoxTest extends BuildingGallery {
     @Override protected void record(){
         server(this::yard);
         var server=world.getServer();
-        server.waitFor(s->!p.isInvisible(),85);
+        server.waitFor(s->!p.isInvisible() && p.onGround(),120);
+        client.waitFor(mc->mc.level.getBlockState(new BlockPos(0,168,1)).is(Blocks.SPRUCE_PLANKS),120);
+        client.waitTicks(28);
         server(this::feed);
-        server.waitFor(s->fox.isInterested() && fox.isSitting(),157);
+        server.waitFor(s->fox.onGround() && fox.isInterested() && fox.isSitting(),157);
+        server(()->watch("look",true));
+        client.waitTicks(9);
+        server(()->watch("held",true));
+        client.waitFor(mc->mc.level.getEntity(fox.getId()) instanceof Fox shown
+                && shown.isSitting() && shown.isInterested(),28);
         client.takeScreenshot(TestScreenshotOptions.of("fox_on_watch").disableCounterPrefix());
+        server.waitFor(s->!fox.isInterested(),62);
+        client.waitTicks(9);
+        client.takeScreenshot(TestScreenshotOptions.of("fox_at_rest").disableCounterPrefix());
         server(this::tend);
         server.waitFor(s->fox.distanceToSqr(p)<11 && fox.position().distanceToSqr(waiting)>25,226);
         server(()->{

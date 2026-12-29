@@ -98,8 +98,12 @@ def nightcap(p,f):
     bevel(h,'saddle',.347,32.371,.011,9.968,1.081,8.796,.249,rz=-19)
     bevel(h,F,-.061,31.421,-.063,10.137,1.423,8.931,.24,rz=-19)
     bevel(h,A,-.037,30.907,.037,10.206,.587,8.933,.199,rz=-19)
+    strip(h,F,(-3.739,32.491,-3.981),(.587,30.793,-4.393),.813,.653)
+    strip(h,A,(.371,30.846,-4.383),(4.177,29.019,-3.554),
+          .967,1.097,end=(1.314,1.373))
     for k in range(5):
-        bevel(h,'sage',2.233+k*.432,30.961-.151*k,-4.434,.217,.477,.227,.166,rz=-27)
+        bevel(h,'sage',1.894+k*.432,30.591-.184*k,-4.553+.118*k,
+              .217,.477,.227,.166,rz=-27)
     strip(h,A,(1.27,32.79,.612),(5.172,33.183,1.476),3.681,7.844,end=(3.122,5.324))
     strip(h,D,(3.438,32.86,.738),(4.792,33.197,1.191),4.382,6.878,end=(3.997,6.181))
     strip(h,A,(4.961,33.228,1.239),(7.833,32.012,.911),3.387,5.897,end=(2.413,3.611))
@@ -126,12 +130,22 @@ def sweeper(p,f):
     handle(p,f)
     b=p.body
     for s in S:
-        panel(b,A,(s*2.497,14.416,-1.071,2.694),(s*2.763,24.529,-.667,2.374),
-              d=3.516,fall=-.11*s)
-        strip(b,F,(s*1.258,13.729,-2.607),(s*1.393,24.131,-2.123),.547,.673)
-        strip(b,A,(s*2.948,23.781,-1.336),(s*1.376,25.777,-.989),1.441,1.422)
-        panel(p.skirt,A,(s*3.411,10.36,.174,4.698),(s*2.479,16.224,.129,2.944),
-              d=5.237,fall=.133*s)
+        # Worn placket pulling in at the waist. The open collar folds
+        # back below the ear, well outside the knot of the red scarf.
+        bands(b,A,R(14.416,2.697,3.863,.671,s*2.397,-1.069,-s*.078),
+              R(16.627,2.314,3.436,.513,s*2.311,-.939,-s*.119),
+              R(21.437,2.639,3.884,.709,s*2.614,-.861,s*.119),
+              R(24.439,2.169,3.373,.541,s*2.563,-.591,-s*.127))
+        strip(b,F,(s*1.172,14.731,-2.918),(s*1.379,23.937,-2.501),.487,.576)
+        strip(b,A,(s*2.971,23.428,-1.254),(s*1.693,25.797,-.539),1.451,1.816)
+        strip(b,F,(s*2.347,23.711,-1.984),(s*1.564,25.694,-1.034),
+              .687,1.123,end=(.974,1.321))
+        # Cut back the outside edge on the pail side to clear the hoop.
+        width,offset=(3.304,2.761) if s>0 else (4.523,3.394)
+        panel(p.skirt,A,(s*offset,10.566,-.003,width),(s*2.463,16.122,-.271,2.817),
+              d=5.281,fall=.191*s)
+        strip(p.skirt,F,(s*1.318,10.732,-2.621),(s*1.149,15.917,-2.849),
+              .371,.306,lap=.177)
         x=s*f.shoulder
         bevel(p.fore[s],'wash',x,16.261,-.091,3.611,.763,3.716,.213,rz=4*s)
         bevel(p.fore[s],U,x,15.976,-.168,3.479,.653,3.842,.198,rz=7*s)
@@ -140,19 +154,20 @@ def sweeper(p,f):
         bevel(p.legs[s],D,2.071*s,7.614,.053,3.697,1.256,4.167,.216,rz=5*s)
     belt(p,f,D,B,.21,1.337)
     for i in range(4):
-        bevel(b,'straw',1.429,17.738+1.543*i,-3.178,.398,.421,.319,.167)
+        bevel(b,'marigold',1.423,17.236+1.346*i,-3.084,.443,.467,.516,.167)
     for n in range(2):
         strip(p.skirt,L,(-.141,16.147,-2.814),(-.924+.542*n,12.417+.369*n,-3.018),
               .392,.441)
         bevel(p.skirt,'straw',-.921+.541*n,12.711+.369*n,-3.083,.469,.586,.428,.181)
-    patch(p.body,2.018,17.663,-2.889,1.483,'saddle',11)
+    patch(p.body,2.627,17.326,-2.617,1.283,'saddle',11)
     bevel(b,'sorrel',.041,23.957,-.393,5.521,1.884,4.506,.247,rz=-7)
     bevel(b,'berryred',-.227,22.984,-2.936,1.217,1.069,1.223,.183,rz=-9)
     for s in S:
         strip(b,'sorrel',(-.039,23.158,-2.986),(-.173+s*.737,19.273+s*.817,-2.837),
               .843,.693,end=(1.171,.726))
-    patch(p.skirt,3.391,12.664,-2.591,2.104,'saffronred',9)
-    patch(p.skirt,-3.673,14.444,-2.527,1.388,'saddle',-13)
+    patch(p.skirt,2.879,12.416,-2.826,1.978,'saffronred',9)
+    patch(p.skirt,-3.482,14.013,-2.912,1.388,'saddle',-13)
+    patch(p.legs[1],2.261,8.447,-1.971,1.324,'saddle',-9)
     patch(p.arms[1],f.shoulder+.346,20.935,-1.573,1.874,'saddle')
     patch(p.arms[-1],-f.shoulder-.029,22.124,-1.631,1.648,'sage',7)
     broom(p.grip[-1],-f.shoulder)
@@ -214,8 +229,9 @@ def market(p,f):
     for n in S:
         strip(h,U,(5.383,28.891,2.514),(5.786+.576*n,26.084+.585*n,2.741),
               .751,1.613,end=(1.259,1.866))
-    skirt(p,f,F,3.096,20.131,12.881,folds=12,edge='deep',fall=-.043)
-    skirt(p,f,A,4.021,20.347,13.343,folds=11,edge='breadcloth',top=f.hip+1.184,depth=7.161)
+    skirt(p,f,F,3.096,20.131,12.881,folds=12,edge='deep',fall=-.081)
+    skirt(p,f,A,4.138,20.347,13.343,folds=11,edge='breadcloth',
+          top=f.hip+1.184,depth=7.161,off=.281,fall=-.086)
     q=p.skirt
     panel(q,U,(.014,8.021,-5.817,9.881),(0,16.327,-3.866,6.462),
           d=1.287,fall=.053)
@@ -246,9 +262,11 @@ def market(p,f):
             strip(b,'canary',(s*.581,20.987+n*.833,-3.882),
                   (-.642*s,20.17+n*.832,-3.883),.323,.419)
     belt(p,f,F,'deep',.11,1.463,plain=True)
-    strip(p.trim,D,(4.631,16.076,-1.739),(6.304,12.861,-4.026),.942,.816)
-    pouch(p.skirt,6.341,12.329,-4.337,4.461,4.636,2.961,roll=-14)
-    bevel(p.skirt,'marigold',4.503,13.183,-4.412,1.132,1.477,2.132,.169,rz=-16)
+    # Fasten the purse outside the pocket, clear of the swinging
+    # willow rim. The new strap follows the raised side of the skirt.
+    strip(p.trim,D,(4.631,16.076,-1.739),(7.061,12.411,-3.767),.942,.816)
+    pouch(p.skirt,7.114,11.611,-4.038,4.461,4.636,2.961,roll=-14)
+    bevel(p.skirt,'marigold',5.288,12.621,-4.137,1.132,1.477,2.132,.169,rz=-16)
     basket(p,f,False)
 
 def ermine(b,start,finish,w,d,count):
@@ -281,11 +299,11 @@ def longtrain(p,f):
               back=brocade if i%2 else None)
     panel(q,A,(9.738,4.116,-1.899,6.234),(4.614,23.842,-.172,3.246),
           d=2.941,fall=-.311,face=brocade)
-    ermine(q,(13.816,1.683,-3.693),(7.641,6.194,-3.861),2.749,2.296,3)
-    ermine(q,(7.65,6.071,-3.833),(4.233,19.737,-2.664),2.553,2.267,5)
+    ermine(q,(13.816,1.683,-3.693),(7.641,6.194,-3.861),2.936,2.441,4)
+    ermine(q,(7.65,6.071,-3.833),(4.233,19.737,-2.664),2.818,2.437,6)
     ermine(q,(13.917,1.937,-3.26),(12.181,2.173,3.021),2.671,1.981,2)
-    # Narrow shoulders under the mantle. Each turned-back sleeve hangs
-    # from the elbow, so the ermine falls free when he raises his arm.
+    # Narrow shoulders under the mantle. Leave the chain and the front
+    # of the tailoring visible between the two turned-back sleeves.
     for s,side in SIDES:
         a=p.arms[s]
         x=f.shoulder*s
@@ -299,13 +317,23 @@ def longtrain(p,f):
               .776,2.916,end=(.982,2.481))
         if s<0:
             ermine(a,(x-1.999,23.557,-2.118),(x+1.611,24.536,-1.834),2.319,2.641,3)
-        cuff=a.joint('drape_'+side,x,18.617,.071)
-        bottom=10.511 if s>0 else 12.384
-        panel(cuff,A,(x+s*1.037,bottom,1.251,4.681),(x,19.946,.131,3.947),
-              d=3.911,fall=-s*.319,face=brocade)
-        ermine(cuff,(x-s*.873,bottom+.437,-1.436),(x-s*1.117,19.149,-1.783),
-               1.617,1.836,4)
         wrist=p.fore[s]
+        # The cane hand is raised. Its loose cuff hangs at the wrist
+        # while the other sleeve, under the mantle, turns at the elbow.
+        h=18.617 if s>0 else 16.017
+        cuff=(a if s>0 else wrist).joint('drape_'+side,x,h,.071)
+        bottom=h-(8.106 if s>0 else 7.121)
+        if s>0:
+            panel(cuff,A,(x+1.037,bottom,1.251,4.681),(x,h+1.329,.131,3.947),
+                  d=3.911,fall=-.319,face=brocade)
+            ermine(cuff,(x-.877,bottom+.437,-1.436),(x-1.117,h+.532,-1.783),
+                   1.617,1.836,4)
+        else:
+            # Leave a deep fold behind the hooked beak of the cane.
+            panel(cuff,A,(x+2.671,bottom,2.827,4.647),(x+.919,h+1.329,1.531,3.961),
+                  d=3.147,fall=.271,face=brocade)
+            ermine(cuff,(x+4.336,bottom+.437,1.161),(x+2.391,h+.417,-.037),
+                   1.994,1.437,4)
         bevel(wrist,U,x,16.017,-.113,3.847,2.71,4.159,.196,rz=s*9)
         for n in range(-1,2):
             bevel(wrist,'gear',x+1.116*n,16.016+.416*cos(3*n),-2.157,

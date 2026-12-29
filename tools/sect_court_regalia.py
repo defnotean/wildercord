@@ -6,113 +6,39 @@ from rig_art import SIDES
 from carving import ring as R, bevel, cut, strip, bands
 from sect_art import Y, C, M, F
 from folk_art import HAND
-from sect_anatomy import SHOULDER, PALM, HIP, set_pose, stand
+from sect_anatomy import SHOULDER, PALM, set_pose, stand
 from sect_court_stitch import (LINEN, RIM, DARK, SHADE, lozenge, plume, drop, boots,
-                               trousers, bare_arm, fist, doublet)
-from sect_court_heads import lock, silk_stream
+                               trousers, fist, doublet)
+from sect_court_heads import silk_stream
 from sect_court_pose import carry, matrix, local
-
-
-def marshal(p):
-    h=p.head
-    a=p.hair
-    # Widow's peak. Tight, backward-combed temples behind the loose
-    # sideburn. The diagonal scar is visible between beard and brow.
-    for s,_ in SIDES:
-        lock(a,s*2.304,31.589,-2.448,1.595,3.541,2.172,52*s,2)
-        lock(a,s*3.388,30.128,-2.212,1.11,2.418,2.033,21*s,8)
-        lock(a,s*3.644,29.476,-2.599,.777,3.179,1.505,-5*s,-5)
-        lock(a,s*3.961,30.317,-.526,1.263,2.114,3.266,-9*s,11)
-        lock(a,s*3.258,31.321,.612,1.496,2.276,3.897,9*s,35)
-        h.box('locks',s*2.384,27.083,2.952,2.115,3.138,1.493,rz=s*16)
-    lock(a,.538,31.663,-2.995,1.291,2.928,1.266,31,17)
-    lock(a,-.525,31.822,-2.956,1.613,2.785,1.661,-14,19)
-    lock(a,-1.456,32.919,-1.433,1.519,2.482,3.31,-41,2)
-    # Low red knot and windblown binding.
-    for k,(x,y,z,w,d,bend) in enumerate((
-            (.768,33.965,2.357,3.728,3.218,11),(.847,34.753,2.558,3.146,2.744,-6),
-            (1.349,34.936,3.229,2.441,2.772,-8),(2.349,34.217,2.861,1.127,2.144,11))):
-        lock(h,x,y,z,w,1.226,d,bend)
-    bevel(h,C,1.677,34.241,1.469,4.624,.919,4.732,rz=-7)
-    bevel(a,SHADE,2.581,34.177,-.051,2.55,.38,1.179,rz=11)
-    silk_stream(p,h,'knot_tail',[(3.184,33.368,1.943),(4.791,31.718,2.493),
-                (6.256,31.328,2.786)],C,.491,.318,(3.18,5.02,3.8))
-    silk_stream(p,h,'knot_tip',[(2.041,33.435,2.537),(3.829,31.21,2.788),
-                (4.952,30.177,2.638)],SHADE,.442,.411,(5.118,3.225,5.836))
-    a=p.face
-    for s,_ in SIDES:
-        a.box('locks',s*3.371,27.472,-2.682,.703,3.353,1.153,rz=-s*4)
-        a.box('raven_trim',s*2.822,26.178,-2.692,1.738,.652,1.45,rz=-s*12)
-        a.box('raven_trim',s*2.115,26.317,-3.029,1.779,.71,.854,rz=s*3)
-        a.box('locks',s*.719,27.559,-3.484,1.739,.432,.416,rz=-s*9)
-        a.box('raven_trim',s*1.497,26.883,-3.562,.627,1.36,.649,rz=s*9)
-        a.box('locks',s*1.119,26.059,-3.536,1.267,.931,.876,rz=-s*6)
-    a.box('raven_trim',0,25.882,-3.571,1.624,1.11,1.066)
-    a.box('locks',-.139,26.128,-3.945,.961,.966,.558)
-    a.box('blush',1.953,27.806,-3.381,.288,1.601,.241,rz=-31)
-    a.box('lip',2.177,27.53,-3.476,.163,.54,.152,rz=-30)
-    a.box('blush',1.746,28.182,-3.594,.592,.156,.194,rz=17)
-    a.box('blush',.082,30.108,-3.294,.168,.873,.163,rz=17)
-    a.box('blush',-.101,30.126,-3.288,.14,.713,.129,rz=-14)
 
 
 def harness(p):
     a=p.pack
     # A heavy wooden scabbard passes through the suspension at the
     # back of the shoulder. Two bright rings divide its leather mouth.
-    def point(t):return (5.783+.583*t,24.577+.891*t,3.624)
+    def point(t):return (5.087+.507*t,24.584+.922*t,3.914-.157*t)
     strip(a,DARK,point(-21.41),point(.21),2.011,1.364)
     strip(a,SHADE,point(-20.4),point(-19.69),2.116,1.529)
     strip(a,M,point(-21.454),point(-20.47),2.147,1.549)
     strip(a,M,point(-1.134),point(.119),2.256,1.76)
-    strip(a,'brogue',point(.039),point(6.59),1.326,1.291)
-    for k in range(7):
-        strip(a,'leather' if k%2 else 'felt',point(.413+k*.802),point(1.094+k*.802),1.421,1.354)
-    a.box(M,5.467,24.092,4.116,6.391,.664,1.991,rz=-29)
-    a.box(RIM,5.509,24.311,3.226,6.449,.237,.651,rz=-29)
-    strip(a,M,point(5.942),point(7.042),1.922,1.794)
-    lozenge(a,9.671,30.346,2.773,.817,DARK)
-    drop(p,a,'pennon',10.269,30.254,3.811,8.261,C,1.38)
-
-
-def plates(p,s):
-    a=p.body
-    # Each shoulder has a raised lip, a stepped border and a return
-    # around the back. Two lower scales travel with the upper arm.
-    x=5.681*s
-    for idx,(y,w,d) in enumerate(((24.579,4.133,5.488),(23.721,4.774,6.027),(22.583,5.102,6.092))):
-        q=x+idx*.37*s
-        cut(a,DARK,R(y-.724,w,d,.854,q,-.611,-s*.42),
-            R(y+.39,w-.733,d-.672,.731,q-.19*s,-.542,-s*.32))
-        a.box(M if idx==2 else 'shadowgold',q,y-.539,-d*.49-.712,w,.413,.324,rz=-s*21)
-    for j in range(4):
-        a.box(M,x+s*(j-1.48)*.898,24.169-.31*j,-3.578,.783,.581,.333,
-              rz=-s*17)
-    a.box(M,x+.42*s,23.651,-3.729,.491,1.469,.233,rz=-s*19)
-    a.box(RIM,x+.549*s,23.218,-3.826,.977,.382,.203,rz=-s*19)
-    strip(a,SHADE,(x-1.902*s,25.114,-2.142),(x-1.463*s,22.803,-2.737),.659,.696)
-    x=s*SHOULDER
-    a=p.arms[s]
-    bands(a,C,R(19.882,4.813,5.055,.861,x,-.062),R(22.109,4.257,4.975,.899,x,.086),
-          R(24.264,3.021,4.157,.731,x,.147))
-    cut(a,SHADE,R(19.686,4.956,5.149,.928,x,.046),R(20.679,4.939,5.37,.91,x,.024))
-    cut(a,'skin',R(17.844,3.556,3.596,.749,x,.074),
-        R(20.535,4.093,4.166,.881,x,-.069))
-    a=p.fore[s]
-    bands(a,'skin',R(14.819,2.531,2.841,.539,x,-.197),R(17.994,3.546,3.583,.739,x,.022),
-          R(19.141,3.242,3.224,.66,x,.071))
-    cut(a,DARK,R(13.928,2.996,3.149,.549,x,-.13),R(16.331,3.599,3.65,.699,x,.02))
-    for k,d in enumerate((3.205,3.56)):
-        bevel(a,M,x,14.282+1.84*k,-.053,d,.421,d+.128,corner=.215)
-        bevel(a,'brogue',x,14.475+1.841*k,-.053,d+.119,.176,d+.15)
-    fist(p,s,1.159)
-    a=p.rig.joints['hand_'+('right' if s>0 else 'left')]
-    bevel(a,DARK,x,PALM,-.238,2.951,2.65,2.916)
-    bevel(a,M,x,PALM-.82,-.273,2.988,.464,3.023)
+    strip(a,'brogue',point(.039),point(8.87),1.326,1.291)
+    for k in range(9):
+        strip(a,'leather' if k%2 else 'felt',point(.413+k*.904),point(1.209+k*.904),1.421,1.354)
+    a.box(M,5.069,24.419,4.336,6.511,.664,1.991,rz=-28)
+    a.box(RIM,5.009,24.388,3.279,6.563,.237,.651,rz=-28)
+    strip(a,M,point(8.397),point(9.712),2.151,2.011)
+    lozenge(a,9.674,32.867,1.597,.891,DARK)
+    strip(a,'leather',point(9.124),(10.671,32.668,2.332),.446,.721)
+    drop(p,a,'pennon',10.671,32.632,2.333,8.432,C,1.38)
+    for t in (-5.381,-13.087):
+        strip(a,'leather',point(t-.719),point(t+.683),2.523,1.838)
+        strip(a,'shadowgold',point(t-.149),point(t+.162),2.644,1.868)
 
 
 def instructor(p):
-    marshal(p)
+    from sect_court_patinas import beard, plates, belt, tabard
+    beard(p)
     harness(p)
     doublet(p,DARK,1.237,17.964)
     a=p.trim
@@ -128,52 +54,17 @@ def instructor(p):
     a.box(RIM,-.113,17.951,-4.193,1.398,.779,.213,north='flame')
     for s,_ in SIDES:
         plates(p,s)
-        trousers(p,s,1.464,flared=True)
-        boots(p,s,1.22,tall=False)
-        a=p.skirt
-        x=s*4.16
-        cut(a,C,R(10.368,5.63,5.256,.649,x,0,-s*.103),
-            R(18.791,2.811,4.943,.509,x*.567,.109),north='sidefold')
-        cut(a,DARK,R(13.788,5.846,5.797,.797,x,.072,-s*.287),
-            R(18.091,3.078,5.119,.679,x*.517,.085))
-        a.box(M,x,13.96,-2.784,5.928,.483,.391,rz=-s*16)
-        for j in range(3):
-            a.box('shadowgold',x-s*(2.427-.86*j),14.808-.47*j,-2.899,.866,.421,.374)
-        a.box(M,s*2.463,16.89,-2.944,1.294,1.896,.478)
-        a.box('leather',s*2.463,16.923,-3.228,.698,1.271,.331)
-        a=p.legs[s]
-        # Short crimson underskirt steps out between the back folds.
-        cut(a,C,R(9.826,3.154,.74,.133,s*3.174,-4.291,-.169*s),
-            R(16.483,2.716,.716,.131,s*2.193,-2.938),north='sidefold')
-        cut(a,DARK,R(13.962,4.014,.681,.138,s*3.781,-3.581,-.281*s),
-            R(17.11,3.859,.654,.132,s*2.292,-2.894))
-        strip(a,'shadowgold',(s*5.796,13.391,-3.967),(s*1.734,14.533,-3.967),.42,.457)
-        a.box('shadowgold',s*3.791,5.582,-2.363,4.249,.887,3.677)
-        a.box(M,s*3.418,5.713,-3.978,3.934,.493,.257)
-        for j in range(3):
-            a.box(M,s*(4.78-.978*j),6.247+.433*j,-4.263,1.068,.462,.237)
-            a.box('shadowgold',s*(4.506-.978*j),6.427+.433*j,-4.131,.44,1.141,.388)
-    a=p.skirt
-    cut(a,SHADE,R(6.567,5.188,1.123,.186,.93,-4.423),
-        R(17.036,3.224,1.014,.128,.372,-2.793),north='sidefold')
-    cut(a,M,R(8.123,4.32,.648,.113,-.682,-4.764),R(17.331,3.39,.498,.099,-.44,-2.992))
-    cut(a,C,R(8.764,3.782,.42,.127,-.682,-5.144),
-        R(17.267,3.114,.421,.086,-.44,-3.453),north='bird')
-    for k,w in enumerate((4.367,3.16,1.724)):
-        a.box(M,-.682,8.783-.473*k,-5.124,w,.54,.381,north='braid')
-    for s,_ in SIDES:
-        a.box(M,-.682+1.421*s,9.28,-5.232,.59,1.336,.409)
-    a=p.cape
-    for s,_ in SIDES:
-        cut(a,DARK,R(10.133,6.521,1.641,.283,s*4.114,4.58,-.34*s),
-            R(24.121,5.362,1.844,.369,s*2.682,1.969))
+        trousers(p,s,1.297,flared=True)
+        boots(p,s,1.171,tall=False)
+        belt(p,s)
+    tabard(p)
 
 
 def folded(p):
     a=p.rig.clips['animation.instructor.idle']
     body=(-2,12,.23)
     spine=matrix(body)
-    stand(a,14.94,19,-5)
+    stand(a,16.49,19,-5)
     set_pose(a,'body',body,(.61,1.017,.281),.11)
     set_pose(a,'head',(11.736,17,.373),(-1.79,3.68,.682),.29)
     set_pose(a,'hem',(-2,-6,-1),(1.142,1.436,.69),.28)

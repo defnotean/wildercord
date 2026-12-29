@@ -202,7 +202,7 @@ public final class BedrockConversation {
     }
 
     enum Material {
-        PLATE, LINK, LEATHER, GRIP, RING, BIND, BOARD, STEP, PLANT, AIR, HIT, BUMP, BREAK;
+        PLATE, LINK, LEATHER, GRIP, RING, BIND, BOARD, STEP, PLANT, AIR, HIT, BUMP, BREAK, STONE, GRAIN, GRIT, RIM, SLAB, SPARK, CURRENT, ROOT, RETURN;
         SoundEvent sound(){
             return switch(this){
                 case PLATE->SoundEvents.ARMOR_EQUIP_IRON.value();
@@ -218,6 +218,15 @@ public final class BedrockConversation {
                 case HIT->SoundEvents.PLAYER_ATTACK_STRONG;
                 case BUMP->SoundEvents.PLAYER_ATTACK_KNOCKBACK;
                 case BREAK->SoundEvents.CHAIN_BREAK;
+                case STONE->SoundEvents.STONE_HIT;
+                case GRAIN->SoundEvents.WOOD_HIT;
+                case GRIT->SoundEvents.GRAVEL_HIT;
+                case SLAB->SoundEvents.STONE_BREAK;
+                case SPARK->SoundEvents.LIGHTNING_BOLT_IMPACT;
+                case CURRENT->SoundEvents.BOAT_PADDLE_WATER;
+                case ROOT->SoundEvents.ROOTED_DIRT_BREAK;
+                case RETURN->SoundEvents.TRIDENT_RETURN;
+                case RIM->SoundEvents.ARMOR_EQUIP_LEATHER.value();
             };
         }
     }
@@ -229,11 +238,21 @@ public final class BedrockConversation {
             case "duelist_bow","duelist_yield","yard_seat"->Material.LEATHER;
             case "duelist_sheathe","yard_grip"->Material.GRIP;
             case "duelist_clash","yard_tap","yard_glance"->Material.RING;
-            case "yard_bind"->Material.BIND;
+            case "yard_bind","yard_scrape_metal"->Material.BIND;
+            case "yard_scrape_wood"->Material.GRAIN;
+            case "yard_scrape_stone"->Material.STONE;
+            case "yard_scrape_soil"->Material.GRIT;
+            case "yard_fault"->Material.SLAB;
+            case "yard_conductor"->Material.SPARK;
+            case "yard_undertow"->Material.CURRENT;
+            case "yard_bloom"->Material.ROOT;
+            case "yard_rewind"->Material.RETURN;
+            case "yard_lever"->Material.RIM;
             case "shield_block","yard_shield","yard_stop"->Material.BOARD;
             case "duelist_knight_step","yard_pivot","yard_turn"->Material.STEP;
             case "yard_plant"->Material.PLANT;
-            case "yard_swing","yard_thrust","yard_cut","yard_rise"->Material.AIR;
+            case "yard_swing","yard_thrust","yard_cut","yard_rise",
+                 "yard_pass_light","yard_pass_heavy","yard_pass_point"->Material.AIR;
             case "duelist_knight_hurt","aura_awaken_steel"->Material.HIT;
             case "yard_check"->Material.BUMP;
             case "duelist_knight_death"->Material.BREAK;

@@ -18,6 +18,7 @@ final class LaneShift extends Goal {
     private BlockPos target;
     private long nextScan,asked=-1;
     private OathholdCitizen other;
+    WindowCall call;
     private int pathAge;
     private boolean onPavement;
     private long lastRound=Long.MIN_VALUE;
@@ -63,6 +64,7 @@ final class LaneShift extends Goal {
         mob.getNavigation().stop();
     }
     @Override public void stop(){
+        if(call!=null)call.end();
         if(other!=null && other.isAlive() && act(other.walkAbout())==CHAT
             && begin(other.walkAbout())==begin(mob.walkAbout()))other.walkAbout(0);
         mob.walkAbout(0);
@@ -103,6 +105,13 @@ final class LaneShift extends Goal {
         mob.setYBodyRot(mob.getYRot());
     }
     private boolean talking(long now){
+        if(call!=null){
+            if(!call.tick(now))return false;
+            mob.getNavigation().stop();
+            var focus=call.focus(mob);
+            face(focus.getX(),focus.getEyeY(),focus.getZ());
+            return true;
+        }
         if(act(mob.walkAbout())!=CHAT)return false;
         long start=begin(mob.walkAbout());
         if(now-start>=TURNS*CHANGE+48 || now<start || other==null || !other.isAlive()
@@ -124,9 +133,10 @@ final class LaneShift extends Goal {
             if(guest==null || guest.keeper() || !guest.lane(now).equals(l) || !b.freeForWork()
                 || act(b.walkAbout())!=BROWSE || !mob.hasLineOfSight(b) || b.distanceToSqr(mob)>7.1)continue;
             var shift=b.windowShift;
-            if(shift==null)continue;
-            other=b;shift.other=mob;
+            if(shift==null || shift.call!=null)continue;
             asked=trip.round(now);
+            if(WindowCall.meet(mob,b,l,now))return;
+            other=b;shift.other=mob;
             mob.walkAbout(cue(now,CHAT,l.trade(),trip.story(now),true));
             b.walkAbout(cue(now,CHAT,l.trade(),trip.story(now),false));
             return;

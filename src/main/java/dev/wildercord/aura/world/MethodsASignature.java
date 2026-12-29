@@ -4,7 +4,6 @@ import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
 import static dev.wildercord.combat.StrikeField.Height.FLOOR;
 import static dev.wildercord.combat.StrikeField.Height.FULL;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -82,7 +81,10 @@ final class MethodsASignature {
 				case DUNE_SHIFTING_SANDS -> MethodsASignatureRules.LANE_LOCK;
 				default -> beats[0];
 			};
-			if(age==lock) show(0,beats[0]-age+1,false);
+			if(age==lock) {
+				show(0,beats[0]-age+1,false);
+				if(lock>0) SignatureSound.ready(level,master,SignatureSound.wave(kind,0,origin,aim,spot));
+			}
 			else if(age<lock && age%MethodsASignatureRules.WARNING_REFRESH==0)
 				show(0,Math.min(lock-age,MethodsASignatureRules.WARNING_REFRESH),false);
 		}
@@ -114,11 +116,8 @@ final class MethodsASignature {
 	private void land(int index) {
 		swing();
 		show(index,7,true);
-		switch(kind) {
-			case TIDE_UNDERTOW_RING -> Feels.sound(level,origin,"aura_tide_impact",1,index==0?1:.7F);
-			case IRON_ANVIL_VERDICT -> Feels.sound(level,index==0?spot:origin,"aura_iron_impact",1,index==0?.9F:.6F);
-			default -> Feels.sound(level,origin,"aura_dune_impact",1,index==0?1.1F:.8F);
-		}
+		var accent=kind==MastersRules.Move.TIDE_UNDERTOW_RING && index==1?SignatureSound.Accent.UNDERTOW:null;
+		SignatureSound.field(level,master,SignatureSound.wave(kind,index,origin,aim,spot),index,accent);
 		Vec3 from = kind == MastersRules.Move.IRON_ANVIL_VERDICT && index == 0 ? spot.add(0, 1, 0) : origin.add(0, 1, 0);
 		// Snapshot before any reaction so a callback cannot drag a safe challenger into the resolving beat.
 		List<ServerPlayer> present = new ArrayList<>(), victims = new ArrayList<>();

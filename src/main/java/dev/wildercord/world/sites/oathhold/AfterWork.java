@@ -11,8 +11,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -47,6 +45,18 @@ final class AfterWork extends Goal {
     private long lastRest,conversation;
     private @Nullable UUID visited;
     private @Nullable Doorstep step;
+    private @Nullable Bedside waiting;
+    @Nullable Bedside bedside(){return waiting;}
+    @Nullable MarketWalk market;
+    private long marketDate=Long.MIN_VALUE;
+    boolean marketMoney(){return mealTokens>1;}
+    boolean buy(boolean loaf){
+        if(!marketMoney())return false;
+        if(loaf && !actor.getInventory().addItem(new ItemStack(Items.BREAD)).isEmpty())return false;
+        mealTokens--;
+        return true;
+    }
+    void takeBreath(){fatigue=max(0,fatigue-7);}
     private @Nullable MasqueTalk scene;
     MasqueTalk stage(){
         if(scene==null)scene=new MasqueTalk(actor);
@@ -91,7 +101,7 @@ final class AfterWork extends Goal {
     CityHours.@Nullable Rhythm hours(){return clock;}
     int hunger(){return hunger;}
     int fatigue(){return fatigue;}
-    int road(){return road;}
+    int road(){return market==null?road:6;}
     RoutePause pause(){return pause;}
     Task goal(){return plan;}
     boolean hasPlans(){return home!=null;}
@@ -110,6 +120,9 @@ final class AfterWork extends Goal {
             if(h!=null)assign(h);
         }else needsAddress=true;
         road=clamp(in.getIntOr("Outward",0),0,5);
+        marketDate=in.getLongOr("MarketDate",Long.MIN_VALUE);
+        if(road==0 && home!=null && in.getBooleanOr("BackFromMarket",false))
+            market=MarketWalk.returning(this,base);
         dated=in.getLongOr("LocalDate",Long.MIN_VALUE);
         meals=in.getIntOr("MealsToday",0)&7;
         spent=in.getIntOr("OnAccount",0)&7;
@@ -133,6 +146,8 @@ final class AfterWork extends Goal {
             step.save(out);
         }
         if(road>0)out.putInt("Outward",road);
+        if(marketDate!=Long.MIN_VALUE)out.putLong("MarketDate",marketDate);
+        if(market!=null)out.putBoolean("BackFromMarket",true);
         if(heard!=null){
             var records=heard.records(actor.level().getGameTime(),actor.level().getOverworldClockTime());
             if(!records.isEmpty())out.store("AtTheCounter",PostNews.RECORDS,records);
@@ -145,16 +160,8 @@ final class AfterWork extends Goal {
         out.putLong("LastHourHome",lastRest);out.putLong("LastCall",conversation);
     }
     private boolean intact(boolean occupied){
-        var p=CivicRoads.at(base,home.pillow);
-        var foot=p.relative(home.head.getOpposite());
-        var l=actor.level();
-        if(!l.hasChunkAt(p) || !l.hasChunkAt(foot))return false;
-        var state=l.getBlockState(p);
-        var other=l.getBlockState(foot);
-        return state.getBlock() instanceof BedBlock && other.is(state.getBlock()) &&
-            state.getValue(BedBlock.PART)==BedPart.HEAD && other.getValue(BedBlock.PART)==BedPart.FOOT &&
-            state.getValue(BedBlock.FACING)==home.head && other.getValue(BedBlock.FACING)==home.head &&
-            state.getValue(BedBlock.OCCUPIED)==occupied;
+        var actual=Bedside.bedding(actor,CivicRoads.at(base,home.pillow),home.head);
+        return actual==(occupied?Bedside.State.TAKEN:Bedside.State.CLEAR);
     }
     void visitClock(ServerLevel l){
         if(actor.company!=null)stage().tick(l);
@@ -170,6 +177,8 @@ final class AfterWork extends Goal {
         if(home==null)return;
         schedule();
         long sky=l.getOverworldClockTime(),now=l.getGameTime();
+        if(market!=null && !market.headingHome() &&
+                (actor.isOnFire() || actor.hurtTime!=0 || actor.calledOut()))market.turnHome();
         if(relief!=null)relief.tick(l,actor);
         else if(step!=null)step.tick(l);
         if((actor.tickCount&3)==0)feet.close(now);
@@ -195,7 +204,7 @@ final class AfterWork extends Goal {
             if(!actor.isSleeping() && !resting)fatigue=clamp(fatigue+units,0,100);
             lastTick=now;
         }
-        if(road==0 && plan==DUTY && !actor.isSleeping() && actor.freeForWork() && (spent&4)==0 && ++working>=6){
+        if(road()==0 && plan==DUTY && !actor.isSleeping() && actor.freeForWork() && (spent&4)==0 && ++working>=6){
             mealTokens=min(7,mealTokens+3);spent|=4;
         }
     }
@@ -246,10 +255,6 @@ final class AfterWork extends Goal {
             if(next==VISIT && step.avoid(sky))next=STROLL;
             next=step.adjust(next,sky);
         }
-        if(next==SLEEP && road!=1){
-            var bed=CivicRoads.at(base,home.pillow);
-            if(actor.level().hasChunkAt(bed) && !intact(false) && !actor.isSleeping())next=RECOVER;
-        }
         if(next==STROLL){
             next=switch(home.leisure.place){
                 case LIBRARY->READ;
@@ -269,6 +274,14 @@ final class AfterWork extends Goal {
         if(next!=plan){
             queue.clear();plan=next;wait=0;
         }
+        if(market==null && road==0 && relief==null && clock.commute().personal() &&
+                marketDate<clock.date(sky) && !appointment(sky)){
+            int time=MarketHours.room(clock,sky,next,actor.archetype().merchant);
+            if(time>0 && MarketWalk.available(this)){
+                marketDate=clock.date(sky);
+                market=MarketWalk.start(this,base,time);
+            }
+        }
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
     private boolean wanted(){
@@ -276,7 +289,7 @@ final class AfterWork extends Goal {
         schedule();
         long now=actor.level().getGameTime();
         plan(now);
-        if(step!=null && step.stroll.busy())return true;
+        if(market!=null || step!=null && step.stroll.busy())return true;
         if(road==0 && (plan==DUTY || appointment(actor.level().getOverworldClockTime())))return false;
         return true;
     }
@@ -287,6 +300,7 @@ final class AfterWork extends Goal {
     }
     @Override public void stop(){
         queue.clear();
+        if(market!=null)market.suspend();
         actor.getNavigation().stop();
         feet.loseWay();
         resting=false;
@@ -344,7 +358,26 @@ final class AfterWork extends Goal {
             if(step.stroll.move(l))return;
         }
         boolean urgent=appointment(actor.level().getOverworldClockTime());
+        if(market!=null && actor.level() instanceof ServerLevel level){
+            queue.clear();resting=false;
+            if(!market.move(level,urgent,now)){
+                if(market.completed() && (plan==SHOP || plan==STROLL))leftEarly=plan;
+                market=null;checkAt=0;
+            }
+            return;
+        }
         int next=urgent?0:trip();
+        if(waiting!=null){
+            if(road==1 && next==1 && plan==SLEEP && relief==null){
+                var show=waiting.waitForRoom(this,home,base,clock.speed(),now);
+                if(show!=null){
+                    resting=waiting.settled();
+                    signal(show);
+                    return;
+                }
+            }
+            waiting=null;wait=0;feet.loseWay();
+        }
         if(pause.waitHere(road,next,now)){
             queue.clear();
             actor.getNavigation().stop();
@@ -409,9 +442,16 @@ final class AfterWork extends Goal {
         if(++wait<7)return;
         switch(plan){
             case SLEEP->{
-                if(wait>19 && wait%23==0 && intact(false) && actor.onGround() &&
+                if(wait>19 && wait%23==0 && actor.onGround() &&
                         actor.position().distanceToSqr(Vec3.atBottomCenterOf(CivicRoads.at(base,home.sleep.end())))<.47){
-                    if(actor.startSleeping(CivicRoads.at(base,home.pillow))){signal(SLEEP);resting=true;return;}
+                    var pillow=CivicRoads.at(base,home.pillow);
+                    var state=Bedside.inspect(actor,pillow,home.head);
+                    if(state==Bedside.State.CLEAR && actor.startSleeping(pillow)){signal(SLEEP);resting=true;return;}
+                    if(relief==null){
+                        waiting=new Bedside(actor,home,base,state,now);
+                        signal(WATCH);wait=0;
+                        return;
+                    }
                 }
                 signal(DRESS);resting=true;
             }

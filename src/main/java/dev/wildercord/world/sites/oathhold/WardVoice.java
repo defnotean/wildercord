@@ -5,6 +5,9 @@ import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
 import dev.wildercord.folk.NumberNine;
+import dev.wildercord.folk.MossSleeve;
+import dev.wildercord.folk.PaxSteps;
+import dev.wildercord.folk.TamiLatch;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import net.minecraft.network.chat.Component;
@@ -32,6 +35,9 @@ public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             LanternRegister.point(p,new MarinerChart.Pin(MarinerRoute.WARDS,place));
         }
         var page=words(f,b,proof,route);
+        if(f.story()!=null && f.story().gift()==Keepsake.KEY)return TamiLatch.bedside(actor,p,route,page);
+        if(f.story()!=null && f.story().gift()==Keepsake.BOOT)return PaxSteps.bedside(actor,p,route,page);
+        if(f.story()!=null && f.story().gift()==Keepsake.PAW)return MossSleeve.bedside(actor,p,route,page);
         return f.story()!=null && f.story().gift()==Keepsake.WHORL?
             NumberNine.bedside(actor,p,route,page):page;
     }

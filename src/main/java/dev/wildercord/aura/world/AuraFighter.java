@@ -367,7 +367,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 		if (source.is(Aura.DAMAGE)) {
 			Crescents.reflect(this, auraColor(), mayCut(), cutter());
 		} else if (!(source.getDirectEntity() instanceof Projectile) && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
-			stagger(attacker);
+			stagger(source,attacker);
 		}
 		Vec3 look = flatLook();
 		Vec3 meeting = RoadCombat.parried(this, source);
@@ -376,15 +376,29 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 		Light.ring(level, at, look, 0xFFD54A, 0.2, 2.2, 0.08, 9);
 		Light.ring(level, at, look, auraColor(), 0.1, 1.5, 0.05, 7);
 		Fx.send(level, ParticleTypes.WAX_OFF, at, 12, 0.3, 0.4);
-		Feels.sound(level, at, "aura_perfect_guard", 1.0F, 1.0F);
-		Fx.sound(level, meeting != null ? meeting : position(), WildercordSounds.SHIELD_PARRY, 0.8F, 1.2F);
+		if(this instanceof SwordMaster master) {
+			// RoadCombat already owns the cue if it supplied a meeting point.
+			if(meeting==null) MasterSound.parry(level,master,source,at);
+		} else {
+			Feels.sound(level, at, "aura_perfect_guard", 1.0F, 1.0F);
+			Fx.sound(level, meeting != null ? meeting : position(), WildercordSounds.SHIELD_PARRY, 0.8F, 1.2F);
+		}
+	}
+
+	/** A committed guard can return the striker to a shorter distance. */
+	protected void stagger(DamageSource source, LivingEntity attacker) {
+		stagger(attacker);
 	}
 
 	/** Whoever struck into its perfect guard: thrown back, slowed and weakened a moment, their swing spent. */
 	protected void stagger(LivingEntity attacker) {
 		MonsterMagic.knock(attacker, position(), 0.7);
-		attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, AuraWorldRules.MOB_STAGGER_TICKS, 1, false, true), this);
-		attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AuraWorldRules.MOB_STAGGER_TICKS, 0, false, true), this);
+		staggerFor(attacker, AuraWorldRules.MOB_STAGGER_TICKS);
+	}
+
+	protected final void staggerFor(LivingEntity attacker, int ticks) {
+		attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 1, false, true), this);
+		attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 0, false, true), this);
 		if (attacker instanceof Player player) {
 			player.resetAttackStrengthTicker();
 			MonsterMagic.tell(player, Component.translatable("message.wildercord.aura_world.turned", getDisplayName()).withColor(0xFFD54A));

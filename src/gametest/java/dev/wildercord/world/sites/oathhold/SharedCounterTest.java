@@ -18,7 +18,7 @@ import static dev.wildercord.world.sites.oathhold.TwoLoaves.loaves;
 
 /** Pairs of real mapped addresses. Pick overlapping calendars, then let
  * the walking goals control every step. The visitor can interrupt the
- * person waiting at the cake counter. Both still need to buy and eat. */
+ * person waiting at the kitchen counter. Both still need to buy and eat. */
 public final class SharedCounterTest extends CrewWalkTest {
     private static final int LUNCH=6410, DAWN=23760;
     private final OathholdCitizen[] pair=new OathholdCitizen[2];
@@ -57,7 +57,8 @@ public final class SharedCounterTest extends CrewWalkTest {
         m.configure(role,x,1,z,start,5);
         m.snapTo(start.getX()+.5,start.getY(),start.getZ()+.5,0,0);
         m.finalizeSpawn(level,level.getCurrentDifficultyAt(start),EntitySpawnReason.STRUCTURE,null);
-        check(m.ordinary() && level.addFreshEntity(m),"working shift "+m.neighbourName());
+        check(m.ordinary(),"protected shift "+x+" "+z+" "+m.neighbourName());
+        check(level.addFreshEntity(m),"could not add "+m.neighbourName()+" "+m.getUUID());
         check(loaves(m.getInventory())==0,"brought a lunch");
         pair[i]=m;
         prior[i]=m.day().hunger();
@@ -109,7 +110,7 @@ public final class SharedCounterTest extends CrewWalkTest {
         until("no one waiting",149,()->pair[0].day().queue.waiting() || pair[1].day().queue.waiting());
         var who=world.getServer().computeOnServer(s->pair[0].day().queue.waiting()?pair[0]:pair[1]);
         var id=who.getUUID();
-        view("line",-428.17,2.95,614.31,-425.7,1.99,611.82);
+        view("line",260.67,2.86,-221.32,257.8,1.99,-224.51);
         meet("second customer","in_line",c->c.getUUID().equals(id),true);
         server(()->{
             var line=who.day().queue;
@@ -129,7 +130,7 @@ public final class SharedCounterTest extends CrewWalkTest {
 
     private void round(boolean wash){
         water=wash;waiting=closed=seen=0;overlap=offSite=false;
-        int x=wash?71:-425,z=wash?167:611;
+        int x=wash?-89:256,z=wash?-686:-225;
         time(wash?DAWN:LUNCH);
         place(wash?"pump":"kitchen",x-20,z-22,x+20,z+22,c->{
             OathholdTerrain.prepareChunk(c);
@@ -139,18 +140,21 @@ public final class SharedCounterTest extends CrewWalkTest {
             OathholdOuterWards.build(c);
             OathholdSectorPiece.homes(c);
         });
-        view("street",x+3.4,3.2,z+.75,x,1.96,z);
+        view("street",x+(wash?-3.57:3.4),3.2,z+2.85,x,1.96,z);
         loaded(x,0,z);
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
             counter=pos(x,1,z);
             if(wash){
-                add(0,66,153,Archetype.BAKER_COOK);
-                add(1,74,176,Archetype.ALCHEMIST_HERBALIST);
+                add(0,-82,-685,Archetype.BLACKSMITH);
+                add(1,-91,-691,Archetype.TOWNSFOLK);
             }else{
-                add(0,-430,607,Archetype.ALCHEMIST_HERBALIST);
-                add(1,-420,615,Archetype.BAKER_COOK);
+                add(0,253,-227,Archetype.ALCHEMIST_HERBALIST);
+                add(1,271,-226,Archetype.TOWNSFOLK);
             }
+            var a=wash?pair[0].day().home().wash:pair[0].day().home().dinner;
+            var b=wash?pair[1].day().home().wash:pair[1].day().home().dinner;
+            check(a.step(a.last()-1)!=b.step(b.last()-1),"sharing an approach instead of the counter");
         });
         var active=new AtomicReference<>(this);
         ServerTickEvents.END_SERVER_TICK.register(server->{
@@ -161,7 +165,7 @@ public final class SharedCounterTest extends CrewWalkTest {
             world.getServer().runCommand("gamerule advance_time true");
             if(wash){
                 until("pump queue",190,()->waiting>0);
-                view("second",74.78,2.84,165.76,71,1.93,167.42);
+                view("second",-92.54,2.84,-687.15,-88.62,1.93,-685.71);
                 until("incomplete wash",148,()->rinsed[0]>0 && rinsed[1]>0);
                 client.waitTicks(17);
                 server(()->check(rinsed[0]==1 && rinsed[1]==1,"duplicate wash"));

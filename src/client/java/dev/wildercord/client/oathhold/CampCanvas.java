@@ -109,11 +109,15 @@ public final class CampCanvas {
             }
             if(available==0)continue;
             var pieces=cut(b,available);
+            var sleeve=MossFold.extract(host,a,pieces,dist);
+            var house=PaxHome.extract(host,a,pieces,dist);
             var stack=context.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
             context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(WHITE),(pose,out)->{
                 var d=new FairPaint(pose,out);
+                if(sleeve!=null)sleeve.draw(d,t,dist);
+                if(house!=null)house.draw(d,t,dist);
                 d.yaw(TURN*a.side());
                 weave(d,pieces,b,t,dist);
             });

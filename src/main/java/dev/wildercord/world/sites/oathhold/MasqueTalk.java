@@ -194,6 +194,16 @@ public final class MasqueTalk {
     private void aim(OathholdCitizen target){
         look=(float)toDegrees(atan2(actor.getX()-target.getX(),target.getZ()-actor.getZ()));
     }
+    static float partner(float dance,float target){
+        // Retain a little of the running turn. A dancer on the far
+        // side cannot answer a neighbour directly behind their back.
+        return target+19F*(float)sin(toRadians(dance-target));
+    }
+    float bearing(float dance){
+        float goal=live==null || actor.company.choir()?dance:partner(dance,look);
+        float current=actor.getYRot();
+        return current+clamp(.318F*Mth.wrapDegrees(goal-current),-11F,11F);
+    }
     float glance(float yaw){
         float turn=live==null?0:clamp(Mth.wrapDegrees(look-yaw),-48,48);
         return Mth.rotLerp(.24F,actor.getYHeadRot(),yaw+turn);
@@ -245,8 +255,8 @@ public final class MasqueTalk {
         if(grip.braid()!=BARE)return next(grip.answer(p.getUUID()),1);
         if(route==ASK)return new Page(Component.literal(
             "That nail held the ferry rope. Six of us clung to it. I need to feel it under my thumb, but I’m through my last glove. How would you wrap it?"),1,
-            ask("Let me wind one plain string round it.",ASK+STRING),
-            ask("Fold the cuff of the torn glove over it.",ASK+CUFF),
+            ask("Tie on one plain string.",ASK+STRING),
+            ask("Fold over your old cuff.",ASK+CUFF),
             ask("You and Nash decide.",0));
         int method=route-ASK;
         var fixed=grip.help(p.getUUID(),method);

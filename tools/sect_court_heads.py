@@ -5,26 +5,26 @@ planes. The head remains readable on the far rig without its ornaments.
 from rig_art import SIDES
 from sect_court_silk import trailing, crest, feather
 from carving import cut, ring as R, bands, strip, bevel
-from sect_court_stitch import C, M, F, RIM, DARK, LINEN, SHADE, drop, lozenge, plume
+from sect_court_stitch import C, M, F, RIM, LINEN, SHADE, drop, lozenge, plume
 
 
 def face(p,i):
     crown=p.head
     f=p.face
     eye=p.rig.joints['still_eyes']
-    girth={12:1.01,13:.966,14:.967,15:1.036,16:1.142,17:.977,18:.989,19:.96,20:1.042}[i]
+    girth={12:1.01,13:.966,14:.914,15:.972,16:1.142,17:.977,18:.989,19:.96,20:.916}[i]
     width=6.54*girth
     # Move the chin forward under the central plane, round the temple
     # and pinch the jaw. Keep the eye plane still for the live features.
     rings=(R(25.89,4.36*girth,4.26,.63,0,-.696),
            R(26.33,5.49*girth,5.22,.76,0,-.519),
            R(27.14,6.37*girth,5.98,.8,0,-.23),
-           R(30.53,width,6.18,.69,0,-.13),R(31.98,6.04*girth,5.72,1.06,0,.02))
+           R(30.53,width,6.18,.539 if i in (14,15,20) else .69,0,-.13),R(31.98,6.04*girth,5.72,1.06,0,.02))
     bands(crown,'skin',*rings[:3])
     cut(crown,'skin',rings[2],rings[3],north='warm_cheeks')
     cut(crown,'skin',rings[3],rings[4])
     gap={12:1.51,13:1.43,14:1.42,15:1.48,16:1.59,17:1.49,18:1.44,19:1.47,20:1.56}[i]
-    brow={12:24,13:14,14:17,15:11,16:23,17:2,18:4,19:-8,20:-12}[i]
+    brow={12:24,13:14,14:10,15:12,16:19,17:2,18:4,19:-8,20:-12}[i]
     thickness={12:.59,13:.378,14:.38,15:.44,16:.73,17:.293,18:.347,19:.36,20:.33}[i]
     slant={12:8,13:5,14:6,15:5,16:7,17:-1,18:3,19:-7,20:-3}[i]
     for s,_ in SIDES:
@@ -34,7 +34,7 @@ def face(p,i):
         # Brows, sclera, iris and lash can be handed over independently
         # from the base of the head to the moving dialogue rig.
         if i!=19:
-            h={12:.943,13:.894,16:.774,17:.606,18:.723}.get(i,.897)
+            h={12:.943,13:.894,16:.657,17:.606,18:.723,14:.827,15:.709,20:.839}.get(i,.897)
             eye.box('sun',x,y,-3.259,w,h,.114,rz=s*slant)
             eye.box('ember_eye',x-.15,y,-3.338,1.032,h+.071,.109,rz=2*s,north='eye_fire')
             eye.box('lash',x-.174,y+.074,-3.407,.573,h*.84,.071)
@@ -56,7 +56,7 @@ def face(p,i):
         bevel(crown,'blush',s*(width/2+.18),28.11,-2.122,.552,.754,.277)
         crown.box('skin',s*(width/2+.089),27.99,-2.249,.316,.444,.147)
     f.box('skin',-.061,27.789,-3.312,.329,.233,.234,rz=-13)
-    w={12:1.06,13:.794,14:1.12,15:1.08,16:1.44,17:1.09,18:1.48,19:1.82,20:1.6}[i]
+    w={12:1.06,13:.794,14:1.12,15:1.08,16:1.44,17:1.09,18:1.48,19:1.947,20:1.6}[i]
     p.mouth.box('lip',-.091,27.04,-3.233,w,.149 if i not in (12,16) else .181,.178,rz=2 if i in (13,17) else -2)
     if i in (14,18,19,20):
         for s,_ in SIDES:
@@ -74,6 +74,18 @@ def face(p,i):
 
 
 def crown(p,i):
+    if i in (14,15,20):
+        from sect_court_houses import hairline
+        hairline(p,i)
+        return
+    if i==19:
+        from sect_court_patinas import under_brim
+        under_brim(p)
+        return
+    if i==16:
+        from sect_court_patinas import captain
+        captain(p)
+        return
     if i==17:
         from sect_court_heirlooms import silver_root
         silver_root(p)
@@ -84,15 +96,12 @@ def crown(p,i):
         return
     h=p.head
     a=p.hair
-    w={16:1.096,15:1.036,17:.99}.get(i,1)
+    w=1.036 if i==15 else 1
     # Part the hair with the high point close to the temple rather
     # than laying a flat cap on the forehead.
     bands(h,'locks',R(26.16,4.72*w,2.73,.52,0,1.742),
           R(27.66,7.35*w,4.54,.77,0,1.34),R(31.65,8.12*w,5.81,1.28,0,.93))
-    if i==19:
-        cut(h,'locks',R(30.58,7.6,6.93,1.073),R(32.133,6.176,5.663,1.009,0,0,-.11,-.164))
-    else:
-        bands(h,'locks',R(30.72,7.67*w,6.993,1.04),R(32.37,8.13*w,7.21,1.29),R(33.818,5.47*w,5.88,1.12,0,.226))
+    bands(h,'locks',R(30.72,7.67*w,6.993,1.04),R(32.37,8.13*w,7.21,1.29),R(33.818,5.47*w,5.88,1.12,0,.226))
     for s,_ in SIDES:
         cut(h,'locks',R(28.31,1.22,2.364,.26,s*3.08*w,-2.17),R(31.42,1.74,3.27,.34,s*3.281*w,-1.64))
         cut(h,'locks',R(26.39,1.17,1.931,.28,s*2.761*w,.38),R(30.68,1.49,3.81,.38,s*3.58*w,.58))
@@ -101,7 +110,6 @@ def crown(p,i):
     for t in range(6):
         x=(t-2.5)*1.23
         a.box('locks',x,30.226-abs(x)*.28,3.051,1.725,5.125,1.68,rx=12,rz=-x*6,south='curls')
-    if i==19:return
     for t in range(4):
         x=(t-1.5)*1.623
         a.box('locks',x,33.133-abs(x)*.113,1.912,2.092,2.482,3.168,rx=-23,rz=-x*11,south='curls')

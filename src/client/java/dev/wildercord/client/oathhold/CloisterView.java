@@ -5,6 +5,7 @@ import dev.wildercord.world.sites.oathhold.Playbill;
 import dev.wildercord.world.sites.oathhold.Daybreak;
 import dev.wildercord.world.sites.oathhold.AbbeyLinen;
 import dev.wildercord.world.sites.oathhold.WashCourt;
+import dev.wildercord.world.sites.oathhold.FrostPear;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -48,6 +49,8 @@ public final class CloisterView {
             double u=(eye.z-z)*s,v=(x-eye.x)*s,dy=eye.y-y;
             boolean arcade=s==1 && abs(u-WashCourt.LINE-4)<29 && abs(v-7)<27 && dy<23
                 && WashCourt.strung(level,o);
+            double pear=eye.distanceToSqr(x-FrostPear.ROW,y+4,z+FrostPear.ROOT);
+            int hooks=s==1 && pear<29*29?FrostPear.hooks(level,o):0;
             var stack=context.poseStack();
             stack.pushPose();
             stack.translate(x-eye.x,y-eye.y,z-eye.z);
@@ -75,6 +78,7 @@ public final class CloisterView {
                     if(abs(u+29)<14 && abs(v-4)<12)rack(d,-29,2,4);
                 }
                 if(east && u>2 && u<61 && v>-32 && dy<23)DryingLine.honey(d,t,night);
+                if(hooks!=0)PearBough.show(d,hooks,t,pear<16*16);
                 if(abs(u+30)<30 && dy<23 && abs(v)<30){
                     if(east)wash(d,t,pages);
                     else DryingLine.type(d,t);

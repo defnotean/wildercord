@@ -19,6 +19,13 @@ import static dev.wildercord.cast.feel.RuneSound.Stage.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RuneSoundTest {
+    @Test void aDistantFreezeHasItsOwnDetailAfterLaunch() {
+        var mark = "matter_" + MarkHalos.firstMark(dev.wildercord.cast.Reactions.Mark.FROZEN);
+        var spell = RuneSound.of(Runes.FROST.id());
+        assertEquals("matter_shelf", mark);
+        for (var stage : List.of(RELEASE, PASS, CONTACT)) assertNotEquals(spell.at(stage), mark);
+    }
+
     @Test void everyBuiltInUsesRealCutsAndEveryCutHasAUse() throws Exception {
         var all = Runes.all().stream().filter(r -> r.id().startsWith("wildercord:")).toList();
         assertEquals(all.size(), RuneSound.count());

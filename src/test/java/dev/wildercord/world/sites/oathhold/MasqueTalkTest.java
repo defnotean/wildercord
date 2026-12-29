@@ -15,6 +15,17 @@ class MasqueTalkTest {
     private static final UUID FRIEND=new UUID(7,80), GUEST=new UUID(8,10), ELSE=new UUID(8,20);
     private static final Mummer TYNE=Mummer.of(-1,5), NASH=Mummer.of(-1,6);
 
+    @Test void bothNeighboursFaceEachOtherThroughTheRunningTurn(){
+        for(int t=0;t<Mummer.CYCLE;t++){
+            var a=TYNE.step(t);var b=NASH.step(t);
+            double dx=TYNE.home().lx()+a.x()-NASH.home().lx()-b.x();
+            double dz=b.z()-a.z();
+            float towards=(float)Math.toDegrees(Math.atan2(dx,dz));
+            assertEquals(towards,MasqueTalk.partner(a.yaw(),towards),19.01);
+            assertEquals(towards+180,MasqueTalk.partner(b.yaw(),towards+180),19.01);
+        }
+    }
+
     @Test void everyNeighbourPairCanReallyMeetAndHasItsOwnWords(){
         var present=new HashSet<Mummer>();
         var words=new HashSet<String>();

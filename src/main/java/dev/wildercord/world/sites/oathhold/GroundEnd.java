@@ -245,13 +245,20 @@ public final class GroundEnd {
         int ink=d==null || d.confidence()==NEW?PLAIN:pattern(d);
         set(a,cue(WALK,ink,0));
     }
+    // A spectator returning to their feet can settle a few billionths
+    // of a block inside the top face. blockPosition then reports the
+    // stud itself. Compare foot height, keeping both tile edges exact.
+    static boolean onStud(Vec3 feet,BlockPos above){
+        return floor(feet.x)==above.getX() && floor(feet.z)==above.getZ()
+            && abs(feet.y-above.getY())<.00001;
+    }
     /** Neither staging a visit nor peeking at the menu can keep the
      * promise. Stay on the actual mark for two uninterrupted seconds. */
     private static boolean anchor(ServerLevel level,GroundDay d,OathholdCitizen a,OathholdCitizen b,long now,long sky){
         var at=gold(d.city()).above();
         if(!d.onTime(sky) || !(level.getEntity(d.guest()) instanceof ServerPlayer p)
             || !SeventhPane.valid(p) || !p.onGround() || p.isInvisible() || !Knock.peaceful(p)
-            || !p.blockPosition().equals(at) || p.isPassenger() || !p.hasLineOfSight(a) || !p.hasLineOfSight(b)
+            || !onStud(p.position(),at) || p.isPassenger() || !p.hasLineOfSight(a) || !p.hasLineOfSight(b)
             || !a.hasLineOfSight(p) || !b.hasLineOfSight(p)){
             a.removeAttached(Data.STILL);
             return true;

@@ -1,5 +1,6 @@
 package dev.wildercord.folk;
 
+import dev.wildercord.client.render.FolkPortrait;
 import dev.wildercord.world.dungeons.BuildingGallery;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -9,7 +10,9 @@ import dev.wildercord.world.sites.oathhold.OathholdContent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.EntitySpawnReason;
 
 /** Resting, profile and working studies from two points on the
@@ -100,7 +103,75 @@ public final class CityDressGalleryTest extends BuildingGallery {
             }
         }
         catchAtDaybreak();
+        shower();
         view("return",0,2.12,9,0,1,0);
+    }
+
+    /** Follow the same four saved outfits through a shower. Cover only
+     * the first seller and keep the other three under the open sky. */
+    private void shower(){
+        int first=Archetype.FISHMONGER_SAILOR.ordinal()*4;
+        var sellers=row.subList(first,first+4);
+        var merchant=sellers.getFirst();
+        check(merchant.cut()==0,"missing knitted cap");
+        double x=merchant.x();
+        var head=BlockPos.containing(pos(x,1,0));
+        var roof=head.above(2);
+        var sky=roof.above();
+        int left=head.getX()-4;
+        world.getServer().runCommand("fillbiome "+left+" 164 -6 "+(left+16)+" 180 6 minecraft:plains");
+        waitPose(merchant,false);
+        view("quay_dry",x-1.68,1.34,3.57,x,1.11,0);
+        checkCoats(sellers,false,false);
+        world.getServer().runCommand("weather rain");
+        client.waitFor(mc->mc.level.isRainingAt(sky) && mc.level.isRainingAt(head),220);
+        checkCoats(sellers,true,false);
+        waitPose(merchant,false);
+        view("quay_rain",x-1.68,1.34,3.57,x,1.11,0);
+        waitPose(merchant,true);
+        view("quay_catch",x-1.47,1.38,3.64,x,1.11,0);
+        view("quay_crew",x+3.76,1.27,8.28,x+3.76,1.11,0);
+
+        server(()->{
+            for(var p:BlockPos.betweenClosed(roof.offset(-1,0,-1),roof.offset(1,0,1))){
+                check(level.getBlockState(p).isAir(),"awning space occupied "+p);
+                level.setBlock(p,Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+            }
+        });
+        client.waitFor(mc->mc.level.getBlockState(roof).is(Blocks.SPRUCE_PLANKS)
+            && !mc.level.isRainingAt(head),100);
+        checkCoats(sellers,true,true);
+        view("quay_covered",x-2.13,2.17,4.87,x,1.66,0);
+        server(()->{
+            for(var p:BlockPos.betweenClosed(roof.offset(-1,0,-1),roof.offset(1,0,1)))
+                level.setBlock(p,Blocks.AIR.defaultBlockState(),2);
+        });
+        client.waitFor(mc->mc.level.isRainingAt(head),100);
+        checkCoats(sellers,true,false);
+        world.getServer().runCommand("weather clear");
+        client.waitFor(mc->!mc.level.isRaining(),220);
+        waitPose(merchant,false);
+        view("quay_clear",x-1.68,1.34,3.57,x,1.11,0);
+        checkCoats(sellers,false,false);
+    }
+
+    private void checkCoats(List<Model> sellers,boolean raining,boolean covered){
+        client.runOnClient(mc->{
+            for(var m:sellers){
+                var e=(OathholdCitizen)mc.level.getEntity(m.network());
+                check(e!=null && e.getUUID().equals(m.id()),"seller replaced "+m);
+                match(m,e);
+                boolean wet=raining && (!covered || m.cut()!=0);
+                check(mc.level.isRainingAt(e.blockPosition().above())==wet,"wrong exposure "+m);
+                var state=new LivingEntityRenderState();
+                state.x=e.getX();state.y=e.getY();state.z=e.getZ();state.ageInTicks=e.tickCount;
+                FolkPortrait.extract(e,state,0);
+                String expected=m.cut()==0 && wet?"city_fishmonger_rain":CityDress.rig(m.job(),m.style());
+                String actual=FolkPortrait.displayedRig(state);
+                check(expected.equals(actual),"coat "+expected+" got "+actual+" for "+m.name());
+                System.out.println("QUAY "+m.name()+" "+m.id()+" wet="+wet+" rig="+actual+" style="+m.style());
+            }
+        });
     }
 
     /** The family above keeps its everyday dyes. On the far side of

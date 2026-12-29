@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * day again when the chosen reply comes back from the client. */
 public record WindowVoice(OathholdCitizen resident) implements FolkTalk.Speaker {
     private static final int START=0,PAST=1,ASK=2,ONE=3,TWO=4,PIN=5,GIVE=6,FORGET=7,
-        SHARE=8,RECALL=9,ROUTE=10,CANCEL=11;
+        SHARE=8,RECALL=9,ROUTE=10,CANCEL=11,WORK=12,JOB=13,GIFT=15;
     private Use work(){return SupperBook.work(resident.errand());}
     private static Choice say(String line,int next){return new Choice(Component.literal(line),next);}
     private static final Choice BACK=say("Something else",START);
@@ -28,7 +28,19 @@ public record WindowVoice(OathholdCitizen resident) implements FolkTalk.Speaker 
     @Override public String key(){return "neighbour/"+resident.getUUID();}
     @Override public Component place(){return Component.literal(LaneTrade.at(work()).sign());}
     @Override public Page page(int route,VisitorBook history){return tell(Pavement.hello(resident)+" "+Pavement.past(resident,false));}
-    @Override public void listen(ServerPlayer visitor,boolean first,boolean done){resident.listenAtWindow(visitor,first,done);}
+    @Override public boolean admits(ServerPlayer p){
+        var call=WindowCall.of(resident);
+        return resident.willing(p) && (call==null || call.admits(p,resident));
+    }
+    @Override public long context(){
+        var call=WindowCall.of(resident);
+        return call==null?WindowOrder.of(resident).hashCode():call.context();
+    }
+    @Override public void listen(ServerPlayer visitor,boolean first,boolean done){
+        var call=WindowCall.of(resident);
+        if(call==null)resident.listenAtWindow(visitor,first,done);
+        else if(done)call.leave(visitor,resident);
+    }
     private String food(Use trade){
         return switch(trade){
             case ANVILS->"miners_hash";
@@ -101,6 +113,47 @@ public record WindowVoice(OathholdCitizen resident) implements FolkTalk.Speaker 
             " for your journey.\n"+n+" of 4 tables here. Come back tomorrow.",BACK);
     }
 
+    private Page orders(ServerPlayer p,int route){
+        var jobs=WindowOrder.of(resident);
+        if(jobs.isEmpty())return tell("We're between orders.",BACK);
+        if(route==WORK && jobs.size()>1)return tell("Which window?",
+            say(jobs.getFirst().address(),JOB),say(jobs.getLast().address(),JOB+1),BACK);
+        boolean collect=route>=GIFT;
+        int n=route==WORK?0:route-(collect?GIFT:JOB);
+        if(n<0 || n>=jobs.size())return tell("Which window did you mean?",BACK);
+        var job=jobs.get(n);
+        long today=WindowOrder.day(p.level().getOverworldClockTime());
+        boolean guest=job.visitor().equals(resident.getUUID());
+        boolean known=job.helped(p.getUUID());
+        var plan=job.plan();
+        String where=job.address();
+        String name=guest?job.makerName():job.visitorName();
+        if(collect){
+            if(job.give(resident,p,today))return tell("There. I kept my word. "+plan.title()+".",BACK);
+            return tell("I can't put that in your hands just now.",BACK);
+        }
+        if(job.stage()==WindowOrder.WAITING){
+            long wait=job.due()-today;
+            String time=wait>1?"in "+wait+" days":wait==1?"tomorrow":"next time we both get there";
+            String opening=!known?"":job.pushed()?"We're sorting this out on our own. ":
+                "We went with your idea. "+(guest?plan.agree():plan.promise())+" ";
+            return tell(opening+"I'm meeting "+name+" "+time+".\n"+where,BACK);
+        }
+        if(job.stage()==WindowOrder.GIVEN){
+            long left=job.week()-today;
+            String when=left>1?"in "+left+" days":left==1?"tomorrow":"next time we meet";
+            return tell((guest?"I took the parcel from ":"I gave the parcel to ")+name+
+                ". We'll compare notes "+when+".\n"+where,BACK);
+        }
+        String exchange=job.visitorName()+" · "+plan.later().one()+"\n"+job.makerName()+" · "+plan.later().two()+
+            "\n"+job.visitorName()+" · "+plan.later().three()+"\n"+job.makerName()+" · "+plan.later().four();
+        if(!known)return tell("That's settled. "+name+" and I have a good story about it.\n"+where,BACK);
+        if(job.pushed())return tell("We did it together in the end. Next time, let us talk it through.\n"+exchange,BACK);
+        if(job.redeemable(resident.getUUID(),p.getUUID()))
+            return tell(exchange+"\nI've kept something for you.",say("Take the sample · "+plan.title(),GIFT+n),BACK);
+        return tell(exchange+(guest?"\nHow's that sample holding up?":"\n"+name+" kept the sample. Ask them about it."),BACK);
+    }
+
     private Page greeting(SupperBook book,VisitorBook memory){
         var choices=new ArrayList<Choice>();
         String line;
@@ -122,11 +175,18 @@ public record WindowVoice(OathholdCitizen resident) implements FolkTalk.Speaker 
         choices.add(say(memory.find(key())==1?"What happened next?":"Tell me about yourself",PAST));
         if(promise!=null)choices.add(say("My promise",PIN));
         choices.add(say("Where do you work?",ROUTE));
+        if(!WindowOrder.of(resident).isEmpty())choices.add(say("How did the window job turn out?",WORK));
         return new Page(Component.literal(line),choices,0);
     }
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
         if(!resident.willing(p) || OathholdLaw.isWanted(p) || OathholdJustice.isPersecuted(p))
             return tell("The Watch has asked me to close up. You'll have to come back.");
+        var call=WindowCall.of(resident);
+        if(call!=null){
+            if(route==WindowCall.ORDINARY)call.end();
+            else return call.page(p,resident,route);
+        }
+        if(route>=WORK && route<GIFT+2)return orders(p,route);
         var book=SupperBook.of(p);
         var invite=book.promise().orElse(null);
         var tale=TableStory.of(work());

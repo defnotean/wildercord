@@ -142,11 +142,14 @@ def off_watch(p,i,v):
 
 
 def write(g):
+    from folk_portraits import SAILOR,refine
+    def save(p,i,v):
+        assert (p.trade,p.fold)==(i,v)
+        off_watch(p,i,v)
+        refine(p,i,v)
+        weave(p.rig,p.swatches).write(g)
+
     for i,actor in enumerate(PEOPLE):
-        for v in range(4):
-            p=actor(v)
-            assert p.trade==i
-            off_watch(p,i,v)
-            from folk_portraits import refine
-            refine(p,i,v)
-            weave(p.rig,p.swatches).write(g)
+        for v in range(4):save(actor(v),i,v)
+    # The same dockhand in rain gear, still cut zero in saved worlds.
+    save(PEOPLE[SAILOR](0,rain=True),SAILOR,0)

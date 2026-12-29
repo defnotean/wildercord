@@ -195,7 +195,15 @@ public final class StreetVoices {
         return new State(v.line.key(),v.ms(),id,v.sound!=null,
             v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound));
     }
+    private static int captionTop=-1,captionActor=-1;
+    // WalkingTalk is immediately after this layer. Reserve only the
+    // pixels this frame actually used, leaving urgent speech in place.
+    public static int walkingEdge(Minecraft mc,int height){
+        return captionTop<0?height-InPassing.margin(mc):captionTop-3;
+    }
+    public static boolean captioning(int actor){return actor==captionActor;}
     private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
+        captionTop=captionActor=-1;
         if(voices.isEmpty() && InPassing.current().isEmpty())return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden())return;
@@ -205,7 +213,10 @@ public final class StreetVoices {
             double d=turn.actor.distanceToSqr(mc.player)*(turn.cue.listener()==mc.player.getId()?.21:1);
             if(turn.live() && d<best){best=d;near=turn;}
         }
-        if((near==null || near.cue.volume()!=Utterance.PRIVATE) && InPassing.paint(mc,g,near!=null))return;
+        if(near==null || near.cue.volume()!=Utterance.PRIVATE){
+            captionTop=InPassing.paint(mc,g,near!=null);
+            if(captionTop>=0){captionActor=InPassing.actor();return;}
+        }
         if(near==null)return;
         var font=mc.font;
         var text=Component.literal(Utterance.label(near.actor,near.line)+"  ").withColor(0xFAD193)
@@ -213,8 +224,16 @@ public final class StreetVoices {
         int width=min(min(g.guiWidth()-32,362),font.width(text)+16);
         if(width<76)return;
         var lines=font.split(text,width-13);
+        int rows=max(2,min(6,(g.guiHeight()/4-8)/10));
+        if(lines.size()>rows){
+            int count=(lines.size()+rows-1)/rows;
+            int page=(int)Math.clamp((long)near.ms()*count/Math.max(1,near.line.duration()),0,count-1);
+            lines=lines.subList(page*rows,min(lines.size(),(page+1)*rows));
+        }
         int height=lines.size()*10+8;
         int x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-height-InPassing.margin(mc));
+        captionTop=y;
+        captionActor=near.actor.getId();
         g.fill(x,y,x+width,y+height,0xCB100E17);
         g.fill(x,y,x+2,y+height,near.muffled?0xFF998989:0xFF78D6B7);
         for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),x+7,y+4+i*10,0xFFFFFFFF,false);

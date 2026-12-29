@@ -83,7 +83,10 @@ public record LaneTrip(int x,int z,int side,boolean keeper,List<Lane> shops,int 
     // Bit 62 distinguishes the sweepers and night watch from the two
     // shopkeepers at the same square. It is never part of the clock.
     static final long REAR=1L<<62;
-    public static long begin(long data){return (data&~REAR)>>>11;}
+    // Three spare high bits distinguish a decision, a delivery and a
+    // reunion at the same counter. 48 clock bits remain (446k years).
+    static final int SCENE=59;
+    public static long begin(long data){return (data&~(REAR|7L<<SCENE))>>>11;}
     public static Act act(long data){
         int i=(int)data&15;
         return i<ACTIONS.length?ACTIONS[i]:Act.REST;
@@ -92,6 +95,6 @@ public record LaneTrip(int x,int z,int side,boolean keeper,List<Lane> shops,int 
     public static Lane.Use craft(long data){return STOCK[(int)(data>>4)&15];}
     public static int storyId(long data){return (int)(data>>>8)&3;}
     public static boolean speaking(long data,int t){
-        return act(data)==Act.CHAT && t>=0 && t<CHANGE*TURNS && ((t/CHANGE)%2==0)!=seller(data);
+        return act(data)==Act.CHAT && t>=0 && t<WindowScene.of(data).spoken() && ((t/CHANGE)%2==0)!=seller(data);
     }
 }

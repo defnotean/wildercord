@@ -10,7 +10,14 @@ import dev.wildercord.world.sites.oathhold.StreetSeat;
 import dev.wildercord.world.sites.oathhold.Playbill;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.GameType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -91,6 +98,8 @@ public final class ExchangeWalkTest extends OathholdWalk {
             route.near(4*s,69,563);
         }
         alcoves(route);
+        tower(route);
+        readingRooms(route);
         int far=0,people=0;
         for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
             if(Math.abs(p.lx())>73 || Math.abs(p.lz()-604)>70)continue;
@@ -140,6 +149,92 @@ public final class ExchangeWalkTest extends OathholdWalk {
         }
     }
 
+    private void seeGlass(double x,double y,double z,double tx,double ty,double tz){
+        var p=level.getServer().getPlayerList().getPlayers().getFirst();
+        var hit=level.clip(new ClipContext(pos(x,y,z),pos(tx,ty,tz),ClipContext.Block.COLLIDER,
+            ClipContext.Fluid.NONE,p));
+        var block=hit.getBlockPos();
+        check(hit.getType()==HitResult.Type.BLOCK && block.getX()==(int)tx &&
+            level.getBlockState(block).getBlock() instanceof StainedGlassBlock,
+            "window sightline from "+pos(x,y,z)+" stopped at "+block);
+    }
+
+    private void readingRooms(CityFootpath route){
+        for(int s:new int[]{-1,1}){
+            route.steps(72*s,0,575);
+            route.steps(55*s,0,575);
+            route.steps(55*s,12,569);
+            route.steps(55*s,12,575);
+            seeGlass(72*s,2.62,575,63*s,6,578);
+            seeGlass(55*s,2.62,575,63*s,6,575);
+            seeGlass(55*s,14.62,575,64*s,20.21,575);
+            seeGlass(55*s,14.62,569,64*s,44,559);
+            var local=new CityFootpath(level,169,s<0?-62:48,544,s<0?-48:62,582);
+            for(int post:new int[]{546,565,580}){
+                local.from((post==565?51:49)*s,12,post);
+                for(int z:new int[]{553,554,561,562,563,564,565,572,573}){
+                    check(at(61*s,13,z).is(SPRUCE_STAIRS),"reading bench "+z);
+                    route.steps(60*s,12,z);
+                    local.steps(60*s,12,z);
+                }
+                local.steps(60*s,12,560);
+                local.steps(60*s,12,566);
+                if(post==565)continue;
+                int t=post<563?-1:1;
+                for(int x=52;x<=54;x++){
+                    check(at(x*s,13,563+19*t).is(SPRUCE_STAIRS),"bankers' bench");
+                    check(local.steps(x*s,12,563+18*t)<=6,"long detour from banker "+s+" "+post);
+                }
+                check(at(55*s,13,563+19*t).is(CARTOGRAPHY_TABLE),"chart desk");
+                local.steps(55*s,12,563+18*t);
+            }
+        }
+    }
+
+    private void station(CityFootpath route,int x,int y,int z,int deskX,int deskZ,Block block){
+        route.steps(x,y-1,z);
+        route.near(deskX,y-1,deskZ);
+        var eye=pos(x,y+1.62,z);
+        var use=pos(deskX,y+.5,deskZ);
+        var p=level.getServer().getPlayerList().getPlayers().getFirst();
+        var hit=level.clip(new ClipContext(eye,use,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
+        check(at(deskX,y,deskZ).is(block) && hit.getType()==HitResult.Type.BLOCK &&
+            hit.getBlockPos().equals(BlockPos.containing(use)) && eye.distanceTo(hit.getLocation())<1.5,
+            "worker at "+eye+" cannot reach "+block+" at "+use);
+    }
+
+    private void tower(CityFootpath route){
+        int panes=0;
+        for(int s:new int[]{-1,1}){
+            for(int x:new int[]{51,57})for(int j=3;j<=11;j+=4)
+                check(at(s*x,j+2,551+j).is(LANTERN),"lamp missing on stair "+j);
+            for(int y=50;y<=65;y++)for(int z=548;z<=578;z++){
+                if(!(at(s*16,y,z).getBlock() instanceof StainedGlassBlock))continue;
+                panes++;
+                check(at(s*15,y,z).isAir(),"blind glass "+s+" "+y+" "+z);
+            }
+            seeGlass(11*s,55.62,562,16*s,57.82,552);
+            seeGlass(11*s,55.62,562,16*s,57.82,563);
+            seeGlass(5*s,42.62,569,16*s,58,574);
+            station(route,2*s,41,546,2*s,545,CARTOGRAPHY_TABLE);
+            station(route,4*s,41,579,3*s,580,s>0?CRAFTING_TABLE:CARTOGRAPHY_TABLE);
+            station(route,2*s,70,548,2*s,547,s<0?LOOM:CARTOGRAPHY_TABLE);
+            station(route,6*s,70,568,6*s,567,CARTOGRAPHY_TABLE);
+            for(int z=565;z<=568;z++){
+                check(at(13*s,41,z).is(SPRUCE_STAIRS),"tenders' bench");
+                route.steps(12*s,40,z);
+            }
+            for(int z=570;z<=572;z++){
+                check(at(4*s,70,z).is(DARK_OAK_STAIRS),"watch bench");
+                route.steps(3*s,69,z);
+            }
+        }
+        check(panes==582,"tower glass "+panes);
+        for(int x=-4;x<=4;x+=2)check(at(x,74,545).is(WALL_BANNER.white()),"signal "+x);
+        route.steps(46,0,640);
+        seeGlass(46,2.62,640,16,59,574);
+    }
+
     private void approach(int x,int y,int z,float yaw,float pitch){
         server(()->{
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
@@ -161,6 +256,33 @@ public final class ExchangeWalkTest extends OathholdWalk {
         finally{keys.releaseKey(o->o.keyUse);}
     }
 
+    private void closeWork(Class<? extends AbstractContainerMenu> menu){
+        client.waitFor(mc->mc.gui.screen()!=null && menu.isInstance(mc.player.containerMenu),60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+    }
+
+    private void bench(int x,int y,int z,float yaw,float pitch,String label){
+        approach(x-1,y,z,-90,47);
+        takeSeat(x,y,z,yaw,pitch,label);
+    }
+
+    private void takeSeat(int x,int y,int z,float yaw,float pitch,String label){
+        use(x,y,z);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        client.runOnClient(mc->{mc.player.setXRot(pitch);mc.player.setYRot(yaw);});
+        client.waitTicks(13);
+        client.takeScreenshot(TestScreenshotOptions.of("build_exchange_"+label).disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(12);
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"leave seat "+label);
+        });
+    }
+
     private void visit(){
         server(()->{
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
@@ -169,24 +291,25 @@ public final class ExchangeWalkTest extends OathholdWalk {
         });
         approach(13,1,548,180,29);
         use(13,1,546);
-        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof LoomMenu,60);
-        client.runOnClient(mc->mc.gui.screen().onClose());
-        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
-        approach(12,13,574,-90,47);
-        use(13,13,574);
-        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
-        client.runOnClient(mc->{mc.player.setXRot(9);mc.player.setYRot(133);});
-        client.waitTicks(13);
-        client.takeScreenshot(TestScreenshotOptions.of("build_exchange_balcony").disableCounterPrefix());
-        var keys=client.getInput();
-        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
-        finally{keys.releaseKey(o->o.keyShift);}
-        client.waitTicks(12);
+        closeWork(LoomMenu.class);
+        approach(0,41,545,-90,29);
+        use(2,41,545);
+        closeWork(CartographyTableMenu.class);
+        approach(0,70,547,90,29);
+        use(-2,70,547);
+        closeWork(LoomMenu.class);
+        bench(13,41,566,103,-26,"tender");
+        bench(4,70,571,140,-5,"bells");
+        approach(60,13,566,-90,47);
+        use(61,13,566);
+        closeWork(SmithingMenu.class);
+        bench(61,13,563,92,-9,"reading");
+        approach(53,13,581,0,47);
+        takeSeat(53,13,582,135,-5,"waiting");
+        bench(13,13,574,133,9,"balcony");
         server(()->{
-            var p=level.getServer().getPlayerList().getPlayers().getFirst();
-            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"leave balcony seat");
-            p.setGameMode(GameType.SPECTATOR);
-            System.out.println("EXCHANGE used loom and sat above the scales, 28 seats approachable");
+            level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR);
+            System.out.println("EXCHANGE used two looms, a chart and a smithing table, sat on three floors, 72 seats approachable");
         });
     }
 
@@ -242,7 +365,7 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("books",-32,4,562,-41,3,555);
         view("seats",15,3,568,42,5,564);
         view("moon",-40,7,560,2,19,561);
-        view("low",55,4,547,54,9,560);
+        view("low",54,2.62,550.07,54,9.6,560);
         view("hallway",52,15,572,18,14,575);
         view("balance",2.1,2.62,583.45,0,9.94,561);
         view("lamps",-10.76,2.62,552.1,-13,3.5,546);
@@ -253,7 +376,25 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("arcade",17.32,14.62,577.22,12.02,14.81,573.45);
         view("charts",-27.77,14.62,550.31,-22.7,15.07,545);
         view("amber",25.77,14.68,575.37,34.2,19.6,582.49);
+        view("pearl",55,14.62,575,64,20.21,575);
+        view("rose",-55,14.62,569,-64,44,559);
+        view("study",-56,14.62,564,-61,13.7,563);
+        view("stacks",57,14.62,570,61,13.7,572);
+        view("landing",51.18,14.62,576,54,14.5,582);
+        view("street_end",72,2.62,575,63,6,578);
+        view("street_inside",-55,2.62,575,-63,6,575);
         view("steps",-52,16,579,-29,34,579);
+        view("street_glass",46,2.62,640,16,59,574);
+        view("bankers",-1.7,42.62,550,-4,42.5,545);
+        view("service",3.5,42.62,575.6,5,42,581);
+        view("weight_bench",9.52,42.62,569.3,13,41.7,566);
+        view("rack",-9.83,42.62,559.66,-13,42.17,560);
+        view("lancets",5,42.62,569,16,58,574);
+        view("inside",-11,55.62,562,-16,57.82,552);
+        view("signals",.12,71.62,552,0,73.49,545);
+        view("watch",1.52,71.62,574.41,4.5,70.97,570);
+        view("winter",3,42.62,557,0,54,541);
+        view("summer",3,42.62,569,0,54,585);
         view("machinery",3,44,582,-1,52,565);
         view("cogs",-3,52,573,0,54,563);
         view("high",11,43,546,11,56,562);
@@ -273,6 +414,10 @@ public final class ExchangeWalkTest extends OathholdWalk {
         view("pool",24,5,640,2,10,629);
         view("night",24,11,655,0,28,588);
         view("trial_late",13.13,2.62,576.6,13,4.66,581.4);
+        view("rose_late",55,14.62,569,64,44,559);
+        view("study_late",56,14.62,564,61,13.7,563);
+        view("street_late",46,2.62,640,16,59,574);
+        view("stairs_late",-54,2.62,550.07,-54,9.6,560);
         server(this::fountain);
         view("close",4,45,565,-4,51,573);
         visit();

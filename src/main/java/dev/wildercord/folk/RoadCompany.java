@@ -433,6 +433,7 @@ public final class RoadCompany {
         if(a.leg()==Leg.OUT){
             if(a.activity()==Activity.WALK){
                 pair(m,p,TRIP,a.memory(),0);
+                if(job==RoadHand.DELVER)PaxTable.finish(m,p,a);
                 RoadCall.met(m,job,p);
             }
             set(m,a.move(Leg.HERE,now));
@@ -496,8 +497,10 @@ public final class RoadCompany {
             var stack=recipe.finish(job,name(m,job),p.getGameProfile().name());
             McEntities.placeItemBackInInventory(p,stack);
             pair(m,p,TRAINED,a.memory(),cost);
+            MossSleeve.made(m,p,a);
             tell(m,job,p,job.id+".finish");
         }
+        if(job==RoadHand.DELVER)PaxTable.finish(m,p,a);
         RoadReplies.made(m,p,a);
     }
 }

@@ -41,6 +41,22 @@ class MarigoldHandsTest {
         assertEquals(0,MasquePose.weight(Mummer.of(1,5),"tyne/weight",1));
     }
 
+    @Test void poleLeavesRoomForLipsAndAdjacentRibsStaySeparate(){
+        for(int s:new int[]{1,-1})for(int t=0;t<Mummer.CYCLE;t++){
+            org.joml.Vector3f prior=null;
+            for(int i=0;i<Mummer.SIZE;i++){
+                var role=Mummer.of(s,i);
+                var step=role.step(t);
+                var pose=MasquePose.at(role,t,step.yaw(),1);
+                double atMouth=(27.02-20.4-pose.bob())*pose.lead();
+                assertTrue(atMouth>1.37);
+                var tip=pose.top().add((float)(role.home().lx()+step.x()),0,(float)step.z());
+                if(prior!=null)assertTrue(tip.distance(prior)>2.5 && tip.distance(prior)<6.3);
+                prior=tip;
+            }
+        }
+    }
+
     @Test void eachBindingAndEachMouthDrawsOnTheCorrectPivot(){
         var v=new Face();
         var d=new FairPaint(new PoseStack().last(),v,true);

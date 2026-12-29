@@ -99,15 +99,17 @@ public final class PearlPupModel extends EntityModel<OceanRenderStates.PearlPupS
 		float waddle = Mth.cos(state.walkAnimationPos * 0.85F) * 0.45F * state.walkAnimationSpeed;
 		torso.zRot = waddle * 0.25F;
 
-		float sniffBob = state.sniffing ? Mth.sin(t * 0.55F) * 0.14F + 0.12F : 0.0F;
+		float sniffBob = state.lure * 0.24F;
 		head.yRot = state.yRot * Mth.DEG_TO_RAD * 0.7F;
 		head.xRot = state.xRot * Mth.DEG_TO_RAD * 0.6F + sniffBob;
 
-		lureBase.xRot = -0.15F + Mth.sin(t * 0.12F) * 0.08F;
-		lureTip.xRot = 0.72F + Mth.cos(t * 0.14F) * 0.10F;
+		lureBase.xRot = -0.15F + Mth.sin(t * 0.12F) * 0.08F + state.lure * 0.23F;
+		lureTip.xRot = 0.72F + Mth.cos(t * 0.14F) * 0.10F - state.lure * 0.30F;
 
 		rightFlipper.yRot = 0.32F + waddle;
 		leftFlipper.yRot = -0.32F + waddle;
+		leftFlipper.zRot = 0.16F + state.lure * 0.20F;
+		rightFlipper.zRot = -leftFlipper.zRot;
 		tailBase.yRot = Mth.sin(t * 0.20F) * (0.14F + 0.22F * state.walkAnimationSpeed);
 	}
 }

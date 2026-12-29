@@ -5,7 +5,6 @@ import dev.wildercord.aura.AuraFxRules;
 import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
 import dev.wildercord.combat.StrikeField;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,8 +109,11 @@ final class MastersPackBSignature {
 		master.lockSignature(aim,impact,impact-start);
 	}
 
-	private float cut(double damage) {
-		return strike(master::replyTouches,damage,origin.add(0,1,0));
+	private float cut(double damage,FenceSound.Cut kind,int index,double force) {
+		var steel=new SignatureSound.Reply(level,master,kind,index,force);
+		float lost=strike(steel::touches,damage,origin.add(0,1,0),steel);
+		steel.finish();
+		return lost;
 	}
 
 	private void hold() {
@@ -128,12 +130,12 @@ final class MastersPackBSignature {
 			beat++;
 			Omen.STAR.field(level,star,0,StarlitConstellationRules.RADIUS,StrikeField.Height.FULL,
 				master.auraColor(),7,true);
-			Feels.sound(level, star, "aura_slash", 1, 1.4F + beat * .1F);
+			SignatureSound.field(level,master,star,beat-1,null);
 			swing();
 			strike(player -> {
 				Vec3 d = player.position().subtract(star);
 				return StarlitConstellationRules.hits(d.x, d.z, d.y);
-			}, StarlitConstellationRules.DAMAGE, star.add(0, 1, 0));
+			}, StarlitConstellationRules.DAMAGE, star.add(0, 1, 0),null);
 		}
 		if (beat >= StarlitConstellationRules.STARS) return done();
 		if(age==0) for(int i=0;i<stars.size();i++)
@@ -143,11 +145,12 @@ final class MastersPackBSignature {
 	}
 
 	private boolean hourglass(int age) {
+		if(beat==1 && age==HourglassRewindRules.REPLAY-HourglassRewindRules.LOCK)
+			SignatureSound.replay(level,master,origin.add(0,1.15,0).add(aim.scale(.57)));
 		if (beat == 0 && age >= HourglassRewindRules.STRIKE || beat == 1 && age >= HourglassRewindRules.REPLAY) {
 			boolean replay = beat++ == 1;
-			Feels.sound(level, origin, "aura_slash", 1, replay ? .6F : 1.1F);
 			swing();
-			cut(HourglassRewindRules.DAMAGE);
+			cut(HourglassRewindRules.DAMAGE,FenceSound.Cut.THRUST,replay?1:0,replay?.87:.69);
 			if (replay) return done();
 			lock(HourglassRewindRules.REPLAY,age);
 			return true;
@@ -163,9 +166,14 @@ final class MastersPackBSignature {
 		}
 		if (beat < CrimsonFrenzyRules.BEATS.length && age >= CrimsonFrenzyRules.BEATS[beat]) {
 			int current = beat++;
-			Feels.sound(level, origin, "aura_slash", 1, .8F + current * .1F);
+			var edge=switch(CrimsonFrenzyRules.SHAPES[current]) {
+				case ARC_LOW -> FenceSound.Cut.RISE;
+				case ARC_HIGH -> FenceSound.Cut.CUT;
+				case LANE -> FenceSound.Cut.THRUST;
+				default -> FenceSound.Cut.SWING;
+			};
 			swing();
-			float lost=cut(CrimsonFrenzyRules.DAMAGE);
+			float lost=cut(CrimsonFrenzyRules.DAMAGE,edge,current,.64+.08*current);
 			if(beat<CrimsonFrenzyRules.BEATS.length) lock(CrimsonFrenzyRules.BEATS[beat],age);
 			if (lost > 0) {
 				landed++;
@@ -177,7 +185,8 @@ final class MastersPackBSignature {
 		return true;
 	}
 
-	private float strike(java.util.function.Predicate<ServerPlayer> inside, double damage, Vec3 from) {
+	private float strike(java.util.function.Predicate<ServerPlayer> inside, double damage, Vec3 from,
+			SignatureSound.@org.jspecify.annotations.Nullable Reply steel) {
 		// Snapshot before any reaction so a callback cannot drag a safe challenger into the resolving beat.
 		List<ServerPlayer> victims = roster.stream().sorted(Comparator.naturalOrder())
 			.map(id -> level.getPlayerByUUID(id) instanceof ServerPlayer p ? p : null)
@@ -189,7 +198,10 @@ final class MastersPackBSignature {
 			double share = MastersPackB.capped(dealt.getOrDefault(player.getUUID(), 0.0), damage);
 			if (share <= 0) continue;
 			dealt.merge(player.getUUID(), share, Double::sum);
-			total += Effects.withSource(master, () -> master.projected(player, share));
+			float lost=Effects.withSource(master, () -> steel==null
+				? master.projected(player, share) : master.bladeHit(player, share));
+			total += lost;
+			if(lost>0 && steel!=null) steel.hit(player);
 		}
 		return total;
 	}

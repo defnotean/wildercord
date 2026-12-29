@@ -17,13 +17,16 @@ public final class PracticeLane {
     private static boolean visitor(LivingEntity e,LivingEntity a,LivingEntity b){
         return e!=a && e!=b && !e.isSpectator() && e.isAlive();
     }
+    static boolean across(Vec3 a,Vec3 b,AABB visitor){
+        var box=visitor.inflate(.38,.65,.38);
+        return box.contains(a) || box.contains(b) || box.clip(a,b).isPresent();
+    }
     public static boolean occupied(ServerLevel level,LivingEntity m,LivingEntity n){
         var a=m.position().add(0,.83,0);
         var b=n.position().add(0,.83,0);
         var strip=new AABB(a,b).inflate(.51,.66,.51);
         for(var e:level.getEntitiesOfClass(LivingEntity.class,strip,v->visitor(v,m,n))){
-            var box=e.getBoundingBox().inflate(.38,.65,.38);
-            if(box.contains(a) || box.contains(b) || box.clip(a,b).isPresent())return true;
+            if(across(a,b,e.getBoundingBox()))return true;
         }
         return false;
     }
@@ -81,13 +84,21 @@ public final class PracticeLane {
 
     public static boolean clear(ServerLevel level,LivingEntity m,LivingEntity n,BlockPos anchor,int code,
                                 FencingPass pass,int age,boolean lead,float h,SwordMesh steel,FencingGround floor){
+        return clearance(level,m,n,anchor,code,pass,age,lead,h,steel,floor)!=null;
+    }
+
+    /** Reuse the tested swath for a training slip once both pupils
+     * have moved. The same turns, floor and grade must govern it. */
+    static @org.jspecify.annotations.Nullable BladeSweep clearance(ServerLevel level,LivingEntity m,
+            LivingEntity n,BlockPos anchor,int code,FencingPass pass,int age,boolean lead,float h,
+            SwordMesh steel,FencingGround floor){
         var origin=Vec3.atBottomCenterOf(anchor);
         var motion=pass.sample(age);
         var now=frame(motion,lead,code,h,steel,floor);
-        if(!aligned(motion,lead,h,origin,anchor,code,steel,now))return false;
+        if(!aligned(motion,lead,h,origin,anchor,code,steel,now))return null;
         var swath=path(pass,age,lead,code,h,steel,floor,now);
         var bounds=swath.bounds(origin);
-        if(obstructed(level,m,origin,swath,bounds))return false;
+        if(obstructed(level,m,origin,swath,bounds))return null;
         // Only a genuine stride can carry a bystander across the lane.
         // Don't interrupt practice for the path of a teleport.
         for(var bystander:level.getEntitiesOfClass(LivingEntity.class,bounds.inflate(4.12),v->visitor(v,m,n))){
@@ -95,8 +106,8 @@ public final class PracticeLane {
             var step=bystander.position().subtract(bystander.xo,bystander.yo,bystander.zo);
             var old=step.lengthSqr()>16?box:box.move(step.scale(-1));
             if(!bounds.intersects(old.minmax(box)))continue;
-            if(swath.touch(origin,old,box)!=null)return false;
+            if(swath.touch(origin,old,box)!=null)return null;
         }
-        return true;
+        return swath;
     }
 }

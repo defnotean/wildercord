@@ -6,7 +6,7 @@ from carving import ring as R, cut, bands, strip, bevel
 from folk_art import Person, S
 from folk_motion import Motion, hold
 from folk_windows import WOOL
-from folk_window_cut import Fit, TEA, frame, panel, A, F, K, E, H, G, U, B, TOP, ELBOW, PALM
+from folk_window_cut import Fit, TEA, X, frame, panel, A, F, K, E, H, G, U, B, TOP, ELBOW, PALM
 from folk_window_feet import shoes
 from folk_window_head import portrait
 from folk_window_seams import skirt, chart
@@ -31,7 +31,36 @@ PALETTE={
     'willow':'642b1c 954825 b26234 dc8842 ffaf50',
     'amber':'792a0a b85011 e3780b ffab14 ffd64d',
     'lip':'1f0a10 391010 551615 7e2720 a6422e',
+    'rouge':'602526 82301f 9f4030 b55235 c96042',
+    'clove':'4b271b 723418 954823 bb662a e29647',
+    'silver_lock':'936f69 b99c93 d7c3bd eaddd7 fff5e6',
 }
+
+
+def smile(p):
+    # The heavier lower lip and upturned corners are all carried by the
+    # resting mouth. They disappear together when the spoken rig takes over.
+    a=p.mouth
+    a.boxes.clear()
+    bevel(a,'rouge',0,26.939,-3.357,1.487,.306,.236)
+    bevel(a,'lip',0,27.002,-3.469,1.426,.145,.171)
+    for s in S:
+        strip(a,'lip',(s*.669,27.004,-3.466),(s*1.159,27.171,-3.448),.147,.158)
+        bevel(a,'lip',s*1.211,27.207,-3.426,.174,.22,.164,rz=s*11)
+        # Broad, softly stepped cheeks under the lower edge of the frames.
+        b=p.face
+        bands(b,H,R(26.889,.661,.394,.087,s*1.943,-2.971),
+              R(27.196,1.443,.624,.162,s*1.963,-3.071),
+              R(27.652,1.594,.561,.156,s*2.011,-3.101))
+        bevel(b,'rouge',s*2.164,27.307,-3.374,.769,.233,.142,rz=s*6)
+        bevel(b,'rouge',s*1.795,27.193,-3.374,.281,.158,.112)
+        bevel(b,H,s*2.182,27.38,-3.459,.177,.119,.082)
+        strip(b,'silver_lock',(s*.771,29.564,-3.716),(s*1.691,29.728,-3.715),
+              .267,.186,end=(.345,.155))
+        strip(b,'silver_lock',(s*1.636,29.721,-3.709),(s*2.277,29.638,-3.648),
+              .352,.244,end=(.164,.131))
+        # A small second catchlight in each lower iris moves with the lids.
+        p.rig.joints['still_eyes'].box('white',s*1.597,28.214,-3.596,.103,.122,.089)
 
 
 def spectacles(p):
@@ -41,19 +70,20 @@ def spectacles(p):
     for s in S:
         x=s*1.482
         for t in (-1,1):
-            bevel(a,G,x,27.893+t*.413,-3.957,1.702,.125,.146,.138)
-            bevel(a,G,x+t*.868,27.893,-3.958,.127,.883,.153,.178,rz=-t*4)
-            bevel(a,'white',x+t*.803,28.334,-4.02,.212,.099,.133)
+            bevel(a,G,x,27.765+t*.389,-3.957,1.702,.125,.146,.138)
+            bevel(a,G,x+t*.868,27.765,-3.958,.127,.805,.153,.178,rz=-t*4)
+            bevel(a,'white',x+t*.803,28.171,-4.02,.212,.099,.133)
         strip(a,G,(s*2.32,28.115,-3.926),(s*3.328,28.273,-2.227),.134,.142)
         strip(a,G,(s*3.328,28.273,-2.227),(s*3.417,28.07,-1.421),.144,.144)
-        strip(a,G,(s*.604,28.106,-3.959),(0,28.29,-4.047),.142,.138)
+        strip(a,G,(s*.604,27.958,-3.959),(0,28.132,-4.047),.142,.138)
         strip(a,'dust',(s*2.683,28.006,-2.93),(s*2.34,27.968,-3.807),.112,.106)
         # A little curved brass drop sits below the lobe.
-        x=s*3.664
-        bevel(a,G,x,27.359,-1.871,.223,.437,.279)
+        x=s*3.628
+        bevel(a,G,x,27.277,-2.351,.236,.554,.361)
+        bevel(a,'amber',x,27.122,-2.457,.268,.274,.282)
         for t in (-1,1):
-            bevel(a,G,x+t*.221,26.8,-1.899,.16,.559,.192)
-            bevel(a,G,x,26.8+t*.297,-1.9,.542,.167,.211)
+            bevel(a,G,x+t*.239,26.677,-2.415,.174,.648,.235)
+            bevel(a,G,x,26.677+t*.323,-2.418,.627,.185,.237)
 
 
 def bonnet(p):
@@ -74,31 +104,34 @@ def bonnet(p):
               R(35.346,1.531,1.618,.425,x*.572,z-1.46))
     # Angular arch. Each fold overlaps behind the next one. The dark
     # ribbon follows the same curve as the brim instead of piercing it.
-    crown=((0,33.73),(2.012,33.35),(3.813,32.411),(4.791,30.49),(5.151,28.38),(4.679,27.142))
+    crown=((0,33.873),(2.063,33.109),(3.962,32.176),(4.338,30.509),(4.81,28.44),(4.672,27.093))
     for s in S:
         for i,((x,y),(u,v)) in enumerate(zip(crown,crown[1:])):
-            for ink,z,d,w in ((U,-.769,5.2,1.42),(RIBBON,-2.388,.467,1.765),
-                              ('pearl',-3.213,1.43,1.612),(U,-3.978,.47,1.459)):
+            for ink,z,d,w in ((U,-.673,5.41,1.226),(RIBBON,-2.448,.489,1.641),
+                              ('pearl',-3.331,1.37,1.422),(U,-4.089,.476,1.369)):
                 strip(h,ink,(s*u,v,z),(s*x,y,z),w,d,lap=.375)
-        for i in range(4):
-            x=3.241-i*.82
-            y=30.004+(.497*i)
-            strip(h,K,(s*x,y-.537,-3.046),(s*(x-.694),y+.431,-3.032),
-                  1.032,1.436,lap=.31,north='curl')
-            bevel(h,'dust',s*(x-.132),y-.161,-3.756,.534,.301,.192,rz=-s*32)
+        for i,(x,y) in enumerate(((3.358,29.661),(2.731,30.313),(1.942,30.819),(1.066,31.049),(.332,31.021))):
+            # Several short curls, with the silver streak on each turn.
+            bevel(h,K,s*x,y+.247,-3.029,1.461,1.604,1.407,.316,rz=-s*(31-4*i),north='curl')
+            bevel(h,'silver_lock',s*(x-.095),y+.018,-3.673,.968,.676,.491,.274,rz=-s*(32-i*5))
+            bevel(h,'pearl',s*(x-.244),y+.173,-3.925,.501,.224,.144,rz=-s*(28-i*5))
+            bevel(h,'dust',s*(x+.217),y-.251,-3.747,.402,.321,.232,rz=-s*14)
+        for i in (0,1):
+            bevel(h,K,s*(3.371+i*.181),29.091-i*.393,-2.584,1.219,1.361,1.484,.327,
+                  ry=13*s,rz=-s*19,north='curl')
     # A loose braid over the right shoulder. Its tail and red tie use
     # a separate pivot below the ear so looking about cannot lift them
     # from the bodice.
     b=p.body.joint('plait',3.31,26.473,-1.122)
     knots=((3.29,26.686,-1.11),(3.784,25.783,-1.441),(3.814,25.217,-2.531),
-           (3.402,24.46,-3.192),(2.931,23.762,-3.556),(2.758,23.076,-3.64))
+           (3.296,24.46,-3.384),(2.76,23.762,-3.693),(2.491,23.076,-3.728))
     for i,((x,y,z),(u,v,w)) in enumerate(zip(knots,knots[1:])):
         for t in S:
-            strip(b,K,(u+t*.388,v-.138,w),(x-t*.411,y+.261,z-.182*t),1.228,1.331,lap=.219,
+            strip(b,'silver_lock' if t==(-1)**i else K,(u+t*.388,v-.138,w),(x-t*.411,y+.261,z-.182*t),1.228,1.331,lap=.219,
                   north='curl')
-    bevel(b,RIBBON,2.762,22.771,-3.679,1.499,.511,1.497)
+    bevel(b,RIBBON,2.539,22.713,-3.816,1.557,.511,1.531)
     bands(b,K,R(20.678,.806,.774,.281,2.616,-3.861),R(21.448,1.552,1.258,.411,2.671,-3.799),
-          R(22.557,1.113,.957,.287,2.763,-3.686),north='curl')
+          R(22.557,1.113,.957,.287,2.555,-3.821),north='curl')
     for i in (-1,0,1):
         bevel(b,'dust',2.629+i*.37,21.398-abs(i)*.041,-4.366,.323,1.1-.29*abs(i),.364,rz=-i*9)
 
@@ -193,10 +226,10 @@ def bodice(p,f):
         b=p.arms[s]
         def r(y,w,d,z=0):return R(y,w,d,min(w,d)*.285,x,z)
         bands(b,A,r(17.527,2.457,2.694),r(19.319,3.317,3.378),
-              r(22.738,3.199,3.472),r(24.164,2.84,2.928),r(24.584,1.791,2.063))
+              r(22.472,3.038,3.31),r(23.581,2.385,2.619),r(24.007,1.345,1.72))
         bands(b,U,R(21.483,3.817,5.488,1.189,x,.063,-s*.419),
               R(22.861,3.512,5.217,1.018,x,.025,-s*.414),
-              R(24.591,2.613,3.87,.841,x-s*.569,.108,-s*.332),
+              R(24.537,2.622,3.979,.841,x-s*.421,.094,-s*.314),
               R(24.856,1.38,3.17,.579,x-s*1.117,0,-s*.214))
         cut(b,U,R(21.731,3.899,5.606,1.157,x,.063,-s*.409),
             R(22.757,3.716,5.477,1.046,x,.031,-s*.415),
@@ -215,22 +248,46 @@ def bodice(p,f):
     bevel(a,'ruby',0,22.831,-3.936,.361,.341,.159)
 
 
+def pleats(b,ink,low,w,d,length,folds,light):
+    # Each pressed fold has a broad light face, a deep turned edge and
+    # its own hem height. Break the silhouette right through to the back.
+    for i in range(folds):
+        v=2*pi*(i+.42)/folds
+        co,si=cos(v),sin(v)
+        x=w*.468*co*(1+.13*(1-abs(co)))
+        z=d*.475*si*(1+.101*abs(co))
+        size=pi*(w*abs(si)+d*abs(co))*.874/folds
+        y=low-.091+.207*sin(5*v)+.11*cos(11*v)
+        lean=.164*sin(3*v)
+        cut(b,light if i%4==1 else ink,
+            R(y,size,.878,.102,x,z,lean),
+            R(y+length,size*.698,.449,.076,x,z-length*.206,lean*.31),
+            ry=90-v*180/pi,pivot=(x,y,z))
+        # The shadow sits on the recessed return of the fold.
+        cut(b,ink,R(y+.058,.238,.911,.078,x+si*.419*size,z-co*.419*size),
+            R(y+length-.128,.193,.428,.065,x+si*.298*size,z-co*.298*size-length*.189),
+            ry=90-v*180/pi,pivot=(x,y,z))
+
+
 def dress(p,f):
     # Three different hems let one glimpse the underskirt as she walks.
-    skirt(p,f,U,2.44,14.326,10.016,top=11.296,depth=8.069,band=7.361,folds=12)
-    skirt(p,f,OLD,4.064,14.361,10.538,top=11.416,depth=8.297,band=10.12,folds=10)
-    skirt(p,f,A,5.448,14.212,10.977,top=7.012,depth=4.709,folds=12)
+    skirt(p,f,U,3.038,14.526,9.729,top=10.664,depth=7.426,band=7.883,folds=11)
+    skirt(p,f,OLD,4.971,14.129,10.142,top=10.983,depth=7.859,band=10.676,folds=11)
+    skirt(p,f,A,6.592,13.977,10.619,top=7.012,depth=4.709,folds=10)
     b=p.skirt
+    pleats(b,U,2.926,14.526,9.729,2.237,20,'pearl')
+    pleats(b,OLD,4.863,14.129,10.142,2.372,18,A)
+    pleats(b,A,6.574,14.061,10.619,3.469,16,RIBBON)
     bands(b,U,R(17.912,7.427,5.224,1.556),R(18.273,7.241,5.096,1.562),
           R(19.202,7.126,5.167,1.721),R(19.419,7.26,5.292,1.631))
     cut(b,'flax',R(18.303,7.395,5.22,1.571),R(18.538,7.369,5.244,1.542))
-    panel(b,U,(0,6.721,-5.836,6.674),(0,12.301,-4.534,5.494),d=.225,face='orchard')
+    panel(b,U,(0,7.943,-5.609,6.412),(0,12.301,-4.534,5.494),d=.225,face='orchard')
     panel(b,U,(0,12.291,-4.534,5.494),(0,18.142,-2.598,4.119),d=.238,face='loft')
     for s in S:
         panel(b,RIBBON,(s*2.623,12.249,-4.543,.249),(s*1.917,18.201,-2.611,.209),
               d=.286,face='braid')
-        panel(b,U,(s*3.584,7.627,-5.23,1.491),(s*2.18,18.121,-2.219,1.016),d=.299)
-        panel(b,U,(s*4.498,8.627,-4.608,1.598),(s*2.619,18.129,-1.792,1.013),d=.427)
+        panel(b,U,(s*3.586,8.494,-5.116,1.417),(s*2.18,18.121,-2.219,1.016),d=.299)
+        panel(b,U,(s*4.498,8.821,-4.625,1.512),(s*2.619,18.129,-1.792,1.013),d=.427)
         panel(b,'pearl',(s*4.559,8.93,-4.776,1.593),(s*4.374,10.115,-4.439,1.482),
               d=.394,face='rose_border')
         panel(b,'flax',(s*1.711,12.293,-4.511,.181),(s*1.125,18.139,-2.676,.397),d=.327)
@@ -260,10 +317,21 @@ def basket(p,f):
         q=-3.003+.602*i
         w=5.769+.273*i
         cut(a,(F,'willow',RIBBON,'willow',F)[i],r(q,w),r(q+.439,w+.033))
+    # Pass the red reed in front of alternating uprights. Leave the
+    # dark course visible between them and stitch the pale rim.
+    for i in range(24):
+        t=(i+.23)*2*pi/24
+        dx,dz=cos(t),sin(t)
+        for v,w in ((-2.442,3.115),(-1.714,3.211),(-.978,3.347)):
+            if (i+int(-v*2.8))%2==0:continue
+            bevel(a,RIBBON if v==-1.714 else 'clove',x+dx*w,y+v,z+dz*w*.767,
+                  .866,.464,.417,.133,ry=90-t*180/pi)
+        bevel(a,'clove' if i%3 else F,x+dx*3.416,y-.164,z+dz*2.661,
+              .728,.546,.399,.191,ry=90-t*180/pi)
     for i in range(16):
         t=(i+.23)*2*pi/16
         dx,dz=cos(t),sin(t)
-        strip(a,'willow' if i%2 else HONEY,(x+dx*2.666,y-3.418,z+dz*2.101),
+        strip(a,'willow' if i%2 else 'clove',(x+dx*2.666,y-3.418,z+dz*2.101),
               (x+dx*3.424,y-.039,z+dz*2.601),.442,.481)
     cut(a,'willow',r(-.496,6.897),r(.093,7.024))
     cut(a,F,r(-.157,7.065),r(.154,7.014))
@@ -271,7 +339,9 @@ def basket(p,f):
     x-=.776
     z-=.629
     def g(d,w):return R(y+d,w,w,w*.271,x,z)
-    bands(a,'amber',g(-.363,2.427),g(.741,2.64),g(1.255,1.963),g(1.486,1.746))
+    bands(a,'amber',g(-.363,2.427),g(.892,2.754),g(1.417,1.969),g(1.566,1.746))
+    cut(a,F,g(.356,2.697),g(.479,2.714))
+    cut(a,'willow',g(1.028,2.716),g(1.147,2.596))
     bevel(a,'white',x+.824,y+.647,z-1.097,.223,.642,.124)
     bands(a,U,g(1.066,2.739),g(1.668,2.05),g(2.011,2.343),g(2.229,2.016))
     cut(a,B,g(1.498,2.351),g(1.708,2.324))
@@ -281,9 +351,10 @@ def basket(p,f):
     x+=2.479
     z+=.295
     strip(a,'amber',(x-.631,y-.539,z),(x+.336,y+1.196,z),1.114,1.023,end=(1.377,1.329))
-    for j in range(3):
-        strip(a,'seaweed',(x+.294,y+1.057,z),(x+.624+j*.512,y+2.681-j*.261,z+j*.316),
-              .32,.382,end=(.621,.502))
+    for j in range(5):
+        u=(j-2)*.608
+        strip(a,'seaweed' if j%2 else 'shamrock',(x+.274,y+1.008,z),
+              (x+.911+u,y+3.364-abs(u)*.71,z+.355*sin(j*4)),.285,.391,end=(.562,.551))
 
 
 def dipper(p,f):
@@ -293,6 +364,16 @@ def dipper(p,f):
     x=-f.shoulder
     z=-.829
     y=PALM
+    # Put the wrapping fingers in the staff's local frame. A turn of
+    # the forearm alone cannot preserve contact with a rotating dipper.
+    p.rig.joints['static_fingers_left'].boxes.clear()
+    for i in range(4):
+        v=y+.711-.428*i
+        bevel(a,H,x-.267,v,z-.324,.62,.426,.72,rz=-9)
+        strip(a,H,(x-.327,v-.038,z-.471),(x+.289,v-.142,z-.457),.392,.409,lap=.176)
+        bevel(a,H,x+.34,v-.122,z-.303,.341,.406,.391,rx=14)
+    strip(a,H,(x+.713,y+.25,z+.502),(x+.359,y+.83,z-.033),.639,.614)
+    bevel(a,H,x+.282,y+.677,z-.256,.472,.596,.516,rz=18)
     def r(d,w):return R(y+d,w,w,w*.287,x,z)
     bands(a,'saddle',r(-1.883,.482),r(-1.706,.681),r(.358,.578),r(3.839,.429),r(4.751,.632))
     bands(a,'willow',r(3.064,1.208),r(3.728,1.559),r(4.887,1.542),r(5.349,1.061))
@@ -311,9 +392,9 @@ def gestures(p):
     # Her palm rests in front of the knot. The other elbow holds a
     # narrow angle to put the spoon by her temple, well clear of the brim.
     r=hold(17,68,16,reach=28,swing=24,out=19)
-    l=hold(27,111,-4,reach=-13,out=21,roll=-24)
+    l=hold(26,108,-3,reach=-12,out=18,roll=-33)
     p.motion=[('plait',(2.7,1.8,2.1),.48),('drip',(1.036,.8,1.6),.37)]
-    m=Motion(p,r,l,step=12,free=0,look=(-3,-6,2),greet='nod',
+    m=Motion(p,r,l,step=12,free=0,look=(3,-5,-1),greet='nod',
              breath=4.73,pace=1.257,phase=.34,torso=(-1,-2,0))
     a=m.work(5.78)
     m.turn(a,'body',{.18:(-7,3,1),.36:(-9,7,3),.47:(-6,1,0),.64:(-8,-4,3),.86:(-3,-3,0)})
@@ -351,10 +432,20 @@ def pella():
     p=Person('sister_pella',7,K,A,A,B,eye=E,age=True,face=13,bald=True,dyes=PALETTE)
     frame(p,f)
     embroidery(p)
-    portrait(p,f,coif=False)
+    # Broad cheek pads taper to a small chin above the neck. Keep the
+    # speaking and resting sockets centred on the same eyes and lips.
+    portrait(p,f,coif=False,chin_line=(
+        R(25.907,3.056,3.583,.719,0,-.606),
+        R(26.131,4.641,4.882,.819,0,-.554),
+        R(26.621,5.858,5.637,.981,0,-.461)))
+    smile(p)
     spectacles(p)
     bonnet(p)
     shoes(p,f)
+    for s,side in ((1,'right'),(-1,'left')):
+        boot=p.rig.joints['foot_'+side]
+        bevel(boot,'clove',s*X,1.041,-2.279,2.187,.829,1.958,.16,rx=4)
+        strip(boot,'saddle',(s*X-.934,1.39,-2.124),(s*X+.934,1.39,-2.124),.157,.529)
     bodice(p,f)
     dress(p,f)
     basket(p,f)

@@ -1,7 +1,10 @@
 package dev.wildercord.world.sites.oathhold;
 
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -91,6 +94,34 @@ class WinterGardenTest {
         assertTrue(p.at(93,2,-611).is(WATER_CAULDRON));
         assertTrue(p.at(93,3,-611).is(GOLD_BLOCK));
         for(int x=89;x<=92;x++)assertTrue(p.at(x,1,-605).is(WATER_CAULDRON));
+    }
+
+    @Test void orrisCanStillReachHisHivesAndEveryCordHasWoodAboveIt(){
+        var p=WinterGarden.PLAN;
+        var origin=new BlockPos(0,0,WinterGarden.CZ);
+        assertEquals(3,FrostPear.BOUGHS.size());
+        for(var branch:FrostPear.BOUGHS){
+            var at=branch.hook(origin);
+            var peg=p.at(at.getX(),at.getY(),at.getZ());
+            assertTrue(peg.is(STRIPPED_OAK_LOG));
+            assertEquals(Direction.Axis.X,peg.getValue(RotatedPillarBlock.AXIS));
+            assertTrue(p.at(at.getX()-1,at.getY(),at.getZ()).is(OAK_LOG));
+            for(int y=3;y<at.getY();y++)assertNull(p.at(at.getX(),y,at.getZ()));
+        }
+        assertTrue(p.at(77,1,-550).is(OAK_LOG));
+        for(int z=-557;z<=-543;z++){
+            openWalk(76,z);
+            if(z!=-550)openWalk(77,z);
+            for(int x=84;x<=86;x++)openWalk(x,z);
+        }
+        for(int z:new int[]{-553,-549,-545}){
+            assertTrue(p.at(91,2,z).is(BEEHIVE));
+            for(int x=79;x<=90;x++)for(int y=3;y<=5;y++)assertNull(p.at(x,y,z));
+        }
+        assertTrue(p.at(88,1,-549).is(GILDED_BLACKSTONE));
+        openWalk(87,-549);
+        openWalk(87,-548);
+        ShipyardTest.together("split pear",new CivicPlan(FrostPear::grow,true));
     }
 
     @Test void witnessesHaveUniqueSeatsAndNames(){

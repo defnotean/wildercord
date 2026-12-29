@@ -5,10 +5,13 @@ import dev.wildercord.bedrock.BedrockConversation;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.aura.world.SectVoice;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -17,7 +20,10 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -65,7 +71,33 @@ public final class FolkTalk {
         void listen(ServerPlayer player,boolean hello,boolean finished);
     }
 
-    private record Audience(long offer,int id,UUID uuid,long expiry,long context,List<Integer> routes){}
+    record Audience(long offer,int id,UUID uuid,ResourceKey<Level> world,long expiry,long context,List<Integer> routes){
+        boolean accepts(long ticket,int index){
+            return offer==ticket && index>=CLOSE && index<routes.size();
+        }
+        @Nullable LivingEntity actor(ServerPlayer visitor){
+            var where=visitor.level().getServer().getLevel(world);
+            return where!=null && where.getEntity(id) instanceof LivingEntity who && uuid.equals(who.getUUID())?who:null;
+        }
+    }
+    enum Release { OWN, MISSING, REPLACED }
+    /** Reverse lookup only on speakers with a live audience. No retained
+     * player or entity references, persistent data or global actor scan. */
+    static final class Listeners {
+        private final HashMap<UUID,Audience> turns=new HashMap<>();
+        void join(UUID id,Audience turn){turns.put(id,turn);}
+        boolean current(UUID id,Audience turn){return turns.get(id)==turn;}
+        Release leave(UUID id,Audience turn){
+            var next=turns.get(id);
+            if(next==null)return Release.MISSING;
+            if(next!=turn)return Release.REPLACED;
+            turns.remove(id);
+            return Release.OWN;
+        }
+        boolean empty(){return turns.isEmpty();}
+    }
+    private static final AttachmentType<Listeners> LISTENERS=AttachmentRegistry.create(
+        Wildercord.id("current_listeners"),builder->{});
     private static final AttachmentType<Audience> SESSION=AttachmentRegistry.create(
         Wildercord.id("listening"),builder->{});
     private static final AttachmentType<VisitorBook> BOOK=AttachmentRegistry.create(
@@ -78,22 +110,62 @@ public final class FolkTalk {
         PayloadTypeRegistry.clientboundPlay().register(Say.TYPE,Say.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Reply.TYPE,Reply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Reply.TYPE,(msg,context)->answer(context.player(),msg));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((actor,source,base,taken,blocked)->{
+            if(!blocked && taken>0)interrupt(actor);
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((actor,source)->interrupt(actor));
+        dev.wildercord.net.ServerDisconnects.register((handler,server)->interrupt(handler.player));
+        ServerTickEvents.END_SERVER_TICK.register(server->{
+            if((server.getTickCount()&15)!=0)return;
+            for(var p:server.getPlayerList().getPlayers()){
+                var turn=p.getAttached(SESSION);
+                if(turn==null)continue;
+                var actor=turn.actor(p);
+                // Walking around a corner need not end the visit. Sight is
+                // still required at the instant an answer is accepted.
+                if(actor==null || !present(p,actor,turn))dismiss(p,turn);
+            }
+        });
     }
 
     public static VisitorBook book(ServerPlayer player){
         return player.getAttachedOrElse(BOOK,VisitorBook.EMPTY);
     }
 
+    private static boolean present(ServerPlayer p,LivingEntity actor,Audience turn){
+        return p.level().getGameTime()<=turn.expiry() && p.containerMenu==p.inventoryMenu
+            && p.isAlive() && !p.isSpectator() && p.level()==actor.level()
+            && !actor.isRemoved() && actor.isAlive() && actor.distanceToSqr(p)<=36;
+    }
     public static boolean inConversation(ServerPlayer player){
         Audience a=player.getAttached(SESSION);
-        return a!=null && player.level().getGameTime()<=a.expiry()
-            && player.level().getEntity(a.id()) instanceof LivingEntity actor
-            && a.uuid().equals(actor.getUUID()) && near(player,actor);
+        var actor=a==null?null:a.actor(player);
+        return actor!=null && listening(player,actor) && player.hasLineOfSight(actor);
     }
 
     public static boolean listening(ServerPlayer visitor,LivingEntity speaker){
         Audience a=visitor.getAttached(SESSION);
-        return a!=null && a.uuid.equals(speaker.getUUID()) && a.id==speaker.getId();
+        if(a==null || !a.uuid.equals(speaker.getUUID()) || a.id!=speaker.getId() || !present(visitor,speaker,a))return false;
+        var group=speaker.getAttached(LISTENERS);
+        return group!=null && group.current(visitor.getUUID(),a);
+    }
+
+    private static void dismiss(ServerPlayer p,Audience turn){
+        if(p.getAttached(SESSION)==turn)answer(p,new Reply(turn.offer(),CLOSE));
+    }
+    private static void interrupt(LivingEntity actor){
+        if(actor instanceof ServerPlayer visitor){
+            var turn=visitor.getAttached(SESSION);
+            if(turn!=null)dismiss(visitor,turn);
+        }
+        if(!(actor.level() instanceof ServerLevel level) || !actor.hasAttached(LISTENERS))return;
+        // Detach the old audience before any leave hook can start a
+        // different visit. Late replies can no longer select a route.
+        var group=actor.removeAttached(LISTENERS);
+        if(group!=null)group.turns.forEach((id,turn)->{
+            var guest=level.getServer().getPlayerList().getPlayer(id);
+            if(guest!=null)dismiss(guest,turn);
+        });
     }
 
     private static @Nullable Speaker speaker(LivingEntity entity){
@@ -180,7 +252,14 @@ public final class FolkTalk {
     public static boolean greet(ServerPlayer player,LivingEntity entity){
         var narrator=speaker(entity);
         if(narrator==null || !near(player,entity) || !narrator.admits(player))return false;
-        BedrockConversation.dismiss(player);
+        var previous=player.getAttached(SESSION);
+        if(previous!=null){
+            dismiss(player,previous);
+            // A leave hook may already have opened a fresh turn.
+            if(player.hasAttached(SESSION))return true;
+            narrator=speaker(entity);
+            if(narrator==null || !near(player,entity) || !narrator.admits(player))return false;
+        }
         show(player,entity,narrator,INTRO,true);
         return true;
     }
@@ -188,12 +267,16 @@ public final class FolkTalk {
     private static void show(ServerPlayer player,LivingEntity entity,Speaker narrator,int route,boolean first){
         VisitorBook book=book(player);
         Page page=narrator.page(player,route,book);
+        if(player.hasAttached(SESSION))return;
         if(page.remember()>0)player.setAttached(BOOK,book.with(narrator.key(),page.remember()));
         long offer=player.getRandom().nextLong();
         var menu=page.menu();
-        player.setAttached(SESSION,new Audience(offer,entity.getId(),entity.getUUID(),
-            player.level().getGameTime()+TIMEOUT,narrator.context(),menu.stream().map(Choice::next).toList()));
+        var turn=new Audience(offer,entity.getId(),entity.getUUID(),entity.level().dimension(),
+            player.level().getGameTime()+TIMEOUT,narrator.context(),menu.stream().map(Choice::next).toList());
+        player.setAttached(SESSION,turn);
+        entity.getAttachedOrCreate(LISTENERS,Listeners::new).join(player.getUUID(),turn);
         narrator.listen(player,first,false);
+        if(player.getAttached(SESSION)!=turn)return;
         var packet=new Say(entity.getId(),offer,first,narrator.place(),page.words(),
             menu.stream().map(Choice::text).toList(),narrator.meters(player));
         if(ServerPlayNetworking.canSend(player,Say.TYPE))ServerPlayNetworking.send(player,packet);
@@ -202,14 +285,23 @@ public final class FolkTalk {
 
     private static void answer(ServerPlayer player,Reply reply){
         Audience visit=player.getAttached(SESSION);
-        if(visit==null || visit.offer()!=reply.offer() || reply.choice()<CLOSE || reply.choice()>=visit.routes().size())return;
+        if(visit==null || !visit.accepts(reply.offer(),reply.choice()))return;
+        // Consume before the bridge callback or the speaker's leave
+        // hook. Neither can close the same offer a second time.
         player.removeAttached(SESSION);
-        if(!(player.level().getEntity(visit.id()) instanceof LivingEntity entity)
-                || !entity.getUUID().equals(visit.uuid()))return;
+        BedrockConversation.dismiss(player);
+        var entity=visit.actor(player);
+        if(entity==null)return;
+        var group=entity.getAttached(LISTENERS);
+        var release=group==null?Release.MISSING:group.leave(player.getUUID(),visit);
+        // A disconnected player object can outlive a replacement with
+        // the same UUID. Its old leave hook would release the new seat.
+        if(release==Release.REPLACED)return;
+        if(release==Release.OWN && group.empty())entity.removeAttached(LISTENERS);
         var narrator=speaker(entity);
         if(narrator==null)return;
-        if(reply.choice()==CLOSE || player.level().getGameTime()>visit.expiry() || !near(player,entity)
-            || !narrator.admits(player)){
+        if(reply.choice()==CLOSE || release!=Release.OWN || !present(player,entity,visit)
+            || !player.hasLineOfSight(entity) || !narrator.admits(player)){
             narrator.listen(player,false,true);
             return;
         }

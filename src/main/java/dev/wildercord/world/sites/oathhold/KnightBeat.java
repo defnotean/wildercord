@@ -43,6 +43,24 @@ public final class KnightBeat extends Goal {
         ).apply(i,Posting::new));
         GarrisonRoll.Post person(){return GarrisonRoll.ALL.get(number);}
     }
+    // The docket proves a speaker gave their part. A receipt proves
+    // both officers were there for the answer. Use game ticks for the
+    // pause so the patrol can resume even under a stopped daylight clock.
+    record Receipt(long shift,long answered){
+        static final Codec<Receipt> CODEC=RecordCodecBuilder.create(i->i.group(
+            Codec.LONG.fieldOf("shift").forGetter(Receipt::shift),
+            Codec.LONG.fieldOf("answered").forGetter(Receipt::answered)
+        ).apply(i,Receipt::new));
+        boolean current(GarrisonRoll.Post p,long sky,long now){
+            return shift==sky-p.turn(sky) && now>=answered;
+        }
+        GarrisonRoll.Task resume(GarrisonRoll.Post p,long sky,long now,GarrisonRoll.Task duty){
+            if(duty!=BRIEF || !current(p,sky,now))return duty;
+            // The incoming officer sets off first. Their partner
+            // watches the landing until they are clear of the stairs.
+            return now-answered>=(p.caller(sky)==p.slot()?29:65)?ROUND:BRIEF;
+        }
+    }
     private static final class Data {
         static final AttachmentType<Posting> HOME=AttachmentRegistry.create(Wildercord.id("city_garrison"),
             b->b.persistent(Posting.CODEC));
@@ -50,6 +68,8 @@ public final class KnightBeat extends Goal {
             b->b.syncWith(ByteBufCodecs.VAR_LONG,AttachmentSyncPredicate.all()));
         static final AttachmentType<Long> HANDOVER=AttachmentRegistry.create(Wildercord.id("watch_docket"),
             b->b.persistent(Codec.LONG));
+        static final AttachmentType<Receipt> RECEIPT=AttachmentRegistry.create(Wildercord.id("watch_receipt"),
+            b->b.persistent(Receipt.CODEC));
         static final AttachmentType<Long> COVER=AttachmentRegistry.create(Wildercord.id("watch_double_round"),
             b->b.persistent(Codec.LONG));
         static final AttachmentType<Long> ATE=AttachmentRegistry.create(Wildercord.id("watch_supper"),
@@ -86,7 +106,13 @@ public final class KnightBeat extends Goal {
     private static GarrisonRoll.Task shift(Mob officer,ServerLevel level,GarrisonRoll.Post post){
         long sky=level.getOverworldClockTime();
         var duty=post.plan(sky,level.isRaining(),officer.getHealth()<officer.getMaxHealth()*.45F);
-        return relief(post,sky,duty,officer.getAttachedOrElse(Data.COVER,Long.MIN_VALUE));
+        duty=relief(post,sky,duty,officer.getAttachedOrElse(Data.COVER,Long.MIN_VALUE));
+        var receipt=duty==BRIEF?officer.getAttached(Data.RECEIPT):null;
+        return receipt==null?duty:receipt.resume(post,sky,level.getGameTime(),duty);
+    }
+    static boolean holdsPost(Mob officer,ServerLevel level){
+        var home=officer.getAttached(Data.HOME);
+        return home!=null && WatchRelief.local(shift(officer,level,home.person()));
     }
     static boolean canContinueReport(Mob officer,ServerLevel level){
         var home=officer.getAttached(Data.HOME);
@@ -118,7 +144,11 @@ public final class KnightBeat extends Goal {
         if(walker!=null && walker.current(level.getGameTime())
                 && (danger.getTarget()==null || !walker.guest().equals(danger.getTarget().getUUID())))return false;
         var duty=shift(officer,level,post.person());
-        return WatchRelief.onDuty(duty,officer.distanceToSqr(danger),WatchRelief.protects(danger.getTarget()),called);
+        if(!WatchRelief.onDuty(duty,officer.distanceToSqr(danger),WatchRelief.protects(danger.getTarget()),called))
+            return false;
+        // One officer breaks the briefing. Keep the other on the
+        // landing unless directly attacked or explicitly called in.
+        return duty!=BRIEF || called || danger.getTarget()==officer || WatchRelief.others(level,danger,officer)==0;
     }
     public static int number(Mob actor){
         var p=actor.getAttached(Data.HOME);return p==null?-1:p.number;
@@ -367,12 +397,16 @@ public final class KnightBeat extends Goal {
         boolean taking=owner.slot()==current;
         var next=owner.mate(current+(taking?-1:0));
         if(reached>1 && reached%14!=1)return;
+        var receipt=self.getAttached(Data.RECEIPT);
+        if(receipt!=null && receipt.current(owner,sky,now))return;
         var partner=level.getEntitiesOfClass(Mob.class,self.getBoundingBox().inflate(5,3,5),
             a->partner(a,next.number())).stream().findFirst().orElse(null);
         if(partner==null){
+            brief=0;
             if(waitingFor==0)waitingFor=now;
             long shift=sky-owner.turn(sky);
-            if(self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)!=shift && absent(now,waitingFor,polite)){
+            // The other officer may have left before answering.
+            if(absent(now,waitingFor,polite)){
                 self.setAttached(Data.COVER,shift);
                 motion(1);
                 say(level,taking?"No word from "+first(next.name())+". I'll walk both ends.":
@@ -386,8 +420,13 @@ public final class KnightBeat extends Goal {
         self.getLookControl().setLookAt(partner,29,32);
         long shift=sky-owner.turn(sky);
         if(taking){
-            if(partner.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)!=shift ||
-                    self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)==shift)return;
+            if(partner.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)!=shift)return;
+            if(self.getAttachedOrElse(Data.HANDOVER,Long.MIN_VALUE)==shift){
+                // A pre-receipt save. Both dockets match and the officers
+                // can see each other. Do not replay either line.
+                received(partner,shift,now);
+                return;
+            }
             if(brief==0){brief=now;return;}
             if(now-brief<73)return;
             int assigned=requested(Life.history(self),now);
@@ -439,7 +478,15 @@ public final class KnightBeat extends Goal {
         motion(1);
         self.setAttached(Data.HANDOVER,shift);
         Life.remember(self,partner,LifeHistory.Event.MET,taking?"took_the_keys":"passed_the_keys");
-        if(taking)level.playSound(null,self.blockPosition(),SoundEvents.CHAIN_HIT,SoundSource.NEUTRAL,.28F,1.26F);
+        if(taking){
+            received(partner,shift,now);
+            level.playSound(null,self.blockPosition(),SoundEvents.CHAIN_HIT,SoundSource.NEUTRAL,.28F,1.26F);
+        }
+    }
+    private void received(Mob partner,long shift,long now){
+        var receipt=new Receipt(shift,now);
+        self.setAttached(Data.RECEIPT,receipt);
+        partner.setAttached(Data.RECEIPT,receipt);
     }
     private static String first(String name){return name.substring(0,name.indexOf(' '));}
     private static boolean meal(net.minecraft.world.item.ItemStack item){

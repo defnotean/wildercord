@@ -2,6 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.block.StainedGlassBlock;
+import static net.minecraft.core.Direction.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -62,6 +64,86 @@ class AbbeyTest {
                 if(s>0)clear(p,x,0,z+1);
             }
         }
+    }
+
+    @Test void allSeventyTwoSeatsHaveAnOpenApproachAndAnOppositeDiner(){
+        var p=SovereignAbbey.PLAN;
+        for(int wing:new int[]{-55,55}){
+            int seats=0;
+            for(int u:new int[]{-6,-2,2,6})for(int z=-44;z<=-28;z++){
+                int x=wing+u;
+                var b=p.at(x,2,z);
+                if(b==null || !b.is(SPRUCE_STAIRS))continue;
+                int table=wing+4*Integer.signum(u);
+                var face=table>x?EAST:WEST;
+                assertEquals(face,StreetSeat.Place.facing(b));
+                var other=p.at(2*table-x,2,z);
+                assertEquals(face.getOpposite(),StreetSeat.Place.facing(other));
+                var a=p.at(x,2,z-1);
+                var c=p.at(x,2,z+1);
+                assertTrue(a!=null && StreetSeat.Place.row(b,a) || c!=null && StreetSeat.Place.row(b,c));
+                assertTrue(p.at(table,2,z).isSolidRender());
+                assertTrue(p.at(x+face.getStepX(),1,z).isSolidRender());
+                clear(p,x,2,z);
+                clear(p,x+face.getStepX(),1,z);
+                seats++;
+            }
+            assertEquals(36,seats);
+            for(int u=-6;u<=6;u++)for(int z:new int[]{-38,-30}){
+                if(Math.abs(u)==2 || Math.abs(u)==6)assertTrue(p.at(wing+u,1,z).is(BIRCH_STAIRS));
+                clear(p,wing+u,Math.abs(u)>=2?1:0,z);
+            }
+            for(int z=-13;z<=13;z++){
+                clear(p,wing,0,-36+z);
+                for(int x=-3;x<=3;x++){
+                    var b=p.at(wing+x,17,-36+z);
+                    assertTrue(b==null || b.isAir());
+                    boolean dry=false;
+                    for(int y=18;y<=31;y++){
+                        var roof=p.at(wing+x,y,-36+z);
+                        if(roof!=null && roof.isSolidRender())dry=true;
+                    }
+                    assertTrue(dry,"roof over the light well");
+                }
+            }
+            for(int s:new int[]{-1,1}){
+                for(int z:new int[]{-44,-36,-28}){
+                    assertTrue(p.at(wing+4*s,17,z).is(RoyalMasonry.BRASS));
+                    assertTrue(p.at(wing+4*s,16,z).is(IRON_CHAIN));
+                }
+                int panes=0;
+                for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){
+                    var g=p.at(wing+i,18+j,-36+15*s);
+                    if(g==null || !(g.getBlock() instanceof StainedGlassBlock))continue;
+                    panes++;
+                    assertTrue(p.at(wing+i,18+j,-36+14*s).isAir());
+                }
+                assertEquals(44,panes);
+            }
+            assertTrue(p.at(wing+8,1,-38).is(wing>0?SMOKER:CARTOGRAPHY_TABLE));
+            assertTrue(p.at(wing+8,2,-33).is(wing>0?CAKE:BREWING_STAND));
+            assertTrue(p.at(wing+8,1,-36).is(WATER_CAULDRON));
+            for(int z=-41;z<=-31;z++)clear(p,wing+7,0,z);
+        }
+    }
+
+    @Test void refectoryKeepsTheDailyRoutesThroughBothHalls(){
+        int east=0,west=0;
+        for(var h:CivicRoads.all()){
+            for(var path:java.util.List.of(h.sleep,h.dinner,h.wash,h.leisure,h.visit)){
+                for(int i=0;i<=path.last();i++){
+                    int at=path.step(i);
+                    int x=CivicRoads.x(at),z=CivicRoads.z(at);
+                    if(Math.abs(Math.abs(x)-55)>9 || Math.abs(z+640)>13)continue;
+                    int floor=CivicRoads.y(at)-1;
+                    assertTrue(SovereignAbbey.PLAN.at(x,floor,z+604).isSolidRender(),"missing route floor");
+                    clear(SovereignAbbey.PLAN,x,floor,z+604);
+                    if(x<0)west++;
+                    else east++;
+                }
+            }
+        }
+        assertTrue(east>0 && west>0);
     }
 
     @Test void noBookOverChest(){

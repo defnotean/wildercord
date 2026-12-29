@@ -1,7 +1,6 @@
 package dev.wildercord.world.sites.oathhold;
 
 import java.util.EnumSet;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
@@ -37,9 +36,10 @@ final class MasqueStep extends Goal {
         actor.setZza(0);
         double f=min(1,(slot.choir()?.083:.182)/max(.001,distance));
         actor.move(MoverType.SELF,new Vec3(gap.x*f,0,gap.z*f));
-        float yaw=Mth.rotLerp(.318F,actor.getYRot(),step.yaw());
+        var stage=actor.day().stage();
+        float yaw=stage.bearing(step.yaw());
         actor.setYRot(yaw);
         actor.setYBodyRot(yaw);
-        actor.setYHeadRot(actor.day().stage().glance(yaw));
+        actor.setYHeadRot(stage.glance(yaw));
     }
 }

@@ -1,6 +1,8 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.SwordGrip;
+import dev.wildercord.aura.world.MasterCrossing;
+import dev.wildercord.aura.world.SchoolCadence;
 import dev.wildercord.aura.world.SchoolStroke;
 import dev.wildercord.aura.world.AuraFighter;
 import dev.wildercord.aura.world.MasterAnimationRules;
@@ -185,9 +187,13 @@ public final class MasterMotion {
 		var discipline = SchoolGuard.school(state.method);
 		var blade = MasterBlade.ARSENAL.get(state.method);
 		SwordGrip.Ready ready = null;
+		boolean left = master.getMainArm() == HumanoidArm.LEFT;
+		var response=master.attackAnimation()!=0 || dash || master.isDeadOrDying()
+			? MasterCrossing.Reaction.NONE
+			: MasterCrossing.motion(master.guardContact(),tick,partial,SchoolCadence.of(state.method)).forRig(left);
 		if (discipline != null && blade != null && state.drawn > .5F) {
 			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
-				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger);
+				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger, response);
 			if (state.bow>.001F && master.attackAnimation()==0 && !master.isDeadOrDying())
 				ready=MasterCourtesy.bend(rig,loco,state.method,ready,state.bow);
 			SchoolGuard.wield(rig, loco, blade, ready, 0);
@@ -277,17 +283,17 @@ public final class MasterMotion {
 				track.tailStart = now;
 			}
 			track.clip = null;
-			if (stagger || dying) {
+			if (stagger || dying || response.side()!=0) {
 				track.tail = null;
 				track.overClip = null;
 			}
 			if (track.tail != null) {
 				float time = track.tailFrom + (float) (now - track.tailStart) / 20F;
-				float left = track.tail.length() - time;
-				if (left <= 0) {
+				float tailRemaining = track.tail.length() - time;
+				if (tailRemaining <= 0) {
 					track.tail = null;
 				} else {
-					float weight = Mth.clamp(left / 0.45F, 0, 1) * (1 - 0.85F * moving);
+					float weight = Mth.clamp(tailRemaining / 0.45F, 0, 1) * (1 - 0.85F * moving);
 					MasterRig.blend(loco, rig.sample(track.tail, time, rig.newPose()), weight, pose);
 				}
 			}
@@ -302,7 +308,12 @@ public final class MasterMotion {
 		if (dying) key = "death";
 		// Do not add frame-dependent recoil or breathing to the loaded
 		// skeleton. Its root also drives collision and sword intent.
-		if (stroke == null || stroke.body().weight()<.999F)
+		if (response.side()!=0) {
+			// The planted reaction owns this flinch. Overlaying a second
+			// generic hurt pose pulls the feet out from under the knees.
+			track.red=state.hasRedOverlay;
+			track.hurtAt=Long.MIN_VALUE/2;
+		} else if (stroke == null || stroke.body().weight()<.999F)
 			polish(rig, track, state, pose, now, amt, post, moving, code != 0, stagger, dying);
 
 		if (!key.equals(track.key)) {
@@ -311,7 +322,7 @@ public final class MasterMotion {
 			track.fadeLen = fadeLen;
 			track.key = key;
 		}
-		if (stroke!=null && stroke.body().weight()>=.999F) track.fadeFrom=null;
+		if (response.side()!=0 || stroke!=null && stroke.body().weight()>=.999F) track.fadeFrom=null;
 		if (track.fadeFrom != null) {
 			float w = (float) ((now - track.fadeStart) / track.fadeLen);
 			if (w >= 1) track.fadeFrom = null;
@@ -320,7 +331,6 @@ public final class MasterMotion {
 		track.last = pose.copy();
 
 		// It looks where its head turns, less so mid-cut, where the clip owns the head.
-		boolean left = master.getMainArm() == HumanoidArm.LEFT;
 		float look = dying ? 0 : code != 0 ? 0.35F : 0.8F;
 		float yaw = Mth.clamp(state.yRot, -60, 60) * look * Mth.DEG_TO_RAD * (left ? -1 : 1);
 		float pitch = Mth.clamp(state.xRot, -45, 45) * look * Mth.DEG_TO_RAD;

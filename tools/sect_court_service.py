@@ -2,11 +2,10 @@
 from math import radians, sin, cos, pi
 from rig_art import SIDES
 from carving import ring as R, cut, bands, strip, bevel
-from sect_art import C, M, F, Y
+from sect_art import C, M, Y
 from sect_anatomy import SHOULDER, HIP, PALM, set_pose, stand, yarn
-from sect_court_stitch import (LINEN, RIM, DARK, SHADE, boots, trousers, bare_arm, fist,
-                               drop, lozenge, doublet)
-from sect_court_heads import lock, silk_stream
+from sect_court_stitch import LINEN, DARK, SHADE, boots, trousers, drop, lozenge, doublet
+from sect_court_heads import silk_stream
 from sect_court_pose import carry, local, matrix, place
 from folk_art import HAND
 
@@ -151,53 +150,6 @@ def taking_notes(p):
     set_pose(a,'linen_cuff_l',local(l,matrix((-7,9.1,3.874))),(3.08,2.489,1.931),.376)
 
 
-def rush_hat(p):
-    h=p.head
-    a=p.hair
-    for x,y,z,w,d,angle in (
-            (3.609,30.132,-2.021,1.842,2.264,34),(2.858,29.379,-2.422,1.013,1.889,16),
-            (1.564,30.56,-3.247,1.027,1.469,32),(.332,30.381,-3.641,1.121,1.281,16),
-            (-.719,30.85,-3.229,.811,1.628,-11),(-1.483,30.643,-3.114,.729,1.34,-21),
-            (-2.759,30.229,-2.591,1.063,2.223,-34),(-3.411,30.112,-2.001,1.429,1.841,-46),
-            (-4.278,30.229,-1.148,1.17,1.86,-58),(3.969,29.781,.688,1.341,1.723,32),
-            (3.974,27.971,1.168,1.152,1.573,36),(-3.683,28.457,.864,1.458,1.717,-27)):
-        lock(a,x,y,z,w,2.891,d,angle)
-    for s,_ in SIDES:
-        lock(a,2.946*s,28.402,-2.571,.814,2.731,1.723,8*s)
-    # A crooked rush cone, each radial rib tied to its own rolled edge.
-    # The self-shadow on the underside needs its own dark rush swatch.
-    pivot=(1.077,31.337,0)
-    def at(y,w):return R(y,w,w,w*.276,1.051,0)
-    for n in (0,22.5):
-        turn=dict(rx=13,ry=n,rz=-13,pivot=pivot)
-        cut(h,'underside',at(30.722,16.03),at(31.239,15.908),**turn)
-        cut(h,'rush',at(31.23,16.087),at(34.357,3.828),**turn)
-        bevel(h,'bamboo',1.051,34.539,0,3.972,.677,3.954,corner=.31,**turn)
-    for n in range(18):
-        alpha=n*20
-        angle=radians(alpha)
-        # Transform a rim point through the same two tilts as the hat.
-        def spot(rad,y):
-            a,b,c=rad*sin(angle),y-31.337,rad*cos(angle)
-            ca,sa=cos(radians(13)),sin(radians(13))
-            b,c=b*ca-c*sa,b*sa+c*ca
-            ca,sa=cos(radians(-13)),sin(radians(-13))
-            return a*ca-b*sa+1.077,b*ca+a*sa+31.337,c
-        start=spot(7.86,31.133)
-        end=spot(1.568,34.471)
-        a.beam('bamboo' if n%3==0 else 'rush',start,end,.372,.496)
-        a.beam('underside',spot(7.82,30.77),spot(1.12,33.442),.279,.322)
-        a.box('bamboo' if n%3 else 'rush',*start,.974,.559,2.441,
-              rx=13,ry=alpha-90,rz=-13)
-        if n in (2,5,7,11,14,17):
-            a.beam('bamboo',start,spot(8.267,30.218),.284,.466)
-    # A loose end of the rush binding hangs below the brim.
-    silk_stream(p,h,'loose_rush',[(8.707,29.658,-1.334),(9.286,28.233,-1.643),
-                (9.643,26.713,-1.937),(10.053,26.271,-2.27)],'bamboo',.283,.256,(4.378,3.3,4.7))
-    a.box('leather',9.021,29.07,-.051,.487,1.416,.631,rz=13)
-    a.box('bamboo',9.231,27.979,-.077,.453,.931,.692,rz=4)
-
-
 def broom(p):
     # Unequal tied clumps around a lacquered bamboo stave. The bristle
     # tips are raked so the planted tool is almost flush at eight degrees.
@@ -242,7 +194,7 @@ def gourd(p):
     a.path('oak',strap,.574,.498)
     x=5.168
     z=-1.739
-    y=14.778
+    y=14.521
     a=a.joint('flask',x,y+2.54,z)
     bands(a,'oak',R(y-2.43,2.161,2.358,.684,x+.188,z),R(y-1.426,3.562,3.697,.926,x+.216,z),
           R(y+.406,3.817,3.652,1.05,x,z),R(y+1.499,2.329,2.506,.764,x-.046,z),
@@ -250,6 +202,13 @@ def gourd(p):
     bevel(a,'leather',x-.088,y+2.264,z,1.226,.634,1.577)
     bevel(a,M,x,y-.062,z,3.937,.47,3.801,corner=.272)
     lozenge(a,x+.131,y-.142,z-1.908,1.203,'leather')
+    for s,_ in SIDES:
+        strip(a,'leather',(x+s*1.014,y-1.919,z-.851),
+              (x+s*1.488,y+.429,z-1.091),.331,.521)
+        strip(a,'leather',(x+s*1.481,y+.389,z-1.064),
+              (x+s*.314,y+2.194,z-.491),.323,.421)
+        strip(a,'oak',(x+s*.457,y+2.127,z-.647),
+              (x+s*.184,y+2.847,z-.058),.369,.454)
     p.motion.append(('flask',(3,3.16,4.4),.28))
     drop(p,p.trim,'key',3.183,17.901,-2.327,6.06,C)
 
@@ -267,11 +226,8 @@ def laundry(p):
           R(23.328,7.716,4.381,.823),R(24.634,4.733,3.063,.663))
     cut(a,'skin',R(23.323,2.841,2.544,.52),R(26.981,2.15,2.276,.489))
     a=p.trim
-    for s,_ in SIDES:
-        strip(a,DARK,(1.843*s,24.707,-1.273),(-1.517*s,18.553,-2.062),1.248,1.056)
-        strip(a,'binding',(1.413*s,24.463,-1.649),(-1.781*s,18.729,-2.388),.233,.372)
-        bevel(a,C,0,17.874+s*.243,0,6.634,.568,4.451,rz=5*s)
-    bevel(a,'leather',-.138,17.854,-2.347,1.445,.883,.491,rz=-17)
+    from sect_court_patinas import wrapping
+    wrapping(p)
     patch(a,-2.039,21.128,-2.012,1.133,1.484)
     # A clean towel draped in three unequal folds over the right shoulder.
     for j in range(3):
@@ -280,21 +236,15 @@ def laundry(p):
         cut(a,LINEN,R(19.64+.41*j,1.159,1.256,.236,x+.37,-3.002),
             R(24.673,.96,1.161,.201,x,-2.128),north='wraps')
         a.box('pale',x+.359,20.047+.418*j,-3.633,1.131,.266,.216)
-    strip(a,'pale',(-2.133,17.47,-2.21),(-3.547,14.37,-2.718),1.283,.664)
     a=p.skirt
-    cut(a,'linen_coat',R(8.412,10.476,6.115,.821,0,.203,-.095),
+    cut(a,'linen_coat',R(10.374,9.637,5.874,.826,0,.396,-.093),
         R(17.867,6.521,4.417,.771))
     for j in range(4):
-        x=(j-1.5)*2.384
-        cut(a,'linen_coat' if j%2 else 'woven',R(8.93-.409*j,2.642,.772,.149,x,-3.156,.157),
-            R(17.647,1.57,.622,.101,x*.589,-2.116))
-    # The largest patch sits over the front knee at the edge of the
-    # coat, clear of the raised trouser folds.
-    cut(a,'woven',R(6.871,3.143,.916,.19,3.529,-3.894,.119),
-        R(12.657,2.782,.981,.19,3.112,-2.659))
-    patch(a,3.456,8.381,-4.257,2.649,2.821)
-    patch(a,-1.548,10.146,-3.751,1.574,1.773)
-    a.box('darn',.852,12.944,-3.117,.471,2.419,.523,rz=-3)
+        x=(j-1.5)*2.193
+        cut(a,'linen_coat' if j%2 else 'woven',
+            R(12.652-.213*j,2.14,.772,.149,x,-2.863,.151),
+            R(17.647,1.57,.622,.101,x*.589,-2.161))
+    from sect_court_patinas import broom_hand, mending
     for s,_ in SIDES:
         a=p.arms[s]
         x=s*SHOULDER
@@ -305,7 +255,7 @@ def laundry(p):
         a=p.fore[s]
         cut(a,'skin',R(13.797,1.784,1.751,.417,x,-.168),R(18.817,2.12,2.162,.429,x))
         bevel(a,DARK,x,15.229,-.104,2.072,.911,2.283)
-        fist(p,s,1.066)
+        broom_hand(p,s)
         a=p.rig.joints['shin_'+('right' if s>0 else 'left')]
         boots(p,s,.887,tall=False)
         a.boxes.clear()
@@ -314,6 +264,7 @@ def laundry(p):
             bevel(a,DARK,HIP*s,2.198+k*.574,.013,2.397,.546,2.562)
         bevel(a,M,HIP*s,1.864,.047,2.427,.271,2.593)
         trousers(p,s,.916)
+        mending(p,s)
 
 
 def sweeper(p):
@@ -325,7 +276,8 @@ def sweeper(p):
             'bamboo':'683726 8e502a bd7c3c e4a554 f6c873',
             'underside':'49271f 693d23 88532b ac6b32 d4924b',
             'rush':'8d4f2c b4763e de9f53 f6be6b ffe0a0'})
-    rush_hat(p)
+    from sect_court_patinas import woven_hat
+    woven_hat(p)
     gourd(p)
     laundry(p)
     broom(p)
@@ -337,10 +289,11 @@ def tips_hat(p):
     spine=matrix(body)
     stand(a,8.663,17,6)
     set_pose(a,'body',body,(.578,.711,.391),.14)
-    set_pose(a,'head',(5,5,-9),(-.926,1.232,.781),.17)
+    set_pose(a,'head',(7.32,5,-6.7),(-.926,1.232,.781),.17)
     set_pose(a,'hem',(3,-7,-2),(1.14,1.84,.76),.271)
-    carry(a,1,spine,(6.271,29.681,-6.237),(.981,.05,-.27),(0,0,164),breath=.23)
-    carry(a,-1,spine,(-8.417,20.619,-4.517),(-.594,-1,.426),(0,0,7.75),breath=.11)
+    from sect_court_patinas import tip
+    tip(a)
+    carry(a,-1,spine,(-8.883,20.386,-4.797),(-.594,-1,.426),(0,0,7.75),breath=.11)
 
 
 def sweeping(p):
@@ -357,13 +310,18 @@ def sweeping(p):
         for k in range(33 if moving else 9):
             t=k/(32 if moving else 8)
             u=4*pi*t if moving else 2*pi*t
-            reach=.5*(1-cos(u)) if moving else .11+.04*sin(u)
+            # Wait just outside the pull. The two clips interpolate
+            # locally at each arm joint, including during a slow start.
+            reach=.5*(1-cos(u)) if moving else -.062+.029*sin(u)
             lift=max(0,-sin(u))**2*(1.33 if moving else .03)
             turn=-9+21*reach
             body=(-6.968-4*reach,turn,1.36-4.5*reach)
             spine=matrix(body)
             put('body',body)
-            put('head',(-8-4.3*reach+1.1*cos(u),2+7.821*reach+.46*sin(u),.88-1.2*reach))
+            # The brim clears the handle as he brings it back, then
+            # his gaze drops to the leading straw for the next stroke.
+            check=7.261*reach+7.029*lift if p.role=='sweeper' and moving else 0
+            put('head',(-8-4.3*reach+1.1*cos(u)+check,2+7.821*reach+.46*sin(u),.88-1.2*reach))
             target=(-8.193+6.347*reach,20.153+height+lift,-5.372-reach*.933-.14*sin(u))
             h=(-.732,-1,.823)
             upper,fore=place(spine,-1,target,h)

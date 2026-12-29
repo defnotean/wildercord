@@ -15,6 +15,7 @@ import dev.wildercord.aura.world.SharedPlate;
 import dev.wildercord.world.sites.oathhold.StreetCook;
 import dev.wildercord.world.sites.oathhold.RelayHand;
 import dev.wildercord.world.sites.oathhold.GateHours;
+import dev.wildercord.world.sites.oathhold.BridgeTurn;
 import dev.wildercord.world.sites.oathhold.BellFoundry;
 import dev.wildercord.world.sites.oathhold.Outrider;
 import dev.wildercord.world.sites.oathhold.SunTroupe;
@@ -112,6 +113,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
         double t=actor.level().getGameTime()+(double)p;
         int verdict=f instanceof MarketHand clerk?LastBasket.read(net.minecraft.client.Minecraft.getInstance().player).decision(clerk.lot()):0;
+        if(f instanceof GateHours g && g.atDrum())verdict=BridgeTurn.frame(actor,t);
         if(f instanceof YardHand g){
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             verdict=(actor.parcel()?1:0) | (viewer!=null && BarrowBook.state(BarrowBook.book(viewer),g.block())==2?2:0);
@@ -143,6 +145,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             if(role!=null)view=view.perform(role,maker.palette(actor.skinTone(),actor.style()));
         }else if(f instanceof DockHand dock && SecondWick.actor(dock) && v.distanceToCameraSq<24*24){
             var role=StreetVoices.pose(actor,turn,dock.id());
+            if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
+        }
+        if(f instanceof GateHours gate && verdict!=0 && v.distanceToCameraSq<24*24){
+            var role=StreetVoices.pose(actor,turn,gate.id());
             if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
         }
         v.setData(KEY,view);
@@ -258,7 +264,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunTroupe g)bow=FeatherPlayers.bow(g,t,duty);
         if(f instanceof Outrider g)bow=TravellingKit.bow(g,t,duty);
         if(f instanceof BellFoundry g)bow=FoundryHands.bow(g,t,duty);
-        if(f instanceof GateHours g)bow=TowerHands.bow(g,t,duty);
+        if(f instanceof GateHours g){
+            if(verdict!=0 && near)duty=1;
+            bow=TowerHands.bow(g,t,duty,verdict);
+        }
         if(f instanceof RelayHand g)bow=RelayClerk.bow(g,t,duty);
         if(f instanceof StreetCook g)bow=CookHands.bow(g,t,duty);
         if(f instanceof PageHands.Reader g)bow=g.bow(t);
@@ -580,7 +589,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunTroupe g)raised=FeatherPlayers.gaze(g,t);
         if(f instanceof Outrider g)raised=(g.road()?.094:-.22)+.282*g.call(t)-.077*g.gesture(t);
         if(f instanceof BellFoundry g)raised=-.191+.379*g.call(t)+.171*g.meet(t)-.251*g.tap(t);
-        if(f instanceof GateHours g)raised=TowerHands.gaze(g,t);
+        if(f instanceof GateHours g)raised=TowerHands.gaze(g,t,settlement);
         if(f instanceof RelayHand g)raised=g.clerk()?.061+.149*g.offer(t)+.133*g.call(t):
             -.17+.321*g.offer(t)+.162*g.call(t);
         if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
@@ -625,7 +634,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunTroupe g)mouth=g.call(t)*work*(.161+.147*sin(t*.84+f.id()));
         if(f instanceof Outrider g)mouth=g.call(t)*work*(.174+.145*sin(t*.691+f.id()));
         if(f instanceof BellFoundry g)mouth=g.call(t)*work*(.177+.137*sin(t*.733));
-        if(f instanceof GateHours g)mouth=g.call(t)*work*(.158+.119*sin(t*.741));
+        if(f instanceof GateHours g)mouth=settlement==0?g.call(t)*work*(.158+.119*sin(t*.741)):
+            acting!=null && BridgeTurn.speaking(settlement)?acting.mouth().open()*.263:0;
         if(f instanceof RelayHand g)mouth=g.call(t)*work*(.144+.126*sin(t*.709));
         if(f instanceof StreetCook g)mouth=g.offer(t)*work*(.159+.125*sin(t*.656));
         if(f instanceof FirelightHands g)mouth=g.mouth(t);

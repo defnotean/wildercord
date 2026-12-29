@@ -84,16 +84,25 @@ public final class NumberNineJourneyTest extends CrewWalkTest {
             check(!NumberNine.visitor(p),"borrowed rose counted");
             p.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
             wyrm=MonsterContent.SANDMAW_WYRM.create(level,EntitySpawnReason.COMMAND);
-            wyrm.snapTo(.5,169,3.5);
+            // The hunt can stop outside UNDER when navigation reaches its
+            // target node. Put the first footsteps on the actual rise line.
+            wyrm.snapTo(.5,169,1.5);
             check(level.addFreshEntity(wyrm),"no Sandmaw");
             wyrm.setTarget(p);
             check(wyrm.burrowed() && !wyrm.hurtServer(level,level.damageSources().playerAttack(p),20),"unearned hit");
         });
-        world.getServer().waitFor(s->wyrm.move()==SandmawRules.RUMBLE,180);
+        // A real hunt can take the full MAX_BURROW before the first tell.
+        // Leave a target-acquisition interval, then require the tell itself.
+        world.getServer().waitFor(s->wyrm.move()==SandmawRules.RUMBLE ||
+            wyrm.tickCount>=SandmawRules.MAX_BURROW+40 || !wyrm.isAlive(),SandmawRules.MAX_BURROW+100);
+        server(()->check(wyrm.move()==SandmawRules.RUMBLE && wyrm.burrowed(),
+            "missing tell tick="+wyrm.tickCount+" move="+wyrm.move()+" hunter="+wyrm.position()+
+            " target="+wyrm.getTarget()+" guest="+user().position()+" grounded="+user().onGround()));
         server(()->move(new Vec3(.5,169,-5.5),wyrm.position().add(0,1.6,0)));
         world.getServer().waitFor(s->!wyrm.burrowed(),75);
         server(()->{
             var p=user();
+            move(wyrm.position().add(0,0,-2),wyrm.position().add(0,1.6,0));
             wyrm.setHealth(1);
             check(wyrm.hurtServer(level,level.damageSources().playerAttack(p),50) && !wyrm.isAlive(),"last hit");
             firstProof=Postbag.record(p);
@@ -111,7 +120,10 @@ public final class NumberNineJourneyTest extends CrewWalkTest {
         street("number_nine",x-26,z-26,x+26,z+26);
         time(5800);
         loaded(x,0,z);
-        world.getServer().waitFor(s->Knock.peaceful(user()) || user().tickCount>180,180);
+        // The camera is still a spectator. Check elapsed time since combat,
+        // not player age or Knock.peaceful(), which excludes spectators.
+        world.getServer().waitFor(s->user().tickCount-Math.max(user().getLastHurtByMobTimestamp(),
+            user().getLastHurtMobTimestamp())>=108,145);
         server(()->ketti=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(WARD).inflate(30),
                 c->c.ward()==KETTI).getFirst().getUUID());
         patient("door");

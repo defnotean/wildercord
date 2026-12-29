@@ -4,7 +4,6 @@ import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
 import static dev.wildercord.combat.StrikeField.Height.FULL;
 import dev.wildercord.cast.Motes;
-import dev.wildercord.cast.feel.Feels;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
@@ -66,7 +65,6 @@ final class EmberAfterburn {
 		// Consume before effects: parries, death and callbacks may re-enter encounter code.
 		finished = true;
 		draw(true, now);
-		Feels.sound(level, origin, "aura_slash", 1, .65F);
 		for (ServerPlayer player : level.players()) {
 			if (!master.canHarmParticipant(player)) continue;
 			Vec3 delta = player.position().subtract(origin);
@@ -87,14 +85,17 @@ final class EmberAfterburn {
 	private void draw(boolean impact, long now) {
 		int color = master.auraColor();
 		int life = impact ? 5 : (int) Math.min(EmberWakeRules.WARNING_REFRESH + 1, warnedAt + EmberWakeRules.AFTERBURN_TELL - now);
+		var sound=impact || now==warnedAt?new java.util.ArrayList<Vec3>(lanes.size()):null;
 		for (Lane lane : lanes) {
 			Vec3 start = lane.start();
 			if (!clear(level, master, origin.add(0, .9, 0), start.add(0, .9, 0))) continue;
 			Vec3 end = clipped(start, lane.reach());
+			if(sound!=null && start.distanceToSqr(end)>1.e-5) sound.add(start.lerp(end,.5).add(0,.15,0));
 			Omen.CINDER.path(level,start,end,EmberWakeRules.HALF_WIDTH,FULL,color,life,impact);
 			if(impact) for(double at=0;at<=start.distanceTo(end);at+=1.5)
 				Motes.burst(level,start.add(aim.scale(at)).add(0,.52,0),3,color,.06,8,.05);
 		}
+		if(sound!=null) SignatureSound.marks(level,master,sound,impact,0);
 	}
 
 	/** Cover can shorten a warned lane, but removing it cannot expose a longer, previously unmarked hit area. */

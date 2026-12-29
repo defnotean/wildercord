@@ -86,6 +86,10 @@ public final class EncounterExchange {
 
     public EncounterPattern pattern() { return pattern; }
 
+    /** Immutable geometry of the most recently drawn warning. After advance,
+     * a released beat retains its own snapshot on Contact. */
+    public StrikeCue warningCue() { return cue; }
+
     private static Vec3 bearing(Mob owner,LivingEntity target) {
         var v=target.position().subtract(owner.position()).multiply(1,0,1);
         if(v.lengthSqr()>.0001) return v.normalize();

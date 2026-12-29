@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import com.mojang.authlib.GameProfile;
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import dev.wildercord.client.mixin.BossHealthOverlayAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -9,6 +10,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.BossEvent;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -152,8 +155,24 @@ public final class MasterRecallTest implements FabricClientGameTest {
         client.waitTicks(16);
     }
 
-    private void photo(String key){
+    private void photo(String key){photo(key,0);}
+
+    private void photo(String key,int warned){
+        Component expected=warned==0?null:world.getServer().computeOnServer(s->{
+            var actual=teacher.announced();
+            var title=Component.translatable("boss.wildercord.master.status",MasterVictories.schoolName(teacher.school()),
+                Component.translatable(MasterTechniques.byId(warned).translationKey()));
+            require(actual.equals(title),"server bar "+key+" expected "+title+" got "+actual);
+            return title;
+        });
         client.waitTicks(2);
+        if(expected!=null)client.runOnClient(mc->{
+            var overlay=(BossHealthOverlayAccessor)mc.gui.hud.getBossOverlay();
+            var visible=overlay.wildercord$events().values().stream().filter(BossEvent.class::isInstance)
+                .map(BossEvent.class::cast).map(e->e.getName().getString()).toList();
+            require(visible.contains(expected.getString()),"client bar "+key+" expected "+expected.getString()+" got "+visible);
+            System.out.println("RECALL display "+key+" "+expected.getString());
+        });
         client.takeScreenshot(TestScreenshotOptions.of("lesson_"+key).disableCounterPrefix());
     }
 
@@ -169,7 +188,7 @@ public final class MasterRecallTest implements FabricClientGameTest {
             require(totals.blocks()==0 && totals.binds()==0 && totals.beats()==0,label+" carried prior contact");
             require(!MasterVictories.progress(pupil).cleared(EMBER),"lesson awarded a clear");
         });
-        photo(label);
+        photo(label,expected);
     }
 
     private void learn(){
@@ -256,7 +275,7 @@ public final class MasterRecallTest implements FabricClientGameTest {
                     " habit="+teacher.habit(pupil)+" gap="+teacher.distanceTo(pupil)+" prior="+notes);
                 return notes;
             });
-            photo(MasterTechniques.byId(id).key());
+            photo(MasterTechniques.byId(id).key(),id);
             server.waitFor(s->teacher.trialNotes(pupil).beats()>=prior.beats()+2,66);
             server.runOnServer(s->System.out.println("RECALL completed "+id+" "+teacher.trialNotes(pupil)));
         }finally{
@@ -269,7 +288,7 @@ public final class MasterRecallTest implements FabricClientGameTest {
         client=c;
         var options=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
         TestWorldSave save;
-        try{
+        try(var rig=new MasterLens(c)){
             try(var w=c.worldBuilder().create()){
                 prepare(w);
                 learn();

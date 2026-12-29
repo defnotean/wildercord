@@ -24,6 +24,10 @@ public final class HollowMatronRenderer extends EncounterRenderer<HollowMatron> 
 
     @Override public View createRenderState() { return new Web(); }
 
+    static BeastRig.Action snag(float age) {
+        return new BeastRig.Action("m20",Math.clamp(age,0F,STUCK_TICKS)/20F,1);
+    }
+
     @Override protected void animate(HollowMatron e,View s,float partial) {
         int move=e.move();
         float t=e.elapsed(partial);
@@ -38,7 +42,10 @@ public final class HollowMatronRenderer extends EncounterRenderer<HollowMatron> 
         } else if(d<1) {
             s.action=new BeastRig.Action("bed",s.ageInTicks*.05F,1-d*d*(3-2*d));
             web.length=(float)(e.anchor()-s.y);
-        } else if(move==TUMBLE || move==STUCK || move==RECOVER) {
+        } else if(move==STUCK) {
+            // The fangs stay at the bite marks while her body wrenches free.
+            s.action=snag(t);
+        } else if(move==TUMBLE || move==RECOVER) {
             s.action=new BeastRig.Action("open",.75F+.09F*Mth.sin(t*.28F),Math.min(1,t/3));
         } else if(move!=WATCH && move!=DROP && move!=CLIMB) {
             s.action=BeastRig.move(move,t,Math.max(1,e.tell()));

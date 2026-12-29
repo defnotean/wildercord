@@ -4,17 +4,20 @@ are in hand space, apart from the two-handed loads under body.
 from math import sin,cos,pi
 from carving import ring as R,bevel,bands,strip
 from folk_window_cut import A,F,G,D,L,U,B,S,panel,PALM as Y
-from folk_window_seams import skirt,belt,goldleaf,pouch,border,wheat
+from folk_window_seams import skirt,belt,goldleaf,pouch,border,chart
 from folk_window_caps import brass,leaf,star,cap
 from folk_street_guild import quill,shawl,badge,steady,pinch
 from rig_art import SIDES
 from folk_portraits import BAKER,TAILOR,SCHOLAR,BANKER
 
 
+# The two palms and the body-relative basket share one support point.
+BREAD_LOAD=(17.796,-7.238)
+MARKET_LOAD=(17.413,-7.176)
+
+
 def basket(p,f,bread):
-    # The origin is the centre between the palms in the carrying pose.
-    y=17.282 if bread else 17.731
-    z=-6.933 if bread else -6.773
+    y,z=BREAD_LOAD if bread else MARKET_LOAD
     r=5.667 if bread else 5.412
     name='loaves' if bread else 'apples'
     b=p.body.joint(name,0,y,z)
@@ -35,19 +38,23 @@ def basket(p,f,bread):
                   .51,.816,end=(.416,.619))
         strip(hand,'skin',(edge+s*.114,y+.513,z-1.623),(s*(r-.573),y+1.282,z-2.957),
               .689,.843,end=(.634,.61))
+    # Draw in the rear of the basket against the apron. Leave the
+    # forward weave in the same place under the fingers.
+    tuck=.811 if bread else .681
     for n in range(4):
         w=r-.883+.333*n
         d=2.871+.217*n
+        gap=tuck+.089*(3-n)
         bands(b,'saddle' if n%2 else 'lock',
-              R(y-2.763+n*1.044,w*2,2*d,.418*d,0,z),
-              R(y-1.737+n*1.044,w*2+.718,2*d+.51,.487*d,0,z))
+              R(y-2.763+n*1.044,w*2,2*(d-gap),.418*d,0,z-gap),
+              R(y-1.737+n*1.044,w*2+.718,2*(d-gap+.089)+.51,.487*d,0,z-gap+.089))
         for k in range(8):
             u=(k-3.5+.18*(n%2))*w*.232
             e=z-d-.196+.106*max(0,abs(u)-2.481)**2
             b.box('saddle' if (n+k)%3 else 'lock',u,y-2.257+n*1.044,e,
                   w*.234,.861,.471,ry=-u*2.67)
-    bevel(b,'saddle',0,y+1.468,z,2*r+.942,.734,7.729,.214)
-    bevel(b,'lock',0,y+1.922,z,2*r+1.176,.461,7.821,.204)
+    bevel(b,'saddle',0,y+1.468,z-tuck,2*r+.942,.734,7.729-2*tuck,.214)
+    bevel(b,'lock',0,y+1.922,z-tuck,2*r+1.176,.461,7.821-2*tuck,.204)
     for n in range(-4,5):
         x=1.257*n
         bevel(b,'canary' if n%3==0 else 'saddle',x,y+1.857,z-3.856+.163*max(0,abs(x)-3.55),
@@ -58,9 +65,9 @@ def basket(p,f,bread):
     if bread:
         # Three scored loaves and a round boule nestled in front.
         for k in range(3):
-            x=1.187-2.741*k
-            h=y+(8.487,8.571,6.372)[k]
-            u=z+1.664-.653*k
+            x=.867-2.457*k
+            h=y+(8.671,8.746,6.547)[k]
+            u=z+.921-.527*k
             pivot=(x,y+1.147,u)
             lean=(11,20,27)[k]
             bands(b,'crust',
@@ -98,7 +105,7 @@ def basket(p,f,bread):
                 (2.134,2.374,-2.421,'ruby',.957),(4.111,2.019,-1.143,'shamrock',.789),
                 (3.463,3.796,.573,'indianred',.864),(.971,3.343,.511,'berryred',1.044),
                 (-1.748,3.922,.096,'ruby',.977),(-4.033,3.391,.328,'pepper',.817),
-                (-.763,4.804,1.941,'sorrel',.932),(2.311,4.327,2.247,'saffronred',.786))):
+                (-.763,4.804,1.311,'sorrel',.932),(2.311,4.327,1.369,'saffronred',.786))):
             h=y+v
             u=z+w
             def ring(t,a):return R(h+t*size,2.688*a*size,2.691*a*size,.498*a*size,x,u)
@@ -172,12 +179,34 @@ def baker(p,f):
         bevel(p.body,G,s*3.798,21.271,-3.867,.729,.739,.556,.144,rz=11*s)
     bevel(p.body,F,0,19.978,-3.478,7.178,3.477,1.416,.186)
     hem=3.631 if f.girl else 7.911
-    skirt(p,f,'saddle',hem,19.776 if f.girl else 14.347,10.644,folds=11)
+    skirt(p,f,'saddle',hem,19.776 if f.girl else 14.347,10.644,
+          folds=11,fall=-.062 if f.girl else 0)
     a=p.skirt
     panel(a,F,(-1.819,hem-.164,-5.527,7.065),(-.946,15.929,-3.434,5.341),d=.923)
-    panel(a,A,(0,hem+2.011,-6.069,11.737),(0,16.718,-3.744,8.46),d=1.089,fall=-.082)
-    panel(a,A,(0,hem+2.497,-6.718,6.371),(0,hem+7.774,-5.663,4.341),d=.279,face=wheat(p))
-    a.box('wash',0,hem+2.341,-6.681,11.584,.268,.339,rz=-4)
+    # Work the two ochre ears into the cloth on the full apron.
+    # A separate patch at the same depth floats off the shorter cut.
+    ears=[
+        '            c',
+        '       j   jc  j',
+        '  c    jj  aj jc',
+        '  jc    aj  a aj',
+        '  aj c   aj jaj',
+        'j  a jj   aa a',
+        'jc ajja j   a c',
+        ' aj aa  aj aa jc',
+        '   aa    ajaj aj',
+        ' jc a c   aaaaj',
+        '  ajajc    aa',
+        '    aa    a',
+        '    aj   a',
+        '     aj a',
+        '      aa',
+        '       a',
+    ]
+    rows=[' ']*(22 if f.girl else 7)+[' '*12+row for row in ears]
+    rows.extend((' ','  jc  '*7,'a'*42,' ',' '))
+    panel(a,A,(0,hem+2.011,-6.069,11.737),(0,16.718,-3.744,8.46),
+          d=1.089,fall=-.082,face=chart(p,'oat_stitch',rows))
     # A second towel folds over the apron. Let the border and wheat
     # motif remain visible on the longer working layer.
     if f.girl:
@@ -213,7 +242,7 @@ def tailor(p,f):
     a=p.body
     # Folded white shirt within the lapels, narrow stock at the throat.
     panel(a,'pique',(0,20.111,-2.598,.741),(0,24.289,-2.068,3.533),d=.913)
-    bevel(a,'pique',0,24.478,-.111,3.746,1.481,3.372,.216)
+    bevel(a,'pique',0,24.247,-.111,3.419,1.227,3.232,.216)
     bevel(a,'wash',0,23.697,-2.267,1.573,.643,1.083,.223)
     for s in S:
         strip(a,F,(s*.287,20.071,-2.692),(s*2.879,24.491,-1.963),1.291,.996)
@@ -225,14 +254,19 @@ def tailor(p,f):
     line=goldleaf(p)
     for s in S:
         q=p.skirt
-        low=12.337 if s==1 else 5.576
-        panel(q,A,(s*5.747,low,-1.389,3.972),(s*2.099,17.213,-.881,2.661),
+        # Tuck in the seam on the roll-case side. Only the front
+        # brocade extends down the thigh. The other tail fans over the hip.
+        low=12.337 if s==1 else 5.313
+        edge,width=(5.747,3.972) if s>0 else (-4.411,2.166)
+        lip,breadth=(5.747,3.994) if s>0 else (-5.116,3.189)
+        panel(q,A,(edge,low,-1.389,width),(s*2.099,17.213,-.881,2.661),
               d=4.641,fall=-.321*s)
-        panel(q,F,(s*5.747,low+.176,-3.721,3.994),(s*2.051,17.362,-2.501,2.791),
+        panel(q,F,(lip,low+.176,-3.721,breadth),(s*2.051,17.362,-2.501,2.791),
               d=.54,fall=-.311*s,face=None if s==1 else line)
-        panel(q,A,(s*5.693,low+.647,-4.088,3.787),(s*2.313,17.446,-2.819,2.327),
+        panel(q,A,(lip-s*.054,low+.647,-4.088,breadth-.207),(s*2.313,17.446,-2.819,2.327),
               d=.286,fall=-.317*s,face=None if s==1 else line)
-        panel(p.cape,A,(s*4.268,6.846,3.268,4.113),(s*2.013,23.781,1.633,3.341),
+        back=4.268 if s>0 else -3.491
+        panel(p.cape,A,(back,6.846,3.268,4.113),(s*2.013,23.781,1.633,3.341),
               d=2.217,fall=.382*s)
         a=p.trim
         x=s*2.723
@@ -246,21 +280,32 @@ def tailor(p,f):
     b=p.pack
     # Narrow cylindrical quiver. The three bolts fan outward above
     # the rim and have separate pale cloth edges and hollow cores.
-    bucket=-7.816
-    bands(b,'indigo',R(2.148,4.369,4.241,.861,bucket,-1.352),
-          R(3.412,4.751,4.431,.882,bucket,-1.331),
-          R(9.827,5.689,5.194,1.105,bucket+.481,-1.193))
-    for h,x0,w in ((2.344,bucket,4.673),(9.927,bucket+.48,5.927)):
-        bevel(b,G,x0,h,-1.356,w,.673,w*.931,.219)
-    brass(b,bucket+.157,6.111,-3.944,1.062,.317)
-    star(b,bucket+.163,6.127,-4.063,1.464,13)
-    for k,(key,angle,span) in enumerate(((A,3,9.438),('indigo',12,10.64),('plum',25,6.437))):
-        x=bucket+1.731-1.438*k
-        z=-1.76+.678*(k%2)
+    bucket=-8.837
+    bands(b,'indigo',R(2.16,3.791,3.736,.793,bucket,.446),
+          R(3.414,4.147,3.987,.838,bucket,.477),
+          R(9.827,4.781,4.382,1.058,bucket+.117,.518))
+    for h,x0,w in ((2.417,bucket,4.137),(9.927,bucket+.118,5.029)):
+        bevel(b,G,x0,h,.481,w,.673,w*.926,.219)
+    brass(b,bucket+.157,6.113,-1.641,1.062,.317)
+    star(b,bucket+.163,6.127,-1.864,1.464,13)
+    for k,(key,angle,span) in enumerate(((A,4,7.923),('plum',15,6.529),('indigo',26,4.653))):
+        x=bucket+1.217-1.187*k
+        z=.933 if k!=1 else -.348
         pivot=(x,8.626,z)
-        for ink,h,width,size in ((key,span*.5,1.786,span),
-                 ('flax',span+.137,1.802,.571),(D,span+.456,.849,.143)):
-            bevel(b,ink,x,8.626+h,z,width,size,width,.205,pivot=pivot,rz=angle)
+        bevel(b,key,x,8.626+span*.5,z,1.716,span,1.717,.261,pivot=pivot,rz=angle)
+        # A band of light cloth below the open lip, then the dark tube.
+        for ink,h,w,size in (('flax',span-.714,1.782,.418),
+                             (key,span+.117,1.817,.337),(D,span+.317,1.181,.143)):
+            bevel(b,ink,x,8.626+h,z,w,size,w,.237,pivot=pivot,rz=angle)
+    # A short sling stitched into the belt connects to the socket
+    # at the rim. The outer loop turns with the case.
+    b=b.joint('sling',-3.354,17.041,.341)
+    strip(b,D,(-3.354,17.041,.341),(-6.734,10.027,.677),1.117,.673,
+          end=(.837,.544))
+    strip(b,L,(-3.171,16.814,.063),(-6.388,10.28,.36),.287,.219)
+    bevel(b,G,-6.796,10.194,.692,1.137,1.344,1.121,.179,rz=-24)
+    bevel(b,D,-6.734,10.441,.276,.784,.693,.756,.196,rz=-24)
+    bevel(p.body,L,-3.171,16.773,.436,1.191,1.796,1.647,.203,rz=-21)
     x=f.shoulder
     # Pin cushion attached to the working wrist above the thumb.
     b=p.fore[1]
@@ -351,10 +396,10 @@ def scholar(p,f):
     cap(a,A,31.316,9.328,8.586,2.482,-12,.411)
     bevel(a,F,.441,33.299,.686,13.773,.768,11.571,.073,rz=-17,ry=-8,rx=9)
     bevel(a,A,.432,33.621,.707,13.76,.756,11.636,.069,rz=-17,ry=-8,rx=9)
-    panel(a,A,(1.766,31.612,-4.361,3.976),(1.729,33.891,-4.864,3.784),
+    panel(a,A,(2.546,30.784,-4.584,4.076),(2.434,33.893,-4.817,3.943),
           d=1.471,fall=-.311,lean=-.311)
-    star(a,1.848,32.773,-5.274,.817,-17)
-    brass(a,1.848,32.773,-5.332,.467,.199)
+    star(a,2.464,32.274,-5.637,1.046,-17)
+    brass(a,2.464,32.274,-5.716,.491,.201)
     # Fasten the tassel to the far edge of the cap. Its arc must stay
     # behind the top volume when she inclines her head to read it.
     strip(a,G,(6.717,31.148,1.796),(7.576,30.941,1.864),.418,.417)
@@ -382,16 +427,22 @@ def scholar(p,f):
         h=Y+1.337+k*1.794
         u=x+.376*(k%2)
         v=7-k*5
-        bevel(b,U,u,h,-.564,7.416,1.451,4.472,.111,ry=v)
+        # The bindings wrap one side of each volume. The short
+        # ivory edges face the writing hand under the reader's chin.
+        pivot=(u,h,-.584)
+        bevel(b,'pique',u,h,-.564,7.416,1.451,4.472,.089,ry=v)
         for s in S:
-            bevel(b,ink,u,h+s*.752,-.584,7.622,.241,4.743,.136,ry=v)
-            bevel(b,G,u+s*2.192,h,-2.924-s*.172*(k-1),.347,1.786,.441,.143,ry=v)
-        bevel(b,ink,u,h,-2.874,7.611,1.731,.54,.147,ry=v)
-        b.box(G,u,h,-3.221,.682,.741,.236,rz=45)
+            bevel(b,ink,u,h+s*.752,-.584,7.623,.241,4.864,.116,ry=v)
+            b.box('wash',u-2.318,h+s*.187,-2.833,2.374,.127,.143,pivot=pivot,ry=v)
+        bevel(b,ink,u+1.257,h,-2.874,5.174,1.731,.561,.147,ry=v,pivot=pivot)
+        for delta in (-.821,2.982):
+            bevel(b,G,u+delta,h,-3.093,.316,1.742,.341,.143,ry=v,pivot=pivot)
+        dx=1.137*cos(v*pi/180)-2.678*sin(v*pi/180)
+        dz=-1.137*sin(v*pi/180)-2.678*cos(v*pi/180)
+        b.box(G,u+dx,h,dz-.584,.618,.733,.207,ry=v,rz=45)
         if k==2:
-            b.hoop(G,u,h,-3.217,.478,.129,.239,8)
-            for side in S:
-                bevel(b,'marigold',u+side*3.221,h,-3.072,.326,1.879,.273,.146,ry=v)
+            b.hoop(G,u+dx,h,dz-.567,.472,.119,.231,8)
+            bevel(b,'marigold',u+2.746,h,-3.094,.267,1.863,.261,.141,ry=v,pivot=pivot)
     steady(b,x,Y+.196,-3.332,f.palm,True)
     quill(p.grip[-1],-x,Y,-1.153,'cream')
     pinch(p,f,-1.153)
@@ -415,8 +466,14 @@ def banker(p,f):
               d=1.141,face=line)
         strip(p.body,G,(s*.209,16.427,-3.409),(s*3.169,23.894,-2.901),.367,.571)
         b=p.arms[s]
-        bevel(b,A,s*f.shoulder,21.517,.088,4.693,4.679,4.981,.238,rz=s*7,north=line)
-        bevel(b,A,s*f.shoulder,20.179,.021,4.883,1.836,5.163,.215,rz=s*7,north=gold)
+        # Narrow fitted shoulder, puffed and gathered above the elbow.
+        u=s*f.shoulder
+        bands(b,A,R(18.713,4.448,4.797,.861,u,-.044,s*.127),
+              R(19.621,5.187,5.438,1.168,u+s*.297,.026,s*.119),
+              R(22.164,4.733,5.213,1.249,u+s*.031,.119,s*.053),
+              R(23.889,4.171,4.532,1.096,u-s*.467,.014,-s*.147),
+              north=line)
+        bevel(b,A,u+s*.273,19.687,.021,5.244,1.193,5.451,.233,rz=s*7,north=gold)
         pouch(p.pack,s*5.133,12.927,-3.231,3.814,4.061,2.899,roll=11*s)
         strip(p.pack,D,(s*3.013,15.83,-2.532),(s*5.143,13.842,-3.157),.727,.781)
         brass(p.pack,s*4.977,13.348,-5.623,.551)
@@ -446,13 +503,23 @@ def banker(p,f):
     strip(a,G,(-4.786,33.584,-3.741),(-3.281,33.681,-4.637),.207,.151)
     brass(a,2.892,31.498,-5.321,1.023,.374)
     feather=a.joint('goose',2.916,32.228,-4.412)
-    path=[(2.739,32.417,-4.303),(4.336,34.227,-4.218),(6.496,35.038,-3.896),
-          (8.871,34.556,-3.817),(10.512,32.918,-3.613),(11.456,30.391,-3.379),
-          (11.849,27.627,-3.041)]
+    # The shaft curves over the brim. Each overlapping pair of vanes
+    # leaves a notch, including on the far side when the head turns.
+    path=[(2.791,32.381,-4.932),(4.057,34.188,-4.879),(5.876,34.846,-4.563),
+          (7.487,34.647,-4.289),(9.193,33.506,-3.984),(10.327,31.668,-3.491),
+          (11.032,29.524,-2.989),(11.427,26.923,-2.851)]
+    barbs=[(3.377,35.173,5.276,33.037),(5.184,35.846,6.096,32.984),
+           (7.452,35.573,7.994,32.441),(9.646,34.627,8.393,31.093),
+           (11.164,32.937,9.007,29.532),(12.063,30.557,9.576,27.316),
+           (12.171,28.637,10.687,26.628)]
     for i,(q,r) in enumerate(zip(path,path[1:])):
-        strip(feather,'asea',q,r,2.416,1.341,end=(2.098 if i!=5 else .443,1.037),lap=.41)
-        leaf(feather,q[0],q[1],q[2]+.371,1.441,1.541+1.387*sin(i*.52),-56-18*i,'asea','sea')
-        feather.beam('wash',(q[0],q[1],q[2]-.596),(r[0],r[1],r[2]-.591),.137,.144)
+        x,y,u,v=barbs[i]
+        strip(feather,'sea',q,r,1.433,1.197,end=(1.761 if i!=6 else .236,.937),lap=.312)
+        strip(feather,'asea' if i!=1 else 'sage',(q[0],q[1],q[2]-.368),
+              (x,y,q[2]-.637),1.737,1.291,end=(.816,1.181),lap=.247)
+        strip(feather,'asea' if i%3 else 'sea',(q[0],q[1],q[2]+.197),
+              (u,v,q[2]+.891),1.217,1.387,end=(.493,.793))
+        feather.beam('sage',(q[0],q[1],q[2]-.719),(r[0],r[1],r[2]-.737),.229,.243)
     p.motion.append(('goose',(3.811,4.699,6.744),.22))
     x=f.shoulder
     a=p.grip[1]

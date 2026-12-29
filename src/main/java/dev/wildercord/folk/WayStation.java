@@ -98,6 +98,11 @@ record WayStation(BlockPos floor,BlockPos tool,int score) {
             +(raining?22:0);
     }
 
+    boolean inReach(net.minecraft.world.phys.Vec3 feet){
+        double x=tool.getX()+.5-feet.x, z=tool.getZ()+.5-feet.z;
+        return arrived(feet) && x*x+z*z<=1.57*1.57;
+    }
+
     boolean arrived(net.minecraft.world.phys.Vec3 feet){
         // A villager can briefly stand on the tool instead of beside
         // it. Don't start a work clock there, even within arm's reach.

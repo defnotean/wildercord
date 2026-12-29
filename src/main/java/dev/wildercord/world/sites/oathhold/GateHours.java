@@ -69,6 +69,10 @@ public record GateHours(int id,GateLivery gate,Job job,PlannedSpawn post) implem
     public GateQuarters room(){return job.room(gate);}
     public int arch(){return (id-1)/11;}
     public boolean extra(){return job.original<0;}
+    public boolean atDrum(){return job.crossing() || job==Job.DRUM;}
+    long round(long time){return floorDiv(time+offset(),period());}
+    // Let all three regular work calls finish before opening the floor.
+    boolean canMeet(long time){return atDrum() && beat(time)>=538 && beat(time)<=547;}
     public GateHours partner(Job other){return get(arch()*11+other.ordinal()+1);}
     private static final String[][] NAMES={
         {"Jasper Bellwether","Mira Trout","Soren Weir","Ronan Fenn","Lyra Hazel","Clara Trout","Talia Button","Percival Cope","Florian Fenn","Isolde Mell","Bram Harker"},

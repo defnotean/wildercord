@@ -218,6 +218,9 @@ public final class AuraGuard {
 	private static void perfect(ServerPlayer player, DamageSource source, float damage) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
+		// A Master's edge and a free crescent both carry Aura.DAMAGE.
+		// Only the exact guarded weapon contact should wear its stance.
+		boolean blade = source.is(Aura.DAMAGE) && dev.wildercord.aura.world.MasterHitReceipt.parried(player, source);
 		// The perfect moment answers once.
 		Aura.state(player, Aura.state(player).guard(now - WayEffects.perfectWindow(player) - 1, Aura.state(player).guardUntil()));
 		// What it caught, for the counter that may follow (a Third Art answers the one who struck, and some throw the blow back).
@@ -225,7 +228,7 @@ public final class AuraGuard {
 		Entity direct = source.getDirectEntity();
 		LivingEntity slipFrom = null;
 		Vec3 slipTo = null;
-		if (source.is(Aura.DAMAGE)) {
+		if (source.is(Aura.DAMAGE) && !blade) {
 			// Aura off a blade (a slash, a spark): a crescent is sent back at whoever loosed it, as the guard's own. Nobody is
 			// staggered from across a field.
 			Crescents.reflect(player, Aura.color(player), e -> dev.wildercord.cast.Targets.canHarm(player, e), AuraSlash.cutter(player));
@@ -235,7 +238,9 @@ public final class AuraGuard {
 			// The Way of the Shadowstep slips behind the one who struck: it staggers where it stands then (thrown back, it would be
 			// thrown into the swordsman behind it).
 			slipTo = WayEffects.slipSpot(player, attacker);
-			stagger(player, attacker, slipTo == null);
+			// Do not knock a planted master off the path of a committed
+			// follow-up. Only a genuine stance break interrupts the chain.
+			stagger(player, attacker, !blade && slipTo == null);
 			// A blow turned aside whole breaks into its striker's stance.
 			Stance.guardBreak(player, attacker);
 			slipFrom = attacker;
@@ -245,7 +250,7 @@ public final class AuraGuard {
 			// The swordsman slips behind the one who struck, for the counter to fall on its back.
 			WayEffects.slip(player, slipFrom, slipTo);
 		}
-		Momentum.guarded(player, direct instanceof LivingEntity && !source.is(Aura.DAMAGE));
+		Momentum.guarded(player, direct instanceof LivingEntity && (!source.is(Aura.DAMAGE) || blade));
 		// The bonded blade remembers it (and a Riposte readies the next blow).
 		BondedBlades.guarded(player, source.getEntity() instanceof LivingEntity attacker && attacker != player ? attacker : null);
 		// The first one goes into the Grimoire.

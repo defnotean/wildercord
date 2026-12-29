@@ -4,7 +4,6 @@ import dev.wildercord.cast.Effects;
 import dev.wildercord.combat.Omen;
 import static dev.wildercord.combat.StrikeField.Height.FLOOR;
 import dev.wildercord.cast.Targets;
-import dev.wildercord.cast.feel.Feels;
 import dev.wildercord.party.Parties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -93,7 +92,8 @@ final class StoneMarch {
 		resolvingPulse = pulse;
 		draw(pulse, now, false);
 		dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
-		Feels.sound(level, origin.add(aim.scale(StoneMarchRules.start(pulse))), "aura_slash", 1, .6F + pulse * .08F);
+		if(pulse<prefix) SignatureSound.field(level,master,
+			point(StoneMarchRules.start(pulse)+StoneMarchRules.LENGTH*.5,0),pulse,SignatureSound.Accent.FAULT);
 		// Preserve Kiln's simultaneous-pulse fairness: callbacks may remove a snapshot victim, never add one.
 		List<ServerPlayer> victims = roster.stream().sorted(Comparator.naturalOrder()).map(bodies::get)
 			.filter(player -> player != null && canHit(player, pulse)).toList();

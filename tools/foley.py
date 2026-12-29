@@ -82,14 +82,14 @@ def room(y, through):
     return wet * min(1., .68 / max(.0001, np.max(np.abs(wet))))
 
 
-def build(bank, sources, cues):
+def build(bank, sources, cues, *, overlay=None):
     import numpy as np
     from scipy.signal import butter, sosfilt
     cache = {}
     folder = SOUNDS / bank
     folder.mkdir(parents=True, exist_ok=True)
     highpass = butter(2, 32, "highpass", fs=32000, output="sos")
-    for _, _, stem, (reel, start, stop) in files(bank, cues):
+    def excerpt(reel, start, stop):
         if reel not in cache:
             raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(source(bank, reel, sources)),
                                   "-ar", "32000", "-ac", "1", "-f", "f32le", "-"],
@@ -107,6 +107,12 @@ def build(bank, sources, cues):
         # Protect transient peaks, preserve the difference between a long
         # build and a short impact, keep quiet tails rather than gating.
         y *= min(.68 / np.max(np.abs(y)), .14 / np.percentile(rms, 94), .089 / np.mean(y*y)**.5)
+        return y
+
+    for _, _, stem, cut in files(bank, cues):
+        y = excerpt(*cut)
+        if overlay is not None:
+            y = overlay(stem, y, excerpt)
         if stem.startswith(("hall_", "behind_")):
             y = room(y, stem.startswith("behind_"))
         into = folder / (stem + ".ogg")

@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.aura.world.TrialLandmark;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.monster.Tempering;
 import net.minecraft.ChatFormatting;
@@ -12,8 +13,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -90,6 +91,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		TrialLandmark.prepare(SCORE);
 		return createMobAttributes()
 			.add(Attributes.MAX_HEALTH, BASE_HEALTH)
 			.add(Attributes.ARMOR, 10.0)
@@ -166,6 +168,26 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 
 	public boolean apex() {
 		return entityData.get(APEX);
+	}
+
+	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return move() >= 2 || staggered() ? null : TrialSound.voice(SCORE, "breath", super.getAmbientSound());
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(DamageSource source) {
+		return TrialSound.voice(SCORE, "hurt", super.getHurtSound(source));
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return level().isClientSide() ? null : TrialSound.voice(SCORE, "death", super.getDeathSound());
+	}
+
+	@Override
+	public void makeSound(@Nullable SoundEvent sound) {
+		if (!TrialSound.vocal(this, SCORE, sound, getSoundVolume())) super.makeSound(sound);
 	}
 
 	public int move() {
@@ -298,7 +320,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		if (isPhaseTwo(getHealth(), getMaxHealth()) && !phaseTwo()) {
 			entityData.set(PHASE_TWO, true);
 			bar.setColor(apex() ? BossEvent.BossBarColor.PINK : BossEvent.BossBarColor.BLUE);
-			server.playSound(null, blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.9F, 1.35F);
+			TrialSound.rise(server, this, SCORE, SoundEvents.WITHER_SPAWN);
 		}
 
 		int currentMove = move();
@@ -365,7 +387,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 		if (pattern != null) {
 			exchange = new EncounterExchange(pattern, server, this, target,
 				Vec3.atBottomCenterOf(effectiveCenter()), ARENA_RADIUS - 2.1, SCORE.color);
-			server.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_ATTACK, SoundSource.HOSTILE, 1.2F, 0.75F);
+			TrialSound.field(server, this, exchange, null);
 		} else if (move == BELL_TOLL_CONDUIT) {
 			int count = conduitCount(Math.max(partySize, challengers.size()), apex());
 			int mask = 0;
@@ -376,7 +398,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 				setConduitLit(server, idx, true);
 			}
 			entityData.set(CONDUIT_MASK, mask);
-			server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.8F, 0.65F);
+			TrialSound.CONDUITS.call(server, this, SoundEvents.BELL_BLOCK);
 		} else if (move == LEYLINE_CATACLYSM) {
 			int count = soakRingCount(Math.max(partySize, challengers.size()), apex());
 			entityData.set(SOAK_COUNT, count);
@@ -390,7 +412,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 					default -> { entityData.set(SOAK_X2, sx); entityData.set(SOAK_Z2, sz); }
 				}
 			}
-			server.playSound(null, blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.6F, 0.75F);
+			TrialSound.CATACLYSM.call(server, this, SoundEvents.BEACON_ACTIVATE);
 		}
 	}
 
@@ -413,7 +435,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 				}
 				var at = hit.cue().origin();
 				server.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.65, at.z, 14, 1.15, 0.46, 1.15, 0.04);
-				server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.5F, 0.71F + .1F * hit.index());
+				TrialSound.field(server, this, exchange, hit);
 			}
 			if (el >= exchange.pattern().duration()) {
 				finishMove(now, VaelkhorRules.scaleCooldown(14L, apexMode));
@@ -424,7 +446,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 				return;
 			}
 			if (el % 20 == 0 && el > 0 && el < CONDUIT_WINDOW_TICKS) {
-				server.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1.2F, 0.85F);
+				TrialSound.toll(el).call(server, this, SoundEvents.BELL_BLOCK);
 			}
 			if (el >= CONDUIT_WINDOW_TICKS) {
 				int active = conduitMask();
@@ -435,7 +457,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 				}
 				clearConduitLights(server);
 				entityData.set(CONDUIT_MASK, 0);
-				server.playSound(null, blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.HOSTILE, 1.4F, 0.8F);
+				TrialSound.OVERLOAD.call(server, this, SoundEvents.TRIDENT_THUNDER.value());
 				finishMove(now, scaleCooldown(16L, apexMode));
 			}
 		} else if (move == LEYLINE_CATACLYSM) {
@@ -474,7 +496,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 					}
 				}
 				server.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 2.0, getZ(), 36, 4.5, 1.0, 4.5, 0.08);
-				server.playSound(null, blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.6F, 0.7F);
+				(unsoaked == 0 ? TrialSound.GROUNDED : TrialSound.RUPTURE).call(server, this, SoundEvents.GENERIC_EXPLODE.value());
 			}
 			if (el >= CATACLYSM_TELL_TICKS + CATACLYSM_RECOVERY_TICKS) {
 				entityData.set(SOAK_COUNT, 0);
@@ -514,7 +536,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 				setConduitLit(server, idx, false);
 				contributors.add(player.getUUID());
 				server.sendParticles(ParticleTypes.SONIC_BOOM, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
-				server.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.2F, 1.3F);
+				if (nextMask != 0) TrialSound.DAMPEN.station(server, this, pos, SoundEvents.AMETHYST_CLUSTER_BREAK);
 				if (nextMask == 0) {
 					long now = server.getGameTime();
 					entityData.set(STAGGER_UNTIL, now + STAGGER_TICKS);
@@ -522,7 +544,7 @@ public final class VaelkhorBoss extends PathfinderMob implements Enemy, TrialBos
 					entityData.set(BEGAN, now);
 					completedAttacks++;
 					readyAtTick = now + STAGGER_TICKS;
-					server.playSound(null, blockPosition(), SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 1.6F, 0.7F);
+					TrialSound.SILENCE.call(server, this, SoundEvents.SHIELD_BREAK.value());
 					broadcastArena(server, Component.translatable("message.wildercord.trial.conduit_broken").withStyle(ChatFormatting.GREEN));
 				} else {
 					broadcastArena(server, Component.translatable("message.wildercord.trial.conduit_dampened", Integer.bitCount(nextMask))

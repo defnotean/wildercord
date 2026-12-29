@@ -448,8 +448,9 @@ def hands(a,f,g,root):
     for key,pitch,yaw,roll in (('censer',5.671,3.158,2.671),('pail',7.391,3.937,2.179),
                                ('bait',6.148,2.819,2.347),('cod',4.131,4.371,1.937)):
         if key not in a.tracks:continue
+        outward=3.431 if key=='pail' else 0
         continuous(a,key,{t:(pitch*cos(2*pi*t-.646),yaw*sin(2*pi*t+.398),
-                             roll*sin(2*pi*t-.441)) for t in root})
+                             roll*sin(2*pi*t-.441)+outward) for t in root})
     if j==TAILOR:
         for s,side in SIDES:
             continuous(a,'snip'+str(1+s),{0:(0,0,-SHEARS*s)})

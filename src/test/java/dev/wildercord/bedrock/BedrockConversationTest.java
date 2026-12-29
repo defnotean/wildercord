@@ -115,6 +115,13 @@ class BedrockConversationTest {
             }
             assertEquals(BedrockConversation.Material.values().length,covered.size());
             assertNotEquals(BedrockConversation.substitute("yard_swing"),BedrockConversation.substitute("yard_bind"));
+            for(String miss:java.util.List.of("light","heavy","point"))
+                assertEquals(BedrockConversation.Material.AIR,BedrockConversation.substitute("yard_pass_"+miss));
+            var grazes=java.util.List.of("wood","metal","stone","soil").stream()
+                .map(kind->BedrockConversation.substitute("yard_scrape_"+kind)).distinct().toList();
+            assertEquals(4,grazes.size());
+            assertFalse(grazes.contains(BedrockConversation.Material.HIT));
+            assertNotEquals(BedrockConversation.Material.BOARD,BedrockConversation.substitute("yard_lever"));
             assertNull(BedrockConversation.substitute("generic_weather"));
             assertNull(BedrockConversation.substitute("voice_pella_cold"));
         }

@@ -22,6 +22,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
@@ -89,7 +90,7 @@ public final class BookAndGillsTest extends BuildingGallery {
         }
         for(int n=0;n<200;n++){
             var id=new UUID(901_121,n+1);
-            if(Temperament.innate(id,PLAYFULNESS)>75){mouse.setUUID(id);break;}
+            if(Temperament.innate(id,PLAYFULNESS)>75 && Temperament.innate(id,CAUTION)<60){mouse.setUUID(id);break;}
         }
         coffer.snapTo(-.36,169,1.0,0,0);coffer.setOnGround(true);coffer.settleHere(0);
         mouse.snapTo(1.36,169,1.0,0,0);mouse.setOnGround(true);mouse.setNoAi(true);
@@ -172,7 +173,18 @@ public final class BookAndGillsTest extends BuildingGallery {
     private void stillWaiting(){
         check(Life.history(mouse).last(keeper,RETURN)==null && Life.history(coffer).last(keeper,RETURN)==null,
                 "greeting without visible return");
-        check(coffer.welcome(0)==0 && mouse.welcome(0)==0,"phantom pose");
+        check(coffer.welcome(0)==0 && mouse.welcome(0)==0 && mouse.attention(0)==0,"phantom pose");
+    }
+    private boolean peak(MossveilDormouse pet,CofferMimic chest){
+        // A playful nose takes two samples. Its head must stay lifted
+        // through the quiet interval between them, while the lid rises.
+        if(pet.attention(.5F)<.985F || chest.welcome(.5F)<.94F)return false;
+        double dx=.5-pet.getX(),dz=3.5-pet.getZ();
+        float yaw=(float)Math.toDegrees(Math.atan2(-dx,dz));
+        if(pet.getXRot()>-9 || Math.abs(Mth.wrapDegrees(pet.getYHeadRot()-yaw))>9)return false;
+        System.out.println("GILLS client peak lid="+chest.welcome(.5F)+" head="+pet.attention(.5F)
+                +" muzzle="+pet.welcome(.5F)+" pitch="+pet.getXRot()+" yaw="+pet.getYHeadRot()+" expected="+yaw);
+        return true;
     }
     private void confirm(){
         check(mouse.isOwnedBy(p) && mouse.isOrderedToSit() && mouse.position().distanceToSqr(nest)<.05,
@@ -211,8 +223,10 @@ public final class BookAndGillsTest extends BuildingGallery {
         server(()->{stillWaiting();door(false);});
         client.waitFor(mc->mc.level.getEntity(cid) instanceof CofferMimic chest
                 && mc.level.getEntity(mid) instanceof MossveilDormouse dormouse
-                && chest.welcome(.5F)>.17F && dormouse.welcome(.5F)>.17F,85);
+                && peak(dormouse,chest),85);
         client.takeScreenshot(TestScreenshotOptions.of("shelf_homecoming").disableCounterPrefix());
+        client.waitTicks(6);
+        client.takeScreenshot(TestScreenshotOptions.of("shelf_listening").disableCounterPrefix());
         server(()->{
             confirm();
             mouseStory=Life.history(mouse);chestStory=Life.history(coffer);
@@ -221,9 +235,13 @@ public final class BookAndGillsTest extends BuildingGallery {
         });
         client.waitTicks(62);
         server(()->{
-            check(mouse.welcome(.5F)==0 && coffer.welcome(.5F)==0,"stuck welcome");
+            check(mouse.welcome(.5F)==0 && coffer.welcome(.5F)==0 && mouse.attention(.5F)==0,"stuck welcome");
             confirm();
         });
+        client.waitFor(mc->mc.level.getEntity(mid) instanceof MossveilDormouse dormouse
+                && dormouse.attention(.5F)==0 && dormouse.welcome(.5F)==0
+                && mc.level.getEntity(cid) instanceof CofferMimic chest && chest.welcome(.5F)==0,40);
+        client.takeScreenshot(TestScreenshotOptions.of("shelf_settled").disableCounterPrefix());
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var again=save.open()){
@@ -233,7 +251,7 @@ public final class BookAndGillsTest extends BuildingGallery {
                 level=s.overworld();p=s.getPlayerList().getPlayer(keeper);
                 mouse=(MossveilDormouse)level.getEntity(mouseId);coffer=(CofferMimic)level.getEntity(chestId);
                 check(mouseStory.equals(Life.history(mouse)) && chestStory.equals(Life.history(coffer)),"lost memories");
-                check(mouse.welcome(.5F)==0 && coffer.welcome(.5F)==0,"replayed welcome");
+                check(mouse.welcome(.5F)==0 && coffer.welcome(.5F)==0 && mouse.attention(.5F)==0,"replayed welcome");
                 confirm();
                 System.out.println("GILLS reloaded "+mouseId+" and "+chestId+" after four adoptions");
             });

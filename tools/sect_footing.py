@@ -186,6 +186,13 @@ def drowse(a,i):
             # The hand can settle on a little bend, while both knees
             # remain inside the embroidered apron.
             z=11.798 if high else 12.541
+        if i in (14,15,20):
+            # The apron falls between the knees. Leave room for it
+            # when settling back with the weight on the lower arm.
+            spread_high={14:4.477,15:4.589,20:4.376}
+            spread_low={14:4.109,15:5.037,20:4.818}
+            x=s*(spread_high if high else spread_low)[i]
+            z=10.792 if high else 11.864
         reach=hypot(x,z)
         spread=degrees(atan2(-x,z))
         down=height-foot

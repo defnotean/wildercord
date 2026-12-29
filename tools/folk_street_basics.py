@@ -14,7 +14,7 @@ BOOT=(
     (6.03,5.908,3.721,5.993,'gear'),(3.818,4.323,2.547,4.261,'seam'),
     (4.251,4.532,2.796,4.487,'gear'),(7.257,4.347,2.734,4.541,'cream'),
     (6.187,4.397,2.426,4.457,'lap'),(4.394,4.631,2.617,4.433,'asea'),
-    (7.378,6.091,2.971,4.877,'iron'),(6.861,3.471,2.213,4.336,'gear'),
+    (7.378,6.091,2.971,4.877,'iron'),(6.861,4.327,2.531,4.526,'gear'),
     (4.041,4.387,2.996,4.629,'indigo'),(4.031,4.423,2.583,4.487,'seam'),
 )
 
@@ -88,8 +88,9 @@ def boot(p,f,s,side):
     cut(lower,leather,r(1.373,width*.913),r(shaft,width*1.039))
     bevel(lower,'gear' if j==WATCH else D,x,shaft-.121,-.042,width*1.163,.714,width*1.297,.203,rz=-s*6)
     if j in (NOBLE,TAILOR,BANKER,HERALD,SWEEP) or j==SAILOR and f.v==2:
-        bevel(lower,G,x,2.617,-width*.571,1.428,1.209,.567,.104,rx=-9)
-        lower.box(D,x,2.628,-width*.58-.288,.873,.679,.198,rx=-9)
+        at=3.118 if j==SWEEP else 2.617
+        bevel(lower,G,x,at,-width*.571,1.428,1.209,.567,.104,rx=-9)
+        lower.box(D,x,at+.011,-width*.58-.288,.873,.679,.198,rx=-9)
     if j==WATCH:
         panel(lower,'links',(x,2.369,-1.747,2.428),(x,6.827,-2.067,2.928),d=.683)
         bevel(lower,'silver',x,2.46,-1.179,3.694,.687,2.233,.195)

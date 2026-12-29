@@ -47,6 +47,19 @@ class GroundDayTest {
         assertEquals(ORIGIN.offset(-706,1,3),GroundEnd.startAt(ORIGIN,true));
         assertEquals(ORIGIN.offset(-702,1,3),GroundEnd.startAt(ORIGIN,false));
     }
+    @Test void footingUsesTheGoldSurfaceEvenWhenTheCameraLeavesUsJustBelowIt(){
+        var tile=GroundEnd.gold(new BlockPos(0,169,0)).above();
+        var feet=new net.minecraft.world.phys.Vec3(-703.5,169.99999999523163,1.5);
+        assertEquals(tile.below(),BlockPos.containing(feet));
+        assertTrue(GroundEnd.onStud(feet,tile));
+        assertTrue(GroundEnd.onStud(feet.add(0,.00000001,0),tile));
+        assertFalse(GroundEnd.onStud(feet.add(0,.001,0),tile));
+        assertFalse(GroundEnd.onStud(feet.add(0,-1,0),tile));
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+            assertEquals(dx==0 && dz==0,GroundEnd.onStud(feet.add(dx,0,dz),tile));
+        var other=GroundEnd.gold(ORIGIN).above();
+        assertTrue(GroundEnd.onStud(net.minecraft.world.phys.Vec3.atBottomCenterOf(other),other));
+    }
     @Test void sealedLettersAreAnOptionalIdeaAndDoNotChooseForTheVisitor(){
         var d=first(true);
         var shy=d.advance(3,5633);

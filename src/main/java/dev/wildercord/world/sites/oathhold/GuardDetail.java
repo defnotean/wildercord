@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
  * It expires on a broken trail, loss of the observer or passage of time.
  */
 public final class GuardDetail extends Goal {
+    private static final int ORDER_TICKS=451;
     private record Order(UUID subject,Vec3 post,Vec3 mark,long seen,long deadline){}
     // A vanilla sweep passes the same source instance to the primary
     // strike and its collateral contacts before setLastHurtMob runs.
@@ -181,19 +182,30 @@ public final class GuardDetail extends Goal {
             if(!ready(guard) || !KnightBeat.canPursue(guard,level,suspect.position()))return false;
             long now=level.getGameTime();
             WatchRelief.forget(guard);
-            guard.setAttached(Data.ORDER,new Order(id,guard.position(),suspect.position(),now,now+451));
+            guard.setAttached(Data.ORDER,new Order(id,guard.position(),suspect.position(),now,now+ORDER_TICKS));
         }
         suspect.setAttached(Data.DETAIL,Set.copyOf(roster));
         Life.remember(guard,Life.identity(suspect),Event.REPORTED,charge,guard==witness?null:witness,0);
         guard.getLookControl().setLookAt(suspect,30,30);
         return true;
     }
-    static void release(Mob m,UUID subject){
+    // A brief payment in sight and within a few strides of the post
+    // is not a chase. A tired or injured officer, a lost trail and a
+    // pardon learned at a distance still need the full recovery.
+    static boolean settledAtPost(boolean witnessed,boolean fit,long now,long seen,long deadline,double fromPostSq){
+        long age=now-(deadline-ORDER_TICKS);
+        return witnessed && fit && age>=0 && age<60 && fromPostSq<=16 && within(now,seen,deadline,fromPostSq);
+    }
+    static void release(Mob m,UUID subject){release(m,subject,false);}
+    private static void release(Mob m,UUID subject,boolean witnessed){
         if(!subject.equals(subject(m)))return;
         if(m instanceof OathholdCitizen c)c.clearPursuit();
         else{
+            var order=m.getAttached(Data.ORDER);
+            boolean fit=!m.isNoAi() && !m.isPassenger() && m.getTarget()==null && m.getHealth()>.45F*m.getMaxHealth();
             m.removeAttached(Data.ORDER);
-            standDown(m);
+            if(order==null || !settledAtPost(witnessed,fit,m.level().getGameTime(),order.seen,order.deadline,
+                    m.distanceToSqr(order.post)))standDown(m);
         }
         if(m.getTarget()==null && (!(m instanceof OathholdCitizen c) || c.guardCue()==0))m.getNavigation().stop();
     }
@@ -208,9 +220,10 @@ public final class GuardDetail extends Goal {
                 if(other!=level && (found=other.getEntity(id))!=null)break;
             }
             if(found instanceof Mob m && player.getUUID().equals(subject(m))){
+                boolean witnessed=settled && m.isAlive() && m.level()==level && !m.isSleeping()
+                    && m.distanceToSqr(player)<=100 && !player.isInvisible() && m.hasLineOfSight(player);
                 if(settled && m.isAlive()){
-                    if(!spoken && m.level()==level && !m.isSleeping() && m.distanceToSqr(player)<=100
-                            && !player.isInvisible() && m.hasLineOfSight(player)){
+                    if(!spoken && witnessed){
                         boolean again=Life.history(m).last(Life.identity(player),Event.PARDON)!=null;
                         String name=m instanceof OathholdCitizen c?c.neighbourName():KnightBeat.name(m);
                         dev.wildercord.folk.Aside.to(player,m,name,WatchPatrol.Manner.read(m).settled(again),false);
@@ -218,7 +231,7 @@ public final class GuardDetail extends Goal {
                     }
                     Life.remember(m,player,Event.PARDON,"settled");
                 }
-                release(m,player.getUUID());
+                release(m,player.getUUID(),witnessed);
             }
         }
         player.removeAttached(Data.DETAIL);

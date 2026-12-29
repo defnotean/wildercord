@@ -103,8 +103,14 @@ def settle(p,i):
     of a cut. Re-express gravity in the moving arm's space. The cloth
     trails the shoulder and settles behind it on the recovery."""
     from math import pi, sin
+    if i in (14,15,20):
+        from sect_court_houses import clothe
+        clothe(p,i)
     for key,a in p.rig.clips.items():
         name=key.rsplit('.',1)[1]
+        if i in (19,20) and name=='walk':
+            from sect_court_patinas import clear_straw
+            clear_straw(a)
         if i in (12,13):
             from sect_court_silk import motion
             motion(a,name,i)

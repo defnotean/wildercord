@@ -31,6 +31,12 @@ public final class StreetSoundRoll implements AutoCloseable {
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
         bench=observation && sound!=null?new BenchRecording(sound):null;
+        // Film can start before the first still in a fresh test client.
+        if(sound!=null && bench==null)try{
+            java.nio.file.Files.createDirectories(Path.of("screenshots"));
+        }catch(java.io.IOException error){
+            throw new java.io.UncheckedIOException("Could not prepare the capture folder",error);
+        }
     }
     public boolean enabled(){return sound!=null;}
     private long sample(){

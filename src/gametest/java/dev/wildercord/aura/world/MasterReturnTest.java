@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import com.mojang.authlib.GameProfile;
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import dev.wildercord.world.sites.SoundCheck;
 import dev.wildercord.world.sites.StreetSoundRoll;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -118,7 +119,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
             return host.getId();
         });
         var input=c.getInput();
-        try{
+        try(var ear=new SoundCheck(c)){
             c.waitFor(mc->mc.crosshairPickEntity instanceof SwordMaster opponent && opponent.started()
                 && opponent.getId()==id && mc.player.getOffhandItem().is(Items.SHIELD),32);
             input.holdKey(o->o.keyUse);
@@ -130,6 +131,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
             int firstBlocks=0;
             for(int i=0;i<243;i++){
                 c.waitTicks(1);
+                c.runOnClient(ear::poll);
                 State seen=server.computeOnServer(s->check());
                 require(seen.hp>0,"challenger died before test "+seen);
                 if(film.enabled()){
@@ -172,6 +174,17 @@ public final class MasterReturnTest implements FabricClientGameTest {
             }
             require(heldFirst && (reset?lowered && resumed:turned),
                 label+" did not see the expected answer "+previous);
+            // A lowered shield still gets vanilla's ordinary block. Only
+            // the held board that actually turned should add lever noise.
+            String lever=MasterSound.Detail.LEVER.key;
+            var sent=ear.requested();
+            var heard=ear.active().stream().filter(cue->cue.key().equals(lever)).toList();
+            int expected=reset?0:1;
+            require(sent.stream().filter(lever::equals).count()==expected && heard.size()==expected,
+                label+" shield turn requests "+sent+" active "+heard);
+            require(!sent.contains("yard_shield") && !sent.contains("aura_stance_break"),
+                label+" duplicate shield impact "+sent);
+            System.out.println("RIM_AUDIO "+label+" turns="+heard);
             c.takeScreenshot(TestScreenshotOptions.of("board_"+label+"_answer").disableCounterPrefix());
         }finally{
             input.releaseKey(o->o.keyUse);
@@ -340,7 +353,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
 
     @Override public void runTest(ClientGameTestContext c){
         var options=c.computeOnClient(MastersNpcCaptureProbe.Options::save);
-        try(var w=c.worldBuilder().create();var roll=new StreetSoundRoll(c)){
+        try(var rig=new MasterLens(c);var w=c.worldBuilder().create();var roll=new StreetSoundRoll(c)){
             c.waitTicks(30);
             for(String command:List.of("difficulty normal","gamerule spawn_mobs false",
                     "gamerule natural_health_regeneration false","gamerule advance_time false","time set 3000","weather clear"))

@@ -9,7 +9,7 @@ from folk_city import D
 from rig_art import SIDES
 
 
-def embroidery(p,f):
+def embroidery(p,f,rain):
     """The four original hems are painted on a 26 by 18 loom. Use
     the same palette indices as the threads in the sleeve and sash."""
     v=f.v
@@ -19,7 +19,17 @@ def embroidery(p,f):
         for j,row in enumerate(rows):
             for i,k in enumerate(row):
                 if k!='.' and 0<=y+j<18 and 0<=x+i<26:sea[y+j][x+i]=k
-    if v==0:
+    if rain:
+        # A silver herring and a short wave, worked in the glazed cloth.
+        stitch(5,4,(
+            '.....fffff........',
+            '...ffwwwwwff..fff.',
+            '..fwwwwwwwwwfffw..',
+            '.fwfwwwwwwwwwff...',
+            'fwwwwwwwwwwfffw...',
+            '..fffffffff...ff..',
+            '......ff........f.'))
+    elif v==0:
         # Keep the oil-dark apron and flecks of salt from the guild
         # portrait. The harbour fish mark is worked in faded thread.
         for y in range(18):
@@ -76,7 +86,7 @@ def embroidery(p,f):
             'f...ff.wwwwwwww.ff...f',
             '...f....ff..ff....f...',
             '..f....f......f....f..'))
-    for k in (() if not v else (-6,7,20)):
+    for k in (() if not (v or rain) else (-6,7,20)):
         stitch(k,12 if v==0 or v==3 else 13,(
             '...ffff........',
             '..ff..ff.....ff',
@@ -88,7 +98,7 @@ def embroidery(p,f):
           'd':('shingle',2),'e':('shingle',3)}
     def nap(x,y):
         spot=inks.get(sea[y][x])
-        if spot or v:return spot
+        if spot or v or rain:return spot
         k=(11*(x//3)+17*(y//3)+3*(x//2)*(y//2))%19
         shade=1 if k<5 else 2 if k<16 else 3
         if y>13 and (x*17+y*7)%16<y-11:return 'gull',2
@@ -216,32 +226,96 @@ def cargo(p,a,v,X):
 
 
 
-def creel(p,x):
+def creel(p,x,drop=0):
     b=p.pack
-    bands(b,['saddle','straw','saddle'],R(12.741,8.477,5.521,1.157,x,5.316),
-          R(13.533,8.814,5.888,1.318,x,5.419),R(23.918,10.431,6.624,1.316,x,5.683),
-          R(24.816,10.729,6.927,1.311,x,5.711))
+    bands(b,['saddle','straw','saddle'],R(12.741-drop,8.477,5.521,1.157,x,5.316),
+          R(13.533-drop,8.814,5.888,1.318,x,5.419),R(23.918-drop,10.431,6.624,1.316,x,5.683),
+          R(24.816-drop,10.729,6.927,1.311,x,5.711))
     for n in range(7):
-        bevel(b,'lock' if n%3 else 'saddle',x,13.727+n*1.612,5.447+.056*n,
+        bevel(b,'lock' if n%3 else 'saddle',x,13.727-drop+n*1.612,5.447+.056*n,
               9.063+.267*n,.643,6.256+.166*n,.198)
     for n in range(6):
         u=n-2.5
-        strip(b,'saddle',(x+u*1.513,13.134,8.324),(x+u*1.877,24.059,9.089),.39,.421)
+        strip(b,'saddle',(x+u*1.513,13.134-drop,8.324),(x+u*1.877,24.059-drop,9.089),.39,.421)
     for n in range(3):
         u=x+(n-1)*3.823
-        v=25.323+(n%2)
+        v=25.323-drop+(n%2)
         bevel(b,'gull',u,v,5.653,3.127,3.877,2.943,.236,rz=11-16*n)
         bevel(b,'silver',u,v+1.127,5.431,2.034,2.011,2.668,.243,rz=31)
         b.box(I,u+.242,v+1.211,4.033,.798,.84,.336)
         b.box(W,u+.474,v+1.437,3.83,.293,.279,.182)
-    a=b.joint('creel',x,24.887,9.211)
-    bevel(a,'straw',x,24.932,5.693,11.166,1.213,7.524,.188,rx=34,pivot=a.point)
-    bevel(a,'marigold',x,25.354,5.691,11.398,.428,7.643,.181,rx=34,pivot=a.point)
+    a=b.joint('creel',x,24.887-drop,9.211)
+    bevel(a,'straw',x,24.932-drop,5.693,11.166,1.213,7.524,.188,rx=34,pivot=a.point)
+    bevel(a,'marigold',x,25.354-drop,5.691,11.398,.428,7.643,.181,rx=34,pivot=a.point)
     p.motion.append(('creel',(8.21,0,0),.34))
 
 
-def oilskins(p,f,tool):
-    creel(p,-2.614)
+def watch_cap(p):
+    a=p.head
+    bands(a,F,R(30.284,9.677,8.674,1.922,.436,.171,-.12),
+          R(31.782,10.157,9.011,2.122,.616,.358,-.117),
+          R(33.686,8.591,8.113,2.01,1.034,.644,-.07),
+          R(34.273,5.497,6.096,1.558,1.339,.821,-.08))
+    bevel(a,'indigo',.041,31.151,-.013,10.287,1.391,8.912,.209,rz=-8)
+    for n in range(9):
+        u=n-4
+        bevel(a,F,u*1.092,31.127-.16*u,-4.621+.052*u*u,1.021,1.519,
+              .621,.169,ry=-u*7,rz=-8)
+        strip(a,F,(u*1.06,31.524-.16*u,-4.327+.056*u*u),
+              (.817+u*.783,33.763-.081*u,-3.312+.063*u*u),.729,.531,end=(.473,.391))
+    bevel(p.body,'berryred',0,24.163,-.329,10.876,2.11,7.463,.221,rz=-7)
+    for s in S:
+        strip(p.body,'claret',(s*4.834,24.381,-2.288),(-.617,22.269,-4.154),1.464,1.497)
+
+
+def rain_hat(p):
+    # Stiff crown rising above a flared oilcloth brim. The back edge
+    # slopes down to shed water away from the collar and creel.
+    a=p.head
+    bands(a,['seaglass',F,'sea',F],
+          R(30.476,14.597,12.289,3.471,.04,.354,-.031,-.108),
+          R(30.979,14.779,12.432,3.491,.047,.344,-.034,-.109),
+          R(32.327,9.977,8.965,2.281,.212,.326,-.044,-.039),
+          R(34.538,8.741,8.032,2.143,.113,.149,-.027),
+          R(35.188,6.734,6.171,1.592,.113,.178,-.034))
+    bevel(a,'sea',.121,32.419,.276,10.287,.761,9.267,.259,rz=-2)
+    for n in range(-3,4):
+        # Broken seams and a few drops high on the folded edge.
+        x=1.127*n
+        strip(a,F,(x,32.719,-4.261+.089*x*x),(.149+x*.823,34.881,-3.564+.062*x*x),
+              .257,.323,end=(.159,.213))
+        if n in (-2,-1,2):
+            bevel(a,'pique',x+.374,33.579+.327*(n%2),-4.117+.077*(x+.374)**2,
+                  .176,.373,.187,.221)
+    for s in S:
+        strip(a,'sea',(s*3.622,32.217,-3.069),(s*5.464,31.131,-4.977),.374,.477)
+        strip(a,F,(s*5.043,31.171,-5.389),(s*6.911,30.717,-3.772),.313,.516)
+    # Folded neck cloth and a towel tucked beneath the rope belt.
+    bevel(p.body,'sea',0,24.036,-.311,10.847,1.667,7.593,.219,rz=-4)
+    for s in S:
+        strip(p.body,'saddle',(s*3.761,17.246,-4.398),(s*4.923,24.912,-2.491),
+              1.318,1.274)
+    b=p.trim
+    panel(b,U,(4.998,8.233,-5.631,2.589),(4.276,16.469,-5.217,2.131),
+          d=.879,fall=-.223)
+    for h in (9.153,10.483):
+        bevel(b,F,4.923,h,-6.025,2.614,.538,.447,.193,rz=-11)
+    strip(b,'cream',(5.317,16.171,-5.751),(5.993,8.964,-6.191),
+          .498,.426,end=(.621,.648))
+    # Cork floats tied into a loop of rope over the outside shoulder.
+    b=p.pack
+    for n in range(2):
+        x=7.781+1.153*n
+        y=23.596-3.049*n
+        strip(b,'flax',(5.912,25.076,.813),(x,y+.813,-2.797),.573,.587)
+        bevel(b,'ruby',x,y,-2.968,1.721,1.897,1.713,.267,rz=-17)
+        bevel(b,'cream',x+.193,y-.813,-2.981,1.687,.611,1.667,.267,rz=-17)
+
+
+def oilskins(p,f,tool,*,rain=False):
+    # A longer strap clears the wide brim through the lid's full swing.
+    if rain:creel(p,5.183,drop=2.327)
+    else:creel(p,-2.614)
     x=f.shoulder
     a=p.body
     for n in range(3):
@@ -274,21 +348,8 @@ def oilskins(p,f,tool):
     b.hoop('straw',2.313,15.234,-5.637,.931,.573,.649,9)
     strip(b,'flax',(2.611,16.416,-5.867),(3.531,12.631,-6.127),.553,.587)
     bevel(b,'straw',3.411,12.889,-6.108,1.119,.931,.914,.188,rz=12)
-    a=p.head
-    bands(a,F,R(30.284,9.677,8.674,1.922,.436,.171,-.12),
-          R(31.782,10.157,9.011,2.122,.616,.358,-.117),
-          R(33.686,8.591,8.113,2.01,1.034,.644,-.07),
-          R(34.273,5.497,6.096,1.558,1.339,.821,-.08))
-    bevel(a,'indigo',.041,31.151,-.013,10.287,1.391,8.912,.209,rz=-8)
-    for n in range(9):
-        u=n-4
-        bevel(a,F,u*1.092,31.127-.16*u,-4.621+.052*u*u,1.021,1.519,
-              .621,.169,ry=-u*7,rz=-8)
-        strip(a,F,(u*1.06,31.524-.16*u,-4.327+.056*u*u),
-              (.817+u*.783,33.763-.081*u,-3.312+.063*u*u),.729,.531,end=(.473,.391))
-    bevel(p.body,'berryred',0,24.163,-.329,10.876,2.11,7.463,.221,rz=-7)
-    for s in S:
-        strip(p.body,'claret',(s*4.834,24.381,-2.288),(-.617,22.269,-4.154),1.464,1.497)
+    if rain:rain_hat(p)
+    else:watch_cap(p)
     # Folded lines cascade over the shoulder. The free end in the hand
     # is an actual curved diamond net, articulated separately for rowing.
     a=p.pack
@@ -600,14 +661,15 @@ def lamp(tool,x):
     bevel(b,M,x,Y-7.978,z,3.611,.521,3.563,.164)
 
 
-def wharf(p,f):
+def wharf(p,f,*,rain=False):
     side=-1 if f.v==3 else 1
     x=side*f.shoulder
     tool=p.grip[side].joint('carried_net',x,Y,-.24)
-    (oilskins,shoremist,pilot,diver)[f.v](p,f,tool)
+    if f.v==0:oilskins(p,f,tool,rain=rain)
+    else:(shoremist,pilot,diver)[f.v-1](p,f,tool)
     a=p.grip[-side].joint('cod',-x,Y-.3,-1.06)
     cargo(p,a,f.v,x)
     fixed_grip(tool,x,-1.084,f.palm)
     fixed_grip(a,-x,-1.061,f.palm)
-    embroidery(p,f)
+    embroidery(p,f,rain)
     p.motion.append(('cod',((9,13,5),(6,18,9),(3,4,4),(8,14,12))[f.v],.23+f.v*.13))

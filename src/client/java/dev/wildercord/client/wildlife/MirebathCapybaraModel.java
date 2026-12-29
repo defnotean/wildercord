@@ -95,7 +95,13 @@ public final class MirebathCapybaraModel extends EntityModel<WildlifeRenderState
 			leg.y = LEG_Y + bathe * 2.0F;
 		}
 		boolean blink = Mth.sin(t * 0.031F) > 0.985F;
-		leftLid.visible = rightLid.visible = bathe > 0.6F || blink;
+		float seen = state.watch;
+		leftLid.visible = rightLid.visible = bathe > 0.6F && seen < 0.32F || blink;
+		leftEar.zRot -= seen * 0.33F;
+		rightEar.zRot += seen * 0.28F;
+		head.xRot -= seen * (0.22F - 0.15F * held);
+		head.y -= seen * 0.38F;
+		apple.xRot = -head.xRot * held;
 
 		apple.visible = held > 0.05F;
 		apple.xScale = apple.yScale = apple.zScale = held;

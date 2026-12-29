@@ -30,14 +30,16 @@ public final class BeastRig {
         eyes=Wildercord.id("textures/entity/"+stem+"_eyes.png");
     }
 
-    public record Action(String clip,float seconds,float weight) {}
+    public record Action(String clip,float seconds,float weight,BedrockGeoRig.Shift shift) {
+        public Action(String clip,float seconds,float weight) { this(clip,seconds,weight,null); }
+    }
 
     /** Sample an attachment in model pixels on the same mesh and clock as submit. */
     org.joml.Matrix4f socket(String joint,boolean moving,float age,Action action) {
         if(rig==null)rig=BedrockGeoRig.load(geo,animation);
         return rig.socket(joint,prefix+(moving?"walk":"idle"),age/20F,
             action==null?null:prefix+action.clip,
-            action==null?0:action.seconds,action==null?0:action.weight);
+            action==null?0:action.seconds,action==null?0:action.weight,action==null?null:action.shift);
     }
 
     public static Action beat(dev.wildercord.combat.EncounterPattern form,float age) {
@@ -103,17 +105,18 @@ public final class BeastRig {
         String clip=action==null?null:prefix+action.clip;
         float t=action==null?0:action.seconds;
         float w=action==null?0:action.weight;
+        var shift=action==null?null:action.shift;
         stack.pushPose();
         RenderCompat.rotateDegrees(stack,Axis.YP,180-bodyYaw);
         float unit=size/16;
         stack.scale(unit,unit,unit);
         collector.order(0).submitCustomGeometry(stack,opacity>=1?RenderTypes.entityCutout(skin):RenderTypes.entityTranslucent(skin),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,light,overlay,alpha(opacity)));
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,shift,pose,buffer,light,overlay,alpha(opacity)));
         if(aura>.02F) collector.order(1).submitCustomGeometry(stack,RenderTypes.eyes(glow),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,shift,pose,buffer,
                 LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(aura*opacity)));
         if(gaze>.02F) collector.order(2).submitCustomGeometry(stack,RenderTypes.eyes(eyes),
-            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,pose,buffer,
+            (pose,buffer)->mesh.poseAndSubmit(base,time,clip,t,w,from,shift,pose,buffer,
                 LightCoordsUtil.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,alpha(gaze*opacity)));
         stack.popPose();
     }

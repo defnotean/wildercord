@@ -26,6 +26,7 @@ public final class FencingPass {
          * end exactly at the authored key, regardless of skill. */
         float twist(boolean lead){
             if(!paired() || bound())return amount;
+            if(slipping())return travel(lead);
             float anticipation=(amount*(1-amount))*(.14F+.34F*control(lead));
             if(to.meet!=null || to.cue==Cue.MISS || to.cue==Cue.CHECK || to.cue==Cue.HEEL)
                 return lead==initiator()?amount+anticipation:amount+anticipation*(control(lead)*1.7F-.86F);
@@ -40,15 +41,27 @@ public final class FencingPass {
             }
             return drive(from.lead,to.lead)>=drive(from.reply,to.reply);
         }
-        private static boolean evasion(GuardPose g){return g==DUCK || g==SLIP || g==CROUCH;}
+        private static boolean evasion(GuardPose g){return g==DUCK || g==SLIP || g==CROUCH || SlipLine.evade(g);}
         private static boolean strike(GuardPose g){return g==LUNGE || g==DROP || g==RISE || g==SWING;}
         private static float drive(Side a,Side b){
             return a.z-b.z+Math.abs(a.pose.turn()-b.pose.turn())*.2F;
         }
         public Side start(boolean lead){return lead?from.lead:from.reply;}
         public Side end(boolean lead){return lead?to.lead:to.reply;}
-        public float x(boolean lead){return mix(start(lead).x,end(lead).x,amount);}
-        public float z(boolean lead){return mix(start(lead).z,end(lead).z,amount);}
+        boolean slipping(){return paired() && to.cue==Cue.MISS;}
+        public float intentTime(){return slipping()?mix(from.tick,to.tick,SlipLine.release(this)):to.tick;}
+        float stride(boolean lead){
+            float u=Math.clamp(since()/(to.tick-from.tick),0,1);
+            return slipping()?SlipLine.step(this,lead,u):u;
+        }
+        float transfer(){return slipping()?.5F:curve(from,to,.5F);}
+        float travel(boolean lead){
+            if(!slipping())return amount;
+            float u=stride(lead);
+            return u*u*(3-2*u);
+        }
+        public float x(boolean lead){return mix(start(lead).x,end(lead).x,travel(lead));}
+        public float z(boolean lead){return mix(start(lead).z,end(lead).z,travel(lead));}
         public float since(){return time-from.tick;}
         public float until(){return to.tick-time;}
         public boolean bound(){return from.meet!=null && to.meet!=null;}
@@ -160,17 +173,19 @@ public final class FencingPass {
         }
         Beat now=beats.get(lo),next=beats.get(hi);
         float u=(t-now.tick)/(next.tick-now.tick);
-        float ease=u*u*(3-2*u);
+        return new Motion(now,next,curve(now,next,u),t,driver,receiver);
+    }
+
+    private static float curve(Beat now,Beat next,float u){
         // A sharp attack carries velocity into contact. An arrested
         // strike loses it abruptly. Strides have no synthetic hit stop.
-        float factor=switch(next.cue){
+        return switch(next.cue){
             case CUT,MISS,CROSS,HEEL,CHECK -> u*u*(1.3F-.3F*u);
             default -> switch(now.cue){
                 case MISS,YIELD,HEEL,CHECK -> 1-(1-u)*(1-u);
-                default -> ease;
+                default -> u*u*(3-2*u);
             };
         };
-        return new Motion(now,next,factor,t,driver,receiver);
     }
 
     private Side s(GuardPose g,float x,float z){return new Side(g,x,z);}
@@ -265,9 +280,9 @@ public final class FencingPass {
 
     /** A real miss. Both fighters move to their own right to pass. */
     private void passing(){
-        step(7,s(WIDE,7,21),s(CROUCH,6,17));
-        attack(6,s(FOLLOW,12,8),s(DUCK,10,10),Cue.MISS);
-        step(6,s(DOWN,15,4),s(RISE,12,5));
+        step(7,s(SlipLine.LOADED,5,17),s(SlipLine.WATCH,0,18));
+        attack(6,s(SlipLine.PASS,10,11),s(SlipLine.UNDER,11,17),Cue.MISS);
+        step(6,s(DOWN,15,4),s(RISE,12,6));
         step(7,s(PARRY,12,12),s(LEFT,10,14));
         cross(5,s(COVER,6,19),s(SWING,5,19),0,26,1);
         hold(2);
@@ -289,8 +304,8 @@ public final class FencingPass {
         hold(5);
         cross(5,s(LUNGE,2,28),s(DEFLECT,4,27),9,15,-4);
         lock(3,s(LUNGE,5,24),s(PARRY,1,28),13,20,-2);
-        step(8,s(OPEN,7,28),s(COIL,2,28));
-        attack(6,s(SLIP,14,22),s(LUNGE,3,23),Cue.MISS);
+        step(8,s(SlipLine.OPEN_GUARD,1,24),s(SlipLine.READY_POINT,2,25));
+        attack(6,s(SlipLine.OUTSIDE,13,22),s(SlipLine.LATE,3,20),Cue.MISS);
         step(7,s(WIDE,12,24),s(DOWN,4,21));
     }
 
@@ -309,18 +324,18 @@ public final class FencingPass {
 
     private void lowGate(){
         lock(5,s(PAST,6,21),s(DEFLECT,-2,22),11,11,0);
-        step(8,s(DRAW,9,23),s(WIDE,-3,24));
-        attack(6,s(DUCK,11,16),s(SWING,-2,19),Cue.MISS);
-        step(6,s(CROUCH,10,16),s(FOLLOW,1,17));
+        step(8,s(DRAW,1,22),s(SlipLine.LOADED,-3,22));
+        attack(6,s(SlipLine.UNDER,13,19),s(SlipLine.SWEEP,-2,19),Cue.MISS);
+        step(6,s(CROUCH,10,16),s(PAST,1,17));
         cross(6,s(RISE,5,19),s(PARRY,1,21),8,24,1);
         lock(5,s(RISE,3,20),s(ROOF,0,23),0,32,-3);
         step(8,s(PAST,0,23),s(OPEN,0,27));
     }
 
     private void slip(){
-        step(7,s(LEFT,-4,22),s(COIL,2,26));
-        attack(6,s(SLIP,-13,16),s(LUNGE,2,21),Cue.MISS);
-        step(6,s(WIDE,-16,13),s(DOWN,-1,19));
+        step(7,s(LEFT,-1,22),s(SlipLine.LEFT_POINT,2,25));
+        attack(6,s(SlipLine.INSIDE,-13,20),s(LUNGE,2,20),Cue.MISS);
+        step(6,s(WIDE,-16,13),s(FOLLOW,-1,19));
         cross(6,s(SWING,-10,18),s(PARRY,5,21),-11,24,1);
         lock(7,s(PARRY,-6,18),s(COVER,3,19),6,21,1);
         step(11,s(FLOAT,3,25),s(DRAW,2,26));
@@ -339,9 +354,9 @@ public final class FencingPass {
     }
 
     private void sand(){
-        step(6,s(DRAW,3,23),s(HIGH,2,23));
-        attack(6,s(DUCK,10,17),s(DOWN,1,19),Cue.MISS);
-        step(7,s(CROUCH,14,18),s(FOLLOW,0,20));
+        step(6,s(DRAW,1,23),s(HIGH,2,23));
+        attack(6,s(SlipLine.UNDER,12,20),s(DOWN,1,17),Cue.MISS);
+        step(7,s(CROUCH,14,18),s(DRAW,0,20));
         step(6,s(LEFT,9,23),s(BRACE,3,21));
         hold(6);
         cross(6,s(SWING,1,23),s(PARRY,5,22),10,20,-2);
@@ -386,9 +401,9 @@ public final class FencingPass {
             case PRESS->{
                 lock(5,s(DROP,4,20),s(BRACE,2,23),10,17,-4);
                 lock(4,s(DOWN,6,19),s(DEFLECT,-3,26),12,12,-1);
-                step(5,s(COIL,7,21),s(OPEN,-2,32));
-                attack(5,s(LUNGE,5,18),s(SLIP,-12,27),Cue.MISS);
-                step(7,s(PAST,9,25),s(LEFT,-10,26));
+                step(5,s(SlipLine.LEFT_POINT,7,21),s(SlipLine.OPEN_GUARD,-1,25));
+                attack(5,s(SlipLine.LATE,5,17),s(SlipLine.INSIDE,-13,24),Cue.MISS);
+                step(7,s(FOLLOW,9,25),s(LEFT,-10,26));
             }
             case COUNTER->{
                 lock(5,s(FOLLOW,-3,20),s(PARRY,5,21),-8,19,1);
@@ -429,8 +444,8 @@ public final class FencingPass {
                 hold(2);
             }
             case LET_PASS->{
-                step(5,s(WIDE,5,20),s(SLIP,8,21));
-                attack(5,s(FOLLOW,10,11),s(DUCK,12,13),Cue.MISS);
+                step(5,s(SlipLine.LOADED,5,18),s(SlipLine.WATCH,0,19));
+                attack(5,s(SlipLine.PASS,10,11),s(SlipLine.UNDER,11,17),Cue.MISS);
                 step(5,s(DOWN,13,8),s(TURN,14,12));
                 // The missed high line leaves the legs open. Sweep the
                 // guard low, then climb the far edge before separating.
@@ -445,9 +460,9 @@ public final class FencingPass {
                 step(7,s(DRAW,-3,23),s(OPEN,1,30));
                 step(4,s(HIGH,-1,22),s(COIL,3,28));
                 hold(4);
-                step(4,s(SWING,0,20),s(SLIP,11,23));
-                attack(5,s(DOWN,1,17),s(LEFT,14,22),Cue.MISS);
-                cross(5,s(COVER,-3,23),s(SWING,7,20),-8,21,1);
+                step(4,s(SlipLine.FEINT,0,20),s(SLIP,1,22));
+                attack(5,s(SlipLine.RETURN,1,17),s(SlipLine.EMPTY,13,22),Cue.MISS);
+                cross(5,s(COVER,1,29),s(SWING,7,28),-8,21,1);
                 hold(3);
                 step(6,s(READY,-3,25),s(PAST,7,22));
             }

@@ -22,6 +22,7 @@ public final class MirebathCapybaraRenderer extends WildlifeRenderer<MirebathCap
 		super.extractRenderState(capybara, state, partial);
 		state.rest = Mth.lerp(partial, capybara.batheO, capybara.bathe);
 		state.hold = Mth.lerp(partial, capybara.appleO, capybara.apple);
+		state.watch = capybara.notice(partial);
 	}
 
 	public static void init() {

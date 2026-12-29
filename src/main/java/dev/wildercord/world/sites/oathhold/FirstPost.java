@@ -39,7 +39,7 @@ public record FirstPost(int ink,List<Long> readers){
             b->b.persistent(CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(CODEC),AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();BridgeBook.init();}
     public static FirstPost read(Player p){return p==null?EMPTY:p.getAttachedOrElse(Data.SHEET,EMPTY);}
     public FirstPost{
         int clean=0,done=0;

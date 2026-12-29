@@ -25,9 +25,14 @@ public final class LumiSeahorseRenderer extends MobRenderer<LumiSeahorse, OceanR
 		addLayer(new BioGlowLayer(this));
 	}
 
+	static final class Manner extends OceanRenderStates.LumiSeahorseState {
+		float answer, pace, side;
+		boolean calling;
+	}
+
 	@Override
 	public OceanRenderStates.LumiSeahorseState createRenderState() {
-		return new OceanRenderStates.LumiSeahorseState();
+		return new Manner();
 	}
 
 	@Override
@@ -40,6 +45,14 @@ public final class LumiSeahorseRenderer extends MobRenderer<LumiSeahorse, OceanR
 		super.extractRenderState(entity, state, partial);
 		state.saddled = entity.isSaddled();
 		state.dashTicks = entity.getDashTicks();
+		if (state instanceof Manner fins) {
+			fins.answer = entity.greeting(partial);
+			fins.calling = entity.reachingForDiver();
+			int play = dev.wildercord.folk.Temperament.innate(entity.getUUID(),
+				dev.wildercord.folk.Temperament.Trait.PLAYFULNESS);
+			fins.pace = .88F + .0024F * play;
+			fins.side = (entity.getUUID().getLeastSignificantBits() & 1L) == 1 ? 1F : -1F;
+		}
 	}
 
 	@Override

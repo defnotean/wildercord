@@ -84,7 +84,9 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
         float bob=(float)(.668*cos(phase)+.317*sin(13*q+i)+1.34*load);
         return new MasquePose(role,t,yaw,size,lift,
             (choir?.051:.112)*sin(phase),choir?.025:.079*cos(phase),
-            choir?.014:.049*cos(phase*.6+i),choir?0:.111*sin(phase),
+            // A slight outward cant keeps the pole beside the cheek
+            // rather than across the lips. The grip and silk use it too.
+            choir?.014:.049*cos(phase*.6+i),choir?0:.29+.036*sin(phase),
             choir?0:.103*cos(phase+.831),bob,braid,glance,speaking,load);
     }
     private Vector3f palm(int sign){
@@ -145,7 +147,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
         stack.scale(size/16,size/16,size/16);
         stack.translate(0,lift,0);
         collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-            (pose,ink)->mesh.articulated(links,close?"talking_worker":"unarmed",palette,pose,ink,light,overlay,-1));
+            (pose,ink)->mesh.articulated(links,close?"festival_voice":"festival",palette,pose,ink,light,overlay,-1));
         stack.popPose();
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);

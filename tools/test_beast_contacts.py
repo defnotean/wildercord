@@ -7,8 +7,9 @@ from test_wing_balance import ASSETS, ordinate, vertices
 
 
 def sampled(stem,count=48):
-    p=ASSETS/'models/entity/overhaul'/f'{stem}.geo.json'
-    q=ASSETS/'animations/entity/overhaul'/f'{stem}.animation.json'
+    family='trials' if stem=='kharvok' else 'overhaul'
+    p=ASSETS/'models/entity'/family/f'{stem}.geo.json'
+    q=ASSETS/'animations/entity'/family/f'{stem}.animation.json'
     bones=json.loads(p.read_bytes())['minecraft:geometry'][0]['bones']
     clips=json.loads(q.read_bytes())['animations']
     points={b['name']:[p for c in b.get('cubes',[]) for p in vertices(c)] for b in bones}
@@ -28,6 +29,71 @@ def sampled(stem,count=48):
 
 
 class BeastContactsTest(unittest.TestCase):
+    def test_terrace_supports(self):
+        for clip,t,low in sampled('root_guardian',96):
+            with self.subTest(clip=clip,second=t):
+                self.assertGreater(min(low.values()),.01,min(low,key=low.get))
+                feet=[y for n,y in low.items() if n.startswith('pad_')]
+                self.assertEqual(len(feet),4)
+                self.assertGreaterEqual(sum(y<.38 for y in feet),2)
+                if clip in ('idle','open','m3','m4','m8'):
+                    self.assertLess(max(feet),.38)
+                if clip in ('m2','m5') and t==.61:
+                    lead,brace=('right','left') if clip=='m2' else ('left','right')
+                    self.assertLess(low['pad_'+brace+'0'],.38)
+                    self.assertGreater(low['pad_'+lead+'0'],6)
+                if clip in ('m1','m2','m5','m6','m7','m9') and t==1:
+                    self.assertLess(max(feet),.39)
+
+    def test_barrow_lantern_and_digging_blade(self):
+        for clip,t,low in sampled('gravekeeper'):
+            with self.subTest(clip=clip,second=t):
+                shovel=low.pop('spade')
+                # A blow from above, the buried hands and the rite
+                # plant only the digging edge. The chain, cage and
+                # tattered silk remain above the floor as it lands.
+                self.assertGreater(min(low.values()),.23,min(low,key=low.get))
+                if clip in ('m7','m8','m12'):
+                    if t==1:
+                        self.assertLess(shovel,-1.7)
+                        self.assertGreater(shovel,-2.24)
+                else:self.assertGreater(shovel,.2)
+                if clip=='m9' and t==1:self.assertLess(shovel,1.)
+        geo=ASSETS/'models/entity/overhaul/gravekeeper.geo.json'
+        clips=ASSETS/'animations/entity/overhaul/gravekeeper.animation.json'
+        bones=json.loads(geo.read_bytes())['minecraft:geometry'][0]['bones']
+        book=json.loads(clips.read_bytes())['animations']
+        for key,clip in book.items():
+            for i in range(97):
+                t=i*clip['animation_length']/96
+                world={None:(0.,1.,0.,0.)}
+                for b in bones:
+                    name=b['name']
+                    row=ordinate(world[b.get('parent')],b,clip['bones'].get(name,{}),t)
+                    world[name]=row
+                    if name=='censer':
+                        self.assertGreater(row[1],.84,(key,t))
+                    if name=='gaze' and key.endswith('.idle'):
+                        a,y,c,d=row
+                        self.assertAlmostEqual((32.1*y-c*7.41+d)*.98/16,2.05,delta=.124)
+
+    def test_tripods(self):
+        for clip,t,low in sampled('kharvok',96):
+            with self.subTest(clip=clip,second=t):
+                spikes=[y for n,y in low.items() if n.startswith('talon_')]
+                self.assertEqual(len(spikes),6)
+                edge=low.pop('edge')
+                self.assertGreater(min(low.values()),.02,min(low,key=low.get))
+                planted=sum(y<.2 for y in spikes)
+                if clip=='stride':self.assertGreaterEqual(planted,3)
+                elif clip=='anvil_shatter':
+                    self.assertGreaterEqual(planted,4)
+                    if t==1:
+                        self.assertEqual(planted,6)
+                        self.assertLess(edge,0)  # Head deliberately bites into the floor.
+                else:self.assertEqual(planted,6)
+                if clip!='anvil_shatter':self.assertGreater(edge,.1)
+
     def test_elder_bracing_and_stamping(self):
         for clip,t,low in sampled('giant_elder'):
             with self.subTest(clip=clip,second=t):

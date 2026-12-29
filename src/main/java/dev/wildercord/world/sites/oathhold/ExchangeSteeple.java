@@ -33,6 +33,7 @@ final class ExchangeSteeple {
         movement(p);
         spire(p);
         for(int s:SIDES)flight(p,s);
+        ClockRooms.fit(p);
     }
 
     private static void door(Stonework p){
@@ -111,6 +112,12 @@ final class ExchangeSteeple {
         q.box(-22,41,15,22,68,16,BOND);
         q.across(-23,68,17,23,GOLD);
         for(int j:new int[]{-11,0,11}){
+            // Cut the reveal through the inner course as well. Keep
+            // the leadwork, exterior transom and the roof beyond it.
+            for(int u=-4;u<=4;u++)q.post(j+u,50,15,59+profile(u,5,6),AIR);
+            mould(q,j,50,15,5,10,6,PALE);
+            q.across(j-4,49,15,j+4,TEAL);
+            for(int u:new int[]{-4,4})q.put(j+u,49,15,LIT);
             lancet(q,j,50,16,5,10,6,HONEY,WATERGLASS);
             q.across(j-3,55,17,j+3,MID);
         }

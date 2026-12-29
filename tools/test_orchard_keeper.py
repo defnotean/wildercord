@@ -38,6 +38,17 @@ class OrchardKeeperTest(unittest.TestCase):
         self.assertEqual(self.rig.joints['drip'].data['parent'],'grip_left')
         self.assertEqual(self.rig.clips['animation.sister_pella.work'].seconds,5.78)
 
+    def test_chin_neck_pleats_and_fingers(self):
+        joints=self.rig.joints
+        cheeks=[b for b in joints['head'].boxes if b.get('wildercord_cheek')]
+        self.assertTrue(cheeks)
+        self.assertGreater(min(b['origin'][1] for b in cheeks),25.8)
+        self.assertTrue(all(b['origin'][1]>2.2 for b in joints['hem'].boxes))
+        self.assertGreater(len(joints['hem'].boxes),140)
+        self.assertEqual([],joints['static_fingers_left'].boxes)
+        self.assertGreater(len(joints['grip_left'].boxes),17)
+        self.assertEqual('head',joints['reading_glasses'].data['parent'])
+
     def test_elbow_loop_hand_spacing_and_dipper(self):
         def mark(clip,t,name,point):
             while name:

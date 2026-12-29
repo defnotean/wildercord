@@ -60,28 +60,32 @@ public final class FoxCompanions {
  public static void goals(Fox f) {f.getGoalSelector().addGoal(1,new Sit(f));f.getGoalSelector().addGoal(3,new Follow(f));}
  private static final class Sit extends Goal {
   private final Fox f;
-  private int attention,recheck;
+  private long began=-1,recheck;
   private boolean watching;
   Sit(Fox f) {this.f=f;setFlags(EnumSet.of(Flag.MOVE,Flag.JUMP,Flag.LOOK));}
   public boolean canUse() {var b=f.getAttached(BOND);return b!=null && b.sitting() && !f.isInWater() && f.onGround();}
   public void start() {f.getNavigation().stop();wake(f);f.setSitting(true);}
+  @Override public boolean requiresUpdateEveryTick(){return true;}
   public void tick() {
+   if(!canUse()){relax();return;}
    f.getNavigation().stop();f.setSitting(true);
-   if(attention==0 && recheck-->0)return;
+   long now=f.level().getGameTime();
+   if(now<recheck)return;
    var bond=f.getAttached(BOND);
    var keeper=bond==null?null:f.level().getPlayerByUUID(bond.owner());
-   if(keeper!=null && FoxFriend.watches(f,keeper)){
-    if(attention==0){
-     attention=15+Math.floorMod(f.getUUID().hashCode(),12);
-     if(!f.isInterested()){f.setIsInterested(true);watching=true;}
-    }
-    f.getLookControl().setLookAt(keeper,27,21);
-    if(--attention>0)return;
-    recheck=94;
-   }else recheck=7;
-   relax();
+   if(keeper==null || !FoxFriend.watches(f,keeper)){
+    relax();recheck=now+13;return;
+   }
+   if(began<0)began=now;
+   if(!FoxFriend.tilt(f.getUUID(),now,began)){
+    relax();recheck=now+188;return;
+   }
+   // A seated fox has no prey. Vanilla clears its interested flag at
+   // the beginning of each tick, so a one-shot write lasts one frame.
+   if(!f.isInterested()){f.setIsInterested(true);watching=true;}
+   f.getLookControl().setLookAt(keeper,27,21);
   }
-  private void relax(){if(watching)f.setIsInterested(false);watching=false;attention=0;}
+  private void relax(){if(watching)f.setIsInterested(false);watching=false;began=-1;}
   public void stop() {relax();recheck=0;f.setSitting(false);}
  }
  private static final class Follow extends Goal {

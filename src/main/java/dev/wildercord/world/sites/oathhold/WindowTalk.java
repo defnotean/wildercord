@@ -85,6 +85,8 @@ public final class WindowTalk {
         if(!speaking(data,elapsed))return "";
         int trade=craft(data).ordinal();
         if(storyId(data)==3)return MarketWords.at(trade,(data&REAR)!=0,elapsed/CHANGE);
+        var scene=WindowScene.of(data);
+        if(scene!=WindowScene.PASSING)return scene.line(craft(data),elapsed/CHANGE);
         return LETTERS[trade][storyId(data)%3].line(elapsed/CHANGE);
     }
 }

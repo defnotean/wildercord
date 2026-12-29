@@ -40,7 +40,7 @@ def choices(color,opts):
     return tuple(SWATCH[k] for k in names[:4])
 
 
-def citizen(i,v):
+def citizen(i,v,*,rain=False):
     from folk_portraits import figure
     name,dye,body,face=CLOTH[i]
     if v>1:
@@ -68,7 +68,7 @@ def citizen(i,v):
                            ('indigo','mist','violet','moss'))),
         E:(8,choices('chestnut',('sea','blue','brass')))
     }
-    return figure(name,i,v,swatches)
+    return figure(name,i,v,swatches,rain=rain)
 
 
 def finish(p,m,a):
@@ -192,8 +192,8 @@ def tailor(v=0):
     return finish(p,m,a)
 
 
-def sailor(v=0):
-    p=citizen(6,v)
+def sailor(v=0,*,rain=False):
+    p=citizen(6,v,rain=rain)
     m=Motion(p,(hold(11,39,1,out=18),hold(26,54,-4,out=19),hold(7,42,3,out=11),hold(16,33,1,out=25))[v],
              (hold(14,62,-3,out=27),hold(7,28,3,out=19),hold(18,35,2,out=18),hold(19,71,3,out=27))[v],
              torso=((2,-16,-4),(1,11,3),(-3,-9,1),(4,-21,-3))[v],

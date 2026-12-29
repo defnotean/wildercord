@@ -39,6 +39,7 @@ public final class PearlPupRenderer extends MobRenderer<PearlPup, OceanRenderSta
 	public void extractRenderState(PearlPup entity, OceanRenderStates.PearlPupState state, float partial) {
 		super.extractRenderState(entity, state, partial);
 		state.sniffing = entity.isSniffing();
+		state.lure = entity.lure(partial);
 	}
 
 	@Override

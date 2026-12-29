@@ -18,8 +18,8 @@ import static dev.wildercord.world.sites.oathhold.CityHours.Task.*;
 import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype;
 import static dev.wildercord.world.sites.oathhold.TwoLoaves.loaves;
 
-/** Healthy workers on three independent clocks. The clothier and two
- * fishmongers share a real smoker. The free visitor offers to mind the
+/** Healthy workers on three independent clocks. A sweeper and two
+ * clothiers share a real smoker. The free visitor offers to mind the
  * counter, the two customers queue and the visitor gets a later lunch.
  * After setup only the camera moves by command. */
 public final class LunchShiftTest extends CrewWalkTest {
@@ -36,13 +36,17 @@ public final class LunchShiftTest extends CrewWalkTest {
         var post=BlockPos.containing(pos(x,1,z));
         var home=CivicRoads.find(x,1,z,role);
         check(home!=null && !home.lease(),"unmapped post");
-        check(CivicRoads.at(home.origin(post),home.dinner.end()).equals(BlockPos.containing(counter)),"different cook");
+        var target=BlockPos.containing(counter);
+        // The visitor's regular approach is on the other side of
+        // the same working smoker. The other two queue on the east.
+        check(CivicRoads.at(home.origin(post),home.dinner.end()).equals(i==1?target.west(2):target),"different cook");
         var m=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
         m.setUUID(new UUID(home.post,shift));
         m.configure(role,x,1,z,post,5);
         m.snapTo(post.getX()+.5,post.getY(),post.getZ()+.5,0,0);
         m.finalizeSpawn(level,level.getCurrentDifficultyAt(post),EntitySpawnReason.STRUCTURE,null);
-        check(m.ordinary() && level.addFreshEntity(m),"ordinary merchant "+m.neighbourName());
+        check(m.ordinary(),"protected shift "+x+" "+z+" "+m.neighbourName());
+        check(level.addFreshEntity(m),"could not add "+m.neighbourName());
         check(loaves(m.getInventory())==0 && m.getHealth()==m.getMaxHealth(),"arrived hungry and well");
         crew[i]=m;prior[i]=m.day().hunger();
         System.out.println("LUNCH "+PostNews.fullName(m)+" "+m.getUUID()+" "+home.dinner.last()+" steps to "+counter);
@@ -66,7 +70,7 @@ public final class LunchShiftTest extends CrewWalkTest {
             var day=person.day();
             if(day.queue.serving())holders++;
             if(day.queue.waiting())waiting++;
-            double r=counter.distanceToSqr(person.position());
+            double r=(i==1?counter.add(-2,0,0):counter).distanceToSqr(person.position());
             if(r<.35)at++;
             int count=loaves(person.getInventory());
             if(count!=bread[i]){
@@ -93,7 +97,7 @@ public final class LunchShiftTest extends CrewWalkTest {
         }
     }
     @Override protected void record(){
-        place("lunch_shift",-437,622,-396,683,c->{
+        place("lunch_shift",66,-621,105,-574,c->{
             OathholdTerrain.prepareChunk(c);
             OathholdFortifications.build(c);
             OathholdInnerCore.build(c);
@@ -102,18 +106,19 @@ public final class LunchShiftTest extends CrewWalkTest {
             OathholdSectorPiece.homes(c);
         });
         time(4860);
-        view("counter",-413.52,2.62,644.17,-416.5,2.15,641);
-        loaded(-416,0,641);
+        view("counter",84.36,2.62,-600.87,87.45,2.15,-602.2);
+        loaded(87,0,-603);
         server(()->{
             OathholdLaw.registerCityNow(level,0,169,0);
-            counter=pos(-423,1,661);
+            counter=pos(89,1,-589);
             var here=BlockPos.containing(counter);
-            check(level.getBlockState(here.south()).is(Blocks.SMOKER) && LunchCover.kitchen(level,here),"real smoker");
+            check(level.getBlockState(here.west()).is(Blocks.SMOKER) && LunchCover.kitchen(level,here)
+                && LunchCover.kitchen(level,here.west(2)),"both faces of a real smoker");
             check(!LunchCover.kitchen(level,here.above(2)),"kitchen on another floor");
             user().setGameMode(GameType.SURVIVAL);
-            spawn(0,-416,641,56,Archetype.FISHMONGER_SAILOR);
-            spawn(1,-420,645,62,Archetype.FISHMONGER_SAILOR);
-            spawn(2,-420,668,514,Archetype.CLOTHIER_TAILOR);
+            spawn(0,87,-603,108,Archetype.CLOTHIER_TAILOR);
+            spawn(1,79,-593,1023,Archetype.CLOTHIER_TAILOR);
+            spawn(2,90,-604,1973,Archetype.STREET_SWEEPER);
             check(LunchCover.reachable(crew[0].day()),"route to the smoker");
         });
         var trial=new AtomicReference<>(this);
@@ -127,16 +132,16 @@ public final class LunchShiftTest extends CrewWalkTest {
             picture("lunch_shift_offer");
             until("no lunch outing",242,()->crew[0].day().road()==3 && crew[0].distanceToSqr(crew[1])>12);
             var id=crew[1].getUUID();
-            meet("Gideon","lunch_shift_open",m->m.getUUID().equals(id),true);
+            meet("Ulric","lunch_shift_open",m->m.getUUID().equals(id),true);
             var words=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).getNarrationMessage().getString());
-            check(words.contains("Darius") && words.contains("over lunch"),words);
+            check(words.contains("Kaelen") && words.contains("over lunch"),words);
             leave();
             until("no queue",239,()->waiting>0);
-            view("queue",-421.4,2.83,658.41,-422.05,1.98,661);
+            view("queue",91.83,2.83,-586.33,89.43,1.98,-589.02);
             until("meal missing",274,()->eaten[0]==1 && eaten[2]==1);
             until("no handback",394,()->PostNews.atPost(crew[0]) && crew[0].day().relief==null &&
                 crew[0].day().goal()==DUTY && PostNews.atPost(crew[1]));
-            view("returned",-416.72,2.86,646.86,-418.2,2,643);
+            view("returned",85.12,2.86,-599.27,87.36,2,-602.4);
             server(()->{
                 check(!absent && covered>280 && !duplicate && !wrongPlace,"unsupported service");
                 check(eaten[1]==0 && crew[1].day().relief==null,"the visitor got a free lunch");
@@ -145,13 +150,13 @@ public final class LunchShiftTest extends CrewWalkTest {
                 System.out.println("LUNCH handback "+level.getOverworldClockTime()+" wait "+waiting+" covered "+covered);
             });
             until("visitor missed lunch",1540,()->bought[1]==1);
-            view("second_shift",-421.4,2.79,658.41,-423,1.98,661);
+            view("second_shift",85.23,2.79,-586.35,87.5,1.98,-589);
             until("late meal",308,()->eaten[1]==1 && PostNews.atPost(crew[1]));
             server(()->{
                 check(!wrongPlace && !duplicate,"late service");
                 for(int i=0;i<3;i++)check(bought[i]==1 && eaten[i]==1 && bread[i]==0 &&
                     !crew[i].day().queue.serving(),"meal count "+report(crew[i]));
-                System.out.println("LUNCH three purchases, three meals, both fishmongers back "+level.getOverworldClockTime());
+                System.out.println("LUNCH three purchases, three meals, both clothiers back "+level.getOverworldClockTime());
             });
         }finally{
             trial.set(null);

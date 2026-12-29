@@ -103,7 +103,7 @@ final class MasterPursuit {
 			// Capture cover with the actual landing. Removing it later cannot expose an unmarked longer strike.
 			warnedReach = clippedReach(strikeOrigin);
 			master.plantReply(aim,MasterPursuitRules.STRIKE_TELL);
-			Feels.sound(level, strikeOrigin, "duelist_knight_windup", 1, 1.35F);
+			SignatureSound.ready(level,master,strikeOrigin.add(0,1.14,0));
 			AuraFx.banner(master, Component.translatable("boss.wildercord.master.pursuit_strike"),
 				Component.translatable("message.wildercord.master.pursuit_hint"), master.auraColor(), AuraFxRules.BannerKind.ART);
 		}
@@ -114,15 +114,17 @@ final class MasterPursuit {
 			if (strikeOrigin == null) return false;
 			dev.wildercord.compat.McEntities.swing(master, InteractionHand.MAIN_HAND, true);
 			AuraFx.trail(master, AuraFxRules.Stroke.THRUST, false, master.auraColor(), master.stage(), 1.1F);
-			Feels.sound(level, strikeOrigin, "aura_slash", 1, .95F);
+			var steel=new SignatureSound.Reply(level,master,FenceSound.Cut.THRUST,0,0.92);
 			Vec3 delta = target.position().subtract(strikeOrigin);
-			if (master.replyTouches(target) && delta.dot(aim) <= warnedReach
+			if (steel.touches(target) && delta.dot(aim) <= warnedReach
 				&& master.hasLineOfSight(target) && EmberAfterburn.clear(level, master, strikeOrigin.add(0, .9, 0), target.getBoundingBox().getCenter())) {
 				Effects.withSource(master, () -> {
-					MasterHitReceipt.Result hit = MasterHitReceipt.measure(master, target, () -> master.projected(target, damage));
+					MasterHitReceipt.Result hit = MasterHitReceipt.blade(master, target, () -> master.projected(target, damage));
 					if (hit.damaging() && sameCharge(target, now)) Statuses.interrupt(target);
+					if(hit.damaging()) steel.hit(target);
 				});
 			}
+			steel.finish();
 			return false;
 		}
 		return true;

@@ -33,10 +33,10 @@ final class BenchTiming {
         // Preserve the minimized-window throttle and the user's FPS and
         // VSync limits. A control run may keep the original AFK policy.
         if(!Boolean.getBoolean("wildercord.bench.keepIdle"))policy.set(InactivityFpsLimit.MINIMIZED);
-        System.out.printf(Locale.ROOT,"SEAT pacing idle=%s->%s fps=%s vsync=%s render=%s simulation=%s "+
-            "capture=%s limiter=%s%n",old,policy.get(),mc.options.framerateLimit().get(),
+        System.out.println(String.format(Locale.ROOT,"SEAT pacing idle=%s->%s fps=%s vsync=%s render=%s simulation=%s "+
+            "capture=%s limiter=%s",old,policy.get(),mc.options.framerateLimit().get(),
             mc.options.enableVsync().get(),mc.options.renderDistance().get(),mc.options.simulationDistance().get(),
-            recording,mc.getFramerateLimitTracker().getThrottleReason());
+            recording,mc.getFramerateLimitTracker().getThrottleReason()));
     }
 
     // Called from the client task once per observed test tick. Rendering
@@ -103,14 +103,14 @@ final class BenchTiming {
         if((!last && now-elapsed<60_000_000_000L) || samples==0 || now<=elapsed)return;
         double seconds=(now-elapsed)/1e9;
         var costs=ticks.subList(index,ticks.size());
-        System.out.printf(Locale.ROOT,"SEAT interval sec=%.3f through=%.3f elapsedTicks=%d sampledTicks=%d wallTPS=%.2f "+
+        System.out.println(String.format(Locale.ROOT,"SEAT interval sec=%.3f through=%.3f elapsedTicks=%d sampledTicks=%d wallTPS=%.2f "+
             "tickMs=%s over50=%d waitTickMs=%s captureMs=%s writerWaitMs=%s captures=%d "+
             "surveyTotalMs=%.3f idle=%s surveys=%d citizenSamples=%d displaced=%d/%d navigating=%d "+
-            "stuck=%d sleeping=%d tasks=%s recoveryPlans=%s restingBed[unloaded,invalid,occupied,free]=%d,%d,%d,%d%n",seconds,now/1e9,advanced,costs.size(),advanced/seconds,
+            "stuck=%d sleeping=%d tasks=%s recoveryPlans=%s restingBed[unloaded,invalid,occupied,free]=%d,%d,%d,%d",seconds,now/1e9,advanced,costs.size(),advanced/seconds,
             BenchDayTest.summary(costs,1e6),costs.stream().filter(n->n.longValue()>50_000_000L).count(),
             BenchDayTest.summary(wait,1e6),BenchDayTest.summary(submit,1e6),BenchDayTest.summary(queue,1e6),
             submit.size(),polling/1e6,throttle,samples,near,moved,compared,active,stuck,asleep,duty,
-            recovering,outside,missing,occupied,available);
+            recovering,outside,missing,occupied,available));
         elapsed=now;
         index=ticks.size();
         samples=near=active=stuck=asleep=compared=moved=advanced=0;

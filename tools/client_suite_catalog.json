@@ -2069,6 +2069,222 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.MarketHomeTest"]
   },
+  "master-guard": {
+    "description": "Face a planted Dawn guard, strike its flank, break or slip past it and test a late hit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterGuardTest"]
+  },
+  "slip-exchange": {
+    "description": "Watch the Dune partners commit, slip and rejoin or stop for an accidental collision.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SlipExchangeTest"]
+  },
+  "trial-hearing": {
+    "description": "Check the position of trial attacks and the cancellation of an interrupted warning.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialHearingTest"]
+  },
+  "trial-response": {
+    "description": "Test audible terrain, held strikes, missed swings and the trial stations.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialResponseTest"]
+  },
+  "trial-voices": {
+    "description": "Compare each trial guardian's voice to the shape and movement of the body.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.trials.TrialVoiceTest"]
+  },
+  "pearl-return": {
+    "description": "Rejoin a Pearl Pup by a safe path and follow two different treasure finds across reloads.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.ocean.PearlReturnTest"]
+  },
+  "lumi-first": {
+    "description": "Befriend a wild Lumi, dive, meet it again and swim for air with its assistance.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.ocean.LumiFirstRideTest"]
+  },
+  "bedside-walk": {
+    "description": "Test a shared landing, an absent bed, two different sleepers and a return home.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BedsideWalkTest"]
+  },
+  "window-exchange": {
+    "description": "Ask to join Freya and Darius, see a delivery, return to collect only once.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WindowExchangeTest"]
+  },
+  "window-handle": {
+    "description": "Supply an actual sample to a neighbour and follow the repair.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WindowHandleTest"]
+  },
+  "window-push": {
+    "description": "Reject a visitor who interrupts a private decision.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WindowPushTest"]
+  },
+  "window-unaided": {
+    "description": "Listen from the street without intervening and follow the two neighbours.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WindowUnaidedTest"]
+  },
+  "bridge-exchange": {
+    "description": "Take a watchman's word across two bridge shifts and see a sworn introduction through.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BridgeExchangeTest"]
+  },
+  "bridge-timeout": {
+    "description": "Leave the bridge conversation for another day and check the watch return to duty.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BridgeTimeoutTest"]
+  },
+  "bridge-unaided": {
+    "description": "Observe the bridge watch exchange without joining.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BridgeUnaidedTest"]
+  },
+  "matron-snag": {
+    "description": "Follow the Hollow Matron's feet and snaring forelimbs on actual ground.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MatronSnagTest"]
+  },
+  "moss-rest": {
+    "description": "Fit Cal’s coat with two makers, try its fall catch, then share a quilt fire.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.MossJourneyTest"]
+  },
+  "old-shoe": {
+    "description": "Hunt the three giants, help Pax’s tenants and bring the Delver to supper.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.PaxJourneyTest"]
+  },
+  "mirebath-return": {
+    "description": "Follow the capybara back to the pool and test remembered company.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.MirebathReturnTest"]
+  },
+  "outcomes-ember": {
+    "description": "Measure Ember and Gale against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterEmberOutcomesTest"]
+  },
+  "outcomes-stone": {
+    "description": "Measure Stone and Rime against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterStoneOutcomesTest"]
+  },
+  "outcomes-thunder": {
+    "description": "Measure Thunder and Verdant against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterThunderOutcomesTest"]
+  },
+  "outcomes-hollow": {
+    "description": "Measure Hollow and Starlit against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterHollowOutcomesTest"]
+  },
+  "outcomes-hourglass": {
+    "description": "Measure Hourglass and Crimson against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterHourglassOutcomesTest"]
+  },
+  "outcomes-tide": {
+    "description": "Measure Tide and Iron against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterTideOutcomesTest"]
+  },
+  "outcomes-dune": {
+    "description": "Measure Dune and Echo against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterDuneOutcomesTest"]
+  },
+  "outcomes-dawn": {
+    "description": "Measure Dawn and Venom against seven Survival approaches and one separate final-phase counter.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterDawnOutcomesTest"]
+  },
+  "snowdrop": {
+    "description": "Meet Tami after the memorial and the tomb, then visit Snowdrop at the inn.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.TamiJourneyTest"]
+  },
+  "master-hearing": {
+    "description": "Hear all sixteen opening cuts and compare three dodges, four materials and an empty sweep.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterHearingTest"]
+  },
+  "bram-at-rest": {
+    "description": "Follow Bram to a performance, watch him sit, advise him, then meet him after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.MarketBreakTest"]
+  },
+  "abbey-seat": {
+    "description": "Follow two residents to supper upstairs in the abbey and occupy a preferred seat.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.AbbeySeatTest"]
+  },
+  "bell-landing": {
+    "description": "Observe the bell on a raised floor, a genuine miss and the far clapper strike.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BellLandingTest"]
+  },
+  "blade-rest": {
+    "description": "Interrupt a practice attack and watch the blade settle before both partners lower their guard.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.CheckedBladeTest"]
+  },
+  "signature-hearing": {
+    "description": "Listen at each moving school mark, committed blade and interrupted ice chain.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SignatureHearingTest"]
+  },
+  "master-parry": {
+    "description": "Catch an Ember chop with a timed Aura Guard, compare a held and rear guard, then send a real crescent back.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterParryTest"]
+  },
+  "reply-hearing": {
+    "description": "Check four school replies, an interrupted pursuit and a blocked Ember lane.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.ReplyHearingTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
