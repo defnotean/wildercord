@@ -451,4 +451,6 @@ def write(g):
             p=actor(v)
             assert p.trade==i
             off_watch(p,i,v)
+            from folk_portraits import refine
+            refine(p,i,v)
             weave(p.rig,p.swatches).write(g)

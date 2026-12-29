@@ -15,6 +15,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class CityDressTest {
+    @org.junit.jupiter.api.BeforeAll static void prepare(){
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+    }
+
     @Test void eachResidentHasANameAndRecognizableOutfit(){
         var names=new HashSet<String>();
         var faces=new HashSet<String>();
@@ -66,6 +71,21 @@ final class CityDressTest {
             assertEquals(desc.get("texture_width").getAsInt(),sheet.getWidth());
             assertEquals(desc.get("texture_height").getAsInt(),sheet.getHeight());
             var masks=new HashSet<Integer>();
+            var parts=new HashSet<String>();
+            for(var bone:root.getAsJsonArray("bones")){
+                var b=bone.getAsJsonObject();
+                assertTrue(parts.add(b.get("name").getAsString()),id);
+                for(var box:b.getAsJsonArray("cubes")){
+                    for(var size:box.getAsJsonObject().getAsJsonArray("size")){
+                        double extent=size.getAsDouble();
+                        assertTrue(extent>0 && extent<50,id);
+                    }
+                }
+            }
+            for(var side:List.of("left","right"))for(var limb:List.of("grip","fore","shin","foot"))
+                assertTrue(parts.contains(limb+"_"+side),id);
+            if(role==Archetype.GUILD_MASTER)assertTrue(parts.contains("cape"));
+            if(role==Archetype.CITY_WATCHMAN)assertTrue(parts.contains("crest"));
             int step=sheet.getHeight()/4;
             for(var part:root.getAsJsonArray("bones"))for(var cube:part.getAsJsonObject().getAsJsonArray("cubes")){
                 for(var face:cube.getAsJsonObject().getAsJsonObject("uv").entrySet()){
@@ -83,7 +103,11 @@ final class CityDressTest {
             var clips=JsonParser.parseString(Files.readString(base.resolve("animations/entity/folk/"+id+".animation.json")))
                 .getAsJsonObject().getAsJsonObject("animations");
             String prefix="animation."+id+".";
-            for(var name:List.of("idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
+            for(var anim:clips.entrySet()){
+                for(var part:anim.getValue().getAsJsonObject().getAsJsonObject("bones").keySet())
+                    assertTrue(parts.contains(part),id+" orphan motion "+part);
+            }
+            for(var name:List.of("sleep","idle","work","greet","talk","walk","hush","gasp","cheer"))assertTrue(clips.has(prefix+name),id);
             if(role!=Archetype.PRIEST_CLERIC && role!=Archetype.GUILD_RECEPTIONIST
                     && role!=Archetype.GUILD_MASTER && role!=Archetype.ARENA_PROMOTER){
                 for(var key:List.of("trug","handle","guide","arrange","consider","answer","attend","give","take",

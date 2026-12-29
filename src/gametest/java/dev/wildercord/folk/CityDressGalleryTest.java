@@ -12,8 +12,8 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntitySpawnReason;
 
-/** One frontal study of each job at rest, then a family group of all
- * four cuts. Restart with the observer near the middle of the street. */
+/** Resting, profile and working studies from two points on the
+ * production animation clock, plus all four cuts at street distance. */
 public final class CityDressGalleryTest extends BuildingGallery {
     private record Model(Archetype job,int cut,int skin,int style,String name,UUID id,int network,double x){}
     private final List<Model> row=new ArrayList<>();
@@ -62,25 +62,31 @@ public final class CityDressGalleryTest extends BuildingGallery {
             var person=row.get(i);
             var x=person.x();
             String name=person.job().id;
-            duringPause(person);
-            view(name,x-1.03,1.46,4.14,x,1.15,0);
+            double scale=CityDress.height(person.job(),person.style());
+            boolean high=person.job()==Archetype.CITY_WATCHMAN || person.job()==Archetype.PRIEST_CLERIC;
+            double height=scale*(high?1.238:1.091);
+            double range=scale*(high?4.08:3.544);
+            waitPose(person,false);
+            view(name,x-.286*range,height+.198,.964*range,x,height,0);
+            view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
+            waitPose(person,true);
+            view(name+"_work",x-.413*range,height+.31,.98*range,x,height,0);
             view(name+"_family",x+3.76,1.27,8.28,x+3.76,1.11,0);
-            if(person.job()==Archetype.STREET_SWEEPER || person.job()==Archetype.CARPENTER_MASON){
-                if(person.job()==Archetype.CARPENTER_MASON)
-                    server(()->((OathholdCitizen)level.getEntity(person.id())).triggerWorkSwing());
-                view(name+"_work",x+2.16,1.32,3.6,x,1.14,0);
+            if(person.job()==Archetype.CARPENTER_MASON){
+                server(()->((OathholdCitizen)level.getEntity(person.id())).triggerWorkSwing());
+                view(name+"_repair",x+2.16,1.32,3.6,x,1.14,0);
             }
         }
         view("return",0,2.12,9,0,1,0);
     }
 
-    private void duringPause(Model person){
+    private void waitPose(Model person,boolean working){
         int n=person.network();
         float length=CityDress.seconds(person.job());
         int wait=client.computeOnClient(mc->{
             int elapsed=mc.level.getEntity(n).tickCount+Math.floorMod(n*71,239)+delay(false);
             float period=(length+2.9F)*20;
-            float remaining=length*20+15-elapsed%period;
+            float remaining=(working?length*8.48F:length*20+11)-elapsed%period;
             return (int)Math.ceil(remaining<0?remaining+period:remaining);
         });
         if(wait>0)client.waitTicks(wait);
