@@ -1,8 +1,10 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.client.SpeakingPace;
+import dev.wildercord.client.ReadingArea;
 import dev.wildercord.folk.Aside;
 import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -34,7 +36,7 @@ final class InPassing {
         question=latest!=null && latest.direct()==a.direct() && !a.actor().equals(latest.actor())
                 && a.start()-latest.start()<=22?latest:null;
         latest=a;
-        SpeakingPace.log(Component.literal(a.name()),Component.literal(a.words()));
+        SpeakingPace.log(a.actor(),a.start(),Component.literal(a.name()),Component.literal(a.words()));
     }
     static String current(){
         return latest==null?"":latest.words();
@@ -56,35 +58,88 @@ final class InPassing {
         return max(52,46+(int)ceil(rows*ceil(9*(1+spacing))*scale));
     }
     static int actor(){return latest==null?-1:latest.id();}
+    /** One foreground turn. A visitor arriving on the last page or
+     * walking away early must not learn the unseen part from the log. */
+    static final class Reading {
+        private int width,through;
+        private boolean finished;
+        boolean completed(int wrap,int first,int end,int count){
+            if(finished || first<0 || end<=first || end>count)return false;
+            if(wrap!=width){width=wrap;through=0;}
+            if(first>through)return false;
+            through=max(through,end);
+            if(through!=count)return false;
+            finished=true;
+            return true;
+        }
+    }
+    /** Actual GUI pixels for both recorded and text-only speech. Wrap
+     * in font pixels before scaling so the rightmost glyph stays inside. */
+    record Caption(int width,int rows,int step,ReadingArea area,float scale,boolean spoken){
+        int left(){return (area.width()-width)/2;}
+        int wrap(){return (int)((width-14)/scale);}
+        int height(int count){return count*step+8;}
+        int top(int count){
+            int h=height(count),y=area.bottom()-h;
+            return y>=area.below()?y:min(area.bottom(),area.above())-h;
+        }
+        int first(int count,long elapsed,int duration){
+            if(count<=rows)return 0;
+            int pages=(count+rows-1)/rows;
+            return rows*(int)Math.clamp(elapsed*pages/max(1,duration),0,pages-1);
+        }
+        int paint(Minecraft mc,GuiGraphicsExtractor g,List<FormattedCharSequence> lines,int marker,int earlier){
+            int h=height(lines.size()),x=left(),y=top(lines.size());
+            int paper=mc.options.highContrast().get()?0xFA070D11:spoken?0xCB100E17:0xD619151D;
+            g.fill(x,y,x+width,y+h,paper);
+            if(spoken)g.fill(x,y,x+2,y+h,marker);
+            for(int i=0;i<lines.size();i++){
+                int at=y+i*step+4;
+                if(!spoken)g.fill(x,at-1,x+2,at+step-1,i<earlier?0xFFDDB56E:marker);
+                g.pose().pushMatrix();
+                g.pose().translate(x+7,at);
+                g.pose().scale(scale,scale);
+                g.text(mc.font,lines.get(i),0,0,0xFFFFFFFF,false);
+                g.pose().popMatrix();
+            }
+            return y;
+        }
+    }
+    static Caption fit(int w,int h,int margin,int length,float scale,boolean spoken){
+        return fit(new ReadingArea(w,h-margin,h/2-6,h/2+6),h,length,scale,spoken);
+    }
+    static Caption fit(ReadingArea area,int h,int length,float scale,boolean spoken){
+        int limit=min((int)ceil((spoken?362:356)*scale),area.width()-(spoken?32:24));
+        int width=min(limit,max(spoken?76:94,(int)ceil(length*scale)+(spoken?16:17)));
+        int step=(int)ceil(10*scale),bottom=area.bottom();
+        int rows=Math.clamp((h/4-8)/step,2,6);
+        int below=(bottom-area.below()-8)/step;
+        int above=(min(bottom,area.above())-14)/step;
+        rows=min(rows,below>=2?below:max(below,above));
+        // A screen filled by very large chat or an extended combat
+        // overlay has no safe row. Never stamp over a live warning.
+        return new Caption(rows<1?0:width,max(1,rows),step,area,scale,spoken);
+    }
+    static Caption area(Minecraft mc,GuiGraphicsExtractor g,int length,boolean spoken){
+        var area=ReadingArea.available(mc,g.guiWidth(),g.guiHeight(),margin(mc));
+        return fit(spoken?area.forVoice(g.guiWidth()):area,g.guiHeight(),length,SpeakingPace.textScale(),spoken);
+    }
     /** Top edge of the actual caption, or -1 if a voice takes this turn. */
     static int paint(Minecraft mc,GuiGraphicsExtractor g,boolean voice){
         if(latest==null || voice && !latest.direct())return -1;
         var font=mc.font;
-        int limit=min(356,g.guiWidth()-24);
-        if(limit<84)return -1;
         var what=line(latest);
-        int width=min(limit,max(94,max(font.width(what),question==null?0:font.width(line(question)))+17));
-        int rows=max(2,min(6,(g.guiHeight()/4-9)/10));
+        var area=area(mc,g,max(font.width(what),question==null?0:font.width(line(question))),false);
+        if(area.width()<84)return -1;
         var lines=new ArrayList<FormattedCharSequence>();
-        var reply=font.split(what,width-14);
+        var reply=font.split(what,area.wrap());
         if(question!=null){
-            var previous=font.split(line(question),width-14);
-            if(reply.size()+previous.size()<=rows)lines.addAll(previous);
+            var previous=font.split(line(question),area.wrap());
+            if(reply.size()+previous.size()<=area.rows())lines.addAll(previous);
         }
         int start=lines.size();
-        if(reply.size()<=rows)lines.addAll(reply);
-        else {
-            int page=(int)(max(0L,mc.level.getGameTime()-latest.start())*((reply.size()+rows-1)/rows)/latest.ticks());
-            int first=min(page*rows,reply.size()-1);
-            lines.addAll(reply.subList(first,min(reply.size(),first+rows)));
-        }
-        int h=lines.size()*10+8,x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-h-margin(mc));
-        g.fill(x,y,x+width,y+h,0xD619151D);
-        for(int i=0;i<lines.size();i++){
-            int top=y+i*10+4;
-            g.fill(x,top-1,x+2,top+9,i<start?0xFFDDB56E:latest.direct()?0xFF74DABB:0xFFB1BBD4);
-            g.text(font,lines.get(i),x+7,top,0xFFFFFFFF,false);
-        }
-        return y;
+        int first=area.first(reply.size(),mc.level.getGameTime()-latest.start(),latest.ticks());
+        lines.addAll(reply.subList(first,min(reply.size(),first+area.rows())));
+        return area.paint(mc,g,lines,latest.direct()?0xFF74DABB:0xFFB1BBD4,start);
     }
 }

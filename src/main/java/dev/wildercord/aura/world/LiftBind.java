@@ -50,6 +50,8 @@ final class LiftBind {
                      int code,BlockPos mark,Vec3 residual){
         if(m.from().meet()==null || !m.bound() && m.since()>0 || residual.lengthSqr()>.04*.04)return null;
         var pose=FighterRig.pose(m,lead,h,blade,true,ground);
+        if(!lead && LowBrace.joined(m.start(false).pose()) && LowBrace.joined(m.end(false).pose())
+                && !LowBrace.secure(pose))return null;
         var at=FighterRig.crossing(m.from().meet(),m,lead,h);
         if(m.bound())at.lerp(FighterRig.crossing(m.to().meet(),m,lead,h),m.amount());
         float station=pose.weapon().getTranslation(new Vector3f()).distance(at);

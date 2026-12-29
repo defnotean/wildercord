@@ -25,6 +25,7 @@ final class MarketWalk {
     private final long begun,deadline,untilSky;
     private CivicRoads.@Nullable Walk route;
     private boolean returning,reverse=true,seenLeaving,ready,served;
+    private boolean fresh,invited;
     private long retry,cue;
     private int approach,held,leaving,absent;
     private @Nullable UUID together;
@@ -57,7 +58,7 @@ final class MarketWalk {
     static boolean available(AfterWork day){
         var person=day.actor;
         var door=day.door();
-        return day.relief==null && person.ordinary() && person.freeForWork() && person.onGround() &&
+        return day.relief==null && day.question==null && person.ordinary() && person.freeForWork() && person.onGround() &&
             person.level() instanceof ServerLevel && !person.level().isRaining() &&
             person.position().distanceToSqr(Vec3.atBottomCenterOf(person.workplace()))<1.44 &&
             person.doorstep()==0 && !person.isBaby() && !person.isOnFire() && person.hurtTime==0 &&
@@ -83,6 +84,8 @@ final class MarketWalk {
         cue=0;
     }
     void turnHome(){
+        if(stop!=null && stop.kind()==COMPANY && day.door()!=null && p.level() instanceof ServerLevel level)
+            day.door().leaveMarket(level,stop.target());
         handsFree();
         returning=true;
         day.feet.loseWay();
@@ -152,7 +155,15 @@ final class MarketWalk {
         if(stop.kind()==STAGE && advice!=0)y=other.getY()+(advice==1?.23:other.company.choir()?1.84:4.12);
         p.getLookControl().setLookAt(other.getX(),y,other.getZ(),28,18);
     }
-    private void attend(OathholdCitizen host){
+    // Four turns, at most 135 ticks each, on a five tick listening
+    // clock. A brief stop can still be a quiet visit.
+    static boolean enoughTime(CityHours.Rhythm h,long sky,long span,int hunger,int fatigue){
+        if(span<Doorstep.FOUR_TURNS)return false;
+        for(int ahead=0;ahead<Doorstep.FOUR_TURNS;ahead+=55)
+            if(h.plan(sky+ahead,false,false,hunger,fatigue)!=DUTY)return false;
+        return h.plan(sky+Doorstep.FOUR_TURNS,false,false,hunger,fatigue)==DUTY;
+    }
+    private void attend(OathholdCitizen host,boolean talking){
         if(stop.place().seated())show(stop.kind()==STAGE?LaneTrip.Act.SIP:LaneTrip.Act.READ);
         else switch(stop.kind()){
             case STAGE->p.showTask(WATCH);
@@ -161,26 +172,44 @@ final class MarketWalk {
             case WINDOW->p.showTask(SHOP);
             case BREAD->{if(served)show(LaneTrip.Act.LOAF);else p.showTask(SHOP);}
             case COMPANY->{
-                p.showTask(TALK);
-                if(held==8 && host.ordinary()){
-                    host.day().call();
+                var friend=host.day();
+                if(held==8 && host.ordinary() && friend.hours()!=null &&
+                        enoughTime(friend.hours(),p.level().getOverworldClockTime(),
+                        min(deadline-p.level().getGameTime(),untilSky-p.level().getOverworldClockTime()),
+                        friend.hunger(),friend.fatigue())){
+                    friend.call();
                     day.call().arrive(host);
+                    talking=stop.inConversation(host,p);
                 }
+                p.showTask(held<=18 || talking?TALK:WATCH);
             }
         }
         if(held==18){
             if(stop.kind()==BREAD || stop.kind()==TEA){
                 if(!day.buy(stop.kind()==BREAD)){turnHome();return;}
                 served=true;p.triggerWorkSwing();
+                long sky=p.level().getOverworldClockTime();
+                if(stop.kind()==BREAD && (day.supper==null || !day.supper.busy(sky))){
+                    var tonight=LastHeel.bring(day,sky);
+                    if(tonight!=null){day.supper=tonight;fresh=true;}
+                }
             }
             if(host!=p){
                 String why=MarketTalk.subject(stop);
                 Life.remember(p,host,MET,why);
                 if(host.hasLineOfSight(p) && stop.kind()!=STAGE){
                     Life.remember(host,p,MET,why);
-                    host.getLookControl().setLookAt(p,36,17);
+                    if(!talking && host.errand()==null && host.procession()==null)
+                        host.getLookControl().setLookAt(p,36,17);
                 }
             }
+        }
+        if(fresh && !invited && day.supper!=null && day.supper.state()==LastHeel.LOOK &&
+                deadline-p.level().getGameTime()>CounterAsk.REPLY+6 &&
+                untilSky-p.level().getOverworldClockTime()>CounterAsk.REPLY+6 &&
+                (held>=86 || advice==1)){
+            invited=true;
+            day.supper.invite(day);
         }
         if(held==80 && (stop.place().seated() || stop.kind()==TEA))day.takeBreath();
     }
@@ -221,12 +250,15 @@ final class MarketWalk {
             return true;
         }
         absent=0;
-        look(host);
+        // Doorstep directs eyes and shoulders while listening, including
+        // when the host has turned to a player asking to join.
+        boolean talking=stop.inConversation(host,p);
+        if(!talking && day.question==null)look(host);
         held++;
-        attend(host);
+        attend(host,talking);
         if(returning)return true;
         int length=stop.stay()+(advice==1?138:advice==2?51:0);
-        if(held>=length){
+        if(held>=length && !talking && day.question==null){
             if(stop.place().seated()){
                 show(LaneTrip.Act.RISE);leaving=18;
             }else turnHome();
@@ -243,7 +275,8 @@ final class MarketWalk {
         return begun*319+(!atStop()?1:together==null?2:3);
     }
     boolean willing(ServerPlayer player){
-        return atStop() && together==null && p.level() instanceof ServerLevel l &&
+        return atStop() && together==null && day.question==null && p.level() instanceof ServerLevel l &&
+            (stop.kind()!=BREAD || fresh && day.supper!=null && day.supper.state()<=LastHeel.LOOK) &&
             secure() && p.distanceToSqr(player)<=25 && player.hasLineOfSight(p) &&
             l.getGameTime()<deadline && l.getOverworldClockTime()<untilSky &&
             stop.place().here().distanceToSqr(p.position())<=.31 && stop.host(l,p)!=null;
@@ -252,6 +285,7 @@ final class MarketWalk {
         if(choice<1 || choice>2 || !willing(player))return false;
         together=player.getUUID();
         advice=choice;
+        if(stop.kind()==BREAD)day.supper=day.supper.advice(together,choice==1);
         String topic=MarketTalk.memory(stop,choice);
         Life.remember(p,player,SHARED,topic);
         Life.remember(player,p,SHARED,topic);

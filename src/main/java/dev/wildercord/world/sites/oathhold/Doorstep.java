@@ -26,6 +26,8 @@ final class Doorstep {
     private @Nullable TwoLoaves parcel;
     private long quietUntil,offeredAt;
     private int recent;
+    private static final int CHECK=5,MAX_LINE=135;
+    static final int FOUR_TURNS=4*(MAX_LINE+CHECK)+CHECK;
     private long lastGift=Long.MIN_VALUE;
     private boolean greeted;
     final ShortRoad stroll;
@@ -145,6 +147,21 @@ final class Doorstep {
     }
     private boolean bound(long sky){return parcel!=null && parcel.recent(sky);}
     boolean talking(){return talk!=null;}
+    /** A busy speaker can still be receiving the original visitor.
+     * Both ends must own the same live turn, not just have talk cues. */
+    boolean receiving(OathholdCitizen visitor){
+        if(talk==null || !talk.home.equals(me.getUUID()) || !talk.out.equals(visitor.getUUID()))return false;
+        var guest=visitor.day().door();
+        return guest!=null && guest.talk==talk && safe() && guest.safe() &&
+            !me.isOnFire() && me.hurtTime==0 && !me.isSleeping() && !me.isPassenger() &&
+            me.day().goal()==Task.DUTY && me.day().relief==null && PostNews.atPost(me) &&
+            me.hasLineOfSight(visitor);
+    }
+    void leaveMarket(ServerLevel level,UUID counter){
+        if(talk==null || !talk.out.equals(me.getUUID()) || !talk.home.equals(counter))return;
+        var host=level.getEntity(counter) instanceof OathholdCitizen friend?friend.day().door():null;
+        end(host!=null && host.talk==talk?host:null);
+    }
     long stamp(){
         if(stroll.busy())return stroll.signature();
         if(talk!=null)return talk.ticket^(31L*talk.part);
@@ -211,7 +228,7 @@ final class Doorstep {
         // Speaker and listener check each other. Only the visitor
         // advances the conversation, even if their ids tick in reverse.
         var a=talk;
-        if((t+me.getId())%5!=0)return;
+        if((t+me.getId())%CHECK!=0)return;
         var other=find(a.other(me.getUUID()));
         Doorstep pal=other==null?null:other.day().door();
         if(pal==null || pal.talk!=a || t-a.started>1820 || t<a.started || !safe() || !pal.safe()){
@@ -249,7 +266,7 @@ final class Doorstep {
             DayBook.of(other.archetype()).line(a.topic,beat);
         pair(speaker,listener,false,t);
         speak(speaker,listener,words);
-        a.next=t+clamp(words.length()+29,64,135);
+        a.next=t+clamp(words.length()+29,64,MAX_LINE);
     }
     static String roundLine(int i,int hunger,int pride){
         return switch(i){
@@ -330,6 +347,12 @@ final class Doorstep {
         return talk!=null && p.getUUID().equals(talk.seat) && talk.until>now();
     }
     boolean offer(ServerPlayer p){return seated(p) && talk.topic==2;}
+    static final String PEAR="guarding the pear";
+    boolean savePear(){
+        if(talk==null || talk.topic!=1 || talk.part<3)return false;
+        var host=talk.home.equals(me.getUUID())?me:find(talk.home);
+        return host!=null && host.archetype()==OathholdCitizenRules.Archetype.TOWNSFOLK;
+    }
     void left(ServerPlayer p){
         if(talk!=null && p.getUUID().equals(talk.seat)){
             talk.seat=null;talk.next=now()+34;
@@ -345,6 +368,13 @@ final class Doorstep {
         var uid=p.getUUID();
         if(t.topic!=2){
             if(choice==Say.JOKE){
+                if(savePear()){
+                    Life.remember(host.me,uid,RETURN,PEAR,guest.me,0);
+                    Life.remember(guest.me,uid,SHARED,PEAR,host.me,0);
+                    left(p);
+                    return this==host?"Right. You're on pear duty. If anyone asks, it's a turnip.":
+                        "A guard for one pear! Will you let me past if I bring two apples?";
+                }
                 Life.remember(host.me,uid,RETURN,"shared laugh",guest.me,0);
                 Life.remember(guest.me,uid,SHARED,"shared laugh",host.me,0);
                 left(p);

@@ -29,7 +29,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
     // Exercise the combat model without starting a fight or changing any production visibility rules.
     private static void pose(Mob mob) {
         if (mob instanceof dev.wildercord.aura.world.RootcoilSerpent serpent)
-            serpent.bind(new net.minecraft.core.BlockPos(0,181,0),0);
+            serpent.bind(new net.minecraft.core.BlockPos(0,181,0),mob.getYRot());
         if (mob instanceof dev.wildercord.monster.SandmawWyrm wyrm) wyrm.holdPose(0);
         int move;
         if (mob instanceof dev.wildercord.monster.SandmawWyrm) move = dev.wildercord.monster.SandmawRules.IDLE;
@@ -287,9 +287,9 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         case "frost_wyrmling" -> 19;
                         case "drowned_bell_warden" -> 12;
                         case "lantern_bearer" -> -5;
-                        case "kiln_widow" -> 14;
-                        case "rootcoil_serpent" -> 17;
-                        case "sandmaw_wyrm" -> 32;
+                        case "kiln_widow" -> 2;
+                        case "rootcoil_serpent" -> -17;
+                        case "sandmaw_wyrm" -> 34;
                         case "timbermaul_bear" -> 14;
                         case "giant_matriarch" -> 60;
                         case "tribulation_shadow","tribulation_herald" -> 7;
@@ -366,7 +366,7 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                     case "tribulation_herald","bandit_captain" -> 1.42;
                     case "glass_cartographer" -> 1.65;
                     case "hollow_bell" -> 1.8;
-                    case "kiln_widow" -> 1.57;
+                    case "kiln_widow" -> 1.64;
                     case "timbermaul_bear" -> 1.41;
                     case "shrine_cat" -> portrait.equals("cat_kuro")?.86:portrait.equals("cat_odie")?.87:.966;
                     case "giant_elder" -> 3.70;
@@ -386,10 +386,10 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 };
                 double eye = focus + switch(name) {
                     case "reed_crowned_ferryman" -> .57;
-                    case "hollow_bell" -> -.79;
-                    case "rootcoil_serpent" -> 1.62;
-                    case "sandmaw_wyrm" -> .57;
-                    case "kiln_widow" -> 1.17;
+                    case "hollow_bell" -> -1.17;
+                    case "rootcoil_serpent" -> .96;
+                    case "sandmaw_wyrm" -> .26;
+                    case "kiln_widow" -> .26;
                     case "frost_wyrmling" -> 1.08;
                     case "storm_conductor" -> .045;
                     case "thalassor","cinder_warden","archivist","tide_scribe","star_eater" -> .23;
@@ -407,11 +407,11 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                         return live!=null && live.tickCount%92>=32 && live.tickCount%92<=36;
                     },149);
                 }
-                if(name.equals("storm_conductor")){
+                if(name.equals("storm_conductor") || name.equals("hollow_bell")){
                     c.waitFor(mc->{
                         var live=mc.level.getEntity(id);
                         if(live==null)return false;
-                        double tick=live.tickCount%58.8;
+                        double tick=live.tickCount%(name.equals("hollow_bell")?82:58.8);
                         return tick>=18 && tick<=21;
                     },115);
                 }

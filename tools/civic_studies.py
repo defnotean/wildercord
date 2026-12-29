@@ -4,6 +4,8 @@ Run with python tools/civic_studies.py --head 0123abcd --before 7dd0fa4d.
 The gallery references unmodified local files. Keep the whole visual folder
 together if moving it. Supply --review with a JSON object containing a head
 and a notes object keyed by the study IDs, for observations on that build.
+An optional angles object selects the closest camera per study, e.g.
+{"head":"0123abcd","notes":{},"angles":{"guild_receptionist":"Reverse"}}.
 """
 
 import argparse
@@ -209,20 +211,35 @@ def native(folder, key, output, wide=False):
                     x=x, bg=colour(background))
 
 
-def read_review(path, head):
+def read_review(path, head, angles=None):
     if path is None:
         return {}
     raw = json.loads(path.read_text(encoding='utf-8-sig'))
     if raw['head'] != head:
         raise ValueError('The written comparison is for a different revision')
     notes = raw['notes']
-    extra = set(notes) - {study.key for study in STUDIES}
-    if extra or not all(isinstance(v, str) and v.strip() for v in notes.values()):
-        raise ValueError(f'Check review notes {sorted(extra)}')
+    choices = raw.get('angles', {})
+    if not isinstance(notes, dict) or not isinstance(choices, dict):
+        raise ValueError('Use study IDs for the notes and camera choices')
+    keys = set(notes) | set(choices)
+    extra = keys - {study.key for study in STUDIES}
+    for values in (notes, choices):
+        if extra or not all(isinstance(v, str) and v.strip() for v in values.values()):
+            raise ValueError(f'Check review notes and camera choices {sorted(extra)}')
+    if angles is not None:
+        angles.update(choices)
     return notes
 
 
-def collect(source, output, before, head, folders, notes):
+def select_angle(study, cameras, angles):
+    picked = angles.get(study.key, study.angle)
+    if picked not in cameras:
+        raise ValueError(f'{study.key} has no {picked!r} camera in this build')
+    return picked
+
+
+def collect(source, output, before, head, folders, notes, angles=None):
+    angles = angles or {}
     previous, current = folders
     studies = []
 
@@ -251,6 +268,8 @@ def collect(source, output, before, head, folders, notes):
             cuts['All four'] = {'Street view': picture(key+'_family', wide=True)}
         elif key == 'quay_rain':
             if not has(current, key):
+                if key in angles or key in notes:
+                    raise ValueError(f'This build has no {key!r} sequence to review')
                 continue
             cuts['Weather outfit'] = {
                 title: picture('quay_'+suffix, 'quay_dry', same=True, wide=suffix == 'covered')
@@ -271,8 +290,9 @@ def collect(source, output, before, head, folders, notes):
                     views['At work'] = picture(key+'_work', key+'_turn' if turned else key,
                                                 label=f'At rest • {before}')
             cuts['Reference outfit'] = views
+        angle = select_angle(study, next(iter(cuts.values())), angles)
         studies.append(dict(key=key, title=study.title, focus=study.focus,
-                            note=notes.get(key), first=study.first, angle=study.angle,
+                            note=notes.get(key), first=study.first, angle=angle,
                             art=artwork(source, output, index, study), cuts=cuts))
     extras = {title: relative(current / f'build_city_{key}.png', output)
               for title, key in (('Full street', 'line'), ('Waterfront', 'stall'),
@@ -313,6 +333,13 @@ input{accent-color:var(--gold)}
 .switch input{height:1.07em;width:1.07em}
 .group{gap:6px}
 .modes{margin:0 0 16px}
+[hidden]{display:none!important}
+#inspect{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#guideY{width:clamp(96px,10vw,164px);cursor:ns-resize}
+#guideY:focus-visible{outline:3px solid #e2cd7e}
+.guide-on .stage::after{content:"";position:absolute;top:var(--guide);left:0;right:0;
+border-top:1px dashed #ffdf8a;box-shadow:0 1px 0 #16171885;pointer-events:none}
+
 .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 figure{margin:0;min-width:0}
 .stage{display:block;position:relative;overflow:hidden;aspect-ratio:1;background:#252628;border-radius:6px}
@@ -365,6 +392,14 @@ nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 <select id="cut" aria-label="Wardrobe"></select>
 <div class="group" id="views" role="group" aria-label="Camera"></div>
 <label class="switch"><input type="checkbox" id="compare" checked><span id="compareLabel">Before</span></label>
+<div id="inspect">
+<select id="zoom" aria-label="Zoom all portraits">
+<option value="whole">Whole figure</option><option value="head">Face &amp; shoulders</option>
+<option value="hands">Hands &amp; tools</option><option value="boots">Hem &amp; boots</option>
+</select>
+<label class="switch"><input type="checkbox" id="guide">Height guide</label>
+<input type="range" id="guideY" min="1" max="99" value="50" aria-label="Guide position from the top of the view" hidden>
+</div>
 </div>
 <section id="plates" class="views" aria-label="Side by side"></section>
 <div class="details">
@@ -372,7 +407,8 @@ nav{margin-top:30px;padding:12px 0;border-top:1px solid var(--line)}
 <div><div class="label" id="reviewLabel">Comparison</div><p id="observation"></p></div>
 </div>
 <p class="foot">Each image opens its untouched source. The portrait views align the crown and soles by eye or by
-sampling the street backdrop. Both axes use the same zoom. The four-person views show the full camera frame.
+sampling the street backdrop. The zoom and guide stay aligned across the portraits. The guide compares
+positions in the frame and includes any hats or raised weapons. Group views show the full camera frame.
 A still can show a grip or pose but cannot establish motion quality.</p>
 <nav aria-label="All studies"><h2>Wardrobe index</h2><div id="directory"></div></nav>
 <div id="extras" class="row"></div>
@@ -384,6 +420,14 @@ const item=(tag,txt)=>{const el=document.createElement(tag);if(txt)el.textConten
 const pad=n=>String(n+1).padStart(2,"0");
 const list=data.studies;
 let row,cut,mode;
+const lenses={whole:[1,50],head:[2.08,24],hands:[1.48,48],boots:[1.91,74]};
+function line(){
+  const range=by("guideY"),plates=by("plates");
+  range.hidden=!by("guide").checked;
+  plates.classList.toggle("guide-on",!range.hidden&&!by("inspect").hidden);
+  plates.style.setProperty("--guide",range.value+"%");
+  range.setAttribute("aria-valuetext",range.value+" percent from the top");
+}
 function picture(frame,caption,alt,kind) {
   const fig=item("figure"),stage=item("a"),img=item("img"),cap=item("figcaption");
   fig.className=kind; stage.className="stage"; stage.href=frame.src;stage.title="Open the original file";
@@ -391,7 +435,9 @@ function picture(frame,caption,alt,kind) {
   if(frame.wide) Object.assign(img.style,{width:"100%",height:"100%",objectFit:"contain"});
   else {
     stage.style.background=frame.bg;
-    Object.assign(img.style,{height:frame.height+"%",top:frame.top+"%",left:"50%",
+    const [zoom,anchor]=lenses[by("zoom").value]||lenses.whole;
+    const top=50+(frame.top-anchor)*zoom;
+    Object.assign(img.style,{height:(frame.height*zoom)+"%",top:top+"%",left:"50%",
       transform:"translateX(-"+frame.x+"%)"});
     if(frame.crop)img.style.clipPath="inset("+frame.crop+")";
   }
@@ -412,6 +458,8 @@ function show() {
   }));
   stage.classList.toggle("pair",!by("compare").checked);
   stage.classList.toggle("wide",!!pair.after.wide);
+  by("inspect").hidden=!!pair.after.wide;
+  line();
   stage.replaceChildren(
     picture(study.art,"Original drawing",study.title+" • reference","reference"),
     picture(pair.before,pair.prev,study.title+" • "+pair.prev,"prior"),
@@ -465,6 +513,9 @@ window.addEventListener("hashchange",locate);
 by("jump").onchange=()=>{location.hash=by("jump").value};
 by("cut").onchange=changeCut;
 by("compare").onchange=show;
+by("zoom").onchange=show;
+by("guide").onchange=line;
+by("guideY").oninput=line;
 by("prev").onclick=()=>navigate(row-1);
 by("next").onclick=()=>navigate(row+1);
 document.addEventListener("keydown",e=>{
@@ -499,8 +550,9 @@ def main():
     output = (args.output or source/'Civic-dress'/f'compare-{args.head}.html').resolve()
     folders = (args.previous_captures or source/args.before/'city-portraits',
                args.captures or source/args.head/'city-portraits')
-    notes = read_review(args.review, args.head)
-    data = collect(source, output, args.before, args.head, folders, notes)
+    angles = {}
+    notes = read_review(args.review, args.head, angles)
+    data = collect(source, output, args.before, args.head, folders, notes, angles)
     write(output, data)
     print(f"{output} - {len(data['studies'])} studies, {len(notes)} written notes")
 

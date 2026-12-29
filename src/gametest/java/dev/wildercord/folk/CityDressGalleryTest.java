@@ -23,6 +23,46 @@ public final class CityDressGalleryTest extends BuildingGallery {
     private static final int[] FIRST={1,0,0,1,1,0,0,1,1,0,1,0,1,0,1,0};
     private static final int[] TONE={0,3,1,2,0,0,1,3,3,1,0,2,1,0,3,0};
 
+    /** Both galleries use the same identity coordinates and stored dye
+     * choices. Only the home in the disposable test scene changes. */
+    record Sitter(Archetype job,int x,int z,int tone,int style){
+        int cut(){return style&3;}
+
+        OathholdCitizen create(net.minecraft.server.level.ServerLevel level,
+                               net.minecraft.world.phys.Vec3 point,int tether){
+            var e=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+            if(e==null)throw new AssertionError("could not create "+this);
+            e.configure(job,x,14,z,BlockPos.containing(point),tether);
+            e.snapTo(point.x,point.y,point.z,0,0);
+            e.setYBodyRot(0);
+            e.setYHeadRot(0);
+            e.setNoAi(true);
+            return e;
+        }
+    }
+
+    static Sitter street(Archetype job,int neighbour){
+        int i=job.ordinal(),cut=(neighbour+FIRST[i])%4,tone=(neighbour+TONE[i])%4;
+        for(int x=2000;x<92000;x++){
+            var who=OathholdCitizenRules.identityFor(x,14,i,job);
+            int style=CityDress.outfit(who,x,14,i);
+            if((style&3)==cut && who.skinTone()==tone && (neighbour!=0 || (style&252)==0))
+                return new Sitter(job,x,i,tone,style);
+        }
+        throw new AssertionError("missing example "+job+" "+cut);
+    }
+
+    static Sitter waterfront(int cut){
+        var job=Archetype.FISHMONGER_SAILOR;
+        for(int x=94000;x<240000;x++){
+            var who=OathholdCitizenRules.identityFor(x,14,7,job);
+            int style=CityDress.outfit(who,x,14,7);
+            if((style&3)==cut && CityDress.palette(who.skinTone(),style)==0)
+                return new Sitter(job,x,7,who.skinTone(),style);
+        }
+        throw new AssertionError("missing waterfront colours "+cut);
+    }
+
     @Override protected int fieldOfView(){return 38;}
     @Override protected int delay(boolean first){return first?48:12;}
     @Override protected int distance(){return 10;}
@@ -35,24 +75,10 @@ public final class CityDressGalleryTest extends BuildingGallery {
             for(var job:Archetype.values()){
                 int i=job.ordinal();
                 for(int j=0;j<4;j++){
-                    int cut=(j+FIRST[i])%4;
-                    int tone=(j+TONE[i])%4;
-                    int sample=0;
-                    while(sample<90000){
-                        var who=OathholdCitizenRules.identityFor(2000+sample,14,i,job);
-                        int style=CityDress.outfit(who,2000+sample,14,i);
-                        if((style&3)==cut && who.skinTone()==tone && (j!=0 || (style&252)==0))break;
-                        sample++;
-                    }
-                    check(sample<90000,"missing example "+job+" "+cut);
-                    var citizen=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+                    var sample=street(job,j);
+                    int cut=sample.cut(),tone=sample.tone();
                     double x=(i-7.5)*10.1+(j-1.5)*2.5;
-                    var point=pos(x,0,0);
-                    citizen.configure(job,2000+sample,14,i,BlockPos.containing(point),6);
-                    citizen.snapTo(point.x,point.y,point.z,0,0);
-                    citizen.setYBodyRot(0);
-                    citizen.setYHeadRot(0);
-                    citizen.setNoAi(true);
+                    var citizen=sample.create(level,pos(x,0,0),6);
                     check(level.addFreshEntity(citizen),"spawn "+job);
                     row.add(new Model(job,cut,tone,citizen.style(),citizen.getName().getString(),
                         citizen.getUUID(),citizen.getId(),x));
@@ -181,22 +207,8 @@ public final class CityDressGalleryTest extends BuildingGallery {
         server(()->{
             var job=Archetype.FISHMONGER_SAILOR;
             for(int cut=1;cut<=3;cut++){
-                int x0=94000;
-                while(x0<240000){
-                    var who=OathholdCitizenRules.identityFor(x0,14,7,job);
-                    int style=CityDress.outfit(who,x0,14,7);
-                    if((style&3)==cut && CityDress.palette(who.skinTone(),style)==0)break;
-                    x0++;
-                }
-                check(x0<240000,"missing waterfront colours "+cut);
-                var citizen=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
                 double x=3.75*cut;
-                var point=pos(x,0,-10);
-                citizen.configure(job,x0,14,7,BlockPos.containing(point),6);
-                citizen.snapTo(point.x,point.y,point.z,0,0);
-                citizen.setYBodyRot(0);
-                citizen.setYHeadRot(0);
-                citizen.setNoAi(true);
+                var citizen=waterfront(cut).create(level,pos(x,0,-10),6);
                 check(level.addFreshEntity(citizen),"waterfront "+cut);
                 row.add(new Model(job,cut,0,citizen.style(),citizen.getName().getString(),
                     citizen.getUUID(),citizen.getId(),x));

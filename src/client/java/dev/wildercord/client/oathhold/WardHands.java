@@ -57,7 +57,7 @@ final class WardHands {
     }
 
     static void draw(FairPaint d,WardFolk f,Vector3f h,Vector3f b,Vector3f m,
-                     double time,int side,int detail,double w,double lift){
+                     double time,int side,int detail,double w,double lift,int cake){
         int dye=f.colour(),dark=tone(dye,126);
         boolean close=detail>1;
         double phase=time*.241+f.id();
@@ -86,6 +86,7 @@ final class WardHands {
             d.pop();
         }
         d.pop();
+        if(cake!=0){IdaCake.serve(d,cake,h,b,m,side,detail);return;}
         switch(f.job()){
             case STITCH->{
                 d.push(b.x+side*1.821,b.y,b.z).lean(-side*.217);

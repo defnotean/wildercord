@@ -179,8 +179,11 @@ def feet(r):
             bands(leg,'rose',R(.56,2.63,2.79,.62,x,z-.13),
                   R(2.67,2.41,2.71,.61,x,z+.23),R(3.91,3.17,3.31,.61,x,z+.21),
                   R(5.23,3.63,3.84,.74,x,z),R(6.53,3.01,3.07,.69,x,z))
+            # The pastern folds independently. A sleeping pig lays the
+            # claws flat alongside her snout instead of showing the sole.
+            toe=leg.joint('toe_'+str(s)+'_'+str(i),x,1.38,z-.24)
             for j in (-1,1):
-                cut(leg,'hoof',R(.087,1.29,3.07,.34,x+j*.75,z-.49),
+                cut(toe,'hoof',R(.087,1.29,3.07,.34,x+j*.75,z-.49),
                     R(1.49,1.19,2.59,.23,x+j*.61,z-.24))
 
 
@@ -191,17 +194,33 @@ def ground(c,s,j,walk,low_pose):
     name='hoof_'+str(s)+'_'+str(j)
     profile=((.087,-.49,3.07),(1.49,-.24,2.59),(.56,-.13,2.79),
              (2.67,.23,2.71),(3.91,.21,3.31),(5.23,0,3.84),(6.53,0,3.07))
-    moves={}
+    moves,angles,curls={},{},{}
     for step,(angle,_,_) in enumerate(c.tracks[name]['rotation'].values()):
         t=step/8
         a=radians(angle)
         low=min(5.87+(y-5.87)*cos(a)-z*sin(a)-width*abs(sin(a))*.5
-                for y,z,width in profile)
+                for y,z,width in (profile[2:] if low_pose else profile))
         lift=.89*max(0,s*(1-2*j)*cos(t*2*pi))**2 if walk else 0
         offset=list(c.tracks['root']['position'].values())[step*(2 if walk else 1)][1]
-        reach=(-4.12 if not j else -2.06) if low_pose else 0
-        moves[t]=((-.656 if not j else -.147)*s if low_pose else 0,(.13 if walk else .066)+lift-low-offset,reach)
+        reach=(-4.06 if not j else -1.74) if low_pose else 0
+        spread=(1.012 if not j else .287)*s if low_pose else 0
+        moves[t]=(spread,(.13 if walk else .066)+lift-low-offset,reach)
+        if low_pose:
+            lean=3 if not j else -6
+            angles[t]=(lean-angle,0,0)
+            # Find the hoof's ground plane in the parent's bent frame.
+            # The two claws keep their natural split and short heels.
+            q=radians(lean)
+            pivot=5.87+(1.38-5.87)*cos(a)+.24*sin(a)
+            bottom=(.087-1.38)*cos(q)+.25*sin(q)-1.535*abs(sin(q))
+            dy=low-pivot-bottom
+            dz=-.26 if not j else .44
+            curls[t]=(0,dy*cos(a)+dz*sin(a),dz*cos(a)-dy*sin(a))
     c.move(name,moves)
+    if low_pose:
+        toe='toe_'+str(s)+'_'+str(j)
+        c.rot(toe,angles)
+        c.move(toe,curls)
 
 
 def poses(r):
@@ -236,7 +255,7 @@ def poses(r):
             a.move('haunch_'+str(s),{0:(0,0,0) if low else (-s*2.9,2.923,1.063)})
             for j in range(2):
                 k=1 if j==0 else -1
-                rest=k*((83 if not j else 73) if low else 8 if name=='standing' else 3)
+                rest=k*((86 if not j else 73) if low else 8 if name=='standing' else 3)
                 foot=a.sway('hoof_'+str(s)+'_'+str(j),(33*s*k if walk else .8,0,0),0,
                             (rest,-s*k*6 if low else -s*k*4,0))
                 ground(foot,s,j,walk,low)

@@ -1079,6 +1079,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			partySize = MastersRules.participants(participants.size());
 			ordinaryPlanner = new MasterOrdinaryPlanner(discipline, MasterOrdinaryPlanner.encounterSeed(getUUID(), challenger));
 			getAttribute(Attributes.MAX_HEALTH).setBaseValue(MastersRules.health(partySize));
+			dev.wildercord.monster.Tempering.lockTrial(this);
 			setHealth(getMaxHealth());
 			lastCut = now;
 			// One short line per challenger: the school's key counterplay, then the shared pursuit rule.

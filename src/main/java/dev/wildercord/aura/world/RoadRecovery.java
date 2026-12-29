@@ -2,6 +2,7 @@ package dev.wildercord.aura.world;
 
 import dev.wildercord.aura.world.FighterRig.Pose;
 import dev.wildercord.aura.world.RoadForm.Kind;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import static dev.wildercord.aura.world.FencingPass.Motion.mix;
@@ -13,7 +14,7 @@ import static dev.wildercord.aura.world.GuardPose.READY;
  * contact time and the kind of stop travel with the action. */
 public final class RoadRecovery {
     enum Stop { CUT, PLATE, BLOCK, CHECK }
-    private static final int MASK=8191;
+    private static final int MASK=8191,INTERRUPTED=1<<15,RIGHT=1<<14,HIGH=1<<13;
     private static final Stop[] STOPS=Stop.values();
     static int encode(int tick,double fraction,Stop kind){
         int clock=(int)Math.floor((tick-1+Math.clamp(fraction,0,1))*128);
@@ -21,11 +22,27 @@ public final class RoadRecovery {
         return (kind.ordinal()<<13)|(clock+1);
     }
     static float time(int signal){return ((signal&MASK)-1)/128F;}
-    static Stop kind(int signal){return STOPS[signal>>>13&3];}
+    static Stop kind(int signal){return interrupted(signal)?Stop.CHECK:STOPS[signal>>>13&3];}
+
+    /** The last bit distinguishes an incoming blow from the actor's own
+     * weapon touching something. Reuse the two surface bits for the side
+     * and height of the wound. An already released cut can still trade. */
+    static int interrupt(RoadForm move,int age,double fraction,Vec3 local){
+        if(age<=0 || age>=move.launch || move.cut==RoadForm.Cut.WAVE
+                || move.actor.kind()==Kind.TEACHER || !Double.isFinite(local.lengthSqr()+fraction))return 0;
+        int stamp=encode(age,fraction,Stop.CUT);
+        if(stamp==0)return 0;
+        return INTERRUPTED | (local.x>=0?RIGHT:0) | (local.y>=16?HIGH:0) | stamp;
+    }
+    static boolean interrupted(int signal){return (signal&INTERRUPTED)!=0;}
+    static float end(RoadForm move,int signal){
+        if(!interrupted(signal))return move.length;
+        return Math.min(move.length,time(signal)+(move.actor.kind()==Kind.CROWN?14:12));
+    }
 
     final RoadForm form;
     final int signal;
-    private final float at,pause,draw;
+    private final float at,pause,draw,finish;
     private final Pose contact;
     private final GuardPose held,fold,rest;
     private final Foot first,second;
@@ -36,6 +53,7 @@ public final class RoadRecovery {
         this.form=form;
         this.signal=signal;
         at=time(signal);
+        finish=end(form,signal);
         contact=form.frame(at,true);
         held=held(form,at,contact);
         var ready=form.frame(form.length,true);
@@ -50,8 +68,8 @@ public final class RoadRecovery {
             case BLOCK -> .34F;
             case CHECK -> .44F;
         };
-        draw=Math.min((form.length-at-pause)*.59F,(heavy?5.4F:3.65F)+(stop==Stop.BLOCK?-.5F:.38F));
-        fold=withdraw(form,held,stop);
+        draw=Math.min((finish-at-pause)*.59F,(heavy?5.4F:3.65F)+(stop==Stop.BLOCK?-.5F:.38F));
+        fold=interrupted(signal)?reel(held,signal,heavy):withdraw(form,held,stop);
         var right=foot(contact,ready,1);
         var left=foot(contact,ready,-1);
         if(right.y>=left.y){first=right;second=left;}
@@ -69,6 +87,20 @@ public final class RoadRecovery {
         return READY.body(mix(a.lean(),b.lean(),f),mix(a.turn(),b.turn(),f),mix(a.bank(),b.bank(),f),p.lift(),0,0)
             .lead(mix(a.x(),b.x(),f),mix(a.y(),b.y(),f),mix(a.z(),b.z(),f),-blade.y,blade.x,blade.z)
             .free(mix(a.offX(),b.offX(),f),mix(a.offY(),b.offY(),f),mix(a.offZ(),b.offZ(),f));
+    }
+
+    /** A high impact rolls the struck shoulder back. Below the ribs the
+     * knees flex and the torso folds. Keep the loaded weapon on its own
+     * side instead of dragging the edge through the missing attack. */
+    private static GuardPose reel(GuardPose held,int signal,boolean heavy){
+        float side=(signal&RIGHT)!=0?1:-1;
+        boolean high=(signal&HIGH)!=0;
+        float twist=side*(heavy?18:26);
+        return held.body(high?9:-28,held.turn()*.42F-twist,side*(high?11:6),
+                high?-3:-4,0,0)
+            .lead(held.x()*.46F+(heavy?-1:1),held.y()*.43F-2,held.z()*.5F-1,
+                held.bearing()*.73F,held.incline()*.47F+19,held.edge()*.75F)
+            .free(held.offX()*.38F+2,-4,-3);
     }
 
     private static GuardPose withdraw(RoadForm form,GuardPose held,Stop stop){
@@ -149,12 +181,13 @@ public final class RoadRecovery {
     }
 
     public Pose frame(float time){
-        if(time<at || time>=form.length)return form.frame(time,true);
+        if(time<at)return form.frame(time,true);
+        if(time>=finish)return form.frame(form.length,true);
         float age=time-at-pause;
         if(age<=0)return contact;
-        float progress=age/(form.length-at-pause);
+        float progress=age/(finish-at-pause);
         boolean folding=age<draw;
-        float f=ease(folding?age/draw:(age-draw)/(form.length-at-pause-draw));
+        float f=ease(folding?age/draw:(age-draw)/(finish-at-pause-draw));
         // Land the free foot first. Only then may the planted leg leave
         // its original print. A held hit never resumes the missed lunge.
         // A checked leap lands vertically before the other step.
@@ -165,7 +198,7 @@ public final class RoadRecovery {
         var to=folding?fold:rest;
         float sink=Math.min(a.highestHip(),b.highestHip())-mix(from.lift(),to.lift(),f);
         var m=RoadForm.rest(lower(from,sink),lower(to,sink),f);
-        var pose=FighterRig.pose(m,true,form.actor.scale(),form.actor.weapon(),true,form.brace);
+        var pose=FighterRig.pose(m,true,form.actor.scale(),form.actor.weapon(),true,form.support(time));
         a.plant(pose);
         b.plant(pose);
         if(folding)for(var entry:pose.joints().entrySet()){

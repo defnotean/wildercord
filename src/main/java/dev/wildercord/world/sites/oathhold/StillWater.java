@@ -3,6 +3,7 @@ package dev.wildercord.world.sites.oathhold;
 import static dev.wildercord.content.WildercordSounds.house;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.folk.Aside;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Choice;
 import dev.wildercord.folk.FolkTalk.Page;
@@ -40,6 +41,8 @@ final class StillWater {
     private static final class Data {
         static final AttachmentType<SpareRod> TRIP=AttachmentRegistry.create(
             Wildercord.id("dyewater"),b->b.persistent(SpareRod.CODEC));
+        static final AttachmentType<Direction> DIRECTION=AttachmentRegistry.create(
+            Wildercord.id("dyewater_direction"),b->{});
         static void init(){}
     }
     static void init(){Data.init();}
@@ -58,8 +61,30 @@ final class StillWater {
     private static void say(OathholdCitizen a,ServerPlayer p,String key){
         Utterance.begin(a,p,null,"esme/"+key,a.distanceToSqr(p)>34?Utterance.CALL:Utterance.PRIVATE);
     }
-    private static void call(OathholdCitizen a,ServerPlayer p,String how){
-        p.sendOverlayMessage(Component.literal(a.atSill().first()+"   ·   "+how));
+    // Keep at most one pending instruction. It belongs to this friend,
+    // this stop on the walk, and only the next few seconds.
+    record Direction(UUID guest,int phase,long when,String words){
+        boolean applies(@Nullable SpareRod e,long now,long sky){
+            return e!=null && e.invited(guest) && e.phase()==phase && now>=when && now-when<180
+                && e.clock(sky,now).phase()==phase;
+        }
+    }
+    private static void call(OathholdCitizen a,ServerPlayer p,int phase,String how){
+        a.setAttached(Data.DIRECTION,new Direction(p.getUUID(),phase,a.level().getGameTime(),how));
+    }
+    private static void deliver(OathholdCitizen a,ServerLevel level,@Nullable SpareRod e,long now,long sky){
+        var q=a.getAttached(Data.DIRECTION);
+        if(q==null)return;
+        if(q.applies(e,now,sky) && level.getEntity(q.guest()) instanceof ServerPlayer p
+                && Knock.peaceful(a) && Knock.peaceful(p) && Knock.free(p,a) && !FolkTalk.listening(p,a)){
+            // An instruction should not talk over the spoken invitation
+            // or replace a player's rod, meal or conversation controls.
+            if(Utterance.speaking(a) || Utterance.listening(p) || FolkTalk.inConversation(p)
+                    || p.containerMenu!=p.inventoryMenu || p.isUsingItem())return;
+            if(close(a,p,16) && !OathholdLaw.isWanted(p) && !OathholdJustice.isPersecuted(p))
+                Aside.to(p,a,a.atSill().name(),q.words(),true);
+        }
+        a.removeAttached(Data.DIRECTION);
     }
     private static void note(OathholdCitizen a,ServerPlayer p,Event what,String why){
         Life.remember(a,p,what,why);
@@ -85,6 +110,7 @@ final class StillWater {
         if(f.id()!=CottonDay.DANCER || !(a.level() instanceof ServerLevel level))return false;
         long now=level.getGameTime(),sky=level.getOverworldClockTime();
         SpareRod e=trip(a);
+        deliver(a,level,e,now,sky);
         if(e==null || e.over()){
             var next=lookFor(a,level,e,now,sky);
             if(next==null)return false;
@@ -121,7 +147,7 @@ final class StillWater {
                 face(a,p.getEyePosition());
                 if(!e.mark(CALLED) && Knock.free(p,a) && Knock.space(p).frequency()!=Knock.NEVER){
                     say(a,p,"found");
-                    call(a,p,"You made it. Talk to me here.");
+                    call(a,p,WAIT,"You made it. Talk to me here.");
                     remember(a,e.note(CALLED));
                 }
             }
@@ -148,8 +174,8 @@ final class StillWater {
             face(a,p.getEyePosition());
             if(e.phase()==FIND && now>=e.next() && a.distanceToSqr(p)<=7.9){
                 note(a,p,Event.INVITED,PLACE);
-                say(a,p,"fish");
-                call(a,p,"A walk before sunset? Talk with an empty hand.");
+                if(e.basket().spare())say(a,p,"fish");
+                call(a,p,OFFER,invitation(e.basket()));
                 remember(a,e.stage(OFFER,now));
             }
             return true;
@@ -176,7 +202,7 @@ final class StillWater {
     }
     private static void outward(OathholdCitizen a,ServerPlayer p,ServerLevel level,BlockPos city,SpareRod e,long now){
         if(!Dyewater.open(level,city)){
-            call(a,p,"The bank’s washed out. Let's go back.");
+            call(a,p,HOME,"The bank’s washed out. Let's go back.");
             remember(a,e.stage(HOME,now));return;
         }
         if(e.phase()==READY){
@@ -186,7 +212,7 @@ final class StillWater {
         }
         double gap=a.distanceTo(p);
         if(now-e.changed()>436){
-            call(a,p,"Can't get round this. I'll see you at the theatre.");
+            call(a,p,HOME,"Can't get round this. I'll see you at the theatre.");
             remember(a,e.stage(HOME,now));return;
         }
         var target=street(city,e.leg());
@@ -201,7 +227,7 @@ final class StillWater {
         if(e.leg()<3){remember(a,e.turn(now));return;}
         face(a,Vec3.atCenterOf(Dyewater.hook(city)));
         note(a,p,Event.TRIP,PLACE);
-        call(a,p,"The left side’s mine. Cast from the planks on the right.");
+        call(a,p,FISH,"The left side’s mine. Cast from the planks on the right.");
         remember(a,e.fish(score(p),now).note(TOGETHER));
     }
 
@@ -224,14 +250,14 @@ final class StillWater {
         BlockPos water=Dyewater.hook(city);
         face(a,Vec3.atCenterOf(water));
         if(close(a,p,6) && score(p)>e.baseline() && !e.mark(THEIR_FISH)){
-            say(a,p,"bite2");
+            if(!e.quiet())say(a,p,"bite2");
             note(a,p,Event.CATCH,"your_line");
             e=remember(a,e.note(THEIR_FISH));
         }
         if(a.line()==0){
             if(e.basket().raw()+e.basket().hot()>=6 || e.casts()>=4){
                 if(!e.mark(OFFERED)){
-                    call(a,p,"Shall we cook? Talk to me here.");
+                    if(!e.quiet())call(a,p,FISH,supper(e.basket()));
                     remember(a,e.note(OFFERED));
                 }
                 return;
@@ -253,7 +279,7 @@ final class StillWater {
                 t==QuayAngler.WET?6:16,.216,.08,.262,.074);
             level.playSound(null,water,house(t==QuayAngler.WET?"float":"catch",SoundEvents.FISHING_BOBBER_SPLASH),SoundSource.NEUTRAL,.39F,1.105F);
         }
-        if(t==QuayAngler.BITE-29 && fish!=0 && !e.mark(THROWN) && close(a,p,6) && !Utterance.speaking(a)){
+        if(t==QuayAngler.BITE-29 && fish!=0 && !e.quiet() && !e.mark(THROWN) && close(a,p,6) && !Utterance.speaking(a)){
             say(a,p,"bite");e=remember(a,e.note(THROWN));
         }
         if(t>=QuayAngler.LAND && e.next()<=QuayAngler.start(code)){
@@ -262,13 +288,17 @@ final class StillWater {
                 Life.remember(a,p,Event.CATCH,fish==1?"cod":"salmon");
             }else if(close(a,p,6)){
                 note(a,p,Event.LOST_FISH,"loose_line");
-                if(!e.mark(JOKE) && !Utterance.speaking(a)){
+                if(!e.quiet() && !e.mark(JOKE) && !Utterance.speaking(a)){
                     say(a,p,"boot");e=remember(a,e.note(JOKE));
                 }
             }
+            if(e.quiet() && !e.mark(LISTENED) && close(a,p,6) && !Utterance.speaking(a)){
+                note(a,p,Event.SHARED,"quiet_cast");
+                e=e.note(LISTENED);
+            }
             e=remember(a,e.reel(fish,now,61+a.getRandom().nextInt(44)));
             if(fish!=0 && e.basket().raw()>=2 && !e.mark(OFFERED) && close(a,p,6)){
-                call(a,p,"Enough for two. Fancy supper? Talk to me with your rod.");
+                if(!e.quiet())call(a,p,FISH,supper(e.basket()));
                 remember(a,e.note(OFFERED));
             }
         }
@@ -297,7 +327,7 @@ final class StillWater {
     private static void lunch(OathholdCitizen a,ServerPlayer p,ServerLevel level,BlockPos city,SpareRod e,long now){
         var place=Dyewater.stove(city);
         if(!hearth(level,city) && e.phase()==FIRE){
-            call(a,p,"The stove is out. The fish are still in my basket.");
+            call(a,p,HOME,"The stove is out. The fish are still in my basket.");
             endCast(a);remember(a,e.stage(HOME,now));return;
         }
         var spot=e.phase()==FIRE?place.east():place.offset(1,0,1);
@@ -322,8 +352,8 @@ final class StillWater {
             if(now>=e.next()){
                 endCast(a);
                 level.playSound(null,place,SoundEvents.FIRE_EXTINGUISH,SoundSource.NEUTRAL,.29F,1.181F);
-                call(a,p,"Mind the bones. Take your share.");
-                remember(a,e.stage(EAT,now).pack(e.basket().toast()));
+                call(a,p,EAT,"Mind the bones. Take your share.");
+                remember(a,e.stage(EAT,now).pack(e.basket().toast()).note(COOKED));
             }
             return;
         }
@@ -363,8 +393,8 @@ final class StillWater {
         }
         if(here && p!=null && e.mark(TOGETHER)){
             face(a,p.getEyePosition());
-            note(a,p,Event.RETURN,e.mark(SHARED)?"fish_supper":"pool_walk");
-            call(a,p,e.mark(SHARED)?"You take the long way. I'll carry the pan.":"Back in time for the curtain.");
+            note(a,p,Event.RETURN,e.mark(SHARED) && e.mark(COOKED)?"fish_supper":"pool_walk");
+            call(a,p,FINISHED,e.mark(COOKED)?"You take the long way. I'll carry the pan.":"Back in time for the curtain.");
         }
         if(p!=null)Knock.finish(p,a);
         remember(a,e.stage(e.mark(TOGETHER)?FINISHED:PARTED,now));
@@ -372,7 +402,8 @@ final class StillWater {
     }
 
     static final int CHAT=60, ACCEPT=61, ANOTHER=62, NO=63, PEACE=64, SPARE=65,
-        LEAVE=66, STORY=67, SHARE=68, FRY=69, BREAD=70, PLATE=71, KEEP=72, OWN=73, BOTH=74, CANCEL=75;
+        LEAVE=66, STORY=67, SHARE=68, FRY=69, BREAD=70, PLATE=71, KEEP=72, OWN=73, BOTH=74, CANCEL=75,
+        QUIET=76, AGAIN=77;
     static boolean rodTalk(OathholdCitizen a,ServerPlayer p){
         if(!dancer(a) || !p.getMainHandItem().is(Items.FISHING_ROD))return false;
         var e=trip(a);
@@ -433,6 +464,28 @@ final class StillWater {
         }
         return false;
     }
+    static String invitation(FishBasket b){
+        return b.spare()?"A walk before sunset? Talk with an empty hand.":
+            "I've just the one rod now. There's room beside me if you like. Come over with an empty hand.";
+    }
+    static String supper(FishBasket b){
+        if(b.raw()>=2)return "Enough for two. Fancy supper? Talk to me with your rod.";
+        if(b.raw()==1)return "One fish today. Would you like it cooked?";
+        if(b.hot()>0)return "There's still some cooked fish in my basket. Shall we get back?";
+        return "Four casts and four bare hooks. Did you bring a cod or a salmon?";
+    }
+    static String recall(SpareRod e){
+        if(e.mark(LISTENED))return e.mark(COOKED)?
+            "That hush at the pool. Then the first drop of oil hit the pan and I nearly jumped out of my shoes.":
+            "I could hear the thread slipping through the rings on my rod. I liked sitting there with you.";
+        if(e.mark(COOKED))return "I gave the pan back to Valo. He took one sniff and opened every window.";
+        if(e.mark(SHARED))return "I had crumbs in my cuff all through rehearsal. Thank you for sharing that loaf.";
+        if(e.mark(THEIR_FISH))return "You went so still when it bit. I thought you'd nodded off.";
+        return e.mark(CATCH)?"I still have a scale stuck to the inside of my cuff.":"The bobbing, the waiting, the long way back.";
+    }
+    private static Choice company(SpareRod e){
+        return e.mark(HUSH)?ask("Let's talk again.",AGAIN):ask("Can we fish quietly?",QUIET);
+    }
     private static Page welcome(SpareRod e){
         return reply("Hua's back at her loom. I've an hour before rehearsal. The minnows at Dyewater are stealing every crumb I drop.",
             ask("Let's fish together.",ACCEPT),ask("Tomorrow at this time?",ANOTHER),ask("I'll pass this evening.",NO),
@@ -443,6 +496,7 @@ final class StillWater {
         if(e.basket().spare())choices.add(ask("May I have the spare rod?",SPARE));
         choices.add(ask("Did Hua finish the sleeve?",STORY));
         choices.add(ask("Let's turn back.",LEAVE));
+        choices.add(company(e));
         choices.add(street());
         return new Page(Component.literal("We'll go east along the windows and turn left at the copper lamp. Look for the two red arches. I'll wait at the corner."),choices,0);
     }
@@ -461,10 +515,7 @@ final class StillWater {
         }
         if(n==CHAT && e.phase()==FINISHED){
             if(e.mark(JOKE))say(a,p,"return");
-            String story=e.mark(SHARED)?"I gave the pan back to Valo. He took one sniff and opened every window.":
-                e.mark(THEIR_FISH)?"You went so still when it bit. I thought you'd nodded off.":
-                e.mark(CATCH)?"I still have a scale stuck to the inside of my cuff.":"The bobbing, the waiting, the long way back.";
-            return reply(story+" I liked that evening.",ask("We'll do it again.",ANOTHER),street());
+            return reply(recall(e),ask("We'll do it again.",ANOTHER),street());
         }
         if(e.phase()==MISSED && n==CHAT){
             say(a,p,"miss");return reply("I kept looking for you between the stalls.",
@@ -506,6 +557,12 @@ final class StillWater {
             remember(a,e.pack(e.basket().giveRod()));note(a,p,Event.GIFT,"spare_rod");
             return reply("This one's yours. I wrapped the handle with the offcuts from my sleeve.",again());
         }
+        if((n==QUIET || n==AGAIN) && e.phase()<=FISH){
+            remember(a,e.hush(n==QUIET));
+            return reply(n==QUIET?"Of course. Tap my sleeve when you're ready for a word.":
+                e.mark(LISTENED)?"Did you hear the line hum? Just like the first string of a fiddle.":
+                "I was trying to think of the name of that little red fly. Do you know it?",again(),street());
+        }
         if(n==STORY){
             var d=SilkStreet.today(a);
             String opening=d!=null && d.cover()!=0?"I stood in for her. The spool drawer stuck and I sold a man the handle.":
@@ -514,7 +571,7 @@ final class StillWater {
                 ask("Did you learn to fish here?",BOTH),again());
         }
         if(n==BOTH)return reply("We'd run down here after rehearsal. I caught a ribbon on my first cast. It was still tied to my hair.",
-            ask("Let's listen to the water.",CHAT),street());
+            e.phase()<=FISH?company(e):again(),street());
         if(e.phase()==READY || e.phase()==OUT)return find(e);
         if(e.phase()==HOME)return reply("I like walking when the shops are closing. You can hear everyone counting.",street());
         var b=e.basket();
@@ -575,6 +632,7 @@ final class StillWater {
             options.add(ask("About the sleeve…",STORY));
             if(b.spare())options.add(ask("May I have the spare rod?",SPARE));
         }
+        if(options.size()<5)options.add(company(e));
         options.add(finish());
         return new Page(Component.literal((e.mark(THEIR_FISH)?"Good hands! You let it run. ":"Sit by me a minute. ")+
             "In the basket now, "+b.cod()+" cod and "+b.salmon()+" salmon."),options,0);

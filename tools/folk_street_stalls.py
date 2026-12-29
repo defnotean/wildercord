@@ -53,6 +53,8 @@ def basket(p,f,bread):
             e=z-d-.196+.106*max(0,abs(u)-2.481)**2
             b.box('saddle' if (n+k)%3 else 'lock',u,y-2.257+n*1.044,e,
                   w*.234,.861,.471,ry=-u*2.67)
+    # Tuck the rim in at each elbow. The fingertips stay in place.
+    tuck+=.269
     bevel(b,'saddle',0,y+1.468,z-tuck,2*r+.942,.734,7.729-2*tuck,.214)
     bevel(b,'lock',0,y+1.922,z-tuck,2*r+1.176,.461,7.821-2*tuck,.204)
     for n in range(-4,5):
@@ -170,7 +172,7 @@ def baker(p,f):
     a=p.head.joint('cap_knot',5.197,29.812,2.891)
     bevel(a,F,5.386,29.447,2.794,1.741,1.873,1.856,.218,rz=34)
     for s in S:
-        strip(a,F,(5.517,29.334,2.743),(7.941+s*.981,25.837+s*1.104,3.516),
+        strip(a,F,(5.517,29.334,2.743),(8.721+s*.871,26.528+s*.893,5.511),
               1.461,1.411,end=(2.146,1.049))
     p.motion.append(('cap_knot',(5.46,3.619,5.731),.26))
     for s in S:
@@ -402,12 +404,12 @@ def scholar(p,f):
     brass(a,2.464,32.274,-5.716,.491,.201)
     # Fasten the tassel to the far edge of the cap. Its arc must stay
     # behind the top volume when she inclines her head to read it.
-    strip(a,G,(6.717,31.148,1.796),(7.576,30.941,1.864),.418,.417)
-    a=a.joint('tassel',7.477,30.952,1.845)
-    bevel(a,G,7.478,28.648,1.844,.251,4.668,.307,.213)
-    bevel(a,'marigold',7.471,26.152,1.853,1.169,1.089,1.181,.218,rz=9)
+    strip(a,G,(6.717,31.148,1.796),(8.804,30.941,2.793),.418,.417)
+    a=a.joint('tassel',8.782,30.952,2.774)
+    bevel(a,G,8.783,28.648,2.773,.251,4.668,.307,.213)
+    bevel(a,'marigold',8.776,26.152,2.782,1.169,1.089,1.181,.218,rz=9)
     for n in range(5):
-        bevel(a,G if n%2 else 'marigold',7.473+(n-2)*.249,24.306,1.779+.154*(n%2),
+        bevel(a,G if n%2 else 'marigold',8.778+(n-2)*.249,24.306,2.708+.154*(n%2),
               .451,3.333,1.328,.202,rz=(n-2)*7)
     p.motion.append(('tassel',(5.212,4.133,8.847),.14))
     b=p.skirt.joint('armillary',3.683,14.443,-3.991)
@@ -430,9 +432,9 @@ def scholar(p,f):
         # The bindings wrap one side of each volume. The short
         # ivory edges face the writing hand under the reader's chin.
         pivot=(u,h,-.584)
-        bevel(b,'pique',u,h,-.564,7.416,1.451,4.472,.089,ry=v)
+        bevel(b,'pique',u,h,-1.109,7.416,1.451,3.382,.089,ry=v,pivot=pivot)
         for s in S:
-            bevel(b,ink,u,h+s*.752,-.584,7.623,.241,4.864,.116,ry=v)
+            bevel(b,ink,u,h+s*.752,-1.129,7.623,.241,3.774,.116,ry=v,pivot=pivot)
             b.box('wash',u-2.318,h+s*.187,-2.833,2.374,.127,.143,pivot=pivot,ry=v)
         bevel(b,ink,u+1.257,h,-2.874,5.174,1.731,.561,.147,ry=v,pivot=pivot)
         for delta in (-.821,2.982):

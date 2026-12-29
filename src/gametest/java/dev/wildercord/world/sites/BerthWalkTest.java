@@ -1,7 +1,22 @@
 package dev.wildercord.world.sites;
 
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
-import dev.wildercord.world.sites.oathhold.OathholdContent;
+import dev.wildercord.world.sites.oathhold.Berth;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.Playbill;
+import dev.wildercord.world.sites.oathhold.StreetSeat;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
 import net.minecraft.world.phys.AABB;
 
@@ -33,6 +48,7 @@ public final class BerthWalkTest extends FleetWalk {
             }
         }
         check(beds==(north?50:52),"bunks "+beds);
+        furniture(path,north);
         int[][] books=north?new int[][]{{839,1,-245},{864,1,-239},{715,1,-247},{725,12,-274},{699,12,-234}}:
             new int[][]{{540,1,235},{695,1,279}};
         for(var b:books){
@@ -72,8 +88,126 @@ public final class BerthWalkTest extends FleetWalk {
         System.out.println("BERTH "+(north?"north":"south")+" jobs "+n+", stairs and walks up to "+steps+", beds "+beds);
     }
 
+
+    private void furniture(CityFootpath walk,boolean north){
+        int seats=0,signs=0,people=0;
+        var city=new BlockPos(0,169,0);
+        var posts=OathholdPopulation.sampleAllPlannedCitizens();
+        for(var h:Berth.LOTS)if((h.z()<0)==north){
+            check(h.intact(level,city),"sign support "+h);
+            signs++;
+            var from=pos(h.X(-3),2.62,h.Z(16));
+            var badge=pos(h.X(-3)+h.turn()*.2,3.92,h.Z(12)+h.turn()*.14);
+            var ray=level.clip(new ClipContext(from,badge,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,
+                level.getServer().getPlayerList().getPlayers().getFirst()));
+            check(ray.getType()==HitResult.Type.MISS,"blocked shop sign "+h+" by "+ray);
+            check(at(h.X(-7*h.side()),5,h.Z(-5)).getBlock() instanceof WallBannerBlock,"coat "+h);
+            check(!at(h.X(6*h.side()),2,h.Z(7)).isAir(),"goods "+h);
+            walk.steps(h.X(5*h.side()),0,h.Z(6));
+            int n=0;
+            var approach=new java.util.ArrayList<BlockPos>();
+            for(int x=h.x()-7;x<=h.x()+7;x++)for(int z=h.z()-11;z<=h.z()+11;z++){
+                for(int y=1;y<=1+h.rise()*8;y+=8){
+                    var seat=at(x,y,z);
+                    if(!seat.is(OAK_STAIRS))continue;
+                    var front=seat.getValue(StairBlock.FACING).getOpposite();
+                    var foot=new BlockPos(x,y-1,z).relative(front);
+                    walk.steps(foot.getX(),foot.getY(),foot.getZ());
+                    check(at(x,y+1,z).isAir() && at(x,y+2,z).isAir(),"low ceiling "+h);
+                    approach.add(foot);
+                    n++;
+                }
+            }
+            check(n==6+2*h.rise(),"bench places "+n+" at "+h);
+            seats+=n;
+            var house=new CityFootpath(level,169,h.x()-7,h.z()-11,h.x()+7,h.z()+11);
+            for(var a:posts){
+                if(Math.abs(a.lx()-h.x())>7 || Math.abs(a.lz()-h.z())>10)continue;
+                house.from(a.lx(),a.ly()-1,a.lz());
+                int nearest=Integer.MAX_VALUE;
+                for(var q:approach)if(q.getY()==a.ly()-1){
+                    nearest=Math.min(nearest,house.steps(q.getX(),q.getY(),q.getZ()));
+                }
+                check(nearest<=11,"distant bench at "+a+" "+nearest);
+                people++;
+            }
+        }
+        check(seats==(north?140:148) && people==signs*4,"seat and post count "+seats+", "+people);
+        System.out.println("BERTH "+seats+" seats, "+people+" nearby posts, "+signs+" sightlines");
+    }
+
+    private void badge(String name,int x,int z){
+        int s=z<0?1:-1;
+        view("sign_"+name,x-3*s,2.62,z+16*s,x-2.8*s,3.92,z+12*s);
+        var anchor=BlockPos.containing(pos(x-3*s,5,z+12*s));
+        client.waitFor(mc->mc.level.hasChunkAt(anchor) && mc.level.getBlockState(anchor).is(WOOL.white()) &&
+            Playbill.watching(mc.player)!=null,100);
+    }
+
+    private void touch(int x,int y,int z,Direction face){
+        var from=pos(x+face.getStepX(),y,z+face.getStepZ());
+        float angle=switch(face){case EAST->90;case WEST->-90;case SOUTH->180;default->0;};
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.teleportTo(level,from.x,from.y,from.z,java.util.Set.of(),angle,47,false);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(15);
+        client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(from)<.08,60);
+        var target=BlockPos.containing(pos(x,y,z));
+        client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
+            "home approach to "+target+" hit "+mc.hitResult));
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void leaveMenu(Class<? extends AbstractContainerMenu> type){
+        client.waitFor(mc->mc.gui.screen()!=null && type.isInstance(mc.player.containerMenu),60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+    }
+
+    private void sit(String name,int x,int y,int z,Direction front,float look){
+        touch(x,y,z,front);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        client.runOnClient(mc->{mc.player.setYRot(look);mc.player.setXRot(6);});
+        client.waitTicks(12);
+        client.takeScreenshot(TestScreenshotOptions.of("build_berth_seat_"+name).disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(12);
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"leave "+name);
+        });
+    }
+
+    private void visit(boolean north){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+        });
+        if(north){
+            touch(833,1,-235,Direction.NORTH);
+            leaveMenu(LoomMenu.class);
+            sit("red_house",833,1,-237,Direction.SOUTH,25);
+            sit("mending",837,17,-240,Direction.WEST,94);
+        }else{
+            touch(679,1,268,Direction.SOUTH);
+            leaveMenu(CartographyTableMenu.class);
+            sit("fisher",679,9,280,Direction.SOUTH,-16);
+            sit("rail",676,9,264,Direction.SOUTH,21);
+        }
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+    }
+
     @Override protected void record(){
         place("herring",482,-290,926,-177,this::basin);
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
         server(()->walk(true));
         view("first",711,37,-161,710,17,-250);
         loaded(712,0,-254);
@@ -95,12 +229,21 @@ public final class BerthWalkTest extends FleetWalk {
         view("village",887,29,-172,853,14,-246);
         view("rope",867,4,-236,861,19,-242);
         view("red",835,5,-220,837,13,-247);
+        badge("fish",815,-241);
+        badge("button",838,-242);
+        view("through_glass",832,2.62,-232,832,2.32,-235);
+        view("front_table",837.01,2.62,-237.7,832,2.06,-235);
+        view("loft",841.1,18.62,-238,836,18,-239.6);
+        visit(true);
         view("home",838,4,-234,834,3,-244);
         view("blue",842,10,-239,835,11,-245);
         view("sleep",839,18,-241,836,18,-249);
         view("lane",880,4,-254,824,9,-256);
         view("back",916,23,-261,829,14,-263);
         view("link",624,5,-215,591,8,-238);
+        badge("scales",612,-274);
+        badge("mortar",612,-241);
+        badge("bread",591,-274);
         time(18000);
         view("rain",841,4,-216,859,14,-248);
         view("night",740,6,-254,708,13,-254);
@@ -111,6 +254,13 @@ public final class BerthWalkTest extends FleetWalk {
         view("wheel",542,5,220,539,11,241);
         view("corner",580,4,216,548,11,249);
         view("houses",538,6,257,573,11,259);
+        badge("watch",495,274);
+        badge("saw",563,274);
+        badge("book",612,274);
+        badge("hammer",697,275);
+        view("workroom",674.43,10.62,276,679,10.28,281);
+        view("balcony",672.45,10.62,265,676,10,264);
+        visit(false);
         view("rear",654,4,261,717,11,269);
         view("across",648,40,161,691,16,253);
         view("above",698,61,222,674,9,263);

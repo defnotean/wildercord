@@ -94,6 +94,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 
 	public DrownedBellWarden(EntityType<? extends DrownedBellWarden> type,Level level){super(type,level);xpReward=BellWardenRules.TIER.xp;setPersistenceRequired();}
 	public static AttributeSupplier.Builder createAttributes(){
+		BelfrySound.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH,BellWardenRules.HEALTH).add(Attributes.ARMOR,BellWardenRules.ARMOUR).add(Attributes.ARMOR_TOUGHNESS,BellWardenRules.TIER.toughness)
 			.add(Attributes.MOVEMENT_SPEED,BellWardenRules.SPEED).add(Attributes.ATTACK_DAMAGE,BellWardenRules.TIER.melee).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,1)
 			.add(Attributes.STEP_HEIGHT,1.1).add(Attributes.WATER_MOVEMENT_EFFICIENCY,1);
@@ -178,6 +179,9 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	private void toll(ServerLevel level,float volume,float pitch){
 		var b=bell();
 		Feels.sound(level,b,"aura_bell_warden_toll",volume,pitch);
+		tollLight(level,b);
+	}
+	private void tollLight(ServerLevel level,Vec3 b){
 		for(int i=0;i<24;i++){double a=i*Math.PI*2/24;level.sendParticles(ParticleTypes.GLOW,b.x+Math.cos(a)*1.6,b.y-.6,b.z+Math.sin(a)*1.6,1,0,0,0,0);}
 		level.sendParticles(ParticleTypes.BUBBLE,b.x,b.y-1,b.z,12,.8,.4,.8,.05);
 	}
@@ -326,9 +330,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		if(form!=null && target!=null){
 			face(aim);still();pose(move,form.duration(),form.contact(0));
 			dance=new EncounterExchange(form,level,this,target,spot(),24,0x64E7C8,ahead(aim));
-			if(move==BellWardenRules.PEAL)sound(level,b,SoundEvents.BELL_RESONATE,1.8F,.8F);
-			else if(move==BellWardenRules.LASH)sound(level,b,SoundEvents.CHAIN_HIT,1.4F,.7F);
-			else Feels.sound(level,b,move==BellWardenRules.SWING?"aura_bell_warden_gather":"aura_bell_warden_rise",1.24F,.81F);
+			BelfrySound.open(level,this);
 			return;
 		}
 		switch(move){
@@ -381,6 +383,7 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		still();face(aim);
 		int move=move();
 		var blow=dance.advance(level,this,target,since());
+		BelfrySound.air(level,this,dance.pattern(),since());
 		if(blow!=null){
 			double base=switch(move) {
 				case BellWardenRules.SWING->BellWardenRules.SWING_DAMAGE;
@@ -389,16 +392,16 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 				default->BellWardenRules.PEAL_DAMAGE*1.52;
 			};
 			boolean chant=move==BellWardenRules.PEAL;
-			if(chant)toll(level,1.6F,.67F+blow.index()*.26F);
-			else if(move==BellWardenRules.HAMMER){
-				sound(level,position(),SoundEvents.ANVIL_LAND,1.7F,.52F+blow.index()*.13F);
-				dust(level,position().add(ahead(aim).scale(2)),16,.83);
-			}else sound(level,bell(),SoundEvents.CHAIN_HIT,1.68F,.56F+blow.index()*.28F);
+			BelfrySound.release(level,this,dance.pattern(),blow);
+			if(chant)tollLight(level,bell());
+			else if(move==BellWardenRules.HAMMER)dust(level,position().add(ahead(aim).scale(2)),16,.83);
+			boolean heard=false;
 			for(var p:prey(level)){
 				if(!blow.hits(p) || !hasLineOfSight(p))continue;
 				if(chant && level.clip(new ClipContext(bell(),p.getEyePosition(),ClipContext.Block.COLLIDER,
 						ClipContext.Fluid.NONE,this)).getType()!=HitResult.Type.MISS)continue;
 				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				if(!heard){BelfrySound.received(level,this,p,blow);heard=true;}
 				blow.impact(this,p);
 				if(chant)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,BellWardenRules.PEAL_SLOW,1,false,true),this);
 			}
@@ -406,7 +409,6 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 		if(--left>0)return;
 		if(move==BellWardenRules.HAMMER){
 			links=0;pose(BellWardenRules.STUCK,BellWardenRules.STUCK_TICKS);still();
-			sound(level,position().add(ahead(aim).scale(3.4)),SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,1F,.5F);
 			return;
 		}
 		after(level,move,move==BellWardenRules.SWING?BellWardenRules.SWING_RECOVER:
@@ -421,9 +423,9 @@ public final class DrownedBellWarden extends PathfinderMob implements Enemy {
 	private void stuck(ServerLevel level){
 		still();face(aim);
 		var at=position().add(ahead(aim).scale(3.4));
-		if(left%8==0){sound(level,at,SoundEvents.GRINDSTONE_USE,.9F,.5F+random.nextFloat()*.1F);sound(level,at,SoundEvents.CHAIN_HIT,.8F,.6F);}
+		BelfrySound.stuck(level,this,(int)since());
 		if(left%3==0)level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE,ground(level,at)),at.x,at.y+.1,at.z,4,.3,.1,.3,.1);
-		if(--left<=0){sound(level,at,SoundEvents.STONE_BREAK,1.4F,.6F);dust(level,at,24,.5);pose(BellWardenRules.WATCH,gap());}
+		if(--left<=0){dust(level,at,24,.5);pose(BellWardenRules.WATCH,gap());}
 	}
 
 	/** Both fists drive columns of water out of the floor under each challenger. */

@@ -21,12 +21,21 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "src/main/resources/assets/wildercord"
 BOOK = HERE / "performers.json"
 SCORE = ASSETS / "performances.json"
-PRONOUNCE = {"unpick": "AH N P IH K"}
+PRONOUNCE = {"unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
+             "flyspeck": "F L AY S P EH K", "kea": "K IY AH"}
 FRAMES = 100
 
 
 def script():
     return json.loads(BOOK.read_text(encoding="utf-8"))
+
+
+def line_key(actor, person, take):
+    # A public scene uses one set of turn IDs across its performers.
+    key = person.get("scene", actor) + "/" + take["key"]
+    if not re.fullmatch("[a-z0-9_]+/[a-z0-9_]+", key):
+        raise ValueError(key)
+    return key
 
 
 def tracks():
@@ -35,8 +44,8 @@ def tracks():
     seen = set()
     for actor, person in book["cast"].items():
         for take in person["takes"]:
-            key = f"{actor}/{take['key']}"
-            if key in seen or not re.fullmatch("[a-z0-9_]+/[a-z0-9_]+", key):
+            key = line_key(actor, person, take)
+            if key in seen:
                 raise ValueError(key)
             seen.add(key)
             yield key, person, take, f"voice/{language}/{key}"
@@ -90,7 +99,7 @@ def cut(actor, path, person):
         cuts.append(div)
     cuts.append(len(rms))
     for i, take in enumerate(takes):
-        key = actor + "/" + take["key"]
+        key = line_key(actor, person, take)
         lo, hi = cuts[i:i+2]
         # Room clicks and false starts can be present before a clean
         # reading. Keep the retake boundary in the production manifest.
@@ -99,7 +108,14 @@ def cut(actor, path, person):
             if not lo <= at < hi or rms[at] > .007:
                 raise ValueError(f"Bad take boundary on {key}")
             lo = at
+        if "out" in take:
+            at = round(take["out"] * FRAMES)
+            if not lo < at < hi or rms[at] > .007:
+                raise ValueError(f"Bad end boundary on {key}")
+            hi = at
         active = np.nonzero(rms[lo:hi] > .0017)[0]
+        if not active.size:
+            raise ValueError(f"Silent recording on {key}")
         start, end = max(lo, lo + active[0] - 8), min(hi, lo + active[-1] + 13)
         wave = signal[start*window:end*window] * gain
         wave[:window] *= np.linspace(0, 1, window)

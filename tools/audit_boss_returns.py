@@ -32,9 +32,15 @@ EXTRA = {"DIVIDER": "First Rain", "QUILL": "First Rain", "RODS": "Pocket Monsoon
 # WardVoice, field conversation, player ledger, native scene and unit test.
 # New routes must be added here before they appear in the coverage table.
 VISITS = {
+    "LEDGER": ("Seven Drops", "IdaRain", "IdaWorkshop", "IdaIndex", "IdaJourneyTest",
+               "IdaIndexTest", "ida.book",
+               "Ask before printing a name. Press the paper and bake a loaf with two workers, share a birthday and write weekly clues or cut blank runes."),
     "KEY": ("The second key", "TamiLatch", "TamiInn", "TamiRecord", "TamiJourneyTest",
             "TamiRecordTest", "latch.pattern",
             "Carry a memorial lesson to an inn. Test both faces of its door, choose one permanent supplier and leave a share for the Courier."),
+    "HORN": ("The third wave", "EsraSignal", "EsraLookout", "EsraLog", "EsraJourneyTest",
+             "EsraLogTest", "esra.ask",
+             "Learn a private or party signal with a Lightkeeper. Complete a night watch and a dive. Set one Abyssal Pearl aside for emergency air."),
     "PAW": ("Cal’s sleeve", "MossSleeve", "MossWork", "MossPatch", "MossJourneyTest",
             "MossPatchTest", "moss.offer",
             "Make signed wool and a candle with two workers. Fit a warm lining, learn its falling catch and share the quilt by firelight."),
@@ -79,7 +85,23 @@ def drops(root, source):
     return ", ".join(names)
 
 
-def return_visits(root, read, lang, quilts):
+def player_guide(root, room, name, reward):
+    """Check the actual ward, recipient, receipt and every structure shortcut in their guide."""
+    filename = room.lower().replace(" ", "-") + ".md"
+    path = root / "docs/features" / filename
+    check(path.is_file(), f"Missing player guide {filename} for {name}")
+    guide = path.read_text(encoding="utf-8").replace("’", "'")
+    for word in (room, name, reward):
+        check(word.replace("’", "'") in guide, f"Missing {word} in {filename}")
+    locations = re.findall(r"/locate structure wildercord:([a-z0-9_/]+)", guide)
+    check(locations, f"No test destinations in {filename}")
+    for site in locations:
+        resource = root / "src/main/resources/data/wildercord/worldgen/structure" / f"{site}.json"
+        check(resource.is_file(), f"Unknown test destination {site} in {filename}")
+    return f"../features/{filename}"
+
+
+def return_visits(root, read, lang, quilts, homes):
     ward = read(CITY + "WardVoice")
     road = read("folk/RoadVoice")
     hand = read("folk/RoadHand")
@@ -107,7 +129,9 @@ def return_visits(root, read, lang, quilts):
                   f"Missing {folder} class {name}")
         suites = [name for name, spec in catalog.items() if f"dev.wildercord.folk.{scene}" in spec.get("entries", [])]
         suite = ", ".join(sorted(suites)) if suites else f"Registration pending for {scene}"
-        rows.append(f"| {quilts[gift][0]} · {title} | {outcome} | {state} | {unit} | {suite} |")
+        person = quilts[gift][0]
+        url = player_guide(root, homes[gift], person, lang[f"post.wildercord.{gift.lower()}.name"])
+        rows.append(f"| [{person} · {title}]({url}) | {outcome} | {state} | {unit} | {suite} |")
     return rows
 
 
@@ -149,7 +173,22 @@ def build(root):
     known = {actor(s) for k, s, _, _ in slots.values() if k not in SIDE and k != "SATCHEL"}
     observed = present - EVENTS - HELPERS
     check(observed == known, f"Review boss paths. New {sorted(observed-known)}, missing {sorted(known-observed)}")
-    visits = return_visits(root, read, lang, quilts)
+    homes = {}
+    for number, (key, _, _, _) in slots.items():
+        if key in quilts:
+            seat = number - (0 if number < 5 else 1 if number < 29 else 4)
+            homes[key] = "Great Still" if key == "COLLAR" else rooms[seat // 4]
+    visits = return_visits(root, read, lang, quilts, homes)
+    archive = re.sub(r"\s+", "", read("cast/Archivist"))
+    chances = re.sub(r"\s+", "", read("gear/GearLoot"))
+    check(all(step in archive for step in ("rune.tier()==4", "WildercordItems.TORN_PAGE,2)",
+        "WildercordItems.MANA_CRYSTAL,3)", "AuraWorld.AURA_SHARD,2)", "ManualPageItem.of(",
+        "GearLoot.ARCHIVIST_CHANCE", "ExperienceOrb.award(level,position(),250)"))
+        and "ARCHIVIST_CHANCE=50;" in chances, "Review Archivist loot and staff chance")
+    check("abyssal pearl" in drops(root, "thalassor").split(", ") and
+          "OceanItems.ABYSSAL_PEARL" in read("folk/EsraSignal") and
+          "RoadHand.LIGHTKEEPER.place" in read("world/sites/water/LighthousePiece"),
+          "Review the pearl and Lightkeeper for the third wave")
     tomb = re.sub(r"\s+", "", read("aura/world/TombReliquaryEntity"))
     check(all(step in tomb for step in ('Grimoire.unlock(p,"aura:sword_tomb")', 'claimed.add(p.getUUID())',
         "AuraApi.techniqueScroll(first)", "AuraApi.techniqueScroll(second)", "newItemStack(AuraWorld.AURA_SHARD,3)",
@@ -173,9 +212,7 @@ def build(root):
         home = patches = reader = "—"
         if key not in SIDE:
             friend, a, b = quilts[key]
-            seat = number - (0 if number < 5 else 1 if number < 29 else 4)
-            room = "Great Still" if key == "COLLAR" else rooms[seat // 4]
-            home, patches = f"{friend} at {room}", f"{a} / {b}"
+            home, patches = f"{friend} at {homes[key]}", f"{a} / {b}"
             reader = lang[f"post.wildercord.letter.{letter}.role"].capitalize()
         extra = []
         if key in voyages:
@@ -195,7 +232,7 @@ def build(root):
             check("learned:"+learned in read("world/"+folder+"/"+actor(source)), f"Missing regional receipt {source}")
             result = "Region, " + ingredient
         elif number == 12:
-            result = "Tier IV rune, 2 pages, 3 crystals, 2 shards, manual, 50% staff, 250 XP"
+            result = "Tier IV rune, 2 pages, 3 crystals, 2 shards, manual when available, 50% staff, 250 XP"
         elif number < 18:
             result = "Dungeon, " + drops(root, source)
         elif key in TRIAL:
@@ -246,6 +283,8 @@ SCOPE = """
 ## Scope and maintenance
 
 The Java bar and superclass check also finds event encounters in RiftSiege, Tribulation and InnRaid. These have separate event payouts. Oathbound elites, local knight ranks, unbarred hostiles, vanilla mobs and third-party entities are outside this receipt registry. The scan cannot establish that every new mob has a boss bar.
+
+The visit links open the player guides. Each guide must include its ward, named resident, receipt and valid structure shortcuts. A new bedside route requires a registry row and a guide in `docs/features`.
 
 Run `python tools/audit_boss_returns.py` to check the source paths. Use `--report docs/audit/boss-returns.md` to regenerate these tables. Review numeric notes against Guardians, TombReliquaryEntity, MasterVictories, BladeSmithingRules, DungeonBoss, Archivist, TrialTreasuryBlockEntity, ShrineCat, Giants and the regional handlers after balance changes.
 """

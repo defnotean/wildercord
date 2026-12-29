@@ -8,6 +8,8 @@ import dev.wildercord.folk.NumberNine;
 import dev.wildercord.folk.MossSleeve;
 import dev.wildercord.folk.PaxSteps;
 import dev.wildercord.folk.TamiLatch;
+import dev.wildercord.folk.IdaRain;
+import dev.wildercord.folk.EsraSignal;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import net.minecraft.network.chat.Component;
@@ -18,6 +20,10 @@ import static dev.wildercord.world.sites.oathhold.Ward.*;
 /** A conversation is also a route out of town. The bedside gives
  * directions to the encounter even if the reader owns no post yet. */
 public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
+    public static boolean mayAsk(OathholdCitizen actor,ServerPlayer p){
+        var ward=actor.ward();
+        return ward!=null && Quilt.canSit(p,actor,ward);
+    }
     @Override public String key(){return "quilt/"+actor.ward().id();}
     @Override public Component place(){
         var f=actor.ward();
@@ -35,6 +41,8 @@ public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             LanternRegister.point(p,new MarinerChart.Pin(MarinerRoute.WARDS,place));
         }
         var page=words(f,b,proof,route);
+        if(f.story()!=null && f.story().gift()==Keepsake.HORN)return EsraSignal.bedside(actor,p,route,page);
+        if(f.story()!=null && f.story().gift()==Keepsake.LEDGER)return IdaRain.bedside(actor,p,route,page);
         if(f.story()!=null && f.story().gift()==Keepsake.KEY)return TamiLatch.bedside(actor,p,route,page);
         if(f.story()!=null && f.story().gift()==Keepsake.BOOT)return PaxSteps.bedside(actor,p,route,page);
         if(f.story()!=null && f.story().gift()==Keepsake.PAW)return MossSleeve.bedside(actor,p,route,page);

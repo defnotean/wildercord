@@ -3,6 +3,7 @@ package dev.wildercord.client.auraworld;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.wildercord.aura.world.SerpentSpine;
+import dev.wildercord.aura.world.SerpentRules;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,6 +52,51 @@ class RootcoilCoatTest {
             bent[i*3+1]=i;
         }
         frame(bent);
+    }
+
+    @Test void rearedBendsDoNotMoveTheFangsOrRollTheBellyOutOfSight() {
+        int tell=17;
+        var lift=SerpentSpine.pose(SerpentRules.HOOD_SPRAY,tell-.01F,tell);
+        var spit=SerpentSpine.pose(SerpentRules.HOOD_SPRAY,tell,tell);
+        assertArrayEquals(new double[]{-.42,4.6,.73},lift.neck()[0],1e-8);
+        assertArrayEquals(new double[]{0,3.4,2.4},spit.neck()[0],1e-8);
+        assertEquals(1,lift.pitch());
+        assertEquals(.86,lift.jaw());
+        assertEquals(20,spit.pitch());
+        assertEquals(1,spit.jaw());
+        var lifted=SerpentSpine.neck(lift.neck());
+        assertTrue(lifted[1][0]<-.70 && lifted[lifted.length-3][0]>.85);
+        for(int step=0;step<=40;step++) {
+            var path=SerpentSpine.blend(lift.neck(),spit.neck(),step/40.);
+            var neck=SerpentSpine.neck(path);
+            int n=neck.length;
+            assertArrayEquals(path[0],neck[0],1e-8);
+            assertArrayEquals(new double[]{0,.75,-1.4},neck[n-1],1e-8);
+            for(int yaw=-180;yaw<180;yaw+=30) {
+                var state=new SerpentRenderState();
+                state.lights=new int[n];
+                double[][] world=new double[n][];
+                for(int i=0;i<n;i++)world[i]=SerpentSpine.toWorld(neck[i],yaw);
+                state.joints=points(world);
+                double a=Math.toRadians(yaw);
+                state.headX=(float)-Math.sin(a);
+                state.headZ=(float)Math.cos(a);
+                var sides=SerpentRenderer.frames(state.joints,n);
+                SerpentRenderer.liftNeck(state,sides);
+                for(int i=1;i<n-1;i++){
+                    var s=new Vector3f(sides[i]);
+                    var t=new Vector3f((float)(world[i-1][0]-world[i+1][0]),
+                        (float)(world[i-1][1]-world[i+1][1]),(float)(world[i-1][2]-world[i+1][2])).normalize();
+                    assertEquals(1,s.length(),1.e-5);
+                    assertEquals(0,s.dot(t),1.e-5);
+                    if(i<=n-4 && t.y>.69F)
+                        assertTrue(s.cross(t).dot(state.headX,0,state.headZ)<-.60F,"belly rolled "+step+" at "+i);
+                }
+                var mesh=new Surface();
+                SerpentRenderer.body(state,sides,new PoseStack().last(),mesh,0);
+                assertEquals(8*4*(n-1),mesh.vertices);
+            }
+        }
     }
 
     @Test void visibleSurfaceFacesAwayFromTheSpine() {

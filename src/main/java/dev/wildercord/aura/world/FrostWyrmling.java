@@ -106,6 +106,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 
 	public FrostWyrmling(EntityType<? extends FrostWyrmling> type,Level level){super(type,level);xpReward=FrostWyrmlingRules.TIER.xp;setPersistenceRequired();}
 	public static AttributeSupplier.Builder createAttributes(){
+		WildSound.WYRM.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH,FrostWyrmlingRules.HEALTH).add(Attributes.ARMOR,FrostWyrmlingRules.ARMOUR).add(Attributes.ARMOR_TOUGHNESS,FrostWyrmlingRules.TIER.toughness)
 			.add(Attributes.MOVEMENT_SPEED,FrostWyrmlingRules.SPEED).add(Attributes.ATTACK_DAMAGE,FrostWyrmlingRules.TIER.melee).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,1)
 			.add(Attributes.STEP_HEIGHT,1.1);
@@ -191,6 +192,9 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 	private void roar(ServerLevel level,float volume,float pitch){
 		var h=head();
 		Feels.sound(level,h,"aura_frost_wyrmling_roar",volume,pitch);
+		roarSnow(level,h);
+	}
+	private void roarSnow(ServerLevel level,Vec3 h){
 		var f=ahead(getYRot());
 		for(int i=0;i<16;i++)level.sendParticles(ParticleTypes.SNOWFLAKE,h.x,h.y,h.z,0,f.x+(random.nextDouble()-.5)*.6,.1+random.nextDouble()*.2,f.z+(random.nextDouble()-.5)*.6,.35);
 		level.sendParticles(ParticleTypes.CLOUD,h.x+f.x,h.y,h.z+f.z,10,.4,.2,.4,.03);
@@ -337,8 +341,8 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 			if(move==FrostWyrmlingRules.TAIL)aim=getYRot();
 			face(aim);still();pose(move,form.duration(),form.contact(0));
 			dance=new EncounterExchange(form,level,this,target,spot(),32,0x72EAFF,ahead(aim));
-			if(move==FrostWyrmlingRules.LANCES)roar(level,1.8F,.85F);
-			else Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.3F,1);
+			WildSound.WYRM.open(level,this,move);
+			if(move==FrostWyrmlingRules.LANCES)roarSnow(level,head());
 			return;
 		}
 		switch(move){
@@ -373,6 +377,7 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 		still();face(aim);
 		int move=move();
 		var blow=dance.advance(level,this,target,since());
+		WildSound.WYRM.play(level,this,move,dance,blow,since());
 		if(blow!=null){
 			double base=switch(move){
 				case FrostWyrmlingRules.TAIL->FrostWyrmlingRules.TAIL_DAMAGE;
@@ -381,15 +386,12 @@ public final class FrostWyrmling extends PathfinderMob implements Enemy {
 				default->FrostWyrmlingRules.BITE_DAMAGE;
 			};
 			boolean spines=move==FrostWyrmlingRules.LANCES;
-			if(spines){
-				Feels.sound(level,position(),"aura_frost_wyrmling_lance",1.65F,.74F+blow.index()*.17F);
-				growLances(level,blow.cue());
-			}else if(move==FrostWyrmlingRules.GALE)Feels.sound(level,head(),"aura_frost_wyrmling_wing",1.6F,.7F+blow.index()*.2F);
-			else if(move==FrostWyrmlingRules.BITE)Feels.sound(level,head(),"aura_frost_wyrmling_snarl",1.4F,.8F+blow.index()*.25F);
-			else sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.87F,.68F+blow.index()*.22F);
+			if(spines)growLances(level,blow.cue());
+			boolean heard=false;
 			for(var p:prey(level)){
 				if(!blow.hits(p) || !hasLineOfSight(p))continue;
 				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				if(!heard){WildSound.WYRM.received(level,this,move,p,blow);heard=true;}
 				blow.impact(this,p);
 				if(spines)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,FrostWyrmlingRules.BREATH_SLOW,1,false,true),this);
 			}

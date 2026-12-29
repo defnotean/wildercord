@@ -83,6 +83,7 @@ public final class FairEvening {
         WatchLoft.submit(context,mc,home,MAT);
         SailLoft.submit(context,mc,home,MAT);
         HerringLight.submit(context,mc,home,MAT);
+        BerthSign.submit(context,mc,home,MAT);
         StreetKitchen.submit(context,mc,home,MAT);
         PaintedSwallows.submit(context,mc,home,MAT);
         ToyTheatre.submit(context,mc,home,MAT);

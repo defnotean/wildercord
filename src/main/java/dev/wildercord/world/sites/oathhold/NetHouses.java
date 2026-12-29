@@ -2,6 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.WallBannerBlock;
+import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.Block;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -194,6 +196,70 @@ final class NetHouses {
         p.put(h.side()*2,2,-3,LANTERN);
         p.put(-h.side()*6,1,6,BARREL);
         p.put(-h.side()*6,2,6,COMPOSTER);
+        // Rest out of the queue. There is still a way round either end
+        // of the counter. Work left on the front bench shows through
+        // the low window on the stair side of the shop.
+        int s=h.side();
+        for(int z=-6;z<=-5;z++)p.stair(-s*7,1,z,OAK_STAIRS,s>0?WEST:EAST);
+        var coat=switch(h.style()){
+            case 0->WALL_BANNER.brown(); case 1->WALL_BANNER.cyan();
+            case 2->WALL_BANNER.red(); case 3->WALL_BANNER.blue();
+            case 4->WALL_BANNER.green(); default->WALL_BANNER.orange();
+        };
+        p.put(-s*7,5,-5,coat.defaultBlockState().setValue(WallBannerBlock.FACING,s>0?EAST:WEST));
+        for(int i=5;i<=6;i++)p.stair(i*s,1,5,OAK_STAIRS,NORTH);
+        p.put(s*5,1,7,switch(h.job()){
+            case BAKER_COOK -> SMOKER;
+            case CARPENTER_MASON -> CRAFTING_TABLE;
+            case ALCHEMIST_HERBALIST -> BARREL;
+            case SCHOLAR_SCRIBE, FISHMONGER_SAILOR -> CARTOGRAPHY_TABLE;
+            case CLOTHIER_TAILOR -> LOOM;
+            default -> SMITHING_TABLE;
+        });
+        p.put(s*6,1,7,SPRUCE_PLANKS);
+        if(h.job()==OathholdCitizenRules.Archetype.FISHMONGER_SAILOR){
+            p.put(s*6,2,7,SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.WATERLOGGED,false)
+                .setValue(SeaPickleBlock.PICKLES,3));
+        }else p.put(s*6,2,7,switch(h.job()){
+            case BAKER_COOK -> CAKE;
+            case CARPENTER_MASON -> STONECUTTER;
+            case ALCHEMIST_HERBALIST -> BREWING_STAND;
+            case SCHOLAR_SCRIBE -> CANDLE;
+            case CLOTHIER_TAILOR -> h.style()==2?WOOL.red():WOOL.cyan();
+            case CITY_WATCHMAN -> LANTERN;
+            case JEWELER_BANKER -> AMETHYST_CLUSTER;
+            default -> ANVIL;
+        });
+    }
+
+    private static void familyTable(Stonework p,Berth h,boolean top){
+        // The outside corner stays clear of the landing. A sole loft
+        // has its reading nook under the rear lights. In a second loft
+        // the bench faces the long shelves, away from the stairwell.
+        int s=h.side();
+        Direction back=s>0?WEST:EAST;
+        for(int k=0;k<2;k++){
+            int x,z;
+            if(h.rise()==1){
+                x=s*(5+k);
+                z=-7;
+                p.stair(x,1,-5,OAK_STAIRS,SOUTH);
+            }else if(!top){
+                x=s*7;
+                z=5+k;
+                p.stair(s*5,1,z,OAK_STAIRS,back);
+            }else{
+                x=s*3;
+                z=(h.turn()==1?2:4)+k;
+                p.stair(s,1,z,OAK_STAIRS,back);
+            }
+            if(k==0){
+                p.put(x,1,z,!top?BARREL:h.rise()==2?LOOM:BOOKSHELF);
+            }else{
+                p.put(x,1,z,SPRUCE_PLANKS);
+                p.put(x,2,z,!top?CAKE:h.rise()==2?CANDLE:POTTED_FERN);
+            }
+        }
     }
 
     private static void loft(Stonework p,Berth h,boolean top){
@@ -206,12 +272,14 @@ final class NetHouses {
             p.put(3*s,2,-6,LANTERN);
             p.put(s*3,1,6,top?BOOKSHELF:BARREL);
             p.put(s*3,2,6,s>0?POTTED_FERN:FLOWER_POT);
-            p.put(s*2,1,1,SPRUCE_PLANKS);
-            p.put(s*2,2,1,s>0?CANDLE:FLOWER_POT);
-            p.stair(s*2,1,2,SPRUCE_STAIRS,SOUTH);
+            if(s==-h.side()){
+                p.put(s*2,1,1,SPRUCE_PLANKS);
+                p.put(s*2,2,1,s>0?CANDLE:POTTED_RED_TULIP);
+            }
             p.post(s*3,1,-7,5,POST);
             p.put(s*2,5,-7,BRASS);
         }
+        familyTable(p,h,top);
         p.post(0,1,-6,2,BOOKSHELF);
         p.put(0,3,-6,POTTED_AZURE_BLUET);
         if(top){
@@ -256,6 +324,8 @@ final class NetHouses {
             p.put(s*r,3,12,POPPY);
             if(r>6)p.across(-r,8,11,r,POST);
         }
+        // Keep the middle open for the walk to the rail.
+        for(int x=-2;x<=-1;x++)p.stair(x,9,11,OAK_STAIRS,SOUTH);
         p.across(-3,9,12,3,SPRUCE_PLANKS);
         for(int x=-3;x<=3;x++){
             p.leaf(x,10,12,Math.abs(x)==2?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);

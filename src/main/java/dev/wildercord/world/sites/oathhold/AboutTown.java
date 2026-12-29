@@ -20,11 +20,14 @@ public final class AboutTown implements FolkTalk.Speaker {
     private static final int TODAY=1,DREAM=2,WHY=3,VISIT=4,SHARE=5,CONFIRM=6,ASK=7,PAY=8,
         YES=9,NO=10,LAUGH=11,BACK=12,FOLLOW=13,SORRY=14,HISTORY=15,PEOPLE=16,PERSON=17,
         PASS_WORD=PERSON+PostNews.LIMIT,CHECK_IN=PASS_WORD+PostNews.LIMIT,
-        BREAK=CHECK_IN+1,LONGER=BREAK+1,SHORTER=LONGER+1;
+        BREAK=CHECK_IN+1,LONGER=BREAK+1,SHORTER=LONGER+1,UPSTAIRS=SHORTER+1;
     AboutTown(OathholdCitizen who){me=who;day=me.day();}
     @Override public String key(){return "street/"+me.getUUID();}
     @Override public Component place(){return text(me.archetype().title);}
-    @Override public long context(){return day.call().stamp()^(day.market==null?0:day.market.stamp());}
+    @Override public long context(){
+        return day.call().stamp()^(day.market==null?0:day.market.stamp())^
+            (day.supper==null?0:day.supper.ticket()+day.supper.state());
+    }
     @Override public boolean admits(ServerPlayer p){return day.call().openTo(p);}
     private static Component text(String s){return Component.literal(s);}
     private static Choice ask(String s,int code){return new Choice(text(s),code);}
@@ -40,6 +43,9 @@ public final class AboutTown implements FolkTalk.Speaker {
         if(day.relief!=null && day.relief.minding(me))return day.relief.word();
         if(day.bedside()!=null)return day.bedside().reason();
         if(day.market!=null)return MarketTalk.today(day.market);
+        if(day.supper!=null && day.supper.tonight(me.level().getOverworldClockTime()) && day.supper.pending())
+            return day.supper.state()==LastHeel.MEET?"I'm meeting "+day.supper.name()+" upstairs for supper.":
+                "I kept the bread from the market. I'm going to eat at home tonight.";
         if(day.hunger()>74)return "I keep losing my place. I ought to stop and find some bread.";
         if(day.fatigue()>80)return "I've run out of day before I've run out of things to do.";
         if(me.getHealth()<me.getMaxHealth()*.78F)return "I'm moving rather carefully. Even the steps are hard work today.";
@@ -87,6 +93,10 @@ public final class AboutTown implements FolkTalk.Speaker {
         var history=Life.history(me);
         for(var m:history.memories().reversed()){
             if(!m.other().equals(p.getUUID()) || m.what()==MET)continue;
+            if(m.subject().equals(Doorstep.PEAR)){
+                if(m.what()==RETURN)return "I can hardly look at a pear now without thinking of you standing guard.";
+                if(m.what()==SHARED)return "Back on pear duty? Look, both hands in my pockets.";
+            }
             if(m.what()==SHARED){
                 var earlier=MarketTalk.later(m.subject());
                 if(earlier!=null)return earlier;
@@ -95,6 +105,8 @@ public final class AboutTown implements FolkTalk.Speaker {
                 case FED,GIFT->m.subject().equals("paid bread")?"You sent me off with a loaf. Did you ask how it went?":
                     "You gave me part of your supper. I still think about that when somebody stops here looking hungry.";
                 case HELP->m.subject().equals("paid bread")?"Your bread reached me. Thank you for trusting us.":"You gave me a hand when I needed it.";
+                case KEPT->m.subject().startsWith("the heel with ")?"I shared "+m.subject()+
+                    ". That was your idea. It was good to have company again.":today();
                 case RESCUE->"For a moment I thought I wasn't getting out. Then you came back for me.";
                 case TRIP->m.subject().startsWith("break at ")?
                     "Remember our "+m.subject()+"? I still go there when I've got a little time.":"I enjoyed the walk last time.";
@@ -128,6 +140,8 @@ public final class AboutTown implements FolkTalk.Speaker {
         boolean comfortable=tie.fear()<=7 && tie.resentment()<=9;
         var walk=day.market;
         boolean together=walk!=null && comfortable && !door.talking() && walk.willing(p);
+        boolean advised=comfortable && day.supper!=null && p.getUUID().equals(day.supper.adviser());
+        if(number==UPSTAIRS)return tell(advised?day.supper.answer():"That's a private matter.",again());
         if(number==BREAK || number==LONGER || number==SHORTER){
             if(!together)return tell("Let's catch up another time.",again());
             var words=MarketTalk.words(walk.venue());
@@ -176,7 +190,7 @@ public final class AboutTown implements FolkTalk.Speaker {
                 if(door.offer(p))yield tell(words,
                     ask("Send the loaf in my hand.",PAY),ask("Agree on the time.",YES),
                     ask("Let each look after their own.",NO),ask("I'll leave you to it.",INTRO));
-                yield tell(words,ask("Share the joke.",LAUGH),
+                yield tell(words,ask(door.savePear()?"I'll guard the pear.":"Share the joke.",LAUGH),
                     ask("I'm with the one who works here.",BACK),ask("Please go on.",INTRO));
             }
             case PAY,YES,NO,LAUGH,BACK->{
@@ -223,6 +237,7 @@ public final class AboutTown implements FolkTalk.Speaker {
                 if(message!=null)menu.add(ask("I wanted to see how you were.",CHECK_IN));
                 if(door.talking())menu.add(ask("May I join you?",ASK));
                 if(together)menu.add(ask(MarketTalk.question(walk.venue()),BREAK));
+                if(advised)menu.add(ask("What about the loaf?",UPSTAIRS));
                 if(door.arrangement()!=null)menu.add(ask("How did breakfast go?",FOLLOW));
                 menu.add(ask("How's your day?",TODAY));
                 menu.add(ask("What are you hoping for?",DREAM));

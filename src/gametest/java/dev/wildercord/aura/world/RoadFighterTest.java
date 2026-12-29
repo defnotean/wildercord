@@ -181,7 +181,10 @@ public final class RoadFighterTest extends BuildingGallery {
         client.waitTicks(4);
     }
 
-    private enum Defence { LATE, TIMED, BEHIND, SHIELD, BACK_OF_SHIELD }
+    private enum Defence {
+        LATE, TIMED, SIDE_STEP, REPLACEMENT, BEHIND, SHIELD, BACK_OF_SHIELD;
+        boolean timed(){return this==TIMED || this==SIDE_STEP || this==REPLACEMENT;}
+    }
     private PathfinderMob defender;
     private boolean ready;
     private long receive;
@@ -197,7 +200,7 @@ public final class RoadFighterTest extends BuildingGallery {
                 defender.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.SHIELD));
             }else{
                 var knight=AuraWorld.FALLEN_KNIGHT.create(level,EntitySpawnReason.EVENT);
-                knight.setRank(1);
+                knight.setRank(test==Defence.TIMED?3:test==Defence.SIDE_STEP?2:1);
                 knight.setMethod(BreathingMethods.EMBER);
                 knight.holdPose(AuraFighter.DRAWN);
                 knight.nextSlashAt=Long.MAX_VALUE;
@@ -213,7 +216,11 @@ public final class RoadFighterTest extends BuildingGallery {
             server(()->{
                 fighter.setNoAi(false);
                 fighter.setTarget(defender);
-                if(fighter instanceof FallenKnight f)f.nextSlashAt=Long.MAX_VALUE;
+                if(fighter instanceof FallenKnight f){
+                    f.nextSlashAt=Long.MAX_VALUE;
+                    // Isolate plate contact from a second random guard.
+                    if(test.timed())f.guardReadyAt=Long.MAX_VALUE;
+                }
                 if(item)defender.startUsingItem(InteractionHand.OFF_HAND);
                 else if(test==Defence.LATE)check(((FallenKnight)defender).raiseGuard(),"late guard");
                 check(road.open(defender),"could not open "+test);
@@ -226,8 +233,13 @@ public final class RoadFighterTest extends BuildingGallery {
                 server(()->{
                     int age=(int)(tick-road.start());
                     check(road.busy(),"guard encounter stopped "+test);
-                    if(age==road.current().launch && !item && test!=Defence.LATE)
+                    if(age==road.current().launch && !item && test!=Defence.LATE){
                         check(((FallenKnight)defender).raiseGuard(),"timed guard");
+                        if(test.timed()){
+                            defender.setTarget(fighter);
+                            defender.setNoAi(false);
+                        }
+                    }
                     mark=road.reaction();
                     if(mark==0){
                         ready=item?defender.isBlocking():((FallenKnight)defender).guarding();
@@ -244,7 +256,7 @@ public final class RoadFighterTest extends BuildingGallery {
                         receive=guard.guardContact();
                         check((receive<0)==!rear,"defender reacted through their back "+test);
                         if(!rear){
-                            check(RoadGuard.parry(receive)==(test==Defence.TIMED),"parry timing");
+                            check(RoadGuard.parry(receive)==test.timed(),"parry timing");
                             check(Math.abs(RoadRecovery.time(mark)-(age-RoadGuard.advance(receive)))<.016,
                                 "different guard clocks");
                         }
@@ -259,41 +271,152 @@ public final class RoadFighterTest extends BuildingGallery {
                 }
             }
             check(mark!=0,"blade missed "+test);
-            if(test==Defence.TIMED)riposte();
+            if(test==Defence.REPLACEMENT)replacement();
+            else if(test.timed())riposte(test==Defence.SIDE_STEP);
         }finally{
             server(()->{fighter.discard();defender.discard();});
             freeze(false);
         }
     }
 
-    private void riposte(){
-        // Let the actual guard expire and the AI take the earned reply.
-        // Keep the first actor in place as an available opponent.
-        server(()->{
-            fighter.setTarget(null);
-            fighter.setNoAi(true);
-            road.cancel();
-            defender.setNoAi(false);
-            defender.setTarget(fighter);
-        });
-        for(int i=0;i<48;i++){
+    /** Keep both AIs live through recovery, reset and the actual counter.
+     * The first knight either takes a step or tries a legal follow-up. */
+    private void riposte(boolean evade){
+        var knight=(FallenKnight)defender;
+        var counter=knight.crossing();
+        long when=RoadGuard.time(receive);
+        int settle=RoadReply.settle(knight.rank());
+        String name=evade?"read_reply":"earned_reply";
+        float before=world.getServer().computeOnServer(s->fighter.getHealth());
+        float angle=0;
+        int stop=0;
+        for(int i=1;i<=settle+32;i++){
             long tick=next();
-            boolean attacking=world.getServer().computeOnServer(s->{
-                var counter=((FallenKnight)defender).crossing();
-                if(!counter.busy())return false;
-                check(counter.current().cut==RoadForm.Cut.RIPOSTE,"lost counter window");
-                return tick-counter.start()>=counter.current().launch;
+            int beat=i;
+            int t=world.getServer().computeOnServer(s->{
+                check(tick==when+beat,"lost exchange clock");
+                check(!defender.isNoAi() && !fighter.isNoAi(),"disabled opponent");
+                if(beat<settle){
+                    check(knight.guarding() && !counter.busy() && road.reaction()==mark,
+                        "guard or recovery broken early "+beat);
+                    return -1;
+                }
+                check(!knight.guarding() && counter.busy() && counter.current().cut==RoadForm.Cut.RIPOSTE,
+                    "lost reply "+beat+" guard "+knight.guarding()+" target "+knight.getTarget()+
+                        " range "+knight.distanceTo(fighter)+" ground "+knight.onGround());
+                check(counter.start()==when+settle && counter.count()==1,"restarted or late reply");
+                return (int)(tick-counter.start());
             });
-            if(attacking){
-                server(()->player().connection.send(new ClientboundSetTimePacket(tick,java.util.Map.of())));
-                client.waitFor(mc->mc.level.getGameTime()==tick && mc.level.getEntity(receiver) instanceof FallenKnight f
-                    && f.crossing().busy() && f.crossing().current().cut==RoadForm.Cut.RIPOSTE,20);
-                client.takeScreenshot(TestScreenshotOptions.of("road_earned_reply").disableCounterPrefix());
-                System.out.println("ROAD RETURN tick "+i);
+            if(t<0){
+                if(i==3)photo(name+"_carry",tick,(int)(tick-road.start()));
+                continue;
+            }
+            if(t==0)angle=world.getServer().computeOnServer(s->counter.yaw());
+            float locked=angle;
+            int prior=stop;
+            stop=world.getServer().computeOnServer(s->{
+                check(counter.yaw()==locked,"tracked after commitment");
+                var move=counter.current();
+                if(!evade && t==move.launch){
+                    if(!road.busy())check(road.open(knight),"could not start the follow-up");
+                    check(road.count()==2 && road.reaction()==0 && !road.struck(),"missing second preparation");
+                }
+                if(evade && t<move.launch){
+                    var across=new net.minecraft.world.phys.Vec3(.225,0,0).yRot(-locked*FighterRig.RAD);
+                    fighter.move(net.minecraft.world.entity.MoverType.SELF,across);
+                }
+                int signal=counter.reaction();
+                if(signal!=0 && prior==0){
+                    var hit=WeaponPath.contact(knight,fighter);
+                    check(!evade && move.dangerous(t) && counter.struck() && hit!=null,"fabricated return");
+                    check(RoadRecovery.kind(signal)==RoadRecovery.Stop.PLATE && fighter.getHealth()<before,
+                        "missed the attacker's plate");
+                    double impact=t-1+hit.t();
+                    check(Math.abs(RoadRecovery.time(signal)-impact)<.008,"return clock "+impact);
+                    mark=road.reaction();
+                    check(RoadRecovery.interrupted(mark) && !road.struck(),"loaded strike did not give way");
+                    double injury=road.start()+RoadRecovery.time(mark);
+                    check(Math.abs(injury-counter.start()-impact)<.008,"opposite impact clocks");
+                    hp=fighter.getHealth();
+                    System.out.println("ROAD RETURN rank "+knight.rank()+" settle "+settle+
+                        " contact "+impact+" at "+hit.point()+" damage "+(before-hp));
+                }else{
+                    check(signal==prior && fighter.getHealth()==(prior==0?before:hp),"repeated or early injury");
+                }
+                if(t==move.finish){
+                    check(evade==(signal==0) && counter.struck()!=evade,"wrong return result "+name);
+                    check(counter.effect(fighter)==null,"reused contact");
+                }
+                return signal;
+            });
+            var phase=world.getServer().computeOnServer(s->counter.current());
+            if(t==0 || t==phase.launch || stop!=prior || t==phase.finish)
+                photo(name,tick,t,receiver,counter,stop);
+            if(t==phase.finish){
+                if(evade)System.out.println("ROAD RETURN rank "+knight.rank()+" early step cleared the locked cut");
+                else withdrawal(knight);
                 return;
             }
         }
-        throw new AssertionError("No return after timed parry");
+        throw new AssertionError("unfinished return");
+    }
+
+    /** Follow the initially attacking blade until it returns to guard.
+     * Its former release must not occur through the incoming wound. */
+    private void withdrawal(FallenKnight knight){
+        var start=world.getServer().computeOnServer(s->road.start());
+        float release=world.getServer().computeOnServer(s->RoadRecovery.end(road.current(),mark));
+        float safe=world.getServer().computeOnServer(s->knight.getHealth());
+        for(int i=0;i<18;i++){
+            long tick=next();
+            int age=(int)(tick-start);
+            boolean active=world.getServer().computeOnServer(s->{
+                check(!road.struck() && road.count()==2 && fighter.getHealth()==hp && knight.getHealth()==safe,
+                    "interrupted blade dealt or repeated damage");
+                if(!road.busy()){
+                    check(age>release && age<=release+1,"abrupt or delayed release "+age+" "+release);
+                    check(!road.open(knight),"interruption refunded attack cooldown");
+                    return false;
+                }
+                check(road.reaction()==mark && road.start()==start,"lost the injury clock");
+                return true;
+            });
+            if(!active){
+                System.out.println("ROAD INTERRUPTION contact "+RoadRecovery.time(mark)+" settled "+release+" free "+age);
+                return;
+            }
+            if(i==0 || i==4 || age==(int)release)photo("interrupted",tick,age);
+        }
+        throw new AssertionError("never left the interrupted wind-up");
+    }
+
+    private void replacement(){
+        var knight=(FallenKnight)defender;
+        server(()->{
+            dummy=EntityTypes.IRON_GOLEM.create(level,EntitySpawnReason.EVENT);
+            put(dummy,-.39,-.45,-90);
+            knight.setTarget(dummy);
+            fighter.discard();
+        });
+        try{
+            for(int i=0;i<42;i++){
+                long tick=next();
+                var counter=knight.crossing();
+                boolean open=world.getServer().computeOnServer(s->{
+                    check(knight.getTarget()==dummy,"lost replacement");
+                    if(!counter.busy())return false;
+                    check(tick-RoadGuard.time(receive)>18 && counter.current().cut!=RoadForm.Cut.RIPOSTE,
+                        "inherited a reply from a different attacker");
+                    System.out.println("ROAD REPLACEMENT "+counter.current().cut+" after "+(tick-RoadGuard.time(receive)));
+                    return true;
+                });
+                if(open){
+                    photo("new_opponent",tick,(int)(tick-counter.start()),receiver,counter,0);
+                    return;
+                }
+            }
+            throw new AssertionError("never addressed the new opponent");
+        }finally{server(()->dummy.discard());}
     }
 
     private void live(){
@@ -384,13 +507,16 @@ public final class RoadFighterTest extends BuildingGallery {
      * can cross. Re-announce only the unchanged server clock. Actor
      * identity, launch and contact must arrive through normal tracking. */
     private void photo(String name,long tick,int t){
-        int id=fighter.getId(),signal=mark;
+        photo(name,tick,t,fighter.getId(),road,mark);
+    }
+
+    private void photo(String name,long tick,int t,int id,RoadCombat owner,int signal){
         long expected=tick-t;
         Frame frame=null;
         for(int poll=0;poll<16;poll++){
             if(poll==0 || poll%4==0 && frame.tick()!=tick){
                 server(()->{
-                    check(level.getGameTime()==tick && road.start()==expected && road.reaction()==signal,
+                    check(level.getGameTime()==tick && owner.start()==expected && owner.reaction()==signal,
                         "server changed during capture "+name+" "+t);
                     player().connection.send(new ClientboundSetTimePacket(level.getGameTime(),java.util.Map.of()));
                 });

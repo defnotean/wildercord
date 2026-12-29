@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.world.sites.oathhold.SlippingSteel;
+import dev.wildercord.aura.Aura;
 import dev.wildercord.aura.world.RoadForm.Cut;
 import dev.wildercord.aura.world.RoadForm.Figure;
 import dev.wildercord.aura.world.RoadForm.Kind;
@@ -65,8 +66,10 @@ public final class RoadCombat {
     private Figure lastFigure;
     private LivingEntity opponent;
     private final Contact effect=new Contact();
-    private boolean spent,shield;
-    private long replyUntil,ready;
+    private boolean spent;
+    private int bracedBy=-1;
+    private RoadReply reply;
+    private long ready;
     private int number;
 
     public RoadCombat(PathfinderMob owner,Channel key){this.mob=owner;this.key=key;}
@@ -135,11 +138,14 @@ public final class RoadCombat {
         return point;
     }
 
-    private void receive(BladeSweep.Touch hit,boolean parry){
+    private Vec3 localImpact(BladeSweep.Touch hit){
         var then=WeaponPath.observe(mob).getBottomCenter();
         var at=then.lerp(mob.position(),hit.t());
-        var local=hit.point().subtract(at).yRot((mob.yBodyRot-180)*FighterRig.RAD).scale(16/mob.getScale());
-        var stamp=RoadGuard.pack(mob.level().getGameTime(),hit.t(),local,parry);
+        return hit.point().subtract(at).yRot((mob.yBodyRot-180)*FighterRig.RAD).scale(16/mob.getScale());
+    }
+
+    private void receive(BladeSweep.Touch hit,boolean parry){
+        var stamp=RoadGuard.pack(mob.level().getGameTime(),hit.t(),localImpact(hit),parry);
         mob.getEntityData().set(key.deflect,stamp);
     }
 
@@ -179,8 +185,8 @@ public final class RoadCombat {
         return plan;
     }
 
-    /** Action bits 0..15 identify the committed form. Bits 16..30
-     * record the first contact. A fresh action clears the old signal. */
+    /** Action bits 0..15 identify the committed form, bits 16..30 the
+     * contact and bit 31 an interrupted load. A new form clears all three. */
     public int reaction(){return busy()?mob.getEntityData().get(key.action)>>>16:0;}
     public RoadRecovery recovery(){
         int signal=reaction();
@@ -191,6 +197,21 @@ public final class RoadCombat {
         return recovery;
     }
 
+    private void signal(int mark){
+        var data=mob.getEntityData();
+        data.set(key.action,(data.get(key.action)&0xffff)|(mark<<16));
+    }
+
+    /** Called only after actual damage from the answering blade. The
+     * striker may still be loading a follow-up. A flinch is not a hit
+     * with their weapon and cannot refund its cooldown. */
+    private void interrupt(BladeSweep.Touch hit){
+        if(!busy() || spent || reaction()!=0 || !mob.isAlive())return;
+        int age=(int)(mob.level().getGameTime()-start());
+        int mark=RoadRecovery.interrupt(current(),age,hit.t(),localImpact(hit));
+        if(mark!=0)signal(mark);
+    }
+
     private void start(LivingEntity target,Cut move,int wave){
         long now=mob.level().getGameTime();
         int level=mob instanceof AuraFighter f?Math.clamp(f.stage(),1,5):1;
@@ -198,6 +219,8 @@ public final class RoadCombat {
         int code=move.ordinal()|(near?16:0)|(level<<5)|(Math.clamp(wave,0,255)<<8);
         opponent=target;
         spent=false;
+        reply=null;
+        bracedBy=-1;
         var data=mob.getEntityData();
         data.set(key.action,code);
         data.set(key.yaw,towards(target));
@@ -208,26 +231,33 @@ public final class RoadCombat {
         mob.setZza(0);
     }
 
-    private boolean eligible(LivingEntity target){
+    private boolean eligible(LivingEntity target,boolean fromGuard){
         if(target==null || !target.isAlive() || target.isRemoved() || target.level()!=mob.level()
                 || !mob.isAlive() || mob.isNoAi() || mob.isPassenger() || !mob.canAttack(target))return false;
         if(mob instanceof AuraFighter f){
-            if(f.guarding() || f.staggered() || f.state(AuraFighter.YIELD) || f.state(AuraFighter.DASH))return false;
+            if(f.guarding()!=fromGuard || f.staggered() || f.state(AuraFighter.YIELD) || f.state(AuraFighter.DASH))return false;
             if(mob instanceof Duelist d && !DuelistDuels.fighting(d))return false;
         }
         return true;
     }
 
     boolean open(LivingEntity target){
+        return open(target,false);
+    }
+
+    private boolean open(LivingEntity target,boolean fromGuard){
         long now=mob.level().getGameTime();
-        if(busy() || now<ready || !eligible(target) || !mob.hasLineOfSight(target)
+        if(busy() || now<ready || !eligible(target,fromGuard) || !mob.hasLineOfSight(target)
                 || mob instanceof AuraFighter f && f.slashAt>0)return false;
         double d=mob.distanceTo(target);
         var who=figure();
         if(d>(who.kind()==Kind.HUNTER?2.71:who.kind()==Kind.CROWN?3.24:2.94))return false;
-        Cut cut=who.decide(number++,d>2.36,replyUntil>now,shield);
-        replyUntil=0;
-        shield=false;
+        boolean earned=reply!=null && reply.belongsTo(target.getId(),now,guardContact());
+        if(fromGuard){
+            if(!earned || !(mob instanceof FallenKnight knight))return false;
+            knight.dropGuard();
+        }
+        Cut cut=who.decide(number++,d>2.36,earned,bracedBy==target.getId());
         start(target,cut,0);
         ready=now+Math.max(current().length,mob instanceof Duelist pupil?AuraWorldRules.duelistAttackTicks(pupil.stage()):21);
         if(mob.level() instanceof ServerLevel world)
@@ -236,10 +266,26 @@ public final class RoadCombat {
         return true;
     }
 
-    /** A parry leaves the upper hand for the next exchange. */
-    void turn(long now){
-        if(recoil()!=now || guardContact()>=0)mob.getEntityData().set(key.deflect,now+1);
-        replyUntil=now+48;
+    /** Only a direct blow from this opponent earns the next exchange.
+     * A confirmed blade meeting additionally permits a short return from
+     * guard. Projectiles and reflected crescents keep their usual effects. */
+    void turn(long now,DamageSource source){
+        if(parried(mob,source)==null)mob.getEntityData().set(key.deflect,now+1);
+        var direct=source.getDirectEntity();
+        reply=direct instanceof LivingEntity striker && direct!=mob && direct==source.getEntity()
+                && !source.is(Aura.DAMAGE) && mob.getTarget()==striker?
+            new RoadReply(striker.getId(),now,guardContact()):null;
+    }
+
+    void interruptReply(){reply=null;}
+
+    /** A short opening, never a free hit. Use ordinary reach, readiness,
+     * facing and LOS before relinquishing the guard. The reply still has
+     * its own readable load, fixed heading, sweep and recovery. */
+    boolean returnFromGuard(LivingEntity target,long now){
+        return reply!=null && mob instanceof FallenKnight knight && target==mob.getTarget()
+            && reply.initiative(target.getId(),now,guardContact(),knight.rank())
+            && mob.onGround() && knight.facing(target.position()) && open(target,true);
     }
 
     void wave(LivingEntity target,int tell){
@@ -262,8 +308,10 @@ public final class RoadCombat {
     }
     public void reset(){
         cancel();
-        ready=replyUntil=0;
-        shield=spent=false;
+        ready=0;
+        reply=null;
+        bracedBy=-1;
+        spent=false;
         mob.getEntityData().set(key.deflect,0L);
         number=0;
     }
@@ -283,11 +331,22 @@ public final class RoadCombat {
     }
 
     public boolean tick(ServerLevel world){
+        if(reply!=null || bracedBy!=-1){
+            var target=mob.getTarget();
+            if(target==null || !target.isAlive() || target.level()!=mob.level()
+                    || mob instanceof AuraFighter f && f.staggered()){
+                reply=null;
+                bracedBy=-1;
+            }else{
+                if(reply!=null && !reply.belongsTo(target.getId(),world.getGameTime(),guardContact()))reply=null;
+                if(bracedBy!=target.getId())bracedBy=-1;
+            }
+        }
         if(!busy())return false;
         var form=current();
         int t=(int)(world.getGameTime()-start());
         boolean wave=form.cut==Cut.WAVE;
-        if(t<0 || t>form.length || !eligible(opponent) || !wave && mob.getTarget()!=opponent){
+        if(t<0 || t>form.length || !eligible(opponent,false) || !wave && mob.getTarget()!=opponent){
             cancel();
             return false;
         }
@@ -298,6 +357,14 @@ public final class RoadCombat {
             mob.getEntityData().set(key.yaw,towards(opponent));
         anchor();
         if(wave)return true;
+        int response=reaction();
+        if(RoadRecovery.interrupted(response)){
+            if(t>RoadRecovery.end(form,response)){
+                cancel();
+                return false;
+            }
+            return true;
+        }
         if(t==form.launch)WeaponPath.observe(opponent);
         Vec3 from=mob.position();
         if(!spent)step(world,form,t);
@@ -328,15 +395,15 @@ public final class RoadCombat {
                 boolean braced=answer!=Answer.NONE;
                 boolean hurt=hit && caught.getHealth()+caught.getAbsorptionAmount()<health;
                 if(braced){
-                    shield=true;
+                    bracedBy=caught.getId();
                     mob.getEntityData().set(key.deflect,world.getGameTime()+1);
                 }
                 var result=braced?RoadRecovery.Stop.BLOCK:!hurt?RoadRecovery.Stop.CHECK:
                     plate?RoadRecovery.Stop.PLATE:RoadRecovery.Stop.CUT;
-                if(busy()){
-                    int mark=RoadRecovery.encode(t,touch.t(),result);
-                    var data=mob.getEntityData();
-                    data.set(key.action,(data.get(key.action)&0xffff)|(mark<<16));
+                if(busy())signal(RoadRecovery.encode(t,touch.t(),result));
+                if(hurt && !braced && form.cut==Cut.RIPOSTE){
+                    if(caught instanceof FallenKnight knight)knight.crossing().interrupt(touch);
+                    else if(caught instanceof MageHunter hunter)hunter.crossing().interrupt(touch);
                 }
                 if(hurt || braced){
                     var point=touch.point();

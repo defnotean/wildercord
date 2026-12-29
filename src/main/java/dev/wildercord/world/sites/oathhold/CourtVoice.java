@@ -29,9 +29,11 @@ public record CourtVoice(OathholdCitizen person) implements FolkTalk.Speaker {
         return Component.literal((g.hearing()==null?"High court":g.hearing().title)+" · "+g.trade());
     }
     @Override public void listen(ServerPlayer guest,boolean first,boolean done){
-        person.listenAtWindow(guest,first,done);
+        if(actor().hearing()!=null || actor().usher())HearingInvite.listen(person,guest,first,done);
+        else person.listenAtWindow(guest,first,done);
         if(first)CourtMap.hearing(guest);
     }
+    @Override public long context(){return actor().hearing()==null?0:HearingInvite.context(person);}
     @Override public Page page(int route,VisitorBook memory){return words(actor(),CourtRoll.EMPTY,0);}
     @Override public Page page(ServerPlayer who,int route,VisitorBook memory){
         if(!person.willing(who) || OathholdLaw.isWanted(who) || OathholdJustice.isPersecuted(who))
@@ -48,7 +50,8 @@ public record CourtVoice(OathholdCitizen person) implements FolkTalk.Speaker {
         }
         if(actor.hearing()==null && !actor.usher() && (route==REWARD || route==SHARDS || route>=PARTS))
             return prize(who,after,route);
-        return words(actor,after,route);
+        var usual=words(actor,after,route);
+        return actor.hearing()==null?usual:HearingInvite.menu(person,who,after,route,usual);
     }
 
     static CourtRoll step(CourtRoll before,CourtGuest g,int route){

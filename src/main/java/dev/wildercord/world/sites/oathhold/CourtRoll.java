@@ -56,7 +56,7 @@ public record CourtRoll(long ink,List<Host> hosts,int scrolls){
         static final AttachmentType<CourtRoll> BOOK=AttachmentRegistry.create(Wildercord.id("petition_roll"),
             b->b.persistent(CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(CODEC),AttachmentSyncPredicate.targetOnly()));
     }
-    static void init(){java.util.Objects.requireNonNull(Data.BOOK);CourtMap.init();}
+    static void init(){java.util.Objects.requireNonNull(Data.BOOK);CourtMap.init();HearingBook.init();}
     public static CourtRoll of(Player p){return p.getAttachedOrElse(Data.BOOK,EMPTY);}
     public void save(ServerPlayer p){p.setAttached(Data.BOOK,this);}
 

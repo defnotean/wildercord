@@ -11,9 +11,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** One native spectator and a simulated server challenger. Observe real
@@ -34,6 +36,7 @@ public final class MasterHearingTest extends CombatGallery {
     private final List<Note> expected=new ArrayList<>();
     private SwordMaster master;
     private BlockPos wall;
+    private Vec3[] approach;
     private Vec3 response,landing;
     private Scene scene;
     private String name;
@@ -133,6 +136,7 @@ public final class MasterHearingTest extends CombatGallery {
             return;
         }
         check(elapsed==impact && master.position().distanceToSqr(landing)<.0025,name+" lost plant");
+        if(wall!=null) verifySurface();
         var touch=WeaponPath.contact(master,target);
         if(scene==Scene.HIT) {
             check(target.getHealth()<HEALTH && touch!=null,name+" missed stationary challenger");
@@ -177,10 +181,28 @@ public final class MasterHearingTest extends CombatGallery {
             var hit=block.clip(path[i-1],path[i]);
             if(hit.isEmpty()) continue;
             wall=cell;
+            approach=path;
             response=hit.get();
             return;
         }
         throw new AssertionError(name+" no flank crossed");
+    }
+
+    /** Check the first real collision along the announced edge. Another
+     * wall or an earlier floor strike must not satisfy a material trial. */
+    private void verifySurface() {
+        for(int i=1;i<approach.length;i++) {
+            var hit=level.clip(new ClipContext(approach[i-1],approach[i],ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,master));
+            if(hit.getType()==HitResult.Type.MISS) continue;
+            var state=level.getBlockState(hit.getBlockPos());
+            System.out.println("MASTER SURFACE "+name+" "+state+" at "+hit.getLocation()+" "+hit.getBlockPos());
+            check(!hit.isInside() && wall.equals(hit.getBlockPos()) && state.is(scene.material),
+                name+" other first surface "+state+" "+hit.getBlockPos()+" expected "+wall);
+            check(hit.getLocation().distanceTo(response)<.001,name+" different crossing "+hit.getLocation());
+            return;
+        }
+        throw new AssertionError(name+" no crossed surface");
     }
 
     private static boolean relevant(String key) {

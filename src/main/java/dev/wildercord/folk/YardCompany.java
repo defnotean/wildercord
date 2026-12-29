@@ -94,6 +94,7 @@ final class YardCompany {
     private final Invitation ticket;
     private final Vec3 animalStart,visitorStart;
     private Vec3 before,behind;
+    private net.minecraft.core.GlobalPos turn;
     private final long began;
     private final int patience,confidence;
     private long nextPath,arrived=-1,quiet;
@@ -169,6 +170,7 @@ final class YardCompany {
                     return !go(l,now,ticket.turn(),activity==STALK?.60:1.11+.0028*confidence);
                 }
                 nav.stop();arrived=now;nextPath=0;
+                if(pet.onGround())turn=FamiliarGround.here(pet);
                 return false;
             }
             if(activity==CHASE){
@@ -185,6 +187,7 @@ final class YardCompany {
         String memory=lesson(activity);
         if(Life.remember(pet,partner,TRAINED,memory)){
             Life.remember(partner,pet,TRAINED,memory);
+            if(turn!=null)Fireside.remember(pet,partner,turn,false);
             Everyday.keep(pet,Everyday.ground(pet).refresh(FamiliarGround.here(pet),activity,partner.getUUID()));
         }
         if(pet.getType()==EntityTypes.HORSE)

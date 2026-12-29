@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import static dev.wildercord.world.sites.oathhold.Daybreak.say;
 import static net.minecraft.commands.Commands.literal;
 
-/** Supper and trust are private. The only thing another player needs
- * to draw is the name of the cat currently travelling with you. */
+/** Supper, trust, walks and learned habits are private. Only the
+ * passenger and the time of a visible gesture are shared. */
 public final class NineLives {
     private NineLives(){}
     private record Night(CatInTheBasket cat,long day,long begin){}
@@ -43,9 +43,11 @@ public final class NineLives {
     }
     static void init(){
         Data.init();
+        CatErrands.init();
         EntitySleepEvents.START_SLEEPING.register((entity,bed)->{
             if(!(entity instanceof ServerPlayer p) || p.level().dimension()!=Level.OVERWORLD)return;
             p.removeAttached(Data.BED);
+            CatErrands.reset(p);
             var cat=pet(p);
             if(cat!=null && knows(trust(p),cat))p.setAttached(Data.BED,
                 new Night(cat,TournamentPrizes.day(p),p.level().getGameTime()));
@@ -61,7 +63,7 @@ public final class NineLives {
             if(!rested(n.day,now,p.level().getGameTime()-n.begin,giftDay(p)))return;
             p.setAttached(Data.SUN,now);
             McEntities.placeItemBackInInventory(p,new ItemStack(found(n.cat)));
-            say(p,n.cat.name+" stretches. In the morning light, "+n.cat.present);
+            say(p,CatErrands.morning(p,n.cat,now)+" In the morning light, "+n.cat.present);
             p.level().playSound(null,p.blockPosition(),SoundEvents.CAT_PURREOW_BABY.value(),
                 SoundSource.PLAYERS,.58F,.76F+.041F*n.cat.ordinal());
         });
@@ -126,6 +128,7 @@ public final class NineLives {
         if(p.isSleeping())return 0;
         if(a==null){
             if(pet(p)!=null)say(p,pet(p).name+" heads home to the washing line. Call again with /adventurer cats "+pet(p).key()+".");
+            CatErrands.reset(p);
             p.removeAttached(Data.CAT);
             return 1;
         }
@@ -135,10 +138,11 @@ public final class NineLives {
         }
         if(pet(p)!=a){
             p.setAttached(Data.CAT,a.ordinal()+1);
+            CatErrands.along(p,a);
             p.level().playSound(null,p.blockPosition(),SoundEvents.CAT_PURR_BABY.value(),
                 SoundSource.PLAYERS,.61F,.73F+.051F*a.ordinal());
         }
-        say(p,a.name+" comes along. Use /adventurer cats home to send the cat back.");
+        say(p,a.name+" comes along. "+CatErrands.invitation(p,a)+" Use /adventurer cats home to send the cat back.");
         return 1;
     }
     static void hint(ServerPlayer p,CatInTheBasket a){
@@ -165,6 +169,7 @@ public final class NineLives {
         say(p,"The washing lines   ·   "+Integer.bitCount(m&255)+"/8"+
             (pet(p)==null?"":"   ·   Travelling with "+pet(p).name));
         if((m&255)!=0)say(p,"/adventurer cats followed by a name or home   ·   "+names);
+        if(pet(p)!=null && knows(m,pet(p)))say(p,CatErrands.invitation(p,pet(p)));
         if(near!=null)hint(p,near);
         return 1;
     }

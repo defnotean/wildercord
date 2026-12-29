@@ -1,7 +1,8 @@
 """Working clothes, rank thread and the wear of a pupil's trade."""
 from carving import ring as R, cut, bands, bevel, strip
 from sect_art import C,F,M
-from sect_anatomy import SHOULDER, HIP, TOP, ELBOW, PALM, swatch, shoe, hand
+from sect_anatomy import SHOULDER, HIP, PALM, swatch, hand
+from sect_shoes import shoe
 from rig_art import SIDES
 
 U='rice'
@@ -105,25 +106,16 @@ def frill(p,s,ink=U,ribbon=F):
           north='linen')
     bevel(a,ribbon,x,21.416,0,2.748,.778,3.138,.233,rz=s*6)
     bevel(a,ribbon,x,21.142,0,2.854,.292,3.164,.211,rz=s*6)
-    # The work sleeve is pulled back to free both hands. Its folded
-    # lining drapes under the forearm as that elbow opens and closes.
-    a=p.fore[s]
-    bands(a,ink,R(16.478,3.496,3.684,.461,x),R(17.552,3.982,4.144,.617,x),
-          R(18.731,3.143,3.526,.561,x),R(19.233,2.673,2.714,.472,x),north='linen')
-    bevel(a,ink,x,16.907,0,3.754,.725,3.994,.162,rz=-s*4,north='linen')
-    for k in range(2):
-        a.box(ink,x+s*(1.593+k*.276),16.988+k*.621,-.144,1.37+k*.53,2.687-.213*k,3.197,
-              rz=-s*(19+k*7),north='linen')
 
 
 def loose(p,s,ink=U):
     x=s*SHOULDER
     a=p.arms[s]
-    bands(a,ink,R(18.018,3.891,3.694,.597,x),R(19.381,3.61,3.762,.651,x),
+    bands(a,ink,R(18.018,3.541,3.478,.613,x),R(19.381,3.323,3.609,.671,x),
           R(21.579,2.715,3.042,.643,x),R(23.556,2.569,2.953,.61,x-s*.361),
           R(24.333,1.977,2.318,.507,x-s*.978,0,-s*.181),north='linen')
-    bevel(a,P,x,18.436,0,3.959,.766,3.827,.191,rz=s*4)
-    bevel(a,ink,x,19.031,-.069,4.198,1.235,4.012,.187,rz=s*4,north='linen')
+    bevel(a,P,x,18.436,0,3.729,.766,3.69,.191,rz=s*4)
+    bevel(a,ink,x,19.031,-.069,3.811,1.174,3.774,.187,rz=s*4,north='linen')
     bevel(a,ink,x,20.171,.041,3.547,.334,3.631,.212,rz=-s*6)
 
 
@@ -172,6 +164,7 @@ def pant(p,s,ink=B,hemline=3.71,width=4.744):
 
 
 def scholar(p):
+    from sect_youth_field import paper_cuffs, paper_hem
     blouse(p,F,.973,U,F)
     belt(p,B,G,F,18.676,5.627)
     hem(p,B,9.884,11.94,6.071,6.221,folds=False)
@@ -190,10 +183,11 @@ def scholar(p):
         bevel(a,U,x,3.81,.083,2.964,1.073,2.917,.167,rz=-s*3)
         bevel(a,U,x,3.37,-.073,2.878,.267,2.874,.131)
         shoe(p,s,width=1.078)
-        hand(p,s,'skin',size=.936)
+        hand(p,s,'skin',size=.811)
         frill(p,s)
+        paper_cuffs(p,s)
     # Wide, two-tone obi and the satchel of stoppered scroll tubes.
-    tabard(p,F,-.523,5.046,3.842,8.827,-3.653,-2.601,tail=.294)
+    paper_hem(p)
     p.trim.box(F,-.796,15.951,-2.952,1.293,2.32,.474,rz=-3)
     p.trim.box(B,-1.48,16.016,-3.078,.249,3.818,.332,rz=-2)
     strip(p.pack,G,(4.562,13.997,-2.425),(-.963,17.926,-2.693),.541,.326)
@@ -216,6 +210,7 @@ def scholar(p):
 
 
 def orchard(p):
+    from sect_youth_field import smock
     blouse(p,U,.989,U,'silkshade')
     belt(p,G,B,'welt',17.775,5.907)
     hem(p,U,5.538,13.632,6.374,6.642)
@@ -226,10 +221,10 @@ def orchard(p):
         anklets(p,s)
         pant(p,s,'clog',3.206,3.883)
         hand(p,s,'skin',size=.902)
-        loose(p,s)
+        smock(p,s)
         strip(p.body,K,(s*1.371,21.969,-2.568),(s*1.671,24.847,-1.591),.457,.276)
     a=p.trim
-    bevel(a,C,0,20.744,-2.471,4.218,4.443,.442,.147,north='phoenix')
+    bevel(a,C,0,20.744,-2.471,4.218,4.443,.442,.147,north='field_bird')
     a.box(C,0,22.797,-2.7,4.237,.464,.201)
     for s in (-1,1):
         a.box('oath',s*1.465,22.853,-2.773,.541,.716,.215)
@@ -244,7 +239,9 @@ def orchard(p):
 
 
 def sprinter(p):
-    blouse(p,C,1,U,'oath')
+    from sect_youth_field import sprint
+    blouse(p,C,.948,U,'oath')
+    sprint(p)
     belt(p,B,M,'wheat',18.527,5.729)
     for s,_ in SIDES:
         bare(p,s,s==1)
@@ -253,12 +250,12 @@ def sprinter(p):
         for j in range(2):
             hand_bone.box(W,s*SHOULDER,PALM+.379-.413*j,-1.22,1.69,.392,.43,rz=s*3)
         anklets(p,s)
-        pant(p,s,B,2.978,5.48)
+        pant(p,s,B,3.878,5.48)
         # The red overgown opens all the way to the hip at the front.
-        sail(p.skirt,C,4.371,17.713,2.463,1.257,s*5.727,-1.561,top=s*2.757,z1=-1.397,fall=s*.103)
-        sail(p.skirt,C,4.833,17.818,2.276,1.699,s*4.427,-2.102,top=s*2.432,z1=-2.01)
+        sail(p.skirt,C,5.064,17.713,2.463,1.257,s*5.727,-1.561,top=s*2.757,z1=-1.397,fall=s*.103)
+        sail(p.skirt,C,5.177,17.818,2.276,1.699,s*4.427,-2.102,top=s*2.432,z1=-2.01)
         sail(p.skirt,U,5.839,17.668,1.384,.936,s*6.754,-1.996,top=s*2.133,z1=-2.121,fall=s*.312)
-        strip(p.skirt,C,(s*5.924,4.032,1.771),(s*2.741,17.59,.811),2.371,2.461)
+        strip(p.skirt,C,(s*5.924,4.914,1.771),(s*2.741,17.59,.811),2.371,2.461)
         strip(p.skirt,G,(s*4.798,5.167,2.058),(s*2.335,17.533,1.688),3.011,1.917)
     a=p.skirt
     sail(a,U,6.493,17.601,4.007,2.937,.138,-2.942,top=.281,z1=-2.612)
@@ -342,8 +339,8 @@ def beads(p):
         bevel(b,'skin',1.817,20.847+j*.881,-2.016,1.794,1.047,.963,.183,rz=7,north='cheek')
     cut(b,U,R(18.632,6.113,4.693,.813,-.57,-.163),R(25.538,3.481,4.99,.861,-2.416,-.138),
         north='linen')
-    cut(b,U,R(20.289,2.706,.358,.073,-1.824,-2.851),R(24.603,2.618,.392,.066,-2.269,-2.618),
-        north='phoenix')
+    cut(b,U,R(20.01,3.199,.358,.073,-1.957,-2.884),R(24.63,2.702,.392,.066,-2.338,-2.721),
+        north='gilt_flight')
     strip(b,U,(3.203,19.554,-2.597),(-1.549,25.953,-2.261),1.138,.738)
     strip(b,U,(3.238,19.391,-2.671),(-.269,22.704,-2.786),.664,.429)
     strip(b,U,(3.297,19.133,1.949),(-1.567,25.883,1.971),1.869,.884)
@@ -355,29 +352,25 @@ def beads(p):
     x=SHOULDER
     a=p.arms[1]
     bands(a,'skin',R(17.703,2.291,2.386,.491,x),R(19.514,2.967,2.981,.698,x),
-          R(21.193,3.173,3.338,.681,x),R(22.67,2.816,3.26,.79,x),north='cheek')
-    bands(a,'skin',R(21.857,3.215,3.662,.761,x),R(23.247,3.851,4.09,1.031,x-.187),
-          R(24.756,3.684,3.628,.86,x-.517),R(25.429,2.136,2.582,.586,x-1.158),north='cheek')
+          R(21.193,3.053,3.281,.667,x),R(22.67,2.635,3.116,.763,x),north='cheek')
+    bands(a,'skin',R(21.497,2.787,3.337,.728,x),R(23.247,3.623,3.827,.911,x-.187),
+          R(24.756,3.439,3.543,.819,x-.517),R(25.429,2.136,2.582,.586,x-1.158),north='cheek')
     a=p.fore[1]
     bands(a,'skin',R(14.517,2.363,2.467,.527,x,-.187),R(17.529,3.284,3.231,.856,x),
           R(18.836,2.446,2.528,.521,x),north='cheek')
     for x1,z1 in [(1.493,0),(.994,-.949),(.038,-1.422),(-1.073,-.98),
                   (-1.531,-.053),(-1.118,.992),(-.161,1.464),(1.137,1.037)]:
         bead(a,x+x1,15.141+x1*.151,z1-.219,1.069)
-    a=p.arms[-1]
-    bands(a,U,R(16.411,4.663,4.857,.814,-x),R(19.272,3.928,4.398,.837,-x),
-          R(23.892,3.35,4.293,.759,-x+.341),R(25.53,2.682,3.374,.719,-x+.989),
-          north='linen')
-    bevel(a,U,-x,16.941,-.063,4.992,1.262,5.227,.173,rz=13,north='linen')
-    a.box('silkshade',-x,17.494,-2.537,3.691,.207,.209,rz=13)
+    from sect_youth_field import vow
+    vow(p)
     bevel(p.fore[-1],G,-x,15.36,-.155,2.948,.966,2.981,.229)
     # Each prayer bead has four facets around the lower cut and one gleam.
-    knots=[(2.823,25.987,.139),(2.369,25.565,-1.918),(1.589,24.197,-3.227),
-                  (.54,22.803,-3.865),(-.814,21.639,-4.013),(-1.96,22.966,-3.591),
-                  (-2.409,24.688,-2.346),(-2.864,25.992,-.073),(-1.984,26.369,1.693),
-                  (-.692,25.661,2.774),(.933,25.721,2.671),(2.429,26.229,1.792)]
+    knots=[(2.918,26.286,.167),(2.493,26.078,-1.812),(1.849,25.17,-2.832),
+                  (.877,23.899,-3.581),(-.184,22.532,-3.859),(-1.337,23.919,-3.603),
+                  (-1.993,25.319,-2.732),(-2.437,26.372,-1.27),(-2.732,26.502,.584),
+                  (-1.891,26.432,2.09),(-.384,25.784,2.714),(1.136,25.799,2.554),(2.467,26.191,1.894)]
     b.path(B,[*knots,knots[0]],.249)
-    for x,y,z in knots:bead(b,x,y,z,1.791)
+    for x,y,z in knots:bead(b,x,y,z,1.757)
     sail(p.skirt,U,8.851,18.031,6.656,3.966,3.189,-3.213,top=1.891,z1=-2.424,fall=.119)
     sail(p.skirt,U,9.427,17.963,3.776,3.367,1.189,-3.374,top=1.512,z1=-2.464,fall=-.037)
     sail(p.skirt,U,6.422,18.071,1.659,1.267,6.149,-1.391,top=3.242,z1=-1.961,fall=.791)
@@ -389,53 +382,30 @@ def beads(p):
 
 
 def short_coat(p):
-    b=p.body
-    cut(b,'skin',R(17.438,5.098,3.709,.837),R(23.082,5.497,3.869,.826),north='cheek')
-    bands(b,G,R(20.194,5.294,3.974,.627),R(22.693,6.415,4.306,.789,0,-.097),
-          R(23.812,6.981,3.681,.764),R(24.496,4.91,3.31,.751))
-    cut(b,'skin',R(22.912,.324,.439,.064,0,-2.284),R(24.955,3.151,.436,.076,0,-1.478),
-        north='cheek')
-    strip(b,B,(-2.213,21.661,-2.211),(1.997,24.597,-1.881),.873,.368)
-    strip(b,'solewrap',(1.724,21.284,-2.266),(-2.094,24.317,-1.892),.523,.354)
-    bevel(b,U,0,20.197,-.087,5.358,.846,4.161,.15)
-    bevel(b,'laces',0,20.521,-.108,5.447,.287,4.187,.162)
-    bevel(b,C,0,22.642,1.411,6.711,4.062,2.096,.231)
-    for s,_ in SIDES:
-        # Two flaps open over the dark undershirt, edged with gold.
-        sail(b,C,20.741,24.644,1.766,2.242,s*2.661,-2.023,top=s*2.303,z1=-1.762,thick=.849,
-             face='stole')
-        strip(b,M,(s*1.761,20.773,-2.499),(s*1.119,24.687,-2.221),.149,.232)
-        strip(b,M,(s*1.708,20.842,-2.496),(s*3.399,20.696,-2.26),.144,.136)
+    from sect_youth_courtyard import red_coat,runner_cuff,waster_trail
+    red_coat(p)
+    for s,key in SIDES:
         x=s*SHOULDER
-        a=p.arms[s]
         bare(p,s)
-        bands(a,C,R(20.028,3.914,3.884,.668,x),R(22.224,3.301,3.438,.697,x),
-              R(23.559,3.097,3.292,.693,x-s*.314),R(24.541,2.193,2.489,.498,x-s*.66),
-              north='phoenix' if s>0 else 'stole')
-        bevel(a,M,x,20.467,.021,4.078,.23,4.046,.186)
-        bevel(a,C,x,20.069,.022,4.22,.741,4.163,.184)
-        bevel(a,M,x,19.759,.013,4.299,.183,4.211,.182)
-        hand(p,s,G,size=1.103)
+        runner_cuff(p,s)
+        hand(p,s,G,size=.836 if s<0 else 1.012)
         if s<0:
             left=p.rig.joints['hand_left']
-            for k in range(3):
-                bevel(left,'skin',x-.083,PALM+.461-k*.47,-1.014,1.212,.416,.728,.226,rz=4)
-        a=p.fore[s]
-        cut(a,G,R(14.201,2.131,2.242,.378,x,-.129),R(17.087,2.338,2.449,.434,x))
-        for k in range(3):bevel(a,K,x,14.68+k*.963,-.086,2.461+k*.043,.457,2.588,.154,rz=s*(3-k*5))
+            # The palm is turned across the shoulder. Each exposed
+            # knuckle folds over the tilted wooden grip, then curls in.
+            for k in range(4):
+                u,v,w=k*.387,k*.289,k*.059
+                strip(left,'skin',(-5.214+u,13.736+v,.219+w),
+                      (-5.329+u,14.036+v,-1.037+w),.481,.537)
+                strip(left,'skin',(-5.329+u,14.036+v,-1.037+w),
+                      (-4.809+u,13.436+v,-1.298+w),.498,.562,end=(.401,.429))
         anklets(p,s,G)
         pant(p,s,B,3.636,5.55)
-        a=p.rig.joints['shin_'+('right' if s>0 else 'left')]
+        a=p.rig.joints['shin_'+key]
         bevel(a,M,s*HIP,2.867,.051,2.841,.523,2.882,.201,rz=-s*4,north='band')
     girdle(p.trim,17.81,5.529)
-    satchel(p,1,4.763,14.817,-1.832,3.126)
-    sail(p.skirt,U,7.227,17.614,4.716,2.596,-3.933,-2.839,top=-1.687,z1=-2.437,fall=.216)
-    sail(p.skirt,U,8.378,17.481,3.832,2.526,-4.219,-3.129,top=-1.43,z1=-2.662,fall=.219,face='phoenix')
-    sail(p.skirt,U,7.468,17.523,1.476,.916,6.343,-1.404,top=1.898,z1=-1.723,fall=.14)
-    for k in range(2):
-        a=p.skirt.joint('belt_tail_'+str(k),3.172,16.566,.314)
-        sail(a,C,4.221+k*1.403,16.558,1.023,.826,9.587+.688*k,.361,top=3.176,z1=.303,fall=-.267)
-        p.motion.append((a.name,(8,9,6),.161+k*.209))
+    satchel(p,1,4.638,14.716,-1.918,3.074)
+    waster_trail(p)
     pendant(p,'tie',1.247,17.45,-2.746,1.01)
 
 
@@ -450,46 +420,21 @@ def gourd(p,tag,x,y,z):
 
 
 def frost(p):
+    from sect_youth_courtyard import fleece,storm_cuff,cloak
     blouse(p,U,.902,U,B)
     girdle(p.trim,18.891,5.592)
+    strip(p.body,B,(1.843,24.809,-2.043),(-.161,21.967,-2.477),.367,.279)
+    strip(p.body,B,(-1.919,24.63,-2.189),(.017,21.899,-2.537),.331,.268)
     for s,_ in SIDES:
         hand(p,s,G,size=.971)
         anklets(p,s)
         pant(p,s,B,3.419,4.651)
-        x=s*SHOULDER
-        a=p.arms[s]
-        bands(a,U,R(16.381,4.241,4.464,.647,x),R(17.522,4.196,4.317,.61,x),
-              R(22.719,3.47,3.929,.789,x-.238*s),R(24.343,2.879,3.48,.668,x-.501*s),
-              north='linen')
-        bevel(a,U,x,16.912,-.306,4.554,1.141,4.784,.181,rz=-s*7,north='linen')
-        bevel(p.fore[s],B,x,15.574,-.051,2.36,2.013,2.569,.211)
-        a=p.body
-        xs=4.243*s
-        bevel(a,'laces',xs,24.153,.111,4.859,2.469,5.738,.227,rz=-s*12)
-        # Three unequal rows of sheared tufts, wide across the shoulders
-        # and sparse at the points of the fur collar.
-        for row in range(3):
-            for j in range(5-row):
-                dx=(j-(4-row)*.5)*1.162
-                y=23.747+row*.869+.313*((j+row)%2)-dx*.211
-                z=-2.973+abs(dx)*.326+.131*row
-                size=1.463-.153*row
-                bevel(a,U if (j+row)%3 else W,xs+s*dx,y,z,size,size*.91,1.912,.18,rz=s*(19*j-27))
-        for j in range(4):
-            bevel(a,U,xs+s*2.033,24.43+(j%2)*.529,1.723-j*1.129,1.619,1.531,1.722,.191,rz=s*27)
-        a=p.cape
-        strip(a,U,(s*6.156,5.634,1.561),(s*3.648,24.349,1.429),2.491,3.619)
-        strip(a,W,(s*4.229,3.552,2.691),(s*2.716,23.229,2.318),3.391,2.662)
-    sail(p.cape,U,4.461,24.538,10.227,8.837,0,4.869,top=0,z1=2.42,thick=.99)
+        storm_cuff(p,s)
+    fleece(p)
+    cloak(p)
     sail(p.skirt,'solewrap',5.172,18.678,2.984,2.714,-2.51,-2.514,top=-1.861,z1=-2.418)
     sail(p.skirt,U,5.767,18.73,1.648,.949,4.981,-2.781,top=2.209,z1=-2.447,fall=.28)
     sail(p.skirt,U,4.259,18.74,1.92,1.479,6.34,-1.491,top=3.325,z1=-1.619,fall=.177)
-    # A full mantle suspended under the left shoulder, with the firebird
-    # below the wrist. Separate the lining and embroidered outer fold.
-    sail(p.cape,U,8.618,24.693,4.529,2.513,-5.758,-3.611,top=-3.718,z1=-2.323,thick=.621,fall=-.391)
-    sail(p.cape,U,10.126,16.24,4.068,3.249,-5.887,-4.119,top=-4.958,z1=-3.629,
-         thick=.381,fall=-.336,face='phoenix')
-    sail(p.cape,W,8.327,24.352,1.751,1.521,-7.497,-1.721,top=-4.804,z1=-1.991,fall=-.376)
     sail(p.skirt,C,12.387,19.017,1.042,.978,4.371,-3.186,top=.217,z1=-2.917)
     sail(p.skirt,C,9.971,18.944,.883,.71,-1.067,-3.124,top=-.584,z1=-3.113)
     sail(p.skirt,C,7.931,18.783,.974,.917,-2.214,-3.261,top=-.874,z1=-3.171)
@@ -504,73 +449,44 @@ def frost(p):
 
 
 def festival(p):
+    from sect_youth_courtyard import kimono,skirts
     blouse(p,U,.911,U,C)
     girdle(p.trim,18.438,5.497)
-    hem(p,C,.868,12.873,7.711,5.694,lining='oath')
+    hem(p,C,.917,12.873,7.711,5.694,lining='oath')
     for s,suffix in SIDES:
-        x=SHOULDER*s
         anklets(p,s)
         pant(p,s,C,2.112,3.781)
         hand(p,s,'skin',size=.861)
-        a=p.arms[s]
-        bands(a,U,R(18.136,3.217,3.438,.58,x),R(20.581,2.162,2.443,.516,x),
-              R(23.446,2.081,2.642,.623,x-.414*s),R(24.292,1.427,2.046,.406,x-.761*s),north='linen')
-        bevel(a,C,x,21.488,-.083,2.618,.687,2.947,.205,rz=-s*6)
-        bevel(a,'oath',x,21.674,-.054,2.728,.349,2.929,.211,rz=-s*6)
-        a=p.fore[s]
-        cut(a,U,R(14.831,3.131,3.239,.581,x,-.191),R(18.913,3.587,3.758,.668,x),north='linen')
-        bevel(a,C,x,15.343,-.173,3.453,.478,3.647,.162,north='band')
-        # The formal sleeve falls from the cuff even while the forearm
-        # crosses the body. Its hanging half has its own gravity channel.
-        a=a.joint('silk_'+suffix,x,16.892,-.242)
-        cut(a,U,R(8.388,3.114,2.623,.437,x-s*1.571,-1.223,-.38*s),
-            R(17.536,4.851,3.042,.573,x,-.075),north='linen')
-        sail(a,U,8.623,17.416,1.716,2.523,x-s*.977,-2.476,top=x+s*.883,z1=-1.638,fall=-s*.51)
-        sail(a,C,8.079,17.697,.621,.617,x-s*2.238,-2.717,top=x-s*1.212,z1=-1.814,fall=-s*.29)
-        sail(a,U,8.523,17.264,.983,.851,x-s*2.964,-2.667,top=x-s*1.919,z1=-1.793,fall=-s*.198)
-        strip(a,U,(x-s*.334,9.777,-1.361),(x+s*1.842,16.381,-.671),1.338,2.914)
-        cut(a,U,R(11.637,1.223,2.136,.211,x+s*.206,-1.062,.461*s),
-              R(16.892,2.077,2.938,.291,x+s*1.647,-.696),north='linen')
-        strip(a,W,(x-s*.887,9.017,-2.483),(x+s*1.886,16.687,-1.779),.16,.153)
-        # Low prow at the back, with the stitched side train visible from
-        # the front. The inner folds hang over the silk shoes.
-        sail(p.cape,U,.83,17.431,3.747,1.657,7.253*s,2.779,top=1.858*s,z1=1.697,thick=1.431,fall=-s*.137)
-        sail(p.skirt,U,1.141,17.559,3.528,1.674,6.318*s,-2.256,top=2.27*s,z1=-1.736,fall=.104*s)
-        sail(p.skirt,U,1.47,17.467,1.987,1.261,4.584*s,-3.213,top=2.207*s,z1=-2.05)
-        sail(p.skirt,C,2.16,17.541,1.068,.688,4.936*s,-3.717,top=2.099*s,z1=-2.481)
-    sail(p.skirt,U,.88,17.34,3.263,2.036,-1.023,-4.112,top=-.176,z1=-2.668,thick=.366)
-    sail(p.skirt,U,1.636,17.254,2.638,1.611,-2.189,-4.478,top=-1.081,z1=-2.713)
-    sail(p.skirt,C,1.183,17.518,2.284,1.223,2.416,-4.242,top=.83,z1=-2.516)
-    sail(p.skirt,U,2.093,17.537,4.001,1.771,5.011,-4.109,top=1.168,z1=-2.743)
-    sail(p.skirt,U,2.637,8.861,4.053,2.784,5.324,-4.492,top=3.639,z1=-3.947,face='phoenix')
-    for k in range(3):
-        x=-1.506-k*.532
-        p.skirt.box('superfine',x,2.016+k*.279,-4.684,.736,.182,.164)
-        p.skirt.box('superfine',x-.301,2.229+k*.279,-4.699,.135,.493,.142)
-    pendant(p,'lantern',-.898,14.077,-4.328,1.326,True)
+        kimono(p,s,suffix)
+    skirts(p)
+    pendant(p,'lantern',-1.401,14.164,-4.773,1.294,True)
 
 
 def kitchen(p):
+    from sect_youth_courtyard import folded_linen,bowl_hand,gathering
     blouse(p,U,.937,U,G)
     belt(p,G,B,'welt',18.187,5.471)
     hem(p,C,4.618,12.018,6.139,6.272,lining='oath')
     for s,_ in SIDES:
         anklets(p,s,G)
         hand(p,s,G,size=1.029)
-        loose(p,s)
+        folded_linen(p,s)
         x=SHOULDER*s
-        bevel(p.fore[s],G,x,14.91,-.071,2.147,1.914,2.276,.226,rz=4*s)
+        bevel(p.fore[s],G,x,14.91,-.071,1.979,1.891,2.167,.226,rz=4*s)
         bevel(p.fore[s],K,x,15.433,-.088,2.272,.422,2.388,.213)
         strip(p.body,'solewrap',(s*1.39,22.77,-2.393),(s*2.016,24.784,-1.698),.519,.346)
         bevel(p.trim,'welt',s*1.301,23.136,-2.388,.407,.484,.213,.211)
         sail(p.skirt,C,4.931,17.56,1.939,1.091,5.377*s,-2.107,top=2.482*s,z1=-1.462,fall=-s*.108)
         sail(p.skirt,'oath',4.549,17.798,1.174,.634,4.489*s,-2.526,top=2.473*s,z1=-1.676)
         strip(p.skirt,C,(s*4.427,5.077,1.898),(s*2.044,17.761,1.751),2.944,1.771)
+    gathering(p)
+    bowl_hand(p)
     sail(p.body,U,18.871,23.149,5.316,3.134,0,-2.556,z1=-2.412)
     p.trim.box(W,0,23.086,-2.642,3.768,.198,.216)
     a=p.skirt
     sail(a,U,6.687,17.613,8.067,4.62,-.301,-3.746,top=-.071,z1=-2.637,thick=.367)
-    sail(a,U,8.058,13.437,4.947,4.118,-.811,-4.102,top=-.626,z1=-3.524,face='phoenix')
+    sail(a,U,8.109,14.533,5.789,4.81,-.667,-4.214,top=-.582,z1=-3.517,
+         thick=.327,face='gilt_flight')
     a.box('welt',-.401,7.783,-4.091,7.429,.123,.238)
     a.box('silkshade',-.386,7.466,-4.162,7.612,.095,.147)
     for s in (-1,1):
@@ -619,7 +535,7 @@ def lone(p):
     x=SHOULDER
     a=p.arms[1]
     bevel(a,'solewrap',x,22.666,.013,2.964,.511,3.141,.202,rz=-6)
-    bevel(a,U,x,20.478,-.024,3.492,1.572,3.483,.234,rz=7,north='linen')
+    bevel(a,U,x,20.478,-.024,3.348,1.497,3.382,.234,rz=7,north='linen')
     a=p.fore[1]
     bands(a,G,R(14.302,2.177,2.238,.417,x,-.181),R(16.703,2.484,2.586,.476,x))
     for n in range(3):
@@ -636,41 +552,8 @@ def lone(p):
     bevel(a,'solewrap',3.466,14.829,-2.723,1.751,2.596,.973,.181,rz=23)
     a.box('welt',3.318,15.354,-3.172,1.825,.663,.323,rz=23)
     a.box(M,3.312,15.367,-3.419,.396,.382,.177)
-    # The scarf is made from two nested loops. A torn banner hangs
-    # outside the arm with real sky between the strips below the bird.
-    a=p.trim
-    bevel(a,C,0,24.877,-.111,7.952,1.437,5.078,.221,rz=4)
-    bevel(a,'oath',0,24.246,-.214,8.744,1.233,5.516,.24,rz=9)
-    strip(a,C,(3.738,24.939,-1.836),(1.327,23.323,-2.914),1.467,1.023)
-    strip(a,C,(1.673,23.299,-2.878),(-3.58,25.348,-1.988),1.712,1.537)
-    strip(a,'oath',(1.398,23.187,-3.626),(-3.766,25.291,-2.666),.484,.527)
-    a=a.joint('west_wind',-2.428,24.597,-1.768)
-    sail(a,C,17.134,24.879,5.762,4.387,-4.271,-3.676,top=-2.476,z1=-2.241,thick=1.433)
-    sail(a,C,17.961,23.214,4.283,4.308,-4.191,-4.474,top=-3.203,z1=-3.398,face='phoenix')
-    strips=[
-       (-1.592,18.103,(-1.767,-2.241,-2.751,-2.539,-3.214,-3.173,-3.761)),
-       (-2.604,18.062,(-2.829,-3.585,-3.448,-4.021,-4.45)),
-       (-3.221,17.886,(-3.828,-4.242,-4.473,-5.247,-5.362,-5.949,-5.679,-6.093,-6.013,-6.473,-7.127)),
-       (-4.614,18.274,(-5.131,-5.709,-5.862,-6.419,-6.186,-6.706,-7.421,-7.233)),
-       (-5.704,18.614,(-6.537,-6.849,-7.646,-8.077,-8.306,-8.73)),
-       (-6.381,19.187,(-7.28,-7.693,-7.98,-8.683))]
-    for n,(x,y,path) in enumerate(strips):
-        for j,x1 in enumerate(path):
-            d=1.231
-            w=.527 if j==len(path)-1 else 1.167
-            nick=(n,j) in ((1,2),(3,4),(4,1),(4,4))
-            sail(a,C if j<4 else 'oath',y-d-.091,y,.331 if nick else w,.417 if nick else w+.22,
-                 x1,-3.791+j*.116,top=x,z1=-3.736+(j-1)*.116,thick=.57+(n%2)*.131,fall=-.22)
-            x=x1
-            y-=d
-    strip(a,C,(-7.372,17.356,-2.139),(-4.244,23.387,-.761),1.064,1.317)
-    cut(a,'oath',R(18.612,3.427,4.192,.673,-5.161,-1.216,-.364),
-        R(23.311,3.592,5.349,.92,-4.583,-.616,-.431))
-    sail(a,C,16.736,23.369,1.112,1.749,-7.016,-1.281,top=-5.472,z1=-.162,
-         thick=3.899,fall=-.271)
-    sail(a,'oath',15.516,23.697,4.391,3.825,-5.611,1.322,top=-4.233,z1=1.618,
-         thick=1.371,fall=.231)
-    p.motion.append(('west_wind',(3.312,4.736,4.812),.208))
+    from sect_youth_river import banner
+    banner(p)
 
 
 def parasol(p):
@@ -679,42 +562,54 @@ def parasol(p):
     from folk_motion import matrix,product
     # A pitched paper cone. Every rib starts at the wooden boss and
     # follows one seam. The opening and the crown are both modeled.
-    x,y,z=4.434,30.526,6.418
+    x,y,z=5.98,32.88,10.225
     a=p.pack.joint('parasol',x,y,z)
-    rot=matrix((36,-11,-22))
+    face=(39,5,-23)
+    rot=matrix(face)
     def axis(v):
         return tuple(sum(q*r for q,r in zip(row,v)) for row in rot)
     def at(u,d,w):
         dx,dy,dz=axis((u,d,w))
         return x+dx,y+dy,z+dz
-    n=22
-    slope=.284
+    n=24
+    slope=.306
     unit=1/sqrt(1+slope*slope)
-    radius=8.411
+    radius=8.486
     origin=x,y,z
     for j in range(n):
         t=j*2*pi/n
         c,s=cos(t),sin(t)
         basis=transpose(((-s,0,c),(c*unit,-slope*unit,s*unit),(c*slope*unit,unit,s*slope*unit)))
         pitch,yaw,roll=angles(product(rot,basis))
-        cut(a,'wheat',R(y+.224,.218,.167,.037,x,z),
-            R(y+radius/unit,2.316,.223,.048,x,z),rx=pitch,ry=yaw,rz=roll,pivot=origin)
+        cut(a,'wheat' if j%4 else 'willow',R(y+.224,.218,.167,.037,x,z),
+            R(y+radius/unit,2.251,.223,.048,x,z),rx=pitch,ry=yaw,rz=roll,pivot=origin)
         phi=t+pi/n
         rim=at(radius*cos(phi),-radius*slope,radius*sin(phi))
         a.beam('solewrap',at(0,-.213,0),rim,.167,.211)
         prev=at(radius*cos(phi-2*pi/n),-radius*slope,radius*sin(phi-2*pi/n))
         a.beam('pearl',prev,rim,.631,.49,lap=.131)
-        for ring in (3.974,6.434):
+        strip(a,'willow',at(6.344*cos(phi),-6.344*slope-.16,6.344*sin(phi)),rim,.217,.223)
+        bevel(a,'solewrap',*rim,.247,.678,.257,rz=13)
+        for ring in (2.833,5.863,7.414):
             level=-slope*ring-.169
             a.beam('solewrap',at(ring*cos(t-pi/n),level,ring*sin(t-pi/n)),
                    at(ring*cos(phi),level,ring*sin(phi)),.141,.146)
     bevel(a,'solewrap',x,y,z,1.769,1.677,1.732,.228)
+    for j in range(2):
+        bevel(a,'willow',*at(0,-.639+.139*j,0),2.382-.218*j,.247,2.48-.221*j,.085,
+              rx=face[0],ry=face[1],rz=face[2])
     cord=at(0,-.554,0)
     strip(a,G,(3.106,15.821,2.037),cord,.591,.591)
     x1,y1,z1=at(5.841,-radius*slope,-5.864)
     tag=a.joint('dry_tie',x1,y1,z1)
     tag.box('solewrap',x1,y1-1.689,z1,.157,3.371,.185)
     bevel(tag,M,x1,y1-3.517,z1,.521,.481,.516)
+    tag.hoop(G,x1,y1-2.519,z1,.371,.201,.211,n=8)
+    x2,y2,z2=at(6.677,-radius*slope,-5.192)
+    strip(a,'solewrap',(x1,y1-.071,z1),(x2,y2,z2),.194,.167)
+    strip(tag,'solewrap',(x1,y1-.467,z1),(x1+.916,y1-2.439,z1-.341),.153,.151)
+    bevel(tag,M,x1+.896,y1-2.574,z1-.314,.397,.435,.457)
+    bevel(tag,K,x1+.956,y1-3.717,z1-.351,.51,1.923,.417,rz=-7)
     bevel(tag,C,x1,y1-4.63,z1,.584,1.826,.379)
     p.motion.extend((('parasol',(1.914,2.917,1.201),.27),('dry_tie',(6,3,9),.38)))
 
@@ -730,16 +625,10 @@ def reeds(p):
             bevel(p.fore[s],G,x,14.897+j*.636,-.201,2.423,.594,2.489,.22,rz=s*4)
         anklets(p,s)
         ribbed(p,s,U)
-        x=HIP*s
-        a=p.rig.joints['foot_'+suffix]
-        # Sandals, four toe blocks at the cutaway vamp.
-        for k in range(4):
-            bevel(a,'skin',x+s*(k-1.5)*.713,.886,-2.314,.677,1.017,1.067,.133)
-        a.box(K,x+.664*s,1.436,-1.774,.747,.71,1.512,rz=s*9)
         sail(p.skirt,C,10.377,18.414,1.122,1.236,s*4.628,-2.074,top=s*2.392,z1=-2.174,fall=-s*.197)
-    sail(p.trim,C,19.834,23.887,2.313,1.774,-1.979,-2.479,top=-2.339,z1=-2.104,face='phoenix')
+    from sect_youth_river import creel
+    creel(p)
     a=p.skirt
-    tabard(p,C,-.716,4.586,3.823,12.111,-3.243,-2.719,tail=.347)
     strip(a,'oath',(3.841,10.361,-2.975),(1.919,17.692,-2.617),.826,.533)
     a.hoop(M,.849,17.79,-2.916,.426,.237,.226,n=8)
     strip(a,M,(1.121,13.078,-3.356),(.904,17.614,-2.982),.192,.186)
@@ -760,18 +649,18 @@ def reeds(p):
 
 
 def archive(p):
+    from sect_youth_river import desk_cuff, book_skirt
     blouse(p,U,.894,C,U)
     belt(p,G,C,B,18.871,5.591)
     hem(p,C,2.877,13.689,7.256,5.611,lining='oath')
     for s,suffix in SIDES:
         anklets(p,s,G)
-        hand(p,s,'skin',size=.918)
+        hand(p,s,'skin',size=.857)
         frill(p,s,'rice','solewrap')
         x=SHOULDER*s
         a=p.fore[s]
         # Red lining underneath a turned cuff, weighted into two points.
-        cut(a,U,R(14.686,3.428,3.491,.621,x),R(18.709,3.267,3.51,.678,x),north='linen')
-        bevel(a,C,x,14.854,-.097,3.524,.437,3.614,.167)
+        desk_cuff(p,s)
         a=a.joint('silk_'+suffix,x,16.331,-.172)
         point=10.507 if s<0 else 11.891
         cut(a,U,R(point,1.911,2.376,.476,x-s*.71,-.971,.402*s),
@@ -789,7 +678,6 @@ def archive(p):
             a.box('welt',(6.031+k*.792)*s,6.799-k*.247,-2.747,.86,.116,.139,rz=-s*21)
     a=p.skirt
     sail(a,U,4.054,17.564,3.767,2.786,.349,-4.093,top=.431,z1=-2.572,thick=.419)
-    tabard(p,C,-1.671,5.229,3.715,6.356,-4.591,-2.993,tail=.871)
     strip(p.body,'solewrap',(3.766,13.044,-2.321),(-2.124,24.796,-2.137),.491,.423)
     a=p.pack
     strip(a,G,(6.823,14.158,.571),(3.73,24.633,1.106),.763,.691)
@@ -810,3 +698,4 @@ def archive(p):
     bevel(a,M,3.797,13.521,-3.849,.388,.427,.312)
     cut(a,M,R(7.534,1.109,.882,.166,4.683,-3.997),R(10.983,.664,.691,.133,4.121,-3.533))
     p.motion.append((a.name,(3.31,6.611,8.327),.14))
+    book_skirt(p)

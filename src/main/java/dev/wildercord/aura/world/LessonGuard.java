@@ -161,6 +161,6 @@ public final class LessonGuard {
         var load=form.sample(form.launch).start(true).pose();
         float settle=ease((age-5)/Math.max(1,form.length-check-5));
         return FighterRig.pose(RoadForm.rest(load,form.actor.waiting(),settle),true,
-            form.actor.scale(),form.actor.weapon(),true,form.brace);
+            form.actor.scale(),form.actor.weapon(),true,form.support(t));
     }
 }

@@ -42,7 +42,7 @@ public final class FencingPass {
             return drive(from.lead,to.lead)>=drive(from.reply,to.reply);
         }
         private static boolean evasion(GuardPose g){return g==DUCK || g==SLIP || g==CROUCH || SlipLine.evade(g);}
-        private static boolean strike(GuardPose g){return g==LUNGE || g==DROP || g==RISE || g==SWING;}
+        private static boolean strike(GuardPose g){return g==LUNGE || g==DROP || g==RISE || g==LowBrace.RETURN || g==SWING;}
         private static float drive(Side a,Side b){
             return a.z-b.z+Math.abs(a.pose.turn()-b.pose.turn())*.2F;
         }
@@ -77,7 +77,7 @@ public final class FencingPass {
     private final GuardPose a,b;
     private int last;
     private final int line,driver,receiver;
-    private final boolean live;
+    private final boolean live,together;
     private final ExchangeRead.Turn response;
     public int turn(){return response.ordinal();}
     public boolean answered(){return live && turn()!=0;}
@@ -124,6 +124,7 @@ public final class FencingPass {
         b=defence.rest(replySeat);
         beats=new ArrayList<>();
         live=(code&ExchangeRead.OPEN)!=0;
+        together=live && (code&LowBrace.TOGETHER)!=0;
         response=live?ExchangeRead.turn(code):ExchangeRead.Turn.UNDECIDED;
         measure(code>>21&3);
         if(answered()){
@@ -221,10 +222,7 @@ public final class FencingPass {
     }
     static final GuardPose PROP=SEATED.body(-11,-27,37,-7.65F,5,0)
             .lead(4,2,-5,-66,30,-23).free(-1,-7.13F,2);
-    static final GuardPose CATCH=KNEEL.body(-7,18,16,-6.6F,5,0)
-            .lead(1,5,-7,-48,43,-1).free(2,1,-6);
-    private static final GuardPose LEVER=COVER.body(-10,26,8,-3.8F,4,0)
-            .lead(-2,2,-7,-58,43,-25).free(3,-2,-6);
+    static final GuardPose CATCH=LowBrace.CATCH;
     private static final GuardPose TURN=RISE.body(-24,27,19,-5,4,0)
             .lead(-1,-1,-6,45,8,34).free(-1,-7,4);
 
@@ -419,24 +417,27 @@ public final class FencingPass {
                 step(6,s(HIGH,4,24),s(PROP,-3,29));
                 cross(5,s(DROP,1,22),s(CATCH,2,24),5,21,-5);
                 catchAt=last;
-                hold(3);
-                // Keep the front foot forward under pressure. Pivoting
-                // both knees twice here used to take away the support.
-                lock(4,s(SWING,1,23),s(CATCH,1,23),8,22,-3);
-                lock(4,s(SWING,0,24),s(LEVER,0,21),9,25,1);
+                // Arrest the blades first. The pursuing shoulder and the
+                // lower pupil's knees continue taking the weight.
+                lock(3,s(LowBrace.PURSUIT,1,22),
+                    s(together?LowBrace.GUIDE:LowBrace.SINK,2,24),5,21,-5);
+                lock(4,s(SWING,1,23),s(together?LowBrace.DRIVE:LowBrace.PIVOT,1,23),8,22,-3);
+                lock(4,s(SWING,0,24),s(LowBrace.LEVER,0,21),9,25,1);
                 loadAt=last;
-                hold(2);
+                lock(2,s(LowBrace.RECOVER,0,24),s(LowBrace.SPRING,0,21),9,25,1);
                 if(leadWins){
                     // The pursuer closes the line and rolls over the
                     // weaker end of the rising blade before thrusting.
-                    lock(5,s(PARRY,1,21),s(DEFLECT,2,25),5,22,-1);
+                    var fold=DEFLECT.lead(3,-4,-5.4F,13,5,72);
+                    lock(5,s(PARRY,1,21),s(fold,2,25),5,22,-1);
                     freeAt=last;
                     step(5,s(COIL,-2,21),s(OPEN,4,29));
                     cross(4,s(LUNGE,-3,20),s(PARRY,5,28),-6,19,-4);
                 }else{
                     // The rear boot comes loose on the stagger, after
                     // the last crossing. Until then it bears weight.
-                    lock(5,s(OPEN.body(17,-34,15,-2,3,0),0,25),s(RISE,1,20),7,30,3);
+                    var give=OPEN.body(17,-34,15,-2,3,0).lead(4,2,-5.8F,75,55,22);
+                    lock(5,s(give,0,25),s(LowBrace.RETURN,1,20),7,30,3);
                     freeAt=last;
                     step(5,s(STAGGER,5,31),s(COIL,-2,21));
                     cross(4,s(DEFLECT,6,29),s(LUNGE,-4,20),7,17,4);

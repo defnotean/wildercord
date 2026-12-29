@@ -127,25 +127,20 @@ class DialogueSizeTest {
             assertTrue(b.label(i)>0);
             assertTrue(b.header()+b.step()*b.previewRows()<b.y(i));
         }
-        for(int count=1;count<99;count++)for(int rows=1;rows<6;rows++){
-            int total=(count+rows-1)/rows;
-            for(int p=0;p<total;p++)assertEquals(p*rows,DialogueSize.passage(count,rows,p*80,80));
-            assertEquals(0,DialogueSize.passage(count,rows,total*80,80));
-        }
     }
     @Test void walkingCaptionYieldsToTheCurrentWarningAndKeepsTheReticleVisible(){
         for(int height:new int[]{240,270,360,450,720})
         for(float scale:new float[]{1F,1.25F})
         for(int edge=0;edge<=height-52;edge++){
             for(boolean duplicate:new boolean[]{false,true}){
-                int rows=DialogueSize.walkingRows(height,edge,scale,duplicate,6);
+                int rows=DialogueSize.walkingRows(new ReadingArea(320,edge,height/2-6,height/2+6),scale,duplicate,6);
                 assertTrue(rows>=-1 && rows<=(duplicate?0:2));
                 if(rows>=0)assertTrue(edge-Math.ceil(scale*(17+rows*10))>=height/2+6);
             }
         }
-        assertEquals(2,DialogueSize.walkingRows(240,188,1.25F,false,6));
-        assertEquals(0,DialogueSize.walkingRows(240,170,1.25F,true,6));
-        assertEquals(-1,DialogueSize.walkingRows(240,120,1F,false,6));
+        assertEquals(2,DialogueSize.walkingRows(new ReadingArea(320,188,114,126),1.25F,false,6));
+        assertEquals(0,DialogueSize.walkingRows(new ReadingArea(320,170,114,126),1.25F,true,6));
+        assertEquals(-1,DialogueSize.walkingRows(new ReadingArea(320,120,114,126),1F,false,6));
     }
     @Test void atTheDefaultScaleKeepTheChoiceAndAboutAQuarterOfTheWindowTogether(){
         var b=DialogueSize.fit(427,240,new int[]{142,142},3,false,false);

@@ -21,6 +21,7 @@ final class ArcanumCourt {
         gallery(p);
         sky(p);
         loggia(p);
+        scriptorium(p);
         kitchenGarden(p);
         CelestialArts.armillary(p,15,0,52);
     }
@@ -96,23 +97,63 @@ final class ArcanumCourt {
                 }
             }
         }
-        for(int s:SIDES){
-            for(int z:new int[]{-11,-3,4,11}){
-                int u=s*10;
-                p.box(u-2,1,z,u+2,1,z+1,SPRUCE_PLANKS);
-                p.put(u,2,z,CARPET.cyan());
-                p.put(u-2,2,z,FLOWER_POT);
-                p.put(u+2,2,z,LANTERN);
-                for(int i=-1;i<=1;i++){
-                    p.stair(u+i,1,z+2,SPRUCE_STAIRS,SOUTH);
-                    p.stair(u+i,1,z-1,SPRUCE_STAIRS,NORTH);
-                }
-            }
-        }
         base(p,0,1,0,3,3,2,BRASS);
         base(p,0,2,0,2,2,1,BOOKSHELF);
         p.put(0,3,0,ENCHANTING_TABLE);
         for(int s:SIDES)for(int t:SIDES)p.put(s*2,3,t,END_ROD);
+    }
+
+    private static void scriptorium(Stonework p){
+        for(int s:SIDES)for(int t:SIDES){
+            // Small copying desks on the inner side of the column bases.
+            int z=t*10;
+            p.put(6*s,1,z,SPRUCE_PLANKS);
+            p.put(7*s,1,z,CARTOGRAPHY_TABLE);
+            p.put(6*s,2,z,s==t?LANTERN:FLOWER_POT);
+            for(int x=6;x<=7;x++){
+                p.stair(x*s,1,z-2,SPRUCE_STAIRS,NORTH);
+                p.stair(x*s,1,z+2,SPRUCE_STAIRS,SOUTH);
+            }
+            // The south-west table has a standing side. The route from
+            // the archive chest to the west stairs runs behind it.
+            for(int x=9;x<=11;x++){
+                int u=s*x;
+                p.put(u,1,4*t,x==10?CARTOGRAPHY_TABLE:SPRUCE_PLANKS);
+                p.stair(u,1,6*t,SPRUCE_STAIRS,t<0?NORTH:SOUTH);
+                if(s>0 || t<0)p.stair(u,1,2*t,SPRUCE_STAIRS,t<0?SOUTH:NORTH);
+            }
+            p.put(9*s,2,4*t,CARPET.cyan());
+            p.put(11*s,2,4*t,t>0?LANTERN:FLOWER_POT);
+
+            // Leave the turn behind each bench open and keep the shelves
+            // and both night-watch books reachable from the far side.
+            for(int h:new int[]{11,21}){
+                for(int i=7;i<=9;i++){
+                    p.put(i*s,h,20*t,i==8?CARTOGRAPHY_TABLE:DARK_OAK_PLANKS);
+                    p.stair(i*s,h,18*t,SPRUCE_STAIRS,t>0?NORTH:SOUTH);
+                }
+                p.put(7*s,h+1,20*t,h==11?LANTERN:SOUL_LANTERN);
+                p.put(9*s,h+1,20*t,s==t?CARPET.lightBlue():CARPET.white());
+            }
+        }
+        // A sight for the copyist. From the square of light the brass
+        // frame lines up with the gold equator of the garden armillary.
+        // Two glazed slots pierce the otherwise solid porch finials.
+        for(int s:SIDES){
+            p.box(7*s,22,35,7*s,23,37,HONEY);
+            p.post(8*s,22,36,23,HONEY);
+        }
+        p.put(0,20,19,LIT);
+        p.put(1,20,21,GOLD);
+        p.put(2,20,23,GOLD);
+        p.put(3,20,25,GOLD);
+        p.across(1,21,23,4,BRASS);
+        p.across(1,24,23,4,BRASS);
+        for(int x:new int[]{1,4}){
+            p.post(x,22,23,23,TEAL);
+            p.put(x,24,23,GOLD);
+            p.put(x,21,23,x==1?CARTOGRAPHY_TABLE:GOLD);
+        }
     }
 
     private static void gallery(Stonework p){

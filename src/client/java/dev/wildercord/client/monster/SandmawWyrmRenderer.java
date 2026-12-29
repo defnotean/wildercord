@@ -16,6 +16,34 @@ public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
         super(context,"sandmaw_wyrm",.91F,1.38F);
     }
 
+    /** The three fans pivot at one buried throat. Only turn in the
+     * eight quiet ticks between volleys. Shift the forward stack back
+     * around the fixed nozzle as the creature changes its bearing. */
+    record Aim(float yaw, BeastRig.Action action) {}
+
+    static Aim grit(org.joml.Vector3fc lock,boolean hot,float elapsed) {
+        int count=hot?3:1;
+        float elapsedGout=Mth.clamp(elapsed,0,(count-1)*SPIT_GOUT);
+        float phase=elapsedGout/SPIT_GOUT;
+        int volley=(int)phase;
+        float turn=Mth.clamp(phase*2-2*volley-1,0,1);
+        turn=turn*turn*(3-2*turn);
+        float yaw=lock.y()-(hot?(volley-1+turn)*(float)SPIT_FAN:0);
+        float fade=Mth.clamp((elapsed-(count-1)*SPIT_GOUT-8)/12,0,1);
+        float weight=1-fade*fade*(3-2*fade);
+        float shift=weight*Mth.clamp((elapsed+4)/3,0,1)*1.12F*16/.91F;
+        float sweep=(float)Math.toRadians(lock.x()-yaw);
+        var offset=new BedrockGeoRig.Shift("foot",shift*Mth.sin(sweep),0,shift*(1-Mth.cos(sweep)));
+        return new Aim(yaw,new BeastRig.Action("grit",.25F+lock.z()/360F,weight,offset));
+    }
+
+    static BeastRig.Action gulp(float age,int tell) {
+        // The server changes to GULPED or CHOKING on the landing
+        // tick. Hold the bite over the mark going into that handoff.
+        float impact=BedrockGeoRig.strikeTime(age,tell+GULP_PLUNGE-1);
+        return new BeastRig.Action("plunge",impact,Mth.clamp(age/3,0,1));
+    }
+
     @Override protected float getShadowRadius(View s) {
         return super.getShadowRadius(s)*s.opacity;
     }
@@ -53,10 +81,17 @@ public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
                 at=.67F+rise*.33F+Math.max(0,t-6)*.051F;
                 weight=1;
             }
-            case GULP -> at=BedrockGeoRig.strikeTime(t,tell+GULP_PLUNGE);
+            case GULP -> {
+                s.action=gulp(t,tell);
+                return;
+            }
             case GULPED,CHOKING,STUCK,BEACHED -> {
                 at=.94F+.08F*pulse;
-                if(m==CHOKING || m==GULPED)s.roll=5*pulse;
+                if(m==CHOKING || m==GULPED) {
+                    at=Math.min(at,.4F+.18F*t);
+                    weight=1;
+                    if(m==CHOKING)s.roll=5*pulse;
+                }
             }
             case THRASH -> {
                 at=.83F+.19F*pulse;
@@ -70,9 +105,17 @@ public final class SandmawWyrmRenderer extends EncounterRenderer<SandmawWyrm> {
                 else at=1+(t-snap)*.042F;
                 s.roll=pulse*7;
             }
-            case SPIT,GEYSER -> {
-                int pace=m==SPIT?SPIT_GOUT:hot?ROUSED_GEYSER_EVERY:GEYSER_EVERY;
-                int count=m==SPIT?(hot?3:1):hot?ROUSED_GEYSER_COUNT:GEYSER_COUNT;
+            case SPIT -> {
+                if(t>=tell-4) {
+                    var flow=grit(e.gritBearing(),hot,t-tell);
+                    s.yaw=Mth.rotLerp(Mth.clamp((t-tell+4)/3,0,1),s.yaw,flow.yaw);
+                    s.action=flow.action;
+                    return;
+                }
+            }
+            case GEYSER -> {
+                int pace=hot?ROUSED_GEYSER_EVERY:GEYSER_EVERY;
+                int count=hot?ROUSED_GEYSER_COUNT:GEYSER_COUNT;
                 float end=tell+pace*(count-1);
                 if(t>=tell)at=t>=end?1+(t-end)*.05F:1-.22F*Mth.sin((t-tell)%pace/pace*Mth.PI);
             }

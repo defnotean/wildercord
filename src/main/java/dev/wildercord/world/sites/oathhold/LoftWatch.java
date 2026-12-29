@@ -48,8 +48,11 @@ public final class LoftWatch {
     }
     static void init(){
         Data.init();
+        NavePage.init();
+        NaveSpeech.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers()){
+                NaveSpeech.tick(p);
                 var a=p.getAttached(Data.VIGIL);
                 if(a!=null)attend(p,a);
                 else if(p.isShiftKeyDown() || p.tickCount%79==0)listen(p);

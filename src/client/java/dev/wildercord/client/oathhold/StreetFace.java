@@ -93,6 +93,17 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
         }
         d.pop();
     }
+    // The ordinary city mesh pivots at 25.19. Keep its eyes at 28.42
+    // and the lower lip at 27.02 while the neck and shoulders turn.
+    void byLantern(FairPaint d,int seat,int palette,double t,int detail){
+        int brow=switch(palette>>>2&3){
+            case 1->0x523428;case 2->0x87412f;case 3->0x594039;default->0x32212b;
+        };
+        d.push(0,.31,-.193).scale(.76,.685,.75);
+        paint(d,t,detail,seat,false,false,(seat&1)==0,false,brow,
+            IRIS[colour],SKIN[skin],FLUSH[skin],false);
+        d.pop();
+    }
     void pella(FairPaint d,double t,int detail){
         // At rest the pupil centres are 1.49 either side of the bridge.
         // Keep the half-lenses and fine wire earpieces on their own bone.

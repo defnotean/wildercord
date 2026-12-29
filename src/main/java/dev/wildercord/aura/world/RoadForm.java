@@ -146,16 +146,34 @@ public final class RoadForm {
         GuardPose read=rest;
         float slide=0,push=6,bank=1;
         switch(cut){
-            case SCYTHE -> {load=hook?AXE:WIDE;hit=CROSSING;end=LOW;bank=4;slide=-3;}
-            case ANSWER -> {load=LEFT;hit=CROSSING.lead(-5,-3,-6,-5,3,-78);end=PAST;bank=-4;slide=3;}
-            case PIERCE -> {load=COIL;hit=DRIVE;end=LUNGE;push=10;read=DEFLECT;bank=-2;}
-            case HEW -> {load=crown?HILT:FLOAT;hit=CHOP;end=DOWN;push=9;read=BENT;}
+            case SCYTHE -> {
+                load=hook?AXE:WIDE;hit=CROSSING;end=LOW;bank=4;slide=-3;
+                if(!hook)read=rest.lead(3,-4,-1,51,-13,16);
+            }
+            case ANSWER -> {
+                load=LEFT;hit=CROSSING.lead(-5,-3,-6,-5,3,-78);end=PAST;bank=-4;slide=3;
+                if(!crown && family==FencingSchool.IRON)read=rest.lead(-2,3,-7,45,46,18);
+            }
+            case PIERCE -> {load=COIL;hit=DRIVE;end=LUNGE;push=10;read=DEFLECT.lead(-3,-5,-6,-13,5,72);bank=-2;}
+            case HEW -> {
+                load=crown?HILT:FLOAT;hit=CHOP;end=DOWN;push=9;
+                // Keep a raised hilt in front of the shoulder. A direct
+                // path from behind it would fold through the socket.
+                read=BENT.lead(3,-3,-4,43,22,33);
+                if(!crown)read=read.free(1,-5,-1);
+            }
             case ASCEND -> {load=SINK;hit=FLICK;end=LIFT;push=8;slide=-2;bank=5;}
-            case SWITCH -> {load=TURN;hit=CROSSING.lead(-2,-4,-5,4,-3,-66);end=PAST;bank=-7;slide=1;read=SLIP;}
+            case SWITCH -> {load=TURN;hit=CROSSING.lead(-2,-4,-5,4,-3,-66);end=PAST;bank=-7;slide=1;read=SLIP.lead(4,-4,-3,97,-17,61);}
             case HEAD -> {load=HILT;hit=CHOP;end=DOWN;push=5;read=BRACE;bank=0;}
-            case BAIT -> {load=COIL;hit=DRIVE;end=FLICK;push=8;read=HIGH;bank=3;}
+            case BAIT -> {
+                load=COIL;hit=DRIVE;end=FLICK;push=8;bank=3;
+                read=HIGH.lead(0,3,-7,67,112,6);
+            }
             case SNARE -> {load=AXE;hit=CHOP.lead(-3,-2,-6,0,7,26);end=LOW;push=7;slide=-4;bank=3;read=CHECK;}
-            case BELL -> {load=LEFT;hit=FLICK;end=HIGH;push=7;bank=-2;read=KNEEL;}
+            case BELL -> {
+                load=LEFT;hit=FLICK;end=HIGH;push=7;bank=-2;
+                read=actor.kind==Kind.TEACHER?KNEEL.lead(-2,-1,-6,-60,33,-9):KNEEL;
+            }
             case RUSH -> {
                 load=hook?AXE:SINK;hit=hook?CHOP:FLICK;end=hook?DOWN:LIFT;push=11;
                 // A raised wrist clears the long quillons on the way into the low guard.
@@ -169,10 +187,12 @@ public final class RoadForm {
         beat(0,cut==Cut.RIPOSTE?read:rest,0,0,Cue.STEP);
         if(cut==Cut.BAIT){
             beat(5,read,1,2,Cue.STEP);
-            beat(8,SWING,1,-3,Cue.STEP);
+            // Keep the off hand forward through the false release.
+            var feint=SWING.body(-17,41,-11,-2.9F,2,0).lead(-5,-4,-6,-22,4,77).free(-2,-4,-5);
+            beat(8,feint,1,-3,Cue.STEP);
             beat(wind-4,load,bank,1,Cue.STEP);
         }else if(wind>5){
-            beat(wind/3,read,bank*.44F,1,Cue.STEP);
+            if(cut!=Cut.RIPOSTE || crown)beat(wind/3,read,bank*.44F,1,Cue.STEP);
             beat(wind-3,load,bank,2,Cue.STEP);
         }
         beat(wind,load,bank,2,Cue.STEP);
@@ -205,8 +225,17 @@ public final class RoadForm {
         return new Motion(a,b,f,t);
     }
 
+    /** Take the hilt after the loading shoulder settles. During a heavy
+     * preparation the handle can briefly sweep past the free hand. That
+     * passing proximity is not an invitation to grab it and let go. */
+    float support(float time){
+        if(brace==0 || actor.kind!=Kind.TEACHER)return brace;
+        float f=Math.clamp(Math.min((time-launch+3)/3,(length-time)/4),0,1);
+        return brace*f*f*(3-2*f);
+    }
+
     public FighterRig.Pose frame(float time,boolean body){
-        return FighterRig.pose(sample(time),true,actor.scale(),steel,body,brace);
+        return FighterRig.pose(sample(time),true,actor.scale(),steel,body,support(time));
     }
 
     public Matrix4f relative(float time,Motion basis){

@@ -361,7 +361,7 @@ public abstract class AuraFighter extends PathfinderMob implements Crescents.Gua
 	/** A perfect guard: a blow turned whole and its striker staggered, a projectile bounced off, a slash sent back. */
 	protected void perfect(ServerLevel level, DamageSource source) {
 		long now = level.getGameTime();
-		if (!(this instanceof SwordMaster)) crossing.turn(now);
+		if (!(this instanceof SwordMaster)) crossing.turn(now, source);
 		// The perfect moment answers once.
 		guardRaised = now - AuraWorldRules.MOB_PERFECT_TICKS - 1;
 		if (source.is(Aura.DAMAGE)) {

@@ -176,20 +176,29 @@ def cargo(p,a,v,X):
                   (x+.021,Y-11.917,-1.136+1.877*s),.269,.291)
         strip(a,'links',(x-.745,Y-15.363,-1.963),(x+.632,Y-15.204,-2.064),.241,.234)
     elif v==1:
-        # A silver stringer of two red sea bream to go with the fan.
+        # Red bream on two links of the silver stringer. The second
+        # hangs nearer the viewer, forward of the loose skirt on a step.
         for s in S:
-            x=-X+1.78*s
-            strip(a,B,(-X,Y,-1.033),(x,Y-4.216,-1.638),.376,.428)
-            a.hoop(G,x,Y-4,-1.64,.76,.43,.41,n=7)
-            y=Y-6.71+.88*s
-            strip(a,G,(x,Y-3.311,-1.591),(x,y+1.799,-1.617),.291,.311)
-            bands(a,[C,'ochre',C],R(y-2.197,1.139,1.269,.239,x-s*.58,-1.531),
-                  R(y-.699,3.097,2.492,.631,x-s*.22,-1.511),R(y+1.389,2.979,2.539,.596,x+s*.197,-1.57),
-                  R(y+2.238,1.477,1.639,.391,x+s*.317,-1.524))
-            a.box(W,x+s*.16,y+.26,-2.44,2.6,.86,.67,rz=-11*s)
-            a.box(L,x+s*.41,y+1.37,-2.59,1.03,1.04,.6)
-            a.box(I,x+s*.41,y+1.37,-2.93,.69,.69,.31)
-            for j in S:a.box(C,x+.73*j-s*.76,y-2.56,-1.74,1.31,2.36,1.28,rz=37*j)
+            x=-X-1.193+1.457*s
+            y=Y-6.814+.817*s
+            z=-2.457-.876*s
+            strip(a,B,(-X,Y,-1.097),(x,y+2.866,z),.361,.407)
+            a.hoop(G,x,y+2.761,z,.714,.353,.389,n=8)
+            strip(a,G,(x,y+2.713,z),(x,y+1.937,z),.238,.246)
+            def ring(dy,dx,w,d):return R(y+dy,w,d,.241*min(w,d),x+dx,z)
+            bands(a,('claret','ruby','pepper',C),
+                  ring(-2.361,-.371,.917,.687),ring(-1.443,-.196,2.109,1.554),
+                  ring(-.214,-.045,2.641,1.884),ring(.896,.147,2.447,1.811),
+                  ring(2.229,.213,1.061,1.114))
+            for j in S:
+                strip(a,'claret',(x-.391,y-2.063,z),(x-.32+.837*j,y-3.317,z+.277*j),
+                      .621,.544,end=(.924,.544))
+                bevel(a,'cream',x+.447,y+1.155,z+j*.817,.811,.941,.467,.216,rz=-11)
+                bevel(a,I,x+.497,y+1.117,z+j*1.018,.567,.616,.351,.228)
+                strip(a,'ochre',(x-.691,y+.676,z+.737*j),(x+.246,y-.721,z+j*.989),
+                      .456,.353,end=(.267,.252))
+            strip(a,'ruby',(x-1.023,y+.39,z),(x-1.631,y-1.677,z),
+                  .833,.672,end=(.282,.173))
     elif v==2:
         # A ring of stamped weights for the hand balance.
         a.hoop(M,-X,Y-1.401,-1.423,1.631,.443,.517,n=12)
@@ -314,7 +323,7 @@ def rain_hat(p):
 
 def oilskins(p,f,tool,*,rain=False):
     # A longer strap clears the wide brim through the lid's full swing.
-    if rain:creel(p,5.183,drop=2.327)
+    if rain:creel(p,5.183,drop=2.931)
     else:creel(p,-2.614)
     x=f.shoulder
     a=p.body
@@ -362,8 +371,8 @@ def oilskins(p,f,tool,*,rain=False):
             u=5.41+.721*n+.381*i
             bevel(a,'flax',u,24.431-1.546*i,-2.876-.563*i,.989,.763,.737,.224,rz=-27)
     def point(n,k):
-        return (x+.167+k*1.153+(n%2)*.551+.663*sin(.449*n),Y+2.746-1.566*n+.34*cos(k),
-                -.422+.381*(k-2)**2+.221*n)
+        return (x+.236+k*1.223+(n%2)*.607+.453*sin(.449*n)+.207*n,
+                Y+2.746-1.638*n+.34*cos(k),-.484+.298*(k-2)**2+.166*n)
     for n in range(8):
         for k in range(5):
             for q in (0,1 if n%2 else -1):
@@ -375,10 +384,10 @@ def oilskins(p,f,tool,*,rain=False):
             bevel(tool,'flax',*point(n,k),.539,.614,.632,.213,rz=18)
     strip(tool,'flax',(x,Y,-1.053),point(0,0),.423,.583)
     for k in range(2):
-        u=x-1.364-k*1.316
-        strip(tool,'straw',(x,Y,-1.076),(u,Y-2.817+k,-1.11),.251,.283)
-        bevel(tool,'ruby',u,Y-3.217+k,-1.114,1.149,1.649,1.231,.219)
-        bevel(tool,U,u,Y-4.016+k,-1.117,1.227,.767,1.331,.221)
+        u=x-.976-k*1.214
+        strip(tool,'straw',(x,Y,-1.076),(u,Y-2.817+k,-1.927),.251,.283)
+        bevel(tool,'ruby',u,Y-3.217+k,-1.941,1.149,1.649,1.231,.219)
+        bevel(tool,U,u,Y-4.016+k,-1.954,1.227,.767,1.331,.221)
 
 
 def rustle(p,f,night=False):
@@ -670,6 +679,6 @@ def wharf(p,f,*,rain=False):
     a=p.grip[-side].joint('cod',-x,Y-.3,-1.06)
     cargo(p,a,f.v,x)
     fixed_grip(tool,x,-1.084,f.palm)
-    fixed_grip(a,-x,-1.061,f.palm)
+    fixed_grip(a,-x,-1.274 if f.v==1 else -1.061,f.palm)
     embroidery(p,f,rain)
     p.motion.append(('cod',((9,13,5),(6,18,9),(3,4,4),(8,14,12))[f.v],.23+f.v*.13))

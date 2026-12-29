@@ -258,7 +258,7 @@ def carried(a,f,t,s,initial,pose,rise):
         return (p[0]+offset[0],y+p[1]+offset[1],z+p[2]+offset[2]),orientation
     if j==DESK:
         if s>0:  # open register
-            x,y,z=4.963,17.792-rise*.248,-6.706
+            x,y,z=5.156,18.043-rise*.248,-7.759
             pitch,yaw,roll=12-dx*.691,-4-turn*.217,-tilt*.811
         else:
             x,y,z=-6.417,18.516+.33*pulse,-4.617+1.417*front
@@ -269,14 +269,14 @@ def carried(a,f,t,s,initial,pose,rise):
         pitch,yaw,roll=9+8*front,9,-36
     elif j==SMITH:
         if s>0:  # roll the haft into the shoulder on weight acceptance
-            x,y,z=5.946,21.772+.213*pulse,-6.021+.216*front
-            pitch,yaw,roll=54-2.331*pulse,9-.187*turn,-19-.59*tilt
+            x,y,z=6.731,23.453+.213*pulse,-7.071+.216*front
+            pitch,yaw,roll=29-2.331*pulse,16-.187*turn,-37-.59*tilt
         else:
             x,y,z=-8.771,15.231+.77*front*front,-.527+3.914*front
             pitch,yaw,roll=7-19*front,4,6
     elif j==HERB:
         if s>0:  # mortar and pestle
-            x,y,z=.791,17.268-rise*.25,-5.693
+            x,y,z=.981,17.571-rise*.25,-6.972
             pitch,yaw,roll=-dx,1,-tilt
         else:
             x,y,z=-8.731,21.177+.26*pulse,-5.371+.937*front
@@ -290,32 +290,32 @@ def carried(a,f,t,s,initial,pose,rise):
             pitch,yaw,roll=1.961-3*front,-5,19+.747*swing
     elif j==SAILOR:
         if f.v==0:  # catch and folded net
-            x,y,z=(8.413,16.861+.641*pulse,-3.124+1.571*front) if s>0 else (
-                -9.219,22.136+.574*pulse,-4.261+.883*front)
+            x,y,z=(9.133,17.462+.423*pulse,-5.891+.649*front) if s>0 else (
+                -10.416,22.136+.574*pulse,-5.678+.669*front)
             pitch,yaw,roll=-dx+4*front,4,-tilt+2.673*swing
         elif f.v==1:  # fan clears the stringer
             if s>0:
                 x,y,z=2.263,17.616+.21*pulse,-5.163+.217*front
                 pitch,yaw,roll=5,-13,-15+5.967*swing
             else:
-                x,y,z=-7.974,16.498+.337*pulse,-4.317+1.139*front
+                x,y,z=-10.433,18.197+.227*pulse,-5.113+.277*front
                 pitch,yaw,roll=-dx+4*front,-3,-tilt+1.491*swing
         elif f.v==2:  # scales level, weights lag
             if s>0:
                 x,y,z=7.963,16.802-rise*.187,-3.693+.737*front
                 pitch,yaw,roll=-dx,-4,-tilt
             else:
-                x,y,z=-7.931,16.447+.317*pulse,-3.581+1.239*front
+                x,y,z=-8.836,17.209+.317*pulse,-4.684+.931*front
                 pitch,yaw,roll=-dx+3*front,7,-tilt+1.291*swing
         elif s<0:  # lamp on a loose bail
             x,y,z=-7.631,16.679+.347*pulse,-4.736+1.237*front
             pitch,yaw,roll=-dx+2*front,-2,-tilt
         else:
-            x,y,z=7.713,19.647+.413*pulse,-5.713+.791*front
+            x,y,z=7.713,19.647+.413*pulse,-6.347+.675*front
             pitch,yaw,roll=-dx+4*front,-6,-tilt+4.731
     elif j==SCHOLAR:
         if s>0:
-            x,y,z=4.617,17.263-rise*.19,-6.411+.261*front
+            x,y,z=4.617,17.478-rise*.19,-7.216+.149*front
             pitch,yaw,roll=-dx,8,-tilt
         else:
             x,y,z=-6.823,18.349+.223*pulse,-4.316+1.337*front
@@ -332,7 +332,7 @@ def carried(a,f,t,s,initial,pose,rise):
             x,y,z=7.894+.739*swing,17.076+.781*front*front,-1.188+4.663*front
             pitch,yaw,roll=4+13*front,-7,-6
         else:
-            x,y,z=-7.293,17.451+.517*pulse,-4.341+1.423*front
+            x,y,z=-7.493,17.963+.517*pulse,-6.212+.917*front
             pitch,yaw,roll=11+7.137*front,15,26+4.529*swing
     elif j==MASON:
         if s>0:  # head down outside the knee with room under the mallet
@@ -385,8 +385,8 @@ def support(a,f,g,s,t,root):
     phase=(t-(.53 if long else .013))%1
     duty=.403 if long else .443
     step,u=pass_by(phase,g.reach,duty)
-    x=(9.633 if long else -8.137)+.139*s*sin(2*pi*t)
-    z=(-5.433 if long else -4.391)+step*.213
+    x=(10.423 if long else -8.137)+.139*s*sin(2*pi*t)
+    z=-7.213+step*.173 if long else -4.391+step*.213
     swing=max(0,sin(pi*u))**1.24
     tip_x=(11.283 if long else -7.331)+s*.417*swing
     tip_z=(-3.861 if long else -4.631)+step
@@ -449,6 +449,9 @@ def hands(a,f,g,root):
                                ('bait',6.148,2.819,2.347),('cod',4.131,4.371,1.937)):
         if key not in a.tracks:continue
         outward=3.431 if key=='pail' else 0
+        if key=='cod':
+            # A short stringer needs to hang outside the flared wet hem.
+            outward=(-2.161,-3.129,0,0)[f.v]
         continuous(a,key,{t:(pitch*cos(2*pi*t-.646),yaw*sin(2*pi*t+.398),
                              roll*sin(2*pi*t-.441)+outward) for t in root})
     if j==TAILOR:

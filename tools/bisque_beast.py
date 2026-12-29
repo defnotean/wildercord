@@ -1,23 +1,25 @@
 """Kiln Widow. A flowered firing pot, one hinged petal lid over each
 shoulder and a belly gate that slides out of the bed of coals on a cast.
 """
-from math import atan2, degrees, pi, sin, cos, tan, hypot
+from math import pi, sin, cos, tan
 from carving import ring as R, cut, bevel, strip, bands
-from encounter_sculpture import cross, keel, taper
+from encounter_sculpture import taper
+from bisque_steps import LEGS, footwork
 from rig_art import Rig, ZERO, SIDES, offset
 
 
 def kiln_widow():
     r=Rig('overhaul/kiln_widow',{
         'kiln':'110b11 1d1119 341a1b 582722 933622',
-        'iron':'130f19 211d27 37303a 494658 78615b',
+        'iron':'0b0a11 19161c 30282c 47414a 6a5c50',
         'clay':'32171b 5b2520 9a3d22 b85e2c d38f4c',
         'brass':'5e2b18 80411e b57335 e2994a ffd487',
-        'chine':'746074 9c7e77 c6a494 e8c9b5 f4ddc7',
-        'glaze':'83665e b18f80 ddbda6 f0d3bb fde4ce',
-        'cobalt':'11162f 222458 343478 494e98 6777b4',
+        'chine':'725957 987963 c9a691 e7c7a9 ffe8cf',
+        'glaze':'8b6553 b38f7a e3bd99 f3d7bb ffead4',
+        'cobalt':'191933 2f2c65 3e4288 53579f 737fb1',
         'flame':'bd2202 ff4a06 ffe540',
-        'crack':'a41e0d ff6007 ffad1c',
+        'crack':'b5260d f65405 ffc236',
+        'oxidized':'4c120c 8d2011 c24415 ed6b17 ff9c32',
         'pupil':'ee6411 ffc729 ffff9f'
     },{'pupil':'eyes','flame':'glow','crack':'glow'})
 
@@ -39,7 +41,7 @@ def kiln_widow():
             if y>=27 and x==y-17:return 'cobalt',2
             if (x-5)**2+(y-17)**2<5:return 'cobalt',3
         if x==int(3-1.64*sin(y*.34)) and y>7 and y<15:return 'chine',3
-        return 'glaze',2+(x+y//3)%11//7
+        return 'glaze',2+int(((x//4+y//5*3)%7)<2)
 
     def brick(x,y):
         if (x+(y//4)*4)%7==0 or y%4==3:return 'kiln',2
@@ -51,27 +53,41 @@ def kiln_widow():
             return R(y,2*(d+t*.11)*tan(pi/count),t,.033,0,-d)
         if name:
             r.texture(name,21,stop-start,lambda x,y:paint(x,start+y))
+        if name and name!='vase':
+            # Intervening white tiles with scattered florets instead of
+            # a second complete spray between each main painted stem.
+            def scattered(x,y):
+                u,v=x,start+y
+                if v<9 or (u<8 and v<22):return 'glaze',2+int(u<4 and v<11)
+                ink,shade=paint(20-u,31-v)
+                return (ink,shade)
+            r.texture(name+'s',21,stop-start,scattered)
         for i in range(count):
+            tile=name+'s' if name and name!='vase' and i%2 else name
             cut(owner,ink,level(y0,r0),level(y1,r1),ry=-360*i/count,pivot=ZERO,
-                **({'north':name} if name else {}))
-    r.texture('flower',21,32,paint)
+                **({'north':tile} if tile else {}))
+    r.texture('flower',21,23,paint)
     r.texture('masonry',16,19,brick)
     belly=r.root.joint('pot',0,20,0)
     bands(belly,('kiln','clay','kiln','clay'),R(7.41,4.34,4.34,1.24),
-          R(10.67,17.17,17.17,4.96),R(15.2,26.91,26.91,7.84),
+          R(10.17,18.31,18.31,5.11),R(15.2,26.91,26.91,7.84),
           R(21,29.11,29.11,8.43),R(32,24.26,24.26,7.03))
     enamel(belly,None,10.02,14.69,7.21,13.51,1.63,12,'clay')
-    enamel(belly,'lower',11.21,17.07,9.03,14.97,1.51,start=23,stop=32)
-    enamel(belly,'waist',17,21.44,14.94,16.31,1.56,start=16,stop=23)
+    enamel(belly,'lower',10.21,17.07,9.41,15.16,1.51,start=23,stop=32)
+    enamel(belly,'waist',17,21.44,15.13,16.31,1.56,start=16,stop=23)
     enamel(belly,'round',21.39,27.31,16.31,16.11,1.59,start=6,stop=16)
     enamel(belly,'upper',27.21,31.2,16.14,14.27,1.52,start=0,stop=6)
     enamel(belly,None,29.4,33.53,14.72,12,1.48,12,'iron')
     enamel(belly,None,30.23,31.44,14.96,14.62,1.16,12,'crack')
-    taper(belly,'glaze',(0,11.62,0,7.52),(0,7.11,0,3.09),(0,4.86,0,.26))
+    # The lifted lid reveals the hot inner sleeve, without daylight
+    # between the base of the flues and the pottery below.
+    cut(belly,'kiln',R(31.24,24.1,24.1,7.03),R(36.23,18.21,18.21,5.31))
+    cut(belly,'crack',R(32.41,23.64,23.64,6.94),R(33.81,22.11,22.11,6.34))
+    taper(belly,'glaze',(0,11.62,0,8.13),(0,7.91,0,4.71),(0,5.97,0,.31))
     for i in range(10):
         a=i*2*pi/10
         taper(belly,'chine',(9.23*sin(a),11.86,-9.23*cos(a),2.98),
-              (9.84*sin(a),8.56,-9.84*cos(a),.31))
+              (8.97*sin(a),8.91,-8.97*cos(a),.41))
 
     # Firebrick oven mouth. Teeth on either side of a real sliding grate.
     fire=belly.joint('gate',0,23,-18.6)
@@ -89,7 +105,11 @@ def kiln_widow():
     bevel(belly,'clay',0,14.83,-21.17,11.67,.87,1.28)
     belly.hoop('kiln',0,18.21,-20.02,5.23,1.68,1.26,11,start=0,stop=180)
     belly.hoop('brass',0,18.21,-20.73,5.19,.41,.57,11,start=0,stop=180)
-    taper(belly,'glaze',(0,13.56,-16.83,4.78,3.61),(0,8.92,-15.54,.31))
+    taper(belly,'glaze',(0,13.56,-16.83,5.13,3.81),(0,10.67,-17.69,3.86,2.11),
+          (0,8.12,-16.54,.31))
+    bevel(belly,'brass',0,23.63,-20.01,2.27,1.93,2.31)
+    bevel(belly,'kiln',0,23.92,-21.12,1.14,1.03,.33)
+    bevel(belly,'clay',0,13.14,-19.75,1.39,1.41,2.46,rz=45)
     for s,n in SIDES:
         for j in range(3):
             bevel(belly,'kiln',s*4.78,15.64+j*1.57,-19.87,2.06,1.37,2.57)
@@ -98,26 +118,27 @@ def kiln_widow():
         taper(belly,'glaze',(s*4.58,14.12,-16.74,3.27),
               (s*6.12,10.48,-15.24,.24))
         # A stoneware fault branches from the eye to the ash drawer.
-        marks=[(s*x,y,z) for x,y,z in [(4.71,27.66,-16.9),(5.21,25.34,-16.96),
+        marks=[(s*x,y,z) for x,y,z in [(4.71,27.66,-17.19),(5.21,25.34,-17.23),
             (7.33,24.23,-15.68),(8.12,22.33,-15.4),(11.14,20.71,-13.52),
             (12.61,18.97,-11.46),(13.46,16.13,-9.32)]]
-        belly.path('clay',marks,1.11)
-        belly.path('crack',[offset(p,z=-.61) for p in marks],.52,.49)
-        bevel(belly,'kiln',s*4.36,28.17,-17.27,4.28,2.41,1.83,ry=-17*s,rz=21*s)
-        bevel(belly,'pupil',s*4.62,27.53,-18.12,2.41,.96,.81,ry=-17*s,rz=21*s)
+        belly.path('clay',marks,1.36)
+        belly.path('crack',[offset(p,z=-.71) for p in marks],.73,.61)
+        bevel(belly,'kiln',s*4.41,28.21,-17.64,4.78,2.91,2.16,ry=-17*s,rz=21*s)
+        bevel(belly,'pupil',s*4.49,27.71,-18.79,2.61,1.19,.94,ry=-17*s,rz=21*s)
         taper(belly,'kiln',(s*4.63,27.38,-17.63,1.32),
               (s*4.32,28.61,-19.12,1.23))
         f=belly.joint('whisker_'+n,s*4.31,28.64,-19.63)
         taper(f,'crack',(s*4.16,27.64,-17.84,1.02),(s*5.43,31,-20.16,.87),
-              (s*10.44,34.37,-21.13,.94),(s*17.37,42,-20.41,.86),
-              (s*20.14,42.19,-20,.83),(s*22.96,44.31,-19.43,.76),
-              (s*25.94,44.97,-19.17,.74),(s*28.76,43.61,-19.31,.66),
-              (s*30.18,40.72,-19.81,.58),(s*29.44,37.21,-20.27,.49),
-              (s*27.48,35.13,-20.14,.37),(s*25.21,34.36,-19.87,.13))
+              (s*10.44,34.37,-21.13,1.13),(s*17.37,42,-20.41,.99),
+              (s*20.14,42.19,-20,.96),(s*22.96,44.31,-19.43,.88),
+              (s*25.94,44.97,-19.17,.86),(s*28.76,43.61,-19.31,.76),
+              (s*30.18,40.72,-19.81,.62),(s*29.44,37.21,-20.27,.51),
+              (s*27.72,34.61,-20.14,.41),(s*26.11,32.61,-19.87,.13))
 
         for i,(x,y,z) in enumerate(((5.43,31,-20.16),(10.44,34.37,-21.13),
-                                     (17.37,42,-20.41),(22.96,44.31,-19.43))):
-            d=.94-i*.09
+                                     (17.37,42,-20.41),(20.14,42.19,-20),(22.96,44.31,-19.43),
+                                     (25.94,44.97,-19.17),(28.76,43.61,-19.31))):
+            d=1.31-i*.086
             bevel(f,'flame',s*x,y,z,d,d,d,.26,rz=s*13)
 
     lid=belly.joint('lid',0,32,3)
@@ -133,17 +154,20 @@ def kiln_widow():
     bevel(lid,'flame',0,50.87,0,5.37,.98,5.34,.29)
     for s,n in SIDES:
         wing=lid.joint('flue_'+n,s*8,34,6)
-        for i,(x,y,z,k) in enumerate([(8.35,44,7.42,4.14),(11.4,40,10.52,1.07),
-                                     (14.37,35.01,6.7,4.1),(16.04,31.1,1.63,5.48)]):
-            bore=1.51 if i in (0,3) else 1.19
-            lip=s*(x+k)
-            taper(wing,'iron',(s*(x-2.07),26,z,bore*2),(s*x,31,z,bore*2),
-                  (s*x,y-.76,z,bore*2),(lip,y+2.08,z,bore*2),(lip,y+6.71,z,bore*2))
-            for off in (y-5,y-1.3):
-                bevel(wing,'brass',s*x,off,z,bore*2.19,.49,bore*2.19,.3)
-            bevel(wing,'brass',lip,y+6.52,z,bore*2.54,.72,bore*2.54,.3)
-            bevel(wing,'kiln',lip,y+6.97,z,bore*2.34,.49,bore*2.34,.3)
-            bevel(wing,'clay',lip,y+7.26,z,bore*1.63,.18,bore*1.63,.3)
+        for i,(x,y,z,k) in enumerate([(8.04,43.8,6.27,4.46),(11.93,39.42,9.31,4.98),
+                                     (15.89,34.83,6.89,3.96),(18.41,30.21,3.57,4.97)]):
+            bore=(1.92,1.66,1.63,1.41)[i]
+            mouth=x+k
+            def pipe(rad,at,h):return R(h,2*rad,2*rad,rad*.58,s*at,z)
+            # Through-bands share their cross section at each miter.
+            bands(wing,'iron',pipe(bore,x-4.17,22.8),pipe(bore,x,27.82),pipe(bore,x,y-1.27),
+                  pipe(bore,x+.83,y+.37),pipe(bore,mouth-.87,y+1.71),
+                  pipe(bore,mouth,y+3.04),pipe(bore,mouth,y+7.11))
+            for height,dx in ((y-4.06,x if i<3 else x-1.42),(y-1.72,x),(y+3.83,mouth)):
+                cut(wing,'brass',pipe(bore*1.09,dx,height),pipe(bore*1.09,dx,height+.47))
+            cut(wing,'brass',pipe(bore*1.19,mouth,y+6.53),pipe(bore*1.29,mouth,y+7.19))
+            cut(wing,'kiln',pipe(bore*1.26,mouth,y+7.17),pipe(bore*1.31,mouth,y+7.58))
+            cut(wing,'iron',pipe(bore*.96,mouth,y+7.53),pipe(bore*.96,mouth,y+7.67))
     for i in range(8):
         a=i*pi/4
         x,z=sin(a),-cos(a)
@@ -159,36 +183,33 @@ def kiln_widow():
                 R(29.64,5.91,1.83,.29,s*3.39,-18.37),**p)
         cut(plate,'glaze',petal(26.93,20.67,.88,1.03),
             petal(29.72,18.39,7.61,1.98),**p)
-    # Three differently raked legs on each side, tapering into black iron.
+    # Six long porcelain shins. The last joint can stay on the tile
+    # while the leg folds, and can turn to show the burnt edge.
     for s,n in SIDES:
-        for k,(leg,x,y,z,fx,fz) in enumerate([
-                ('foot',17.7,19,-16.31,21,-22),
-                ('flank',26.62,22,-1.53,31.25,-.3),
-                ('heel',18.5,17,14.7,22,21.5)]):
+        for k,(leg,start,high,ankle,toe) in enumerate(LEGS):
             name=leg+'_'+n
-            p=(s*11.4,13.51,z*.54)
-            joint=(s*x,y,z)
-            end=(s*fx,.15,fz)
-            socket=(s*8.13,14.03,z*.39)
+            p,joint,mid,end=((s*x,y,z) for x,y,z in (start,high,ankle,toe))
+            socket=(s*8.13,14.03,p[2]*.63)
             taper(belly,'kiln',(*socket,5.37),(*p,4.31))
             bevel(belly,'brass',*p,3.98,4.32,4.57,.27,ry=-s*(39-35*k))
             upper=belly.joint(name,*p)
             lower=upper.joint('knee_'+name,*joint)
-            taper(upper,'iron',(*p,3.51),(*joint,2.71))
-            taper(upper,'chine',(*offset(p,y=1.36),1.96,3.66),
-                  (*offset(joint,y=1.39),3.66,3.72))
-            bevel(upper,'clay',*joint,3.97,4.01,4.17,ry=-s*(39-35*k),rz=42)
-            bevel(upper,'brass',*offset(joint,z=-2.24),1.79,1.79,.88,rz=45)
-            mid=(s*(fx-.36),y*.63,fz*.88+z*.12)
-            def toe(t):return tuple(a*(1-t)+b*t for a,b in zip(mid,end))
-            taper(lower,'iron',(*joint,3.06),(*mid,2.34))
-            taper(lower,'glaze',(*offset(joint,x=s*.33,y=1.67),2.37,2.52),
-                  (*offset(mid,x=-s*.77,y=2.32),4.23,4.07),(*offset(mid,x=s*.69,y=-1.12),1.66))
-            taper(lower,('chine','glaze','brass','clay','kiln','iron'),
-                  (*mid,2.94),(*toe(.21),3.34),(*toe(.44),2.5),(*toe(.53),2.22),
-                  (*toe(.66),1.76),(*toe(.81),1.11),(*end,.16))
-            taper(lower,'crack',(*offset(toe(.31),z=-1.43),.43),
-                  (*offset(toe(.62),z=-1.13),.27))
+            spike=lower.joint('iron_'+name,*mid)
+            taper(upper,'iron',(*p,3.66),(*joint,3.18))
+            taper(upper,'chine',(*offset(p,y=1.36),2.33,4.06),
+                  (*offset(joint,y=1.39),4.36,4.56))
+            bevel(upper,'clay',*joint,4.13,4.11,4.37,ry=-s*(39-35*k),rz=42)
+            bevel(upper,'brass',*offset(joint,z=-2.24),1.87,1.89,.91,rz=45)
+            def point(t):return tuple(a*(1-t)+b*t for a,b in zip(mid,end))
+            taper(lower,'clay',(*joint,3.97),(*mid,2.71))
+            taper(lower,'glaze',(*offset(joint,z=-.34),3.76),(*offset(mid,z=-.34),2.91))
+            taper(lower,'glaze',(*offset(joint,x=s*.33,y=1.32),2.89,3.15),
+                  (*offset(mid,x=-s*.41,y=2.39),4.39,4.36),(*offset(mid,x=s*.41,y=-.61),2.46))
+            taper(spike,('chine','glaze','brass','oxidized','kiln','iron'),
+                  (*mid,3.21),(*point(.21),3.57),(*point(.37),2.91),(*point(.44),2.69),
+                  (*point(.61),2.07),(*point(.78),1.42),(*end,.16))
+            taper(spike,'crack',(*offset(point(.27),z=-1.53),.68),
+                  (*offset(point(.62),z=-1.13),.49))
 
     def flare(i,amt):
         a=i*pi/4
@@ -203,13 +224,9 @@ def kiln_widow():
         for i in range(8):
             c.sway('petal_'+str(i),flare(i,4.2*w),i*.123,flare(i,1.67))
         for s,n in SIDES:
-            c.sway('whisker_'+n,(5.57*w,3*s,6*s),s*.19,cycles=3)
+            c.sway('whisker_'+n,(4.57*w,3*s,4*s),s*.19,cycles=3)
             c.sway('flue_'+n,(3*w,s,-2*s),.17*s,cycles=2)
-            for k,leg in enumerate(('foot','flank','heel')):
-                part=leg+'_'+n
-                p=.23*s+k*.45
-                c.sway(part,(12 if w>1 else 2.3,s*12 if w>1 else 0,s*(3+w)),p)
-                c.sway('knee_'+part,(3,0,-s*6),p+.36)
+        footwork(c,name)
     # Rise, turn, lean, damper height, leading leg, number of lid petals
     # that kick up hard. Each chimney rocks back against the pressure.
     poses=[(4,0,-16,6,0,8),(6,-14,11,2,-1,2),(3,26,-6,6,1,4),
@@ -220,22 +237,16 @@ def kiln_widow():
     for name,(rise,yaw,tilt,door,side,count) in other+[('m'+str(i+1),p) for i,p in enumerate(poses)]:
         c=r.clip(name,1.56)
         c.attack('pot',(-tilt*.41,-yaw*.37,side*4),(tilt,yaw,-side*5),(tilt*.25,2,0),
-                 rest=(12,-6,25) if name=='die' else ZERO)
+                 rest=(5,-4,13) if name=='die' else ZERO)
         c.attack('pot',(0,rise*.72,1),(0,-1,-rise*.63),(0,1,0),
-                 move=True,rest=(0,-6,0) if name=='die' else ZERO)
+                 move=True,rest=(0,-2.8,0) if name=='die' else ZERO)
         c.attack('gate',(0,door*.49,0),(0,door,0),(0,door*.25,0),move=True)
         c.attack('lid',(0,-.74,0),(0,1+.49*count,.25),(0,1,0),move=True)
         for i in range(8):
             force=1 if min(i,8-i)*2<=count else .22
             c.attack('petal_'+str(i),flare(i,-3),flare(i,(21+door*2)*force),flare(i,9*force))
         for s,n in SIDES:
-            u=s*side
             c.attack('whisker_'+n,(-7,-s*7,s*18),(tilt,-s*22,-s*29),(0,0,13*s))
             c.attack('flue_'+n,(6,0,-s*2),(-13,-s*4,s*12),(7,0,-s*7),at=.59)
-            for k,leg in enumerate(('foot','flank','heel')):
-                part=leg+'_'+n
-                boost=1.35 if k==0 and u>=0 else .58 if k==1 else .2
-                extend=boost*(1+.34*u)
-                c.attack(part,(3*boost,9*s,s*13*extend),(-23*extend,s*-19*extend,-s*6),(2,s*7,s*3))
-                c.attack('knee_'+part,(0,4*s,s*17*boost),(13*extend,3*s,-20*s*extend),(8,0,-2*s))
+        footwork(c,name)
     return r

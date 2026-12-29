@@ -151,6 +151,7 @@ public class FallenKnight extends AuraFighter implements Enemy {
 		}
 		double d = distanceTo(target);
 		if (guarding()) {
+			if (crossing().returnFromGuard(target, now)) return;
 			faceTarget(target);
 			getNavigation().stop();
 			if (d > 6) {
@@ -195,10 +196,25 @@ public class FallenKnight extends AuraFighter implements Enemy {
 			through *= (float) AuraWorldRules.KNIGHT_BROKEN_BONUS;
 		}
 		boolean hurt = super.hurtServer(level, source, through);
+		if (hurt) crossing().interruptReply();
 		if (hurt && isAlive() && !guarding() && slashAt == 0 && source.getEntity() instanceof LivingEntity && getRandom().nextDouble() < 0.4) {
 			guardNext = true;
 		}
 		return hurt;
+	}
+
+	/** On a blade meeting the striker rocks back on the planted foot.
+	 * Keep the full stagger and resistance. Unmeasured blows (including
+	 * player attacks) retain the normal launch away from the guard. */
+	@Override
+	protected void stagger(DamageSource source, LivingEntity attacker) {
+		if (attacker != getTarget() || RoadCombat.parried(this, source) == null) {
+			super.stagger(source, attacker);
+			return;
+		}
+		var away = attacker.position().subtract(position()).multiply(1, 0, 1).normalize();
+		MonsterMagic.shove(attacker, away.scale(0.32));
+		staggerFor(attacker, AuraWorldRules.MOB_STAGGER_TICKS);
 	}
 
 	@Override

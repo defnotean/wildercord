@@ -172,6 +172,8 @@ public final class BedrockGeoRig {
     private boolean schoolFrame;
     private PracticeAdjustment practice;
     private float civicShoulder,civicHip;
+    /** Distance in model units from the centre to the actual civic sleeve socket. */
+    public float civicShoulder(){return civicShoulder;}
     private FencerFit.Pose fitted;
 	private String carried;
 	private int palette;

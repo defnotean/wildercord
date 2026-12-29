@@ -2,6 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
@@ -59,6 +61,8 @@ final class OrderKeep {
         wall(p);
         furnish(p);
         SplitRail.furnish(p);
+        watchBenches(p);
+        for(int s:SIDES)service(p,s);
         yard(p);
     }
 
@@ -247,14 +251,7 @@ final class OrderKeep {
             for(int j=0;j<4;j++){
                 int z=-13+8*j;
                 int x=9*s;
-                p.box(x-1,1,z-3,x+1,1,z+3,SPRUCE_PLANKS);
-                for(int k=-2;k<=2;k+=2)for(int t:SIDES){
-                    p.stair(x+t*2,1,z+k,DARK_OAK_STAIRS,t>0?EAST:WEST);
-                    p.put(x+t,2,z+k,HEAVY_WEIGHTED_PRESSURE_PLATE);
-                }
-                p.put(x,2,z,LANTERN);
-                p.put(x,2,z+1,FLOWER_POT);
-                p.put(x,2,z-1,CARPET.red());
+                supper(p,x,z,j);
                 int u=30*s;
                 p.box(u-1,1,z-3,u+1,1,z-1,SPRUCE_PLANKS);
                 p.put(u,2,z-2,SMITHING_TABLE);
@@ -269,6 +266,89 @@ final class OrderKeep {
                 p.put(x,floor+5,26,END_ROD);
             }
         }
+    }
+
+    // Each order eats at a pair of tables. Tara serves the west first.
+    // Bay's two half-filled bowls are waiting at the other end of the hall.
+    private static void supper(Stonework p,int x,int z,int order){
+        Block trim=switch(order){
+            case 0 -> CARPET.blue();
+            case 1 -> CARPET.red();
+            case 2 -> CARPET.cyan();
+            default -> CARPET.black();
+        };
+        p.along(x,1,z-3,z+3,SPRUCE_PLANKS);
+        for(int s:SIDES){
+            p.put(x,1,z+s*3,STRIPPED_DARK_OAK_WOOD);
+            p.put(x,2,z+s*3,trim);
+            for(int i=1;i<=2;i++){
+                p.stair(x+2*s,1,z-i,DARK_OAK_STAIRS,s<0?WEST:EAST);
+                p.stair(x+2*s,1,z+i,DARK_OAK_STAIRS,s<0?WEST:EAST);
+            }
+            p.put(x,2,z+s*2,x<0 || order==0?FLOWER_POT:HEAVY_WEIGHTED_PRESSURE_PLATE);
+            p.put(x,2,z+s,order%2==0?trim:HEAVY_WEIGHTED_PRESSURE_PLATE);
+        }
+        p.put(x,2,z,LANTERN);
+    }
+
+    // The next watch takes over the same equipment upstairs. Leave the
+    // line at -21 open, along with both conversation and work approaches.
+    private static void watchBenches(Stonework p){
+        int[] station={-27,-17,-10,-2,8,13};
+        Block[] early={LANTERN,CARPET.brown(),CARPET.white(),FLOWER_POT,CARPET.magenta(),FLOWER_POT};
+        Block[] late={BELL,CARPET.pink(),CARPET.white(),CARPET.orange(),CARPET.red(),FLOWER_POT};
+        for(int i=0;i<station.length;i++){
+            int x=station[i];
+            for(int y:new int[]{1,10}){
+                for(int z=-23;z<=-22;z++)p.stair(x+2,y,z,SPRUCE_STAIRS,EAST);
+                p.put(x,y,-23,switch(i){
+                    case 0,3 -> CRAFTING_TABLE;
+                    case 1 -> CARTOGRAPHY_TABLE;
+                    case 2,4 -> LOOM;
+                    default -> y==1?SMOKER:CARTOGRAPHY_TABLE;
+                });
+                p.put(x,y,-22,STRIPPED_SPRUCE_WOOD);
+                p.put(x,y+1,-22,y==1?early[i]:late[i]);
+            }
+        }
+        for(int z=-23;z<=-22;z++){
+            p.stair(25,1,z,SPRUCE_STAIRS,EAST);
+            p.put(23,1,z,z==-23?FLETCHING_TABLE:CRAFTING_TABLE);
+        }
+        p.put(23,2,-22,LANTERN);
+    }
+
+    // At the south door a late watch can stop on the way in. Return a
+    // blade to the east counter or bring a bowl to the west kitchen.
+    private static void service(Stonework p,int s){
+        int counter=s*8,back=s*12;
+        boolean forge=s>0;
+        Block colour=forge?MAROON:BLUE;
+        for(int z:new int[]{22,27}){
+            for(int x:new int[]{counter,back}){
+                p.post(x,1,z,5,DARK_OAK_LOG);
+                p.put(x,4,z,BRASS);
+            }
+        }
+        for(int x=8;x<=12;x++){
+            p.along(x*s,6,22,27,x==8 || x==12?STRIPPED_DARK_OAK_LOG:SPRUCE_PLANKS);
+            p.along(x*s,7,22,27,x%2==0?colour:WHITE);
+        }
+        p.along(counter,5,22,27,colour);
+        for(int z:new int[]{23,26})p.lamp(10*s,5,z,1,false);
+        p.along(counter,1,23,26,STRIPPED_SPRUCE_WOOD);
+        p.put(counter,1,23,forge?SMITHING_TABLE:CRAFTING_TABLE);
+        p.put(counter,1,26,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+        p.put(counter,2,24,forge?GRINDSTONE:FLOWER_POT);
+        p.put(counter,2,25,forge?CARPET.red():HEAVY_WEIGHTED_PRESSURE_PLATE);
+        p.put(back,1,23,forge?ANVIL:HAY_BLOCK);
+        p.put(back,1,24,(forge?BLAST_FURNACE:SMOKER).defaultBlockState()
+            .setValue(BlockStateProperties.HORIZONTAL_FACING,forge?WEST:EAST));
+        p.post(back,2,24,7,forge?DEEPSLATE_BRICKS:BRICKS);
+        p.put(back,8,24,IRON_BARS);
+        p.put(back,1,25,forge?SMITHING_TABLE:CRAFTING_TABLE);
+        p.put(back,1,26,SPRUCE_PLANKS);
+        p.put(back,2,26,forge?LANTERN:FLOWER_POT);
     }
 
     private static void yard(Stonework p){

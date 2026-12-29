@@ -3,7 +3,21 @@ package dev.wildercord.world.sites;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.OathholdContent;
 import dev.wildercord.world.sites.oathhold.OathholdPopulation;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.StreetSeat;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.inventory.SmokerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 
 import static net.minecraft.world.level.block.Blocks.*;
 
@@ -48,6 +62,7 @@ public final class QuayWalkTest extends FleetWalk {
     private void routes(){
         var path=new CityFootpath(level,169,498,-222,581,222).from(500,0,-2);
         offices(path);
+        marlin(path);
         int beds=0;
         for(int z:new int[]{-44,-68,-94,104,-147,-177,-202,147,177,202}){
             book(511,2,z,1);
@@ -85,8 +100,114 @@ public final class QuayWalkTest extends FleetWalk {
         System.out.println("QUAY "+people+" posts, far "+far+" steps, 34 bunks, 17 books, 6 ovens, board and cargo");
     }
 
+
+    private void marlin(CityFootpath walk){
+        var places=new java.util.HashSet<BlockPos>();
+        for(int y:new int[]{2,3,10,11})for(int x=505;x<=535;x++)for(int z=36;z<=91;z++){
+            var b=at(x,y,z);
+            if(!b.is(OAK_STAIRS))continue;
+            var approach=new BlockPos(x,y-1,z).relative(b.getValue(StairBlock.FACING).getOpposite());
+            walk.steps(approach.getX(),approach.getY(),approach.getZ());
+            check(places.add(approach),"shared foothold "+approach);
+            check(at(x,y+1,z).isAir() && at(x,y+2,z).isAir(),"low ceiling "+x+" "+y+" "+z);
+        }
+        check(places.size()==69,"dining seats "+places.size());
+        var inn=new CityFootpath(level,169,505,36,537,68);
+        var market=new CityFootpath(level,169,505,73,531,91);
+        // A separate place for each post, including the walk up the
+        // side stair to the first booth. All positions are floors.
+        for(var pair:new int[][]{
+                {512,1,45,516,1,47},{513,1,42,516,1,44},{520,1,43,516,1,45},
+                {521,1,54,519,1,56},{522,1,59,519,1,57},{525,1,66,526,2,57},
+                {516,10,55,516,10,57},{521,10,51,527,10,49},{513,10,42,516,10,46},
+                {526,10,62,527,10,58},{523,1,81,522,1,85},{524,1,85,521,1,85},
+                {516,1,77,519,1,75},{519,9,78,516,9,75},{521,9,86,525,9,86},{528,9,84,525,9,87}}){
+            var room=pair[2]<70?inn:market;
+            var place=new BlockPos(pair[3],pair[4],pair[5]);
+            check(places.remove(place),"no free seat by "+place);
+            check(room.from(pair[0],pair[1],pair[2]).steps(pair[3],pair[4],pair[5])<=10,"distant table "+place);
+        }
+        check(at(510,13,56).is(WALL_BANNER.blue()) && at(510,11,56).is(CHISELED_BOOKSHELF),"chimney");
+        walk.near(510,10,56);
+        for(int z=86;z<=88;z++){
+            check(at(513,10,z).is(SMOKER) && at(513,11,z).getValue(LayeredCauldronBlock.LEVEL)==89-z,"pots "+z);
+            walk.steps(514,9,z);
+        }
+        check(at(527,6,78).is(WALL_BANNER.lightBlue()) && at(527,6,86).is(WALL_BANNER.lightBlue()),"soup flags");
+        check(at(533,3,64).is(SEA_PICKLE) && at(515,3,46).is(SEA_PICKLE),"Len's pickles");
+        System.out.println("MARLIN 69 chairs and dismounts, 16 separate approaches within ten steps, six pots");
+    }
+
+    private void use(int x,int y,int z,Direction front,int above,float pitch){
+        var from=pos(x+front.getStepX(),y,z+front.getStepZ());
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.teleportTo(level,from.x,from.y,from.z,java.util.Set.of(),front==Direction.EAST?90:-90,pitch,false);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(13);
+        client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(from)<.08,60);
+        var target=BlockPos.containing(pos(x,y+above,z));
+        client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
+            "expected "+target+", got "+mc.hitResult));
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void sit(String corner,int x,int y,int z,Direction face){
+        use(x,y,z,face,0,47);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        client.runOnClient(mc->{mc.player.setYRot(face==Direction.EAST?-77:105);mc.player.setXRot(9);});
+        client.waitTicks(11);
+        client.takeScreenshot(TestScreenshotOptions.of("build_quay_seated_"+corner).disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(11);
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"stand beside "+corner);
+        });
+    }
+
+    private void visit(){
+        server(()->{
+            var p=level.getServer().getPlayerList().getPlayers().getFirst();
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+        });
+        sit("terrace",535,2,62,Direction.WEST);
+        sit("booth",525,3,56,Direction.EAST);
+        use(526,11,58,Direction.EAST,0,47);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof CartographyTableMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+        sit("chart",528,11,58,Direction.WEST);
+        use(513,10,86,Direction.EAST,0,59);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof SmokerMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst()
+            .setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.BUCKET)));
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.BUCKET),60);
+        use(513,10,86,Direction.EAST,1,9);
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.WATER_BUCKET),60);
+        server(()->check(at(513,11,86).is(CAULDRON),"empty third pot"));
+        use(513,10,86,Direction.EAST,1,9);
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.BUCKET),60);
+        server(()->{
+            check(at(513,11,86).getValue(LayeredCauldronBlock.LEVEL)==3,"refill third pot");
+            level.getServer().getPlayerList().getPlayers().getFirst().setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+        });
+        sit("lookout",526,10,87,Direction.WEST);
+        server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+    }
+
     @Override protected void record(){
         place("quay",493,-225,649,225,this::basin);
+        server(()->OathholdLaw.registerCityNow(level,0,169,0));
         server(this::routes);
         view("arrival",577,11,0,517,17,0);
         loaded(518,1,0);
@@ -108,10 +229,20 @@ public final class QuayWalkTest extends FleetWalk {
         view("tavern",573,12,49,520,16,54);
         view("fish",550,20,49,525,24,55);
         view("bench",539,4,49,526,5,53);
+        view("salt",538,3.62,63,533,3.16,64);
+        view("steward",518,3.62,55,515,3.2,46);
+        view("booth",526,4.62,52,527,4.12,56);
+        view("plates",525,3.62,51,524,3.12,48);
         view("oven",525,4,51,511,4,43);
         view("common",520,4,40,519,5,60);
         view("bed",513,13,55,509,13,60);
         view("fire",525,14,54,509,12,51);
+        view("strip",514,12.62,55,510,12.82,56);
+        view("steam",532,3.62,85,526,4.41,82);
+        view("pass",518,3.62,85,521,3.11,86);
+        view("third",516,11.62,84.5,513,11.72,86);
+        view("ladle",527,11.62,83,524,11.14,87);
+        visit();
         view("cook",532,4,83,518,5,82);
         view("old",520,12,82,760,13,-26);
         view("lookout",562,8,89,514,10,81);

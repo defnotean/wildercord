@@ -95,13 +95,17 @@ class GuildCounterTest(TestCase):
             hand = model(name)['grip_left']
             flower = hand['cubes'][21]
             center = center_of(hand, flower)
+            bowl = model(name)['grip_right']
+            # The dark inset immediately inside the rim marks the true
+            # opening. Its depth follows the bowl's seat on the palm.
+            opening = center_of(bowl, bowl['cubes'][4])
             with self.subTest(name=name):
                 for step in range(33):
                     at = clip.at(.486+.242*step/32)
                     # The terminal flower of the lower cluster. Resolve
                     # height along the bowl normal as the wrist turns.
                     bud = at('grip_left', center)
-                    rim = at('grip_right', (0, 4.206, -.27))
+                    rim = at('grip_right', opening)
                     normal = relative(at('grip_right', (0, 1, 0)), at('grip_right'))
                     self.assertLess(dist(rim, bud), 1.36)
                     self.assertTrue(.7 < dot(normal, relative(bud, rim)) < 1.2)

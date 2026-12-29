@@ -14,7 +14,8 @@ record SpareRod(UUID guest,int phase,long earliest,long last,long changed,long s
     static final int FIND=1, OFFER=2, LATER=3, WAIT=4, READY=5, OUT=6, FISH=7,
         FIRE=8, EAT=9, HOME=10, PARTED=11, MISSED=12, FINISHED=13, REFUSED=14;
     static final int THEIR_FISH=1, HERE=2, JOKE=4, THROWN=8, OFFERED=16, SHARED=32, CATCH=64,
-        MEAL=128, CALLED=256, WALK=512, LOSS=1024, TOGETHER=2048, SHOWER=4096, TAKEN=8192;
+        MEAL=128, CALLED=256, WALK=512, LOSS=1024, TOGETHER=2048, SHOWER=4096, TAKEN=8192,
+        HUSH=16384, LISTENED=32768, COOKED=65536;
     static final Codec<SpareRod> CODEC=RecordCodecBuilder.create(i->i.group(
         UUIDUtil.CODEC.fieldOf("friend").forGetter(SpareRod::guest),
         Codec.intRange(FIND,REFUSED).fieldOf("phase").forGetter(SpareRod::phase),
@@ -41,6 +42,12 @@ record SpareRod(UUID guest,int phase,long earliest,long last,long changed,long s
     boolean waiting(){return phase==LATER || phase==WAIT;}
     boolean over(){return phase>=PARTED;}
     boolean mark(int bit){return (flags&bit)!=0;}
+    boolean quiet(){return phase==FISH && mark(HUSH);}
+    SpareRod hush(boolean value){
+        if(phase<READY || phase>FISH || mark(HUSH)==value)return this;
+        return new SpareRod(guest,phase,earliest,last,changed,seen,next,leg,casts,baseline,
+            value?flags|HUSH:flags&~HUSH,basket);
+    }
     boolean own(UUID who,long sky){return invited(who) && !over() && sky>=earliest && sky<last;}
     SpareRod stage(int part,long now){
         return new SpareRod(guest,part,earliest,last,now,seen,now,0,casts,baseline,flags,basket);

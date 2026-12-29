@@ -22,6 +22,8 @@ final class LampRound extends Goal {
     @Override public boolean canUse(){return actor.freeForWork() || actor.workingBesideGuest();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void stop(){
+        if(role instanceof CourtGuest guest && (guest.hearing()!=null || guest.usher()))HearingSession.stop(actor);
+        if(role instanceof LoftFolk f && f.nave())NaveRelay.stop(actor);
         if(role instanceof GateHours gate && gate.atDrum())BridgeTalk.stop(actor);
         if(role instanceof DockHand dock && SecondWick.actor(dock))SecondWick.stop(actor);
         actor.getNavigation().stop();
@@ -32,6 +34,8 @@ final class LampRound extends Goal {
         if(role instanceof Outrider && CompanyWalk.follow(actor))return;
         if(role instanceof RailShift.Tenant watch && RailShift.rest(actor,watch))return;
         if(role instanceof GateHours gate && RailShift.aisle(actor,gate,false))return;
+        if(role instanceof CourtGuest guest && (guest.hearing()!=null || guest.usher()) && HearingSession.step(actor,guest))return;
+        if(role instanceof LoftFolk f && f.nave() && NaveRelay.step(actor,f))return;
         if(role instanceof GateHours gate && gate.atDrum() && BridgeTalk.step(actor,gate))return;
         if(role instanceof DockHand dock && SecondWick.step(actor,dock))return;
         var home=Vec3.atBottomCenterOf(actor.workplace());

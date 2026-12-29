@@ -16,6 +16,7 @@ import dev.wildercord.world.sites.oathhold.StreetCook;
 import dev.wildercord.world.sites.oathhold.RelayHand;
 import dev.wildercord.world.sites.oathhold.GateHours;
 import dev.wildercord.world.sites.oathhold.BridgeTurn;
+import dev.wildercord.world.sites.oathhold.NaveTurn;
 import dev.wildercord.world.sites.oathhold.BellFoundry;
 import dev.wildercord.world.sites.oathhold.Outrider;
 import dev.wildercord.world.sites.oathhold.SunTroupe;
@@ -54,6 +55,7 @@ import dev.wildercord.world.sites.oathhold.PostFolk;
 import dev.wildercord.world.sites.oathhold.WingMaker;
 import dev.wildercord.world.sites.oathhold.RamHand;
 import dev.wildercord.world.sites.oathhold.CourtGuest;
+import dev.wildercord.world.sites.oathhold.HearingTurn;
 import dev.wildercord.world.sites.oathhold.RailWatch;
 import dev.wildercord.world.sites.oathhold.RingRunner;
 import dev.wildercord.world.sites.oathhold.MarketHand;
@@ -114,6 +116,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double t=actor.level().getGameTime()+(double)p;
         int verdict=f instanceof MarketHand clerk?LastBasket.read(net.minecraft.client.Minecraft.getInstance().player).decision(clerk.lot()):0;
         if(f instanceof GateHours g && g.atDrum())verdict=BridgeTurn.frame(actor,t);
+        if(f instanceof LoftFolk row && row.nave())verdict=NaveTurn.pose(actor,t);
+        if(f instanceof CourtGuest g && (g.usher() || g.hearing()!=null))verdict=HearingTurn.pose(actor,t);
         if(f instanceof YardHand g){
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             verdict=(actor.parcel()?1:0) | (viewer!=null && BarrowBook.state(BarrowBook.book(viewer),g.block())==2?2:0);
@@ -122,6 +126,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var viewer=net.minecraft.client.Minecraft.getInstance().player;
             if(viewer!=null)verdict=g.street().ending(Postbag.record(viewer));
         }
+        if(f instanceof WardFolk && v.distanceToCameraSq<16*16)verdict=IdaCake.frame(actor,t);
         if(f instanceof SillFolk g)verdict=actor.line()!=0?SilkLine.cue(actor.line(),t):g.together(actor,t)?1:0;
         if(f instanceof BenchHand g)verdict=g.together(actor,t)?1:0;
         if(f instanceof Teahouse g && g.id()>=11)verdict=g.together(actor,t)?1:0;
@@ -149,6 +154,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         }
         if(f instanceof GateHours gate && verdict!=0 && v.distanceToCameraSq<24*24){
             var role=StreetVoices.pose(actor,turn,gate.id());
+            if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
+        }
+        if(f instanceof LoftFolk row && row.nave() && NaveTurn.action(verdict)!=0 && v.distanceToCameraSq<24*24){
+            var role=StreetVoices.pose(actor,turn,row.id());
+            if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
+        }
+        if(f instanceof CourtGuest g && HearingHands.live(view) && v.distanceToCameraSq<24*24){
+            var role=StreetVoices.pose(actor,turn,g.id());
             if(role!=null)view=view.perform(role,CityDress.palette(actor.skinTone(),actor.style()));
         }
         v.setData(KEY,view);
@@ -228,7 +241,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double bow=!near?0:f.gesture()==READER?span(phase,.12,.239,.32,.436):
             f.gesture()==CHOIR?span(phase,.61,.744,.83,.926):f.gesture()==TAPER?.28*duty:0;
         if(f instanceof CourtGuest guest){
-            if(guest.hearing()!=null)bow=near?.41*span(phase,.559,.619,.642,.71):0;
+            if(HearingTurn.action(verdict)!=0){
+                duty=HearingHands.work(guest,verdict);
+                bow=HearingHands.bow(guest,verdict);
+            }else if(guest.hearing()!=null)bow=near?.41*span(phase,.559,.619,.642,.71):0;
             else bow=duty*(guest.usher()?.22:.58)*(.5+.5*cos(t*.123+guest.id()));
         }
         if(f instanceof RailWatch watch)bow=watch.speaking(t)?-.131:
@@ -267,6 +283,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof GateHours g){
             if(verdict!=0 && near)duty=1;
             bow=TowerHands.bow(g,t,duty,verdict);
+        }
+        if(f instanceof LoftFolk row && row.nave() && NaveTurn.action(verdict)!=0){
+            if(near)duty=1;
+            bow=NaveHands.bow(verdict);
         }
         if(f instanceof RelayHand g)bow=RelayClerk.bow(g,t,duty);
         if(f instanceof StreetCook g)bow=CookHands.bow(g,t,duty);
@@ -308,11 +328,15 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double v=work*beat;
         double x=3.6,y=16.3+lift+.41*breath,z=-6.49;
         boolean lead=s==flip;
-        if(f instanceof SillFolk || f instanceof BenchHand || f instanceof Teahouse || f instanceof FeatherFolk || f instanceof WillowFolk || f instanceof Visitors || f instanceof RescueCrew || f instanceof CurioHands || f instanceof FieldHand || f instanceof TiltFolk || f instanceof Fishmonger || f instanceof ShoreFolk || f instanceof FogHand || f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
+        if(HearingHands.live(this) ||
+            f instanceof LoftFolk desk && desk.nave() && NaveTurn.action(settlement)!=0 ||
+            f instanceof SillFolk || f instanceof BenchHand || f instanceof Teahouse || f instanceof FeatherFolk || f instanceof WillowFolk || f instanceof Visitors || f instanceof RescueCrew || f instanceof CurioHands || f instanceof FieldHand || f instanceof TiltFolk || f instanceof Fishmonger || f instanceof ShoreFolk || f instanceof FogHand || f instanceof YardHand || f instanceof PennyPlayer || f instanceof LanternFamily || f instanceof LanternMakers.Friend ||
             f instanceof Roundsman || f instanceof BenchWork || f instanceof MarketHand || f instanceof SunBearer ||
             f instanceof SunTroupe || f instanceof Outrider || f instanceof BellFoundry || f instanceof GateHours || f instanceof RelayHand || f instanceof StreetCook || f instanceof CrustHands || f instanceof CookHands.Diner || f instanceof PageHands.Reader || f instanceof FirelightHands){
             var target=portrait()?new Vector3f((float)(s*(lead?6.408:5.765)),
                     (float)(lift+(lead?17.266+.831*breath:14.539+.339*breath)),lead?-6.352F:-3.385F):
+                f instanceof CourtGuest g?HearingHands.hand(this,g,s,lead):
+                f instanceof LoftFolk desk?NaveHands.hand(this,desk,s):
                 f instanceof SunBearer g?Standards.hand(this,g,s,lead):
                 f instanceof MarketHand g?BasketHands.hand(this,g,s,lead):
                 f instanceof WillowFolk g?WillowPlayers.hand(this,g,s):
@@ -358,7 +382,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             }
             return target;
         }
-        if(f instanceof WardFolk patient)return WardHands.hand(patient,t,s,lead,work,lift,breath);
+        if(f instanceof WardFolk patient){
+            var base=WardHands.hand(patient,t,s,lead,work,lift,breath);
+            return settlement==0?base:IdaCake.hand(settlement,s,base,lift,breath);
+        }
         switch(f.gesture()){
             case CHOIR -> {x=5.1;y+=2.627+1.147*breath;z+=.63;}
             case READER -> {x=4.683;y+=1.54+work*1.36;z+=.41*work;}
@@ -538,6 +565,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var axis=AtTheWindow.spine(this,g);
             return acting==null?axis:acting.spine(axis);
         }
+        if(f instanceof CourtGuest g && HearingHands.live(this))return HearingHands.spine(this,g);
         if(f instanceof DockHand a && WickHands.active(this))return WickHands.spine(this,a);
         if(f instanceof BenchHand g && !portrait())return BenchHands.spine(this,g);
         if(f instanceof Teahouse g && !portrait())return KitchenHands.spine(this,g);
@@ -589,7 +617,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunTroupe g)raised=FeatherPlayers.gaze(g,t);
         if(f instanceof Outrider g)raised=(g.road()?.094:-.22)+.282*g.call(t)-.077*g.gesture(t);
         if(f instanceof BellFoundry g)raised=-.191+.379*g.call(t)+.171*g.meet(t)-.251*g.tap(t);
+        if(HearingHands.live(this))raised=HearingHands.gaze(settlement);
         if(f instanceof GateHours g)raised=TowerHands.gaze(g,t,settlement);
+        if(f instanceof LoftFolk row && row.nave() && NaveTurn.action(settlement)!=0)
+            raised=switch(NaveTurn.action(settlement)){
+                case NaveTurn.WRITE->-.26;
+                case NaveTurn.GIVE,NaveTurn.TAKE->-.125;
+                default->.04;
+            };
         if(f instanceof RelayHand g)raised=g.clerk()?.061+.149*g.offer(t)+.133*g.call(t):
             -.17+.321*g.offer(t)+.162*g.call(t);
         if(f instanceof StreetCook g && !g.calls(t))raised=-.291;
@@ -610,8 +645,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         m.put("head",new Quaternionf(spine).conjugate().mul(gaze()));
         m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
-        double mouth=f instanceof CourtGuest court && court.hearing()!=null?
-            work*(.103+.084*cos(t*.708+f.id())):choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
+        double mouth=f instanceof CourtGuest?
+            acting!=null && HearingTurn.action(settlement)==HearingTurn.SPEAK?acting.mouth().open()*.263:0:choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
         if(f instanceof Roundsman r && !resting && work>.64 && r.call(t))mouth=.153+.094*cos(t*.838);
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof LanternMakers.Friend)mouth=FairPaint.span(t,34,37,98,104)*(.15+.077*cos(t*.68)+.061*sin(t*.218));
@@ -648,6 +683,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof BenchWork g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
         if(f instanceof WardFolk w && w.talking(t))mouth=.096+.091*cos(t*.47+w.id());
         if(f instanceof ButtonFolk g && g.speaking(t))mouth=.148+.102*cos(t*.61);
+        if(f instanceof LoftFolk row && row.nave())
+            mouth=acting!=null && NaveTurn.action(settlement)==NaveTurn.TELL?acting.mouth().open()*.263:0;
         if(portrait())mouth=.121+.073*sin(t*.674);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
@@ -689,8 +726,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         boolean fingers=close && !portrait && work>0 && !SilkLine.busy(this);
         boolean quay=f instanceof DockHand && WickHands.active(this) && distance<35*35;
         if(quay && expression==null)body=wearing(StreetFace.quay((DockHand)f,palette,t));
+        boolean court=HearingHands.live(this) && distance<24*24;
+        if(court && expression==null)body=wearing(HearingHands.expression(this,palette));
         var dressed=body;
-        String kit=quay?"talking_worker":close?(fingers?"expression_hands":"expression"):
+        boolean byLamp=court || NaveHands.live(this) && distance<24*24;
+        String kit=quay || byLamp?"talking_worker":close?(fingers?"expression_hands":"expression"):
             f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
         stack.pushPose();
         if(f instanceof Teahouse g && g.seated() && work>0 && !portrait())stack.translate(0,0,.693);
@@ -706,13 +746,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
-            dressed.draw(d,distance<21*21?2:distance<43*43?1:0,light);
+            int detail=distance<21*21?2:distance<43*43?1:0;
+            if(byLamp)NaveHands.perform(d,dressed,palette,detail);
+            dressed.draw(d,detail,light,mesh.civicShoulder());
         });
         stack.popPose();
     }
 
 
-    void draw(FairPaint d,int detail,int light){
+    void draw(FairPaint d,int detail,int light){draw(d,detail,light,0);}
+    void draw(FairPaint d,int detail,int light,float sleeve){
         d.push(0,0,0).scale(size/16);
         if(ribbons!=null){
             ribbons.draw(d,detail);
@@ -720,7 +763,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             return;
         }
         var left=hand(-1);var right=hand(1);
-        var middle=left.lerp(right,.5F,new Vector3f());
+        var middle=f instanceof LoftFolk row && row.nave() && NaveTurn.action(settlement)==NaveTurn.WRITE?
+            NaveHands.support(this,left):left.lerp(right,.5F,new Vector3f());
         int s=f.id()%3==1?-1:1;
         var hi=s>0?right:left;var lo=s>0?left:right;
         if(f instanceof SunBearer g){
@@ -886,7 +930,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             return;
         }
         if(f instanceof WardFolk patient){
-            WardHands.draw(d,patient,hi,lo,middle,t,s,detail,work,lift);
+            WardHands.draw(d,patient,hi,lo,middle,t,s,detail,work,lift,settlement);
             d.pop();
             return;
         }
@@ -901,7 +945,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             return;
         }
         if(f instanceof CourtGuest visitor){
-            CourtTools.draw(d,visitor,hi,lo,middle,t,s,detail,work,lift);
+            CourtTools.draw(d,visitor,hi,lo,middle,t,s,detail,work,lift,this,sleeve);
             d.pop();
             return;
         }
@@ -928,10 +972,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             wearing=WorkSmocks.show(d,dyer,hi,lo,middle,t,s,detail,work,breath,lift);
         if(f instanceof WingMaker maker)
             wearing=WingTools.wear(d,maker,hi,lo,middle,t,s,detail,work,breath,lift);
+        if(f instanceof LoftFolk row && row.nave() && settlement!=0)
+            NaveHands.leaf(d,this,middle,petal,trim,detail);
         if(!wearing)switch(f.gesture()){
             case READER,CHOIR -> {
                 d.push(middle.x,middle.y,middle.z).lean(atan2(right.y-left.y,right.x-left.x)).tip(.728+.044*breath);
                 open(d,ink,detail);
+                if(f instanceof LoftFolk row && row.nave() && settlement!=0)
+                    NaveHands.margin(d,this,petal,trim,detail);
                 d.pop();
             }
             case FOLDER,SPOOL,LACER -> {

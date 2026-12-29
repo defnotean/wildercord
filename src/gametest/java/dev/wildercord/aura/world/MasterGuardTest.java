@@ -112,6 +112,7 @@ public final class MasterGuardTest implements FabricClientGameTest {
         int follow,contact=-1,expected;
         float damage;
         Vec3 facing;
+        Guest firstTarget;
         MasterPressure.Result opening;
         float locked;
         int built;
@@ -131,8 +132,8 @@ public final class MasterGuardTest implements FabricClientGameTest {
             require(level.addFreshEntity(host),"Dawn spawn");
             host.mobInteract(attacker,InteractionHand.MAIN_HAND);
             host.mobInteract(attacker,InteractionHand.MAIN_HAND);
-            // The second actual enrollee is the next target, behind the
-            // teacher. The first pupil can attack the exposed rear.
+            // The second actual enrollee is nearer and may draw the
+            // opening. The first pupil can attack the exposed rear.
             partner=how==Case.REAR?fighter(index*2+1,-1.97,false):null;
             if(partner!=null)require(SwordMaster.join(partner)==1,"second enrolment");
             require(SwordMaster.ready(attacker)==1,"challenger enrolment");
@@ -172,8 +173,18 @@ public final class MasterGuardTest implements FabricClientGameTest {
             require(how.side==0 || how.side==side,"side "+how+" "+side+" "+delta);
             expected=side>0?1259:1258;
             strike=now;
+            // The master's notes belong to the person the form targeted.
+            // A pupil attacking the exposed rear may have seen neither beat.
+            require(firstTarget!=null,"no committed opening "+how);
+            var first=host.trialNotes(firstTarget);
+            require(first.beats()==2,"incomplete first form "+how+" "+first);
+            if(partner!=null){
+                var other=host.trialNotes(firstTarget==attacker?partner:attacker);
+                require(other.beats()==0,"the second pupil inherited an opening "+other);
+            }
+            System.out.println("BRACE_OPEN "+how+" target="+(firstTarget==attacker?"striker":"partner")+
+                " beats="+first.beats()+" contacts="+first.contacts()+" wounds="+first.wounds());
             opening=host.trialNotes(attacker);
-            require(opening.beats()==2,"expected a complete first form "+opening);
             float before=host.getHealth();
             var motion=attacker.getDeltaMovement();
             attacker.attack(host);
@@ -204,6 +215,13 @@ public final class MasterGuardTest implements FabricClientGameTest {
         void tick(){
             long now=level.getGameTime();
             require(now-start<=155,"timeout "+how+" "+frame);
+            if(brace<0 && host.state(AuraFighter.WINDUP) && host.attackAnimation()!=0){
+                var chosen=host.getTarget();
+                require(host.technique()==1256 && (chosen==attacker || partner!=null && chosen==partner),
+                    "unexpected first draw "+how+" "+host.technique()+" "+chosen);
+                if(firstTarget==null)firstTarget=(Guest)chosen;
+                require(chosen==firstTarget,"committed opening changed pupils "+how);
+            }
             if(host.guarding())announced("guard");
             if(brace<0 && host.guarding()){
                 brace=now;

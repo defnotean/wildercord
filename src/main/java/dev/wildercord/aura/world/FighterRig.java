@@ -105,26 +105,42 @@ public final class FighterRig {
         joints.put("arm_right",new Quaternionf(inverse).mul(sword.upper));
         joints.put("fore_right",new Quaternionf(sword.upper).conjugate().mul(sword.lower));
         var free=new Vector3f(mix(a.offX(),b.offX(),t),mix(a.offY(),b.offY(),t),mix(a.offZ(),b.offZ(),t));
+        float support=LowBrace.hold(move,lead,a,b);
         if(move.paired()){
             // The model holds a vertical haft at rest. The steel is made
             // along -Z. Correct the palm for the solved forearm and keep
             // the same socket through the bind, including floor recovery.
             var palm=blade.getUnnormalizedRotation(new Quaternionf()).rotateX(-90*RAD);
             joints.put("hand_right",new Quaternionf(sword.lower).conjugate().mul(palm));
-            clasp=mix(brace(a),brace(b),t);
+            clasp=support>0?support:mix(brace(a),brace(b),t);
             float catchFall=mix(a==FencingPass.PROP?1:0,b==FencingPass.PROP?1:0,t);
             for(int index=0;index<4;index++){
                 float curl=mix(22+index*6+clasp*19,2+index,catchFall);
                 joints.put("digit_"+index,r(curl,0,0));
             }
         }
+        var haft=blade;
         if(clasp>0){
-            // An open palm can come alongside the guard. Move it onto
-            // the lower wrapping only as the shoulders close together.
-            var leftPalm=blade.transformPosition(new Vector3f(0,0,3.53F));
             var anchor=spine.transform(new Vector3f(-6.25F,9.85F,.12F)).add(0,11.4F+lift,0);
-            float near=Math.clamp(1.72F-(leftPalm.distance(anchor)-8)*.71F,0,1);
-            free.lerp(leftPalm.sub(anchor),clasp*near);
+            if(support>0 && (a==FencingPass.PROP || !LowBrace.joined(b))){
+                // Use the actual catch or release as the endpoint of the
+                // free-hand arc. Following the turning tip would force a
+                // last-frame grab across the chest or spin the wrist.
+                boolean take=a==FencingPass.PROP;
+                var key=take?b:a;
+                var motion=new FencingPass.Motion(move.from(),move.to(),take?1:0,
+                    take?move.to().tick():move.from().tick(),move.driver(),move.receiver());
+                var stop=pose(motion,lead,scale,steel,false,floor);
+                haft=stop.weapon();
+                anchor=new Vector3f(-6.25F,9.85F,.12F).rotate(r(key.lean(),key.turn(),key.bank()))
+                    .add(0,11.4F+stop.lift(),0);
+            }
+            var leftPalm=haft.transformPosition(new Vector3f(0,0,LowBrace.WRAP));
+            if(support>0)LowBrace.carry(free,leftPalm.sub(anchor),support,a,b);
+            else{
+                float near=Math.clamp(1.72F-(leftPalm.distance(anchor)-8)*.71F,0,1);
+                free.lerp(leftPalm.sub(anchor),clasp*near);
+            }
         }
         keep(free,1.45F,8.76F);
         var balance=arm(free,-1);
@@ -134,7 +150,13 @@ public final class FighterRig {
             float catchFall=mix(a==FencingPass.PROP?1:0,b==FencingPass.PROP?1:0,t);
             var palm=new Quaternionf(balance.lower);
             // Spread fingers against the stone, away from the rising edge.
-            if(catchFall>0)palm.slerp(r(-88,24,0),catchFall);
+            if(support>0){
+                if(a==FencingPass.PROP)palm=r(-88,24,0);
+                else if(!LowBrace.joined(b))palm=arm(new Vector3f(b.offX(),b.offY(),b.offZ()),-1).lower;
+                var wrap=haft.getUnnormalizedRotation(new Quaternionf()).rotateX(-90*RAD);
+                if(support>=1)palm=wrap;
+                else palm.slerp(wrap,support);
+            }else if(catchFall>0)palm.slerp(r(-88,24,0),catchFall);
             joints.put("hand_left",new Quaternionf(balance.lower).conjugate().mul(palm));
         }
         leg(joints,right,lift,1,"right");
@@ -143,7 +165,7 @@ public final class FighterRig {
     }
 
     private static float brace(GuardPose g){
-        if(g==GuardPose.ROOF || g==GuardPose.BRACE || g==FencingPass.CATCH)return 1;
+        if(g==GuardPose.ROOF || g==GuardPose.BRACE || LowBrace.joined(g))return 1;
         if(g==GuardPose.PARRY || g==GuardPose.HIGH || g==GuardPose.KNEEL)return .78F;
         return 0;
     }
@@ -259,7 +281,7 @@ public final class FighterRig {
         float stride=Math.clamp((raw-delay)*2,0,1);
         float f=stride*stride*(3-2*stride);
         float t=m.travel(lead);
-        float x=dx*(f-t)+side*span(mix(a.lift(),b.lift(),f));
+        float x=dx*(f-t)+side*span(mix(LowBrace.stance(a),LowBrace.stance(b),f));
         float z=dz*(f-t)-side*mix(a.step(),b.step(),f);
         float raise=mix(a.step()*side>=0?a.raised():0,b.step()*side>=0?b.raised():0,m.paired()?f:t);
         float air=Math.max(0,mix(a.lift(),b.lift(),t));
@@ -282,7 +304,7 @@ public final class FighterRig {
 
     private static float sole(FencingPass.Side frame,int side,float height,FencingGround floor){
         var k=frame.pose();
-        return floor.sole(frame.x()+side*span(k.lift())*height,
+        return floor.sole(frame.x()+side*span(LowBrace.stance(k))*height,
             frame.z()-side*k.step()*height,height);
     }
 

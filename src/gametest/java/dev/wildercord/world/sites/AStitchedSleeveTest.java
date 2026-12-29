@@ -1,6 +1,10 @@
 package dev.wildercord.world.sites;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.SpeakingPace;
 import dev.wildercord.client.oathhold.StreetVoices;
+import dev.wildercord.folk.Speech;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.LifeHistory;
 import dev.wildercord.world.sites.oathhold.*;
@@ -91,6 +95,31 @@ public class AStitchedSleeveTest extends FourTradesTest {
         client.waitTicks(2);
         reveal();
     }
+    private void logKey(int key){
+        try{client.getInput().pressKey(key);client.waitTicks(2);}
+        finally{client.getInput().releaseKey(key);}
+        client.waitTicks(3);
+    }
+    private void heard(){
+        var recent=client.computeOnClient(mc->SpeakingPace.recent().stream().map(Component::getString).toList());
+        int previous=-1;
+        for(var key:lines){
+            var line=Speech.get(key);
+            String expected=line.speaker()+"   "+line.words();
+            int index=recent.indexOf(expected);
+            check(index>previous && index==recent.lastIndexOf(expected),"missing, repeated or reordered caption "+key);
+            previous=index;
+        }
+        System.out.println("SLEEVE recorded "+lines.size()+" visible turns in order, once each");
+    }
+    private void transcript(){
+        long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
+        logKey(InputConstants.KEY_L);
+        logKey(InputConstants.KEY_PAGEUP);
+        picture("east_overheard");
+        logKey(InputConstants.KEY_L);
+        check(offer==client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer()),"reading chose a reply");
+    }
     @Override protected void record(){
         openStreet();
         try(var roll=new StreetSoundRoll(client)){
@@ -118,11 +147,13 @@ public class AStitchedSleeveTest extends FourTradesTest {
         check(client.computeOnClient(mc->mc.gui.screen()==null),"ambient dialogue took over");
         check(lines.size()==12 && lines.contains("valo/shop") && lines.contains("hua/finger"),"cast "+lines);
         check(playing.containsAll(lines),"unplayed lines "+playing);
+        heard();
         server(()->{
             check(Life.history(user()).last(people[1],LifeHistory.Event.CONFIDENCE)!=null,"never heard Hua");
             check(Life.history(cast(level,10)).last(people[2],LifeHistory.Event.CONFIDENCE)!=null,"Valo didn't hear the story");
         });
         meet("Hua Pei","private",a->a.atSill()==SillFolk.get(11));
+        transcript();
         pick(3);picture("burn");
         pick(1);picture("help");
         pick(1);picture("promise");
@@ -185,6 +216,8 @@ public class AStitchedSleeveTest extends FourTradesTest {
                 check(Life.history(cast(level,11)).last(user().getUUID(),LifeHistory.Event.KEPT).cost()==1,"missing cost");
             });
             client.waitTicks(22);
+            check(client.computeOnClient(mc->SpeakingPace.recent().stream()
+                .noneMatch(s->s.getString().contains(Speech.get("hua/finger").words()))),"private transcript survived disconnect");
             picture("east_after");
         }
     }

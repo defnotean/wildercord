@@ -1201,6 +1201,311 @@
           "end": 23.3
         }
       ]
+    },
+    "ronan": {
+      "scene": "bridge",
+      "name": "Ronan Fenn",
+      "pronounce": "ROH-nun Fen",
+      "direction": "The steadier Fenn brother. A trained rope hand. Explain the test patiently and let a small smile through at the knot.",
+      "voice": "voice_vc_e73ffe29789c_63c274f5c9f14c53af03610f84fb19f1",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 4 responses retained from a dry 15.6 s reading.",
+      "source": "0163679bf9a652623561eba4a670780194fa8c926417817054710a832bf96f97",
+      "takes": [
+        {
+          "key": "0_0_0",
+          "cue": "matter of fact, wearing cold gloves",
+          "text": "I want a knot beside the last bit of white.",
+          "start": 0.4,
+          "end": 4.2
+        },
+        {
+          "key": "0_1_0",
+          "cue": "kind instruction",
+          "text": "Close your eyes. Run a thumb along it.",
+          "start": 4.8,
+          "end": 8
+        },
+        {
+          "key": "0_2_0",
+          "cue": "surprised, the ring echoes",
+          "text": "That sound carries down to the water.",
+          "start": 8.6,
+          "end": 11.5
+        },
+        {
+          "key": "0_3_0",
+          "cue": "small smile, encouraging his brother",
+          "text": "There's my knot. Go on, brother.",
+          "start": 12.1,
+          "end": 14.7
+        }
+      ]
+    },
+    "florian": {
+      "scene": "bridge",
+      "name": "Florian Fenn",
+      "pronounce": "FLOR-ee-an Fen",
+      "direction": "A clear young voice with light consonants. Impatient with repeating the cold work and delighted by a successful test.",
+      "voice": "voice_vc_e73ffe29789c_894ca2bd14c74cb9a164a73fe0f5aa34",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 17.9 s reading.",
+      "source": "fa958fae3d4d2c4dd616e1bb6768c656256dc5d9ab3219b3c12e3f60217789ec",
+      "takes": [
+        {
+          "key": "0_0_1",
+          "cue": "puzzled then making a point",
+          "text": "White vanishes in fog. A ring would sound.",
+          "start": 0.53,
+          "end": 3.1,
+          "in": 0.24
+        },
+        {
+          "key": "0_0_3",
+          "cue": "pleading with weary amusement",
+          "text": "Don't make us measure it again, Bram.",
+          "start": 3.9,
+          "end": 6.5
+        },
+        {
+          "key": "0_1_1",
+          "cue": "pleased to find the mark",
+          "text": "There. I felt it through the glove.",
+          "start": 7.3,
+          "end": 9.9
+        },
+        {
+          "key": "0_2_1",
+          "cue": "answering confidently",
+          "text": "Two taps. That's the end of the line.",
+          "start": 10.7,
+          "end": 13.5
+        },
+        {
+          "key": "0_3_1",
+          "cue": "a quiet laugh of surprise",
+          "text": "Heard it before my thumb found it.",
+          "start": 14.3,
+          "end": 16.9,
+          "out": 16.22
+        }
+      ]
+    },
+    "bramh": {
+      "scene": "bridge",
+      "name": "Bram Harker",
+      "pronounce": "Bram HAR-ker",
+      "direction": "A working watch captain. Low register, a measured pace. Give clear orders in the noise and quieter acknowledgement up close.",
+      "voice": "voice_vc_e73ffe29789c_c16a1978b6ad4381b41a29b6e23c5c6e",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 4 responses retained from a dry 17.1 s reading.",
+      "source": "d46d0ab45f807c33fc76295925ce66605d669cd7918754a953e2630b5b0352a4",
+      "takes": [
+        {
+          "key": "0_0_2",
+          "cue": "serious but direct, thinking of his men",
+          "text": "My relief needs to find it with cold fingers.",
+          "start": 0.3,
+          "end": 3.6
+        },
+        {
+          "key": "0_1_2",
+          "cue": "writing down a practical solution",
+          "text": "Seven by touch. I can put that in the book.",
+          "start": 4.4,
+          "end": 8
+        },
+        {
+          "key": "0_2_2",
+          "cue": "calling over the drums",
+          "text": "I heard it through the drum. Keep it.",
+          "start": 8.8,
+          "end": 11.9
+        },
+        {
+          "key": "0_3_2",
+          "cue": "gentle approval",
+          "text": "You agree on the mark. That'll do for me.",
+          "start": 12.7,
+          "end": 16.1
+        }
+      ]
+    },
+    "kea": {
+      "scene": "nave",
+      "name": "Kea Bell",
+      "pronounce": "KEE-ah Bell",
+      "direction": "An uncertain singer trying again. She asks in a light clear register, hesitates behind the stair joke and confides only quietly.",
+      "voice": "voice_vc_e73ffe29789c_951bcbe227104d1a81bc81b4cb43409c",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 8 responses retained from a dry 34.4 s reading.",
+      "source": "5013caf16c8f9ba3552c91c4a951c5917aac8617955c3994f2d96f92dc0e35ad",
+      "takes": [
+        {
+          "key": "0_question",
+          "cue": "questioning under her breath",
+          "text": "Leah, is that a breath mark after the door?",
+          "start": 0.4,
+          "end": 3.5
+        },
+        {
+          "key": "0_doubt",
+          "cue": "hesitant",
+          "text": "Wait. There's a reason I keep missing it.",
+          "start": 4.1,
+          "end": 7
+        },
+        {
+          "key": "0_secret",
+          "cue": "confiding",
+          "text": "On the stairs I get an echo. Up here I hear my breath rattle. Keep that bit between us.",
+          "start": 7.6,
+          "end": 13.5
+        },
+        {
+          "key": "0_relief",
+          "cue": "a little embarrassed, relieved",
+          "text": "Even the basses have one? That makes me feel better.",
+          "start": 14.1,
+          "end": 17.5
+        },
+        {
+          "key": "0_meeting",
+          "cue": "hopeful",
+          "text": "I get to sing it with Dor? I'll come early.",
+          "start": 18.1,
+          "end": 21.5
+        },
+        {
+          "key": "0_week",
+          "cue": "trying not to laugh",
+          "text": "I missed a step again yesterday.",
+          "start": 22.1,
+          "end": 24.4
+        },
+        {
+          "key": "0_end",
+          "cue": "gently teasing",
+          "text": "No, the actual step. Look at my poor shoe.",
+          "start": 25,
+          "end": 28.1
+        },
+        {
+          "key": "0_thanks",
+          "cue": "warm gratitude",
+          "text": "Dor asked me about the ink. Nobody asked about my breathing. Thank you for that.",
+          "start": 28.7,
+          "end": 33.5
+        }
+      ]
+    },
+    "leah": {
+      "scene": "nave",
+      "name": "Leah Gold",
+      "pronounce": "LEE-ah Gold",
+      "direction": "A warm low register. A lamp bearer quick to offer company and good at keeping a confidence. Never needle the singer.",
+      "voice": "voice_vc_e73ffe29789c_6bcdf314144542578ff5e6fd8b219369",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 9 responses retained from a dry 33.6 s reading.",
+      "source": "34358d5985552ebdab8a7d4601ded7eb53f73b0a7c77c824d3258074fb4f9775",
+      "takes": [
+        {
+          "key": "0_offer",
+          "cue": "easy, helpful",
+          "text": "A flyspeck, maybe. Shall I ask Dor?",
+          "start": 0.4,
+          "end": 3
+        },
+        {
+          "key": "0_space",
+          "cue": "quiet assurance",
+          "text": "All right. I can ask without saying who sent me.",
+          "start": 3.6,
+          "end": 7
+        },
+        {
+          "key": "0_unsigned",
+          "cue": "asking the reader",
+          "text": "Where are we meant to breathe on this page?",
+          "start": 7.6,
+          "end": 10.7
+        },
+        {
+          "key": "0_introduction",
+          "cue": "asking for her friend",
+          "text": "Kea would like to try her entrance with you.",
+          "start": 11.3,
+          "end": 14.4
+        },
+        {
+          "key": "0_evidence",
+          "cue": "wry, making her case",
+          "text": "Look at that smudge. Six different thumbs, I'd say.",
+          "start": 15,
+          "end": 18.1
+        },
+        {
+          "key": "0_margin",
+          "cue": "pleased",
+          "text": "Dor's put those little gold commas in every book.",
+          "start": 18.7,
+          "end": 21.8
+        },
+        {
+          "key": "0_token",
+          "cue": "reassuring",
+          "text": "Dor will take the first half. Watch for a raised hand.",
+          "start": 22.4,
+          "end": 26.1
+        },
+        {
+          "key": "0_last",
+          "cue": "encouraging",
+          "text": "Here. Try it once while I've got the light up.",
+          "start": 26.7,
+          "end": 30.1
+        },
+        {
+          "key": "0_question_back",
+          "cue": "curious",
+          "text": "The breath after the door?",
+          "start": 30.7,
+          "end": 32.7
+        }
+      ]
+    },
+    "dor": {
+      "scene": "nave",
+      "name": "Dor Page",
+      "pronounce": "Door Payj",
+      "direction": "A senior reader. Low and slightly gravelly, with a dry tone, taking time to weigh evidence and reconsider.",
+      "voice": "voice_vc_e73ffe29789c_cf9eec4e23c3463b9564b1883260dc0b",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 13.2 s reading.",
+      "source": "f5c4cef0e737456931c3f3916551b035162ca436b2bdcdb5e7e1afc0bdf56e44",
+      "takes": [
+        {
+          "key": "0_before",
+          "cue": "explaining",
+          "text": "I'd left the breath to whoever had the solo.",
+          "start": 0.4,
+          "end": 3.8
+        },
+        {
+          "key": "0_common",
+          "cue": "thoughtful, conceding",
+          "text": "Fair point. A gold comma in every copy, then.",
+          "start": 4.4,
+          "end": 7.8
+        },
+        {
+          "key": "0_personal",
+          "cue": "offering to help",
+          "text": "Then I'll take the first half. Kea can follow my hand.",
+          "start": 8.4,
+          "end": 12.3
+        }
+      ]
     }
   }
 }

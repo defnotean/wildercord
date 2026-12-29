@@ -39,7 +39,7 @@ import static java.lang.Math.*;
 /**
  * Two schools per launch. Seven fresh trials in parallel with ordinary
  * health, identical equipment and no healing. The eighth lane uses the
- * same timing routine against a wounded master. Keep those results
+ * shield and close riposte against a wounded master. Keep those results
  * separate. All timing is in real server ticks from trial admission.
  *
  * The server controls every master. Simulated Survival guests supply
@@ -97,7 +97,7 @@ final class MasterOutcomePair {
     private record Blow(int tick,boolean arrow,float charge,float dealt){}
     private record Loss(int tick,float amount){}
     private static final class Score {
-        final int format=1,limit=LIMIT;
+        final int format,limit=LIMIT;
         final int index,mark;
         final String school;
         final Style mode;
@@ -114,6 +114,9 @@ final class MasterOutcomePair {
             index=school;
             this.school=MastersRules.schoolId(school);
             this.mode=mode;
+            // Only the independent six-HP exercise changed. Full-health
+            // controls retain the original steps, equipment, marks and IDs.
+            format=mode==Style.FINISH?2:1;
             // Keep the identities and random seeds of SevenReadsTest.
             mark=mode==Style.FINISH?900+index:index*7+mode.ordinal();
         }
@@ -254,6 +257,10 @@ final class MasterOutcomePair {
                 joined=now;
                 out.masterMax=foe.getMaxHealth();
                 check(foe.getHealth()==out.masterMax && out.masterMax>=1000,"master did not start at full health");
+                int solo=dev.wildercord.monster.TemperingRules.threat(0,AuraRules.SOVEREIGN);
+                check(foe.challengerCount()==1 && dev.wildercord.monster.Tempering.threat(foe)==solo &&
+                    foe.getMaxHealth()==(float)(MastersRules.health(1)*dev.wildercord.monster.TemperingRules.health(solo)),
+                    "another lane affected admission "+out.school+" "+foe.getMaxHealth());
                 if(out.mode==Style.FINISH)foe.setHealth(6);
                 out.masterStart=boss=foe.getHealth();
                 out.hpStart=hp=player.getHealth();
@@ -306,6 +313,16 @@ final class MasterOutcomePair {
             float yaw=(float)toDegrees(atan2(-in.x,in.z));
             player.setYRot(yaw);player.setYBodyRot(yaw);player.setYHeadRot(yaw);
             boolean timing=out.mode==Style.READ || out.mode==Style.FINISH;
+            boolean finish=out.mode==Style.FINISH;
+            if(finish){
+                // Turn into the visible draw, settle behind a real shield
+                // and drop it once the last stroke has passed. A disable,
+                // broken item or failure to face the cut still matters.
+                player.setXRot((float)toDegrees(atan2(player.getEyeY()-foe.getBoundingBox().getCenter().y,range)));
+                if(recovery && player.isUsingItem())player.stopUsingItem();
+                if(!recovery && warned && !player.isUsingItem() && player.getOffhandItem().is(Items.SHIELD)
+                    && !player.getCooldowns().isOnCooldown(player.getOffhandItem()))player.startUsingItem(InteractionHand.OFF_HAND);
+            }
             int side=(out.chains.size()&1)==1?-1:1;
             double stride=switch(out.mode){
                 case HUG->range>.66?.278:0;
@@ -313,13 +330,14 @@ final class MasterOutcomePair {
                 case YIELD->range<9.2?-.216:0;
                 case SHIELD->range>2.62?.06:0;
                 case BOW->range<10?-.186:range>13?.195:0;
-                case READ,FINISH->recovery?.243:warned?-.099:clamp((range-3.457)*.111,-.184,.241);
+                case READ->recovery?.243:warned?-.099:clamp((range-3.457)*.111,-.184,.241);
+                case FINISH->clamp((range-2.16)*.25,-.13,.216);
             };
             double slide=switch(out.mode){
                 case CIRCLE->.215;
                 case STEP->.159;
                 case BOW->.112;
-                case READ,FINISH->warned && remaining<=7?side*.249:.061;
+                case READ->warned && remaining<=7?side*.249:.061;
                 default->0;
             };
             var delta=in.scale(stride).add(left.scale(slide));
@@ -327,7 +345,8 @@ final class MasterOutcomePair {
             if(out.mode==Style.BOW && player.isUsingItem())delta=delta.scale(.30);
             var offset=player.position().subtract(origin).multiply(1,0,1);
             if(offset.length()>13 && delta.dot(offset)>0)delta=offset.normalize().scale(-.232);
-            if((out.mode==Style.STEP && tick%23==10 || timing && warned && 1<=remaining &&
+            if(finish && player.isUsingItem())delta=delta.scale(.2);
+            if((out.mode==Style.STEP && tick%23==10 || out.mode==Style.READ && warned && 1<=remaining &&
                 remaining<=3 && range<5 && tick>=rollAt+17) && offset.length()<12){
                 out.attempts++;
                 player.intent=left.scale(timing?side:1);
@@ -348,7 +367,9 @@ final class MasterOutcomePair {
                 tick>=nextSwing && power>.89 && tick-rollAt>6 &&
                 player.distanceToSqr(foe)<8.62 && player.hasLineOfSight(foe);
             if(ready && recovery && chain.available<0 && chain.close<0)chain.available=tick;
-            if(ready && (out.mode==Style.HUG || timing && recovery)){
+            // Give the finishing visitor two ticks to recognize the opening.
+            boolean sawRecovery=!finish || chain!=null && chain.open>=0 && tick>=chain.open+2;
+            if(ready && (out.mode==Style.HUG || timing && recovery && sawRecovery)){
                 float prior=foe.getHealth();
                 player.attack(foe);
                 dev.wildercord.compat.McEntities.swing(player,InteractionHand.MAIN_HAND,true);
@@ -362,6 +383,7 @@ final class MasterOutcomePair {
         void close(){
             check(done && !out.chains.isEmpty(),"incomplete trial "+out.school+" "+out.mode);
             check(out.mode!=Style.SHIELD || out.held>0,"no functional shield");
+            check(out.mode!=Style.FINISH || out.held>0 && out.attempts==0,"missing close guard "+out.school);
             check(out.mode!=Style.BOW || !out.attacks.isEmpty(),"no bow release");
             check(out.mode!=Style.HUG || !out.attacks.isEmpty(),"no close swings");
             check(out.mode!=Style.STEP || out.steps>0,"no legal Aura Step");

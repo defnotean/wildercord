@@ -3,6 +3,8 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LoomBlock;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -123,6 +125,11 @@ final class SailLoft {
                 }
             }
         }
+        for(int s:SIDES)for(int x=7;x<=9;x++){
+            q.stair(s*x,12,-20,OAK_STAIRS,SOUTH);
+            q.put(s*x,12,-22,x==8?CARTOGRAPHY_TABLE:BEAM);
+            if(x!=8)q.put(s*x,13,-22,x==9?LANTERN:CARPET.lightBlue());
+        }
         q.across(-20,12,-15,20,DARK_OAK_FENCE);
         for(int i=-12;i<=12;i+=6){
             q.put(i,12,-15,PINE);
@@ -238,11 +245,14 @@ final class SailLoft {
                 q.box(-5,1,z,5,1,z,SPRUCE_PLANKS);
                 for(int x=-4;x<=4;x+=2){
                     q.put(x,1,z,LOOM);
-                    q.put(x,2,z,x==0?LANTERN:WOOL.white());
-                    q.stair(x,1,z-d,SPRUCE_STAIRS,d>0?NORTH:SOUTH);
+                    q.put(x,2,z,x==0?LANTERN:s>0?CARPET.white():CARPET.lightBlue());
                 }
+                operators(q,s,d,floor>0);
             }
+            lesson(q,s>0,floor>0);
         }
+        counter(p,s);
+        rail(p,s>0);
         for(int z:new int[]{-18,-2,14}){
             p.along(18*s,25,z,z+6,BEAM);
             for(int i=0;i<7;i++){
@@ -260,10 +270,113 @@ final class SailLoft {
         }
         for(int i=0;i<3;i++)yarn(p.facade(s*(i*6+2),0,28,SOUTH),i==1);
         p.post(1,1,-15,3,BRICKS);
+        p.put(1,1,-14,BRICKS);
         p.put(1,2,-14,SMOKER);
         p.put(1,4,-15,CAMPFIRE);
         p.put(1,5,-15,CUT_COPPER.waxed().unaffected());
         p.post(1,6,-15,10,BRICKS);
+    }
+
+    // Leave the gaps in the middle of the loom rows for the crossings
+    // from the stairs. Upstairs a second pair can sew from the far side.
+    private static void operators(Stonework p,int side,int d,boolean upper){
+        boolean outer=d<0 && (side<0?upper:!upper);
+        for(int j=0;j<2;j++){
+            p.stair(-3+j,1,6*d,OAK_STAIRS,d<0?SOUTH:NORTH);
+            p.stair((side<0 && !upper?4:2)+j,1,(outer?10:6)*d,
+                OAK_STAIRS,(d<0)==outer?NORTH:SOUTH);
+            if(upper){
+                int u=side>0 && d>0?2:-3;
+                p.stair(u+j,1,10*d,OAK_STAIRS,d<0?NORTH:SOUTH);
+            }
+        }
+    }
+
+    // Sol starts on the ground floor, within sight of the stove. The
+    // same pair of looms upstairs lets partners trade places at a lesson.
+    private static void lesson(Stonework p,boolean school,boolean upstairs){
+        p.across(-6,1,-18,-3,BEAM);
+        for(int x=-6;x<=-3;x++){
+            p.stair(x,1,-16,OAK_STAIRS,SOUTH);
+            p.stair(x,1,-20,OAK_STAIRS,NORTH);
+        }
+        for(int x:new int[]{-6,-3}){
+            p.put(x,1,-18,LOOM.defaultBlockState().setValue(LoomBlock.FACING,x==-6?NORTH:SOUTH));
+            p.put(x,2,-18,school?CARPET.white():CARPET.lightBlue());
+        }
+        p.put(-5,2,-18,LANTERN);
+        p.put(-4,2,-18,school?CARPET.orange():CARPET.blue());
+        p.put(-7,1,-18,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+        p.put(-2,1,-18,upstairs?CARTOGRAPHY_TABLE:CRAFTING_TABLE);
+    }
+
+    private static void counter(Stonework p,int s){
+        for(int i=4;i<=6;i++){
+            int x=-s*i;
+            p.stair(x,1,29,OAK_STAIRS,SOUTH);
+            p.put(x,1,27,i==4?LOOM:i==6?BARREL:PINE);
+            p.put(x,2,27,i==6?LANTERN:s>0?CARPET.orange():CARPET.lightBlue());
+        }
+    }
+
+    /** Behind the lesson tables, hang from the actual rear truss. Leave
+     * the through gallery and the lamps outside the cloth. */
+    private static void rail(Stonework p,boolean school){
+        for(int x:new int[]{-14,-5,5,14}){
+            p.along(x,26,-24,-22,POST);
+            p.put(x,25,-22,IRON_CHAIN);
+        }
+        p.across(-15,24,-22,15,PINE);
+        for(int s:SIDES)p.put(15*s,23,-22,LANTERN.defaultBlockState().setValue(
+            net.minecraft.world.level.block.LanternBlock.HANGING,true));
+        if(!school){
+            seventhSail(p);
+            return;
+        }
+        // Sol's samples, from a split edge to a gold cross-stitch.
+        for(int i=-1;i<=1;i++){
+            int u=i*9;
+            for(int k=-3;k<=3;k++){
+                int lo=16+Math.abs(k)/2;
+                p.post(u+k,lo,-22,23,Math.abs(k)==3?BRASS:k<0?WOOL.lightBlue():WOOL.white());
+                p.put(u+k,lo,-22,PINE);
+            }
+            for(int y=18;y<=22;y++){
+                int v=u+(y%2);
+                if(i<0)p.put(v,y,-22,AIR);
+                else if(i==0)p.put(v,y,-22,y%2==0?WOOL.blue():PEARLESCENT_FROGLIGHT);
+                else{
+                    p.put(v,y,-22,GOLD);
+                    p.put(2*u+1-v,y,-22,WOOL.blue());
+                }
+            }
+        }
+    }
+
+    // One gathered sail from seven lengths. Overlap the lower folds by
+    // a block so neither a side view nor the view from the yard has gaps.
+    private static void seventhSail(Stonework p){
+        for(int x=-13;x<=13;x++){
+            int panel=(x+13)/4,hem=16+Math.abs(x)/6;
+            for(int y=hem;y<=23;y++){
+                int seam=Math.floorMod(x+13,4);
+                int z=y<=hem+1 || y<20 && (panel&1)==0?-23:-22;
+                Block blue=switch((panel+(y<19?1:0))%3){
+                    case 0->WOOL.blue();
+                    case 1->WOOL.lightBlue();
+                    default->WOOL.cyan();
+                };
+                Block fabric=y==hem || Math.abs(x)==13?BRASS:
+                    seam==0 && y%2==0?WOOL.white():blue;
+                p.along(x,y,z,y==19 || y<=hem+1 || seam==0 || seam==3?-22:z,fabric);
+            }
+            // Pull each stitch towards the yard so it clears the deck
+            // and handrail, even below the lowest fold.
+            if((x+12)%4==0){
+                p.put(x,hem,-23,GOLD);
+                p.put(x,hem+1,-23,PEARLESCENT_FROGLIGHT);
+            }
+        }
     }
 
     private static void work(Stonework p,boolean upper,boolean dark){
@@ -272,6 +385,8 @@ final class SailLoft {
         p.put(3,2,0,LANTERN);
         p.put(0,2,0,upper?CARPET.white():FLOWER_POT);
         p.stair(0,1,-2,OAK_STAIRS,NORTH);
+        p.stair(1,1,-2,OAK_STAIRS,NORTH);
+        p.put(1,1,0,LOOM);
         p.put(-3,1,-2,BARREL);
         for(int x:new int[]{-2,1}){
             p.put(x,1,-3,BARREL);
@@ -317,13 +432,15 @@ final class SailLoft {
                 p.put(s*x,1,19,BARREL);
                 p.put(s*x,2,19,LANTERN);
                 p.across(s*x-1,1,16,s*x+1,SPRUCE_PLANKS);
+                if(x==10)for(int i=-1;i<=1;i++)p.stair(s*x+i,1,14,OAK_STAIRS,NORTH);
                 p.put(s*x,2,16,WOOL.white());
             }
             for(int z:new int[]{-9,-3,3}){
                 p.box(7*s-2,1,z-1,7*s+2,1,z+1,OAK_PLANKS);
                 p.across(7*s-2,2,z,7*s+2,WOOL.white());
                 p.put(7*s,2,z-1,LANTERN);
-                p.stair(7*s,1,z+2,SPRUCE_STAIRS,SOUTH);
+                p.stair(7*s,1,z+3,OAK_STAIRS,SOUTH);
+                p.stair(6*s,1,z+3,OAK_STAIRS,SOUTH);
             }
         }
     }

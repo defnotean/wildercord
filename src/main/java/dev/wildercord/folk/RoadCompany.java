@@ -498,6 +498,7 @@ public final class RoadCompany {
             McEntities.placeItemBackInInventory(p,stack);
             pair(m,p,TRAINED,a.memory(),cost);
             MossSleeve.made(m,p,a);
+            if(job==RoadHand.PAPERMAKER || job==RoadHand.MILLER)IdaRain.made(m,p,a);
             tell(m,job,p,job.id+".finish");
         }
         if(job==RoadHand.DELVER)PaxTable.finish(m,p,a);

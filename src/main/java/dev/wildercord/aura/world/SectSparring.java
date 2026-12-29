@@ -175,6 +175,9 @@ public final class SectSparring {
         int card=v.getZ()>0?0:v.getX()<0?1:v.getZ()<0?2:3;
         int code=ExchangeRead.OPEN|FencingPass.deal(m.school(),rounds,m.campus(),m.seat(),m.power(),n.power());
         code=ExchangeRead.approach(code,a,b,m.seat(),leadNext);
+        // Take the read once, before either pupil advances. Both observers
+        // receive the same decision through the existing match field.
+        if(LowBrace.ready(m,n,a) && LowBrace.ready(n,m,b))code|=LowBrace.TOGETHER;
         long start=now+5;
         var match=new FencingPass(m.school(),m.seat(),code);
         join(m,n,match,start,code | card<<23);

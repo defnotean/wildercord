@@ -115,6 +115,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 
 	public AshenStag(EntityType<? extends AshenStag> type,Level level){super(type,level);xpReward=AshenStagRules.TIER.xp;setPersistenceRequired();}
 	public static AttributeSupplier.Builder createAttributes(){
+		WildSound.STAG.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH,AshenStagRules.HEALTH).add(Attributes.ARMOR,AshenStagRules.ARMOUR).add(Attributes.ARMOR_TOUGHNESS,AshenStagRules.TIER.toughness)
 			.add(Attributes.MOVEMENT_SPEED,AshenStagRules.SPEED).add(Attributes.ATTACK_DAMAGE,AshenStagRules.TIER.melee).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,1)
 			.add(Attributes.STEP_HEIGHT,1.1);
@@ -215,6 +216,9 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	private void bellow(ServerLevel level,float volume,float pitch){
 		var h=head();
 		Feels.sound(level,h,"aura_ashen_stag_bellow",volume,pitch);
+		breathFlame(level,h);
+	}
+	private void breathFlame(ServerLevel level,Vec3 h){
 		level.sendParticles(ParticleTypes.LAVA,h.x,h.y+1,h.z,6,.6,.3,.6,0);
 		level.sendParticles(ParticleTypes.LARGE_SMOKE,h.x,h.y+.8,h.z,10,.6,.3,.6,.02);
 		var f=ahead(getYRot());level.sendParticles(ParticleTypes.FLAME,h.x+f.x,h.y,h.z+f.z,12,.3,.2,.3,.05);
@@ -377,8 +381,8 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 				var form=Objects.requireNonNull(WildDance.glade(move,kindled()));
 				pose(move,form.duration(),form.contact(0));
 				dance=new EncounterExchange(form,level,this,target,spot(),29,0xFF8937,ahead(aim));
-				if(move==AshenStagRules.REAR)bellow(level,1.2F,1.2F);
-				else Feels.sound(level,h,"aura_ashen_stag_snort",1.2F,move==AshenStagRules.BUCK?.72F:1.18F);
+				WildSound.STAG.open(level,this,move);
+				if(move==AshenStagRules.REAR)breathFlame(level,head());
 			}
 			case AshenStagRules.CHARGE->{
 				if(AshenStagRules.rushes(kindled(),chained)){
@@ -422,6 +426,7 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 	private void play(ServerLevel level,LivingEntity target){
 		still();face(aim);int move=move();
 		var strike=dance.advance(level,this,target,since());
+		WildSound.STAG.play(level,this,move,dance,strike,since());
 		if(strike!=null){
 			double damage=switch(move){
 				case AshenStagRules.TOSS->AshenStagRules.TOSS_DAMAGE;
@@ -429,10 +434,10 @@ public final class AshenStag extends PathfinderMob implements Enemy {
 				default->AshenStagRules.REAR_DAMAGE;
 			};
 			boolean coal=strike.index()>0 && move!=AshenStagRules.TOSS;
-			Feels.sound(level,position(),move==AshenStagRules.TOSS?"aura_ashen_stag_snort":"aura_ashen_stag_stomp",1.65F,strike.index()==0?.82F:1.22F);
-			sound(level,position(),coal?SoundEvents.FIRECHARGE_USE:SoundEvents.MACE_SMASH_GROUND_HEAVY,1.27F,.64F);
+			boolean heard=false;
 			for(var p:prey(level))if(strike.hits(p) && hasLineOfSight(p) &&
 					GuardianBite.land(level,this,p,strike.damage((float)damage),AshenStagRules.PIERCE)){
+				if(!heard){WildSound.STAG.received(level,this,move,p,strike);heard=true;}
 				strike.impact(this,p);
 				if(coal && kindled())p.igniteForSeconds(1);
 			}

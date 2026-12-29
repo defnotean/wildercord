@@ -1,5 +1,9 @@
 package dev.wildercord.monster;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.ToIntFunction;
+
 /**
  * How the world answers the players in it: a hostile creature that comes into being near players is tempered to the strongest of
  * them, by their circles and aura stage ({@link #threat}). It has more health and hits harder, sometimes it's an elite, and a
@@ -57,6 +61,17 @@ public final class TemperingRules {
 	/** The threat a player with {@code circles} and aura {@code stage} carries. */
 	public static int threat(int circles, int stage) {
 		return (int) Math.clamp((long) Math.max(0, circles) + (long) STAGE_WEIGHT * Math.max(0, stage), 0, MAX_THREAT);
+	}
+
+	/**
+	 * A formal trial has its own signed roster and party scaling. Read exactly
+	 * those players once, even if a stronger onlooker is in the same room.
+	 * The result is a snapshot, independent of later deaths or departures.
+	 */
+	public static int trialThreat(Set<UUID> admitted, ToIntFunction<UUID> read) {
+		int strongest = 0;
+		for (UUID id : admitted) strongest = Math.max(strongest, read.applyAsInt(id));
+		return Math.min(MAX_THREAT, strongest);
 	}
 
 	public static double health(int threat) {

@@ -2,9 +2,11 @@ package dev.wildercord.world.sites;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.oathhold.StreetVoices;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.mixin.FishingHookAccessor;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import dev.wildercord.world.sites.oathhold.StreetPerformance;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -34,6 +36,11 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         try{client.waitTicks(2);}finally{client.getInput().releaseKey(InputConstants.KEY_ESCAPE);}
         client.waitTicks(5);
         check(client.computeOnClient(mc->mc.gui.screen()==null),"still in menu");
+    }
+    private void fold(){
+        client.getInput().pressKey(InputConstants.KEY_APOSTROPHE);
+        try{client.waitTicks(2);}finally{client.getInput().releaseKey(InputConstants.KEY_APOSTROPHE);}
+        client.waitTicks(5);
     }
     private void say(String name){
         server(()->{
@@ -129,7 +136,11 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             friend().position()+" rod="+(user().fishing!=null)+" line="+friend().line()+" "+details(level)));
         client.waitTicks(13);
         server(()->check(friend().line()==cast && user().fishing!=null,"reset after greeting "+details(level)));
-        quiet();
+        long offer=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
+        fold();
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"held reading captured the rod");
+        server(()->check(user().fishing!=null && FolkTalk.listening(user(),friend()),"stowing ended cast or visit"));
+        picture("held_float");
         int before=world.getServer().computeOnServer(s->caught());
         face(-124.448,169.71,149.283);
         for(int t=0;t<1086;t++){
@@ -147,6 +158,11 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             System.out.println("DYER catch player "+caught()+" before "+before+" friend "+details(level));
             check(user().fishing==null,"no bite");
         });
+        world.getServer().waitFor(s->StreetPerformance.quiet(level,user(),true),236);
+        check(client.computeOnClient(mc->mc.gui.screen()==null),"a fish chose a reply");
+        fold();
+        check(offer==client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer()),"reeling changed the question");
+        quiet();
         client.getInput().pressKey(o->o.keyHotbarSlots[8]);
         client.waitTicks(5);
     }
@@ -165,10 +181,15 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
         try(var roll=new StreetSoundRoll(client)){
             until(2,456,roll);
             watch(86,roll);
+            client.waitFor(mc->StreetVoices.remark().contains("empty hand") && StreetVoices.captioning(ids[2])
+                && StreetVoices.status(ids[2])==null,72);
+            picture("invitation_heard");
             check(client.computeOnClient(mc->mc.gui.screen()==null),"forced offer");
             say("at_dusk");picture("offer");
             pick(0);picture("agreed");pick(0);picture("the_spare");
             server(()->check(number(Items.FISHING_ROD)==1,"one rod"));
+            pick(0);pick(2);picture("quiet_choice");
+            server(()->check(StreetPerformance.quiet(level,user(),false),"asked for quiet before casting"));
             quiet();
             until(6,201,roll);
             watch(13,roll);
@@ -207,7 +228,10 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             server(()->check(meal(level,user()),"the evening "+details(level)));
         }
         time(98050);
-        say("after_supper");picture("remembered");quiet();
+        say("after_supper");picture("remembered");
+        check(client.computeOnClient(mc->mc.gui.screen().getNarrationMessage().getString().contains("hush at the pool")),
+            "forgot the actual quiet cast and cooking");
+        quiet();
     }
     @Override protected void afterClose(TestWorldSave save){
         try(var restored=save.open()){
@@ -216,6 +240,7 @@ public final class NeedleFerryTest extends AStitchedSleeveTest {
             server.waitFor(s->cast(level,12)!=null,537);
             server.runOnServer(s->{
                 check(meal(level,user()),"basket on reopening "+details(level));
+                check(StreetPerformance.quiet(level,user(),true),"lost quiet memory across restart");
                 check(number(Items.FISHING_ROD)==1,"one rod on reopening");
                 check(number(Items.COOKED_COD)+number(Items.COOKED_SALMON)==1,"one meal");
                 check(friend().getUUID().equals(people[2]),"changed dancer");

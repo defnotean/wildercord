@@ -1,0 +1,104 @@
+"""Event-level examples for the separately equipped endurance bouts."""
+
+import csv
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+try:
+    from . import master_endurance as report
+except ImportError:
+    import master_endurance as report
+
+
+def example(index=0):
+    row = {
+        "format": 1, "limit": 2160, "index": index, "school": report.SCHOOLS[index],
+        "max": 1024, "remaining": 996, "hp": 20, "playerEnd": 19, "armour": 20,
+        "absorption": 16, "aura": 143, "guardTicks": 12, "secondsOfStrength": 89,
+        "ticks": 2160, "result": "time", "credited": False, "steel": 0, "taps": 2,
+        "firstMiddle": -1, "firstLate": -1, "catches": [33],
+        "warnings": [{"tick": t, "move": m, "phase": 0} for t, m in
+                     ((20, 1200), (69, 1200), (107, 1200), (163, 1201))],
+        "attacks": [{"tick": 47, "phase": 0, "charge": 1, "range": 2.47, "before": 1024,
+                     "after": 996, "at": "RECOVERY", "broke": False}],
+        "pressure": {k: 0 for k in report.PRESSURE},
+        "hits": [{"tick": 131, "health": 1, "shield": 5}],
+    }
+    row["pressure"].update(beats=8, contacts=5, wounds=1, blocks=2)
+    return row
+
+
+def line(index):
+    return "[00:00:00] [Server thread/INFO] (Minecraft) [STDOUT]: ENDURANCE "+json.dumps(example(index))
+
+
+class Endurance(unittest.TestCase):
+    def test_rates_measure_distinct_things(self):
+        s = report.score(example())
+        self.assertEqual(set(report.SUMMARY), set(s))
+        self.assertEqual((s["repeats"], s["longestRun"], s["distinct"], s["escapes"]), (2, 3, 2, 3))
+        self.assertEqual((s["attempts"], s["landed"], s["attackDamage"]), (1, 1, 28))
+        self.assertEqual((s["lostHealth"], s["lostAbsorption"]), (1, 5))
+
+    def test_endpoints_require_health_credit_and_steel(self):
+        row = example()
+        row.update(ticks=832, remaining=0, result="master", firstMiddle=510, firstLate=722)
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row.update(credited=True)
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row.update(steel=2)
+        report.inspect(row)
+        row.update(remaining=85)
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+
+    def test_a_short_live_bout_is_incomplete(self):
+        row = example()
+        row["ticks"] -= 1
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row.update(playerEnd=0, result="guest")
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row["hits"].append(dict(tick=2158,health=19,shield=0))
+        report.inspect(row)
+
+    def test_no_duplicate_guard_or_phase(self):
+        for replacement in ({"catches":[33,33]}, {"taps":0}, {"firstLate":125}, {"firstMiddle":701,"firstLate":645}):
+            with self.subTest(**replacement), self.assertRaises(ValueError):
+                report.inspect({**example(), **replacement})
+
+    def test_no_spam_false_break_or_free_reach(self):
+        for extra in ({"range":3.001},{"charge":.79},{"broke":True},{"at":"NONE"},{"tick":2200}):
+            row=example()
+            row["attacks"][0].update(extra)
+            with self.subTest(**extra), self.assertRaises(ValueError):
+                report.inspect(row)
+        row=example()
+        row["attacks"].append({**row["attacks"][0],"tick":66})
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+
+    def test_shard_and_tables(self):
+        raw="\n".join(line(i) for i in range(8))
+        rows=report.parse(raw,0)
+        with self.assertRaises(ValueError):
+            report.parse(raw,8)
+        with self.assertRaises(ValueError):
+            report.parse(raw+"\n"+line(0),0)
+        with self.assertRaises(ValueError):
+            report.parse(raw.replace('"ticks": 2160', '"ticks": 120, "ticks": 2160'),0)
+        with TemporaryDirectory() as temp:
+            folder=Path(temp)
+            report.report(folder, "event example", {}, list(rows.values()))
+            self.assertIn("Unresolved 8", (folder/"Master-endurance.md").read_text(encoding="utf-8"))
+            with (folder/"Endurance-swings.tsv").open(encoding="utf-8", newline="") as f:
+                self.assertEqual(8, len(list(csv.DictReader(f,delimiter="\t"))))
+
+
+if __name__ == "__main__":
+    unittest.main()

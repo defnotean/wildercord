@@ -1,7 +1,8 @@
 package dev.wildercord.client.auraworld;
 
 import dev.wildercord.aura.world.LanternBearer;
-import dev.wildercord.aura.world.Barrow;
+import dev.wildercord.aura.world.LanternCarry;
+import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.client.render.BeastRig;
 import dev.wildercord.client.render.EncounterRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -13,7 +14,7 @@ import static dev.wildercord.aura.world.LanternBearerRules.*;
 
 public final class LanternBearerRenderer extends EncounterRenderer<LanternBearer> {
     public LanternBearerRenderer(EntityRendererProvider.Context context) {
-        super(context,"lantern_bearer",0.94F,0.81F);
+        super(context,"lantern_bearer",LanternCarry.SIZE,0.81F);
     }
 
     @Override protected boolean shouldRenderEntity(LanternBearer e,Frustum frustum,double x,double y,double z,float partial) {
@@ -34,20 +35,21 @@ public final class LanternBearerRenderer extends EncounterRenderer<LanternBearer
         } else if(move==LIGHTS_OUT) {
             s.opacity=lightsSolid(t);
         }
-        var form=Barrow.of(move,e.roused());
-        if(form!=null){
-            s.action=BeastRig.beat(form,t);
-            s.gaze=move==BACKSWEEP?0:.38F;
-            s.offset+=Mth.sin(t*.217F)*.17F;
-        } else if(move==LIGHTS_OUT && t>SNUFF_TELL){
-            float turn=(t-SNUFF_TELL)%LIGHTS_ROUND-LIGHTS_GONE;
-            s.action=BeastRig.move(REAP,Math.max(0,turn),LIGHTS_GLIMMER);
-        } else if(move==RECOVER || move==SNAGGED) {
-            s.action=new BeastRig.Action("open",.77F+.08F*Mth.sin(t*.3F),Math.min(1,t/3));
-            s.gaze*=.62F;
-        } else if(move!=WATCH && move!=RISE && move!=BED) {
-            s.action=BeastRig.move(move,t,Math.max(1,e.tell()));
+        var pose=LanternCarry.motion(move,t,e.tell(),e.roused());
+        if(pose!=null){
+            BedrockGeoRig.Shift correction=null;
+            if(move==WISPS){
+                var delta=LanternCarry.orbit(pose,t,e.tell(),e.roused(),s.yaw);
+                correction=new BedrockGeoRig.Shift("beacon",(float)delta.x,(float)delta.y,(float)delta.z);
+            }
+            s.action=new BeastRig.Action(pose.clip(),pose.seconds(),pose.weight(),correction);
         }
+        s.gaze=switch(move){
+            case BACKSWEEP -> 0;
+            case REAP,FLARE,BREATH -> .38F;
+            case RECOVER,SNAGGED -> .62F;
+            default -> s.gaze;
+        };
         if(e.deathTime>0) s.opacity*=Math.clamp(1-(e.deathTime+partial-6)/14,0,1);
     }
 }

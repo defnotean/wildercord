@@ -40,15 +40,30 @@ def quill(b,x,y,z,tip='heather'):
           (x-.419,y+5.816,z+.194),(x-1.718,y+8.37,z+.208)]
     b.path(D,stem,.279,.281)
     strip(b,'ink',stem[0],(x+.273,y-3.446,z),.277,.27,end=(.064,.064))
-    for s in S:
-        for k in range(5):
-            u=x-.132-.143*k*k*.41
-            v=y+2.237+k*1.012-.149*s
-            w=1.377-.084*k if s==1 else 1.392-.167*k
-            strip(b,'cream' if k<4 else tip,(u,v,z-.048),
-                  (u+s*w-.467,v+1.726,z+.081),1.093,.716,end=(.436,.48))
-    strip(b,'wash',stem[1],stem[2],.164,.693)
-    strip(b,'wash',stem[2],stem[3],.129,.542)
+    if tip=='heather':
+        # The counter signer's wide, ivory vane has a single violet dip.
+        # Keep the shaft, nib and contact plane identical while writing.
+        for s in S:
+            for k,w in enumerate((.975,1.476,1.636,1.329,.977)):
+                u=x-.177-.049*k*k
+                v=y+1.859+k*1.015-.134*s
+                sweep=.181+.123*k
+                strip(b,'cream',(u,v,z-.036),(u+s*w-sweep,v+1.717,z+.087),
+                      1.248,.753,end=(.496,.558))
+        panel(b,tip,(x-1.173,y+7.137,z+.082,2.228),
+              (x-1.971,y+8.963,z+.125,.453),d=.696)
+        strip(b,'wash',stem[1],stem[2],.283,.959)
+        strip(b,'wash',stem[2],stem[3],.235,.774)
+    else:
+        for s in S:
+            for k in range(5):
+                u=x-.132-.143*k*k*.41
+                v=y+2.237+k*1.012-.149*s
+                w=1.377-.084*k if s==1 else 1.392-.167*k
+                strip(b,'cream' if k<4 else tip,(u,v,z-.048),
+                      (u+s*w-.467,v+1.726,z+.081),1.093,.716,end=(.436,.48))
+        strip(b,'wash',stem[1],stem[2],.164,.693)
+        strip(b,'wash',stem[2],stem[3],.129,.542)
     bevel(b,G,x-.056,y+.234,z,.492,1.146,.578,.214)
 
 
@@ -102,12 +117,16 @@ def planted_grip(p,f,s,y,z,strap):
     bevel(a,edge,x-s*.567*r,y+1.345*r,z-.313*r,.951*r,.634*r,.771*r,.28,rz=s*23)
 
 
-def steady(b,x,y,z,r,wide):
+def steady(b,x,y,z,r,wide,*,heel=False):
     # The hand comes under the spine or mortar, then the fingers turn
     # up its outer edge. Draw the second joints in the moving prop frame.
     a=b.joint('cradle',x,y,z)
     offset=1.107 if wide else .93
     bevel(a,'skin',x+offset*r,y-.318*r,z+1.214*r,2.742*r,1.169*r,2.976*r,.25,ry=-21)
+    if heel:
+        strip(a,'skin',(x+.186,y-.196,-.189),
+              (x+1.051*r,y-.231*r,z+1.027*r),1.763*r,1.444*r,
+              end=(2.068*r,1.168*r))
     for i in range(4):
         q=x+(.601*i-.863)*r
         h=(.836,1.173,1.046,.781)[i]*r
@@ -193,12 +212,19 @@ def register(p,f):
         bevel(p.arms[s],G,s*x,21.163,.124,4.672,.261,4.832,.172,rz=s*17)
     # The blue bow sits at the curl's root, just behind the near ear.
     b=p.head.joint('ribbon',3.922,28.616,3.836)
-    bevel(b,A,4.267,28.628,3.881,2.123,2.11,2.311,.227)
+    bevel(b,A,4.971,28.708,3.448,2.426,2.314,2.441,.269)
+    bevel(b,G,5.243,28.676,3.422,1.142,2.485,2.676,.193,rz=8)
     for s in S:
-        strip(b,A,(4.166,28.597,3.565),(7.887,28.392+s*1.379,2.834),1.632,1.816,
-              end=(2.741,2.413))
-        strip(b,A,(4.871,28.821,3.682),(6.941+1.374*s,24.693+s*.714,3.447),1.418,1.17)
-        bevel(b,G,6.928+s*1.361,24.742+s*.71,3.476,1.572,.558,1.261,.164,rz=s*11)
+        # Two folded loops fan out above unequal, gold-tipped ends.
+        reach=8.917-.381*s
+        end=(reach,28.293+s*1.332,2.574+s*.362)
+        strip(b,A,(4.961,28.749,2.889),end,1.08,.947,end=(2.23,1.395))
+        strip(b,F,(5.129,28.739,4.338),end,1.266,1.088,end=(2.074,1.292))
+        hem=8.426+s*.931
+        drop=25.093+s*.551
+        back=5.849-s*1.337
+        strip(b,A,(5.368,28.821,3.942),(hem,drop,back),1.341,1.213,end=(1.736,1.192))
+        bevel(b,G,hem,drop,back,1.747,.497,1.236,.178,rz=s*13)
     p.motion.append(('ribbon',(5.3,3.14,4.76),.36))
 
 
@@ -307,7 +333,9 @@ def keeper(p,f):
               (-2.441+.507*s,13.683,-6.358),.234,.316)
     # A notched pennon hangs from the outer mantle just behind the
     # key-hand. The two tails part at the crest, clear of the heel.
-    pennon=a.joint('guild_pennon',10.231,21.663,-1.252)
+    strip(a,G,(8.974,23.174,1.527),(11.43,22.369,2.673),.506,.456)
+    a.hoop(G,11.431,22.347,2.664,.389,.214,.404,n=8)
+    pennon=a.joint('guild_pennon',11.431,22.347,2.664)
     mark=chart(p,'gateflower',[
         '    22    ',
         ' 1  13  1 ',
@@ -318,14 +346,14 @@ def keeper(p,f):
         '  1  2 1  ',
         ' 1  31  1 ',
         '    22    '])
-    panel(pennon,G,(12.112,12.817,-3.163,5.333),(9.796,21.998,-.681,4.621),d=.457,fall=-.298)
-    panel(pennon,F,(12.131,13.349,-3.492,4.663),(9.779,21.648,-.89,3.962),d=.312,fall=-.284)
-    panel(pennon,F,(11.772,14.383,-3.31,3.243),(10.867,17.812,-2.415,3.077),d=.311,face=mark)
+    panel(pennon,G,(13.932,12.817,-.802,4.832),(11.463,22.179,2.706,2.326),d=.457,fall=-.298)
+    panel(pennon,F,(13.839,13.349,-.99,4.156),(11.561,21.918,2.367,1.838),d=.312,fall=-.284)
+    panel(pennon,F,(13.415,14.383,-.679,3.178),(12.564,17.812,.536,2.832),d=.311,face=mark)
     for s in S:
-        panel(pennon,G,(12.042+s*2.315,10.117-s*.311,-3.843,.627),
-              (11.954+s*1.239,13.513,-3.222,2.561),d=.451,fall=.429*s)
-        panel(pennon,F,(12.073+s*2.028,11.089-s*.31,-3.923,.316),
-              (11.947+s*1.045,13.844,-3.408,2.179),d=.271)
+        panel(pennon,G,(13.916+s*2.116,10.117-s*.311,-1.682,.627),
+              (13.753+s*1.128,13.513,-.658,2.41),d=.451,fall=.429*s)
+        panel(pennon,F,(13.939+s*1.898,11.089-s*.31,-1.763,.316),
+              (13.788+s*1.017,13.844,-.876,2.116),d=.271)
     p.motion.append(('guild_pennon',(5.271,3.841,3.127),.117))
     a=p.grip[1]
     planted_grip(p,f,1,Y,-1.077,False)
@@ -515,8 +543,10 @@ def forge(p,f):
         for n,(h,d,r) in enumerate(((17.612,.489,.672),(17.118,-.161,1.03),
                                      (17.441,-.871,.653),(17.896,-.209,.617))):
             bevel(p.fore[s],B if n%2 else L,s*1.496+s*x,h,d,.816,r,r*.972,.227,rz=13*s)
-    bevel(b,B,x,Y+2.714,-1.317,1.274,14.848,1.227,.198)
-    bevel(b,D,x,Y-3.497,-1.307,1.673,1.191,1.648,.191)
+    # Grasp the haft near its foot. Let the ferrule show below the
+    # little finger and pass in front of the apron on the downstroke.
+    bevel(b,B,x,Y+3.728,-1.317,1.274,12.819,1.227,.198)
+    bevel(b,D,x,Y-1.778,-1.307,1.673,.924,1.648,.191)
     bevel(b,'mallet',x,Y+8.437,-1.237,5.573,4.239,7.64,.209)
     for s in S:
         bevel(b,'gear',x,Y+8.438,-1.298+s*3.622,5.816,4.497,.927,.174)
@@ -541,7 +571,7 @@ def wisteria(b,x,y,z,n,scale=1):
 
 
 def herbalist(p,f):
-    shawl(p,f,A,'shamrock')
+    shawl(p,f,A,'shamrock',.889)
     for s in S:
         x=s*f.shoulder
         # Flared cap over a gathered linen sleeve.
@@ -613,31 +643,35 @@ def herbalist(p,f):
               d=2.726,fall=-.477)
         bevel(a,'shamrock',x,26.196+n*1.411,2.349+n*.837,2.037,.682,2.798,.198,rz=-21)
     sprig=a.joint('sprig',4.471,30.047,-2.677)
-    strip(sprig,'seaweed',(4.811,29.824,-3.006),(6.435,20.576,-2.984),.186,.263)
+    sprig.path('seaweed',[(4.811,29.824,-3.006),(7.162,26.921,-3.162),
+                           (8.922,24.817,-3.931),(9.618,20.681,-4.223)],.213,.243)
     for n in range(5):
         u=radians(72*n)
         bevel(sprig,'heather' if n%2 else 'frost',4.832+1.022*cos(u),29.743+1.003*sin(u),
               -3.981,1.095,1.637,1.342,.254,rz=72*n-90)
     bevel(sprig,'marigold',4.833,29.734,-4.531,.819,.816,.578,.227)
-    wisteria(sprig,5.413,26.721,-3.131,3,.747)
+    wisteria(sprig,7.306,26.927,-3.372,3,.747)
     for n in range(3):
-        leaf(sprig,6.129,22.338,-2.871,.871,3.536,137+n*32)
+        leaf(sprig,9.337,22.338,-4.193,.861,3.536,147+n*24)
     p.motion.append(('sprig',(6.721,4.147,5.277),.33))
-    # Stone mortar with its own lip. Lash the stone to the pressed palm.
+    # The wide bowl sits out on the fingers. Rotate the pestle toward
+    # its back lip, leaving the front open for the sprig to come down.
     x=f.shoulder
     a=p.grip[1]
-    bands(a,['gear','iron','links'],R(Y+.36,3.419,3.533,.776,x,-.476),
-          R(Y+1.016,4.316,4.261,.932,x,-.496),R(Y+3.376,5.136,5.178,1.161,x,-.506),
-          R(Y+3.879,5.437,5.439,1.137,x,-.516))
-    bevel(a,'links',x,Y+3.811,-.51,5.861,.752,5.942,.207)
-    bevel(a,'gear',x,Y+4.206,-.51,4.781,.119,4.822,.222)
+    z=-2.112
+    bands(a,['gear','iron','links'],R(Y+.36,3.419,3.533,.776,x,z+.034),
+          R(Y+1.016,4.316,4.261,.932,x,z+.014),R(Y+3.376,5.136,5.071,1.161,x,z),
+          R(Y+3.879,5.437,5.161,1.137,x,z))
+    bevel(a,'links',x,Y+3.811,z,5.861,.752,5.286,.207)
+    bevel(a,'gear',x,Y+4.206,z,4.781,.119,4.033,.222)
     for n in range(10):
         t=radians(n*36)
-        bevel(a,'links' if n%2 else 'mallet',x+2.662*cos(t),Y+4.137,-.51+2.686*sin(t),
+        bevel(a,'links' if n%2 else 'mallet',x+2.662*cos(t),Y+4.137,z+2.379*sin(t),
               1.918,.681,.727,.195,ry=-36*n-90)
-    steady(a,x-.211,Y+.208,-2.615,f.palm,True)
-    strip(a,'links',(x-.182,Y+3.991,-.619),(x-1.781,Y+7.238,-.621),1.065,1.059)
-    bevel(a,'iron',x-1.839,Y+7.321,-.622,1.39,1.162,1.42,.208,rz=24)
+    steady(a,x-.211,Y+.208,z-2.143,f.palm,True,heel=True)
+    strip(a,'links',(x-.768,Y+3.997,z+.681),(x-1.918,Y+7.114,z+1.547),
+          1.079,1.053,end=(.871,.924))
+    bevel(a,'iron',x-1.996,Y+7.208,z+1.573,1.264,1.019,1.339,.208,rx=14,rz=22)
     b=p.grip[-1]
     pinch(p,f,-.985)
     stem=[(-x-.467,Y-1.469,-.981),(-x+.972,Y+3.984,-1.044),

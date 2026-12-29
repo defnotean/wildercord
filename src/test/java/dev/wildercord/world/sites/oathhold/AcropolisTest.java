@@ -106,4 +106,94 @@ class AcropolisTest {
         clear(p,4,2,-41);
         for(int[] pos:new int[][]{{-4,-35},{4,26},{-2,16}})clear(p,pos[0],0,pos[1]);
     }
+
+    private static int benches(CivicPlan p,boolean keep){
+        var fronts=new java.util.HashSet<net.minecraft.core.BlockPos>();
+        for(int y:keep?new int[]{1,10}:new int[]{1,11,21}){
+            for(int x=-28;x<=28;x++)for(int z=-24;z<=21;z++){
+                if(keep && Math.abs(x)>=21 && z>=0)continue; // gallery stairs
+                var b=p.at(x,y,z);
+                if(b==null || !b.is(SPRUCE_STAIRS) && !b.is(DARK_OAK_STAIRS))continue;
+                var front=StreetSeat.Place.facing(b);
+                assertNotNull(front);
+                int u=front.getStepX(),v=front.getStepZ();
+                var a=p.at(x-v,y,z+u);
+                var c=p.at(x+v,y,z-u);
+                assertTrue(a!=null && StreetSeat.Place.row(b,a) || c!=null && StreetSeat.Place.row(b,c));
+                var up=p.at(x-u,y+1,z-v);
+                assertTrue(up==null || StreetSeat.Place.facing(up)!=front);
+                assertTrue(p.at(x,y-1,z).isSolidRender());
+                assertTrue(p.at(x+u,y-1,z+v).isSolidRender());
+                assertTrue(p.at(x+u*2,y,z+v*2).isSolidRender());
+                assertTrue(fronts.add(new net.minecraft.core.BlockPos(x+u,y,z+v)));
+                for(int k=0;k<2;k++){
+                    var over=p.at(x,y+1+k,z);
+                    var ahead=p.at(x+u,y+k,z+v);
+                    assertTrue(over==null || over.isAir());
+                    assertTrue(ahead==null || ahead.isAir());
+                }
+            }
+        }
+        return fronts.size();
+    }
+
+    @Test void keepAndScriptoriumHaveSeparateApproachesAndWorkSurfaces(){
+        var keep=OrderKeep.PLAN;
+        assertEquals(90,benches(keep,true));
+        assertEquals(61,benches(ArcanumCourt.PLAN,false));
+        assertTrue(keep.at(-12,1,24).is(SMOKER));
+        assertTrue(keep.at(12,1,24).is(BLAST_FURNACE));
+        assertTrue(keep.at(8,1,23).is(SMITHING_TABLE));
+        assertTrue(keep.at(-27,11,-22).is(BELL));
+        for(int s:new int[]{-1,1}){
+            assertEquals(3,keep.at(8*s,1,26).getValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL));
+            for(int x=9;x<12;x++)for(int z=20;z<=27;z++)clear(keep,x*s,0,z);
+            for(int t:new int[]{-1,1})for(int y:new int[]{11,21}){
+                assertTrue(ArcanumCourt.PLAN.at(8*s,y,20*t).is(CARTOGRAPHY_TABLE));
+                clear(ArcanumCourt.PLAN,8*s,y-1,21*t);
+            }
+        }
+    }
+
+    @Test void worktablesLeaveTheUpperCityRoutesClear(){
+        int keep=0,court=0;
+        for(var h:CivicRoads.all())for(var walk:java.util.List.of(h.sleep,h.dinner,h.wash,h.leisure,h.visit)){
+            for(int i=0;i<=walk.last();i++){
+                int at=walk.step(i),x=CivicRoads.x(at),z=CivicRoads.z(at),y=CivicRoads.y(at);
+                if(y<17)continue; // routes through the vaults have their own plans
+                boolean west=x<0;
+                x-=west?-132:80;
+                z-=west?-142:-124;
+                y-=16;
+                if(Math.abs(x)>28 || z< -24 || z>27)continue;
+                var plan=west?OrderKeep.PLAN:ArcanumCourt.PLAN;
+                var base=plan.at(x,y-1,z);
+                assertTrue(base!=null && !base.isAir() && !base.is(SPRUCE_STAIRS) && !base.is(DARK_OAK_STAIRS));
+                for(int h2=0;h2<=1;h2++){
+                    var block=plan.at(x,y+h2,z);
+                    assertTrue(block==null || block.isAir(),()->"blocked at "+CivicRoads.local(at));
+                }
+                if(west)keep++;else court++;
+            }
+        }
+        assertTrue(keep>=600 && court>=140);
+    }
+
+    @Test void theCopyistCanSeeTheGoldenEquatorThroughTheSightingFrameAndPorch(){
+        var p=ArcanumCourt.PLAN;
+        assertTrue(p.at(0,20,19).is(RoyalMasonry.LIT));
+        clear(p,0,20,19);
+        for(int u=16;u<=17;u++){
+            var from=new net.minecraft.world.phys.Vec3(.5,22.62,19.5);
+            var to=new net.minecraft.world.phys.Vec3(u+.5,22.5,52.5);
+            assertTrue(p.at(u-2,22,49).is(GOLD_BLOCK));
+            for(int z=19;z<49;z++)for(int x=0;x<=u;x++){
+                var b=p.at(x,22,z);
+                if(b==null || b.isAir() || b.getBlock() instanceof net.minecraft.world.level.block.StainedGlassBlock)continue;
+                var q=new net.minecraft.core.BlockPos(x,22,z);
+                assertNull(b.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE,q).clip(from,to,q),
+                    ()->"daylight blocked by "+q);
+            }
+        }
+    }
 }

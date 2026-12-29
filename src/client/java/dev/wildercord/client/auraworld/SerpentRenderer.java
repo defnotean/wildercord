@@ -239,7 +239,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
     /** A raised cobra shows its belly straight ahead. Parallel transport
      * from the tail alone gives a random roll when the body is wrapped
      * around a tree. Ease the neck frame toward the hood on the way up. */
-    private static void liftNeck(SerpentRenderState state,float[][] sides) {
+    static void liftNeck(SerpentRenderState state,float[][] sides) {
         float[] joints=state.joints;
         int stop=Math.min(sides.length-1,NECK_END);
         for(int i=0;i<stop;i++){
@@ -261,6 +261,19 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
      * all scales together, including the belly on a vertical neck. The
      * tube below them is continuous through the coils and tail wrap. */
     private static final class Foliage {
+        // The first hibiscus sits outside the drawn neck. The others
+        // turn toward either bank of the snake, clear of its belly.
+        private static float blossom(int joint) {
+            return switch(joint) {
+                case 4 -> -.99F;
+                case 10 -> .76F;
+                case 15 -> -.62F;
+                case 21 -> .33F;
+                case 27 -> -.91F;
+                case 31 -> .74F;
+                default -> 0;
+            };
+        }
         private final Identifier geo,animation,texture;
         private BedrockGeoRig mesh;
 
@@ -282,7 +295,8 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
                 var joints=state.joints;
                 int n=across.length;
                 for(int i=2;i<n-1;i++){
-                    if(bloom && (i<6 || i>31 || (i-6)%5!=0))continue;
+                    float angle=bloom?blossom(i):((i&1)==0?.062F:-.062F);
+                    if(bloom && angle==0)continue;
                     int a=i*3-3,b=i*3+3;
                     float[] t=norm(joints[a]-joints[b],joints[a+1]-joints[b+1],joints[a+2]-joints[b+2]);
                     if(t==null)continue;
@@ -291,7 +305,7 @@ public final class SerpentRenderer extends CullableEntityRenderer<RootcoilSerpen
                         s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0],
                         -t[0],-t[1],-t[2]);
                     facing.setFromNormalized(basis);
-                    if(bloom)facing.rotateZ(i%2==0?.86F:-.73F);
+                    facing.rotateZ(angle);
                     local.last().set(pose);
                     local.translate(joints[i*3],joints[i*3+1],joints[i*3+2]);
                     RenderCompat.rotate(local,facing);

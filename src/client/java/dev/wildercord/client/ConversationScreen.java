@@ -35,12 +35,14 @@ public final class ConversationScreen extends Screen {
     private final List<Meter> meters=new ArrayList<>(4);
     private int left,top,age,offset,openFor,waitingSince,headerEnd;
     private float fontSize=1;
-    private boolean waiting,closed,all,contrast,keyboard,reading;
-    private double lastX=Double.NaN,lastY=Double.NaN;
+    private boolean waiting,closed,all,contrast;
+    private final ReplyFocus input=new ReplyFocus();
     private int[] starts;
     private Button[] replies=new Button[0];
     private final List<List<FormattedCharSequence>> previews=new ArrayList<>();
-    private int preview=-1,previewAt,speakerHurt;
+    private int preview=-1,speakerHurt;
+    private final ReadingClock replyClock=new ReadingClock();
+    private int[] replyStarts;
 
     public static void register(){
         dev.wildercord.client.oathhold.StreetVoices.register();
@@ -71,14 +73,14 @@ public final class ConversationScreen extends Screen {
         this.speaker=speaker;
         speakerHurt=speaker.hurtTime;
         this.page=page;
-        SpeakingPace.log(title,page.words());
+        SpeakingPace.log(speaker.getUUID(),speaker.level().getGameTime(),title,page.words());
     }
     private void read(Say next){
         page=next;
         age=0;
         waiting=false;
         all=false;
-        SpeakingPace.log(title,next.words());
+        SpeakingPace.log(speaker.getUUID(),speaker.level().getGameTime(),title,next.words());
         change(View.LIVE);
     }
     private void change(View v){
@@ -121,7 +123,7 @@ public final class ConversationScreen extends Screen {
         if(show)measureMeters();
         replies=new Button[live()?n:0];
         preview=-1;
-        keyboard=reading=false;
+        input.reset();
         previews.clear();
         for(int i=0;i<replies.length;i++){
             var full=Component.empty().append(Component.literal((i+1)+"  ").withColor(0xE0A75D)).append(labels.get(i));
@@ -129,8 +131,7 @@ public final class ConversationScreen extends Screen {
         }
         left=(width-box.width())/2;
         top=height-box.height()-Math.min(9,Math.max(3,height/39));
-        starts=new int[lines.size()+1];
-        for(int i=0;i<lines.size();i++)starts[i+1]=starts[i]+SpeakingPace.length(lines.get(i));
+        starts=SpeakingPace.starts(lines);
         offset=box.offset(view==View.LOG?lines.size():offset,lines.size());
         int right=left+box.width()-4,y=top+2,h=box.header()-3;
         button(right-18,y,18,h,-1,Component.literal("×"),text("close_hint"),this::onClose);
@@ -241,19 +242,16 @@ public final class ConversationScreen extends Screen {
         ClientPlayNetworking.send(new FolkTalk.Reply(page.offer(),choice));
     }
     private void walk(){if(!waiting && live())WalkingTalk.tuck(this);}
-    @Override public void mouseMoved(double x,double y){
-        if(x!=lastX || y!=lastY){
-            lastX=x;lastY=y;
-            keyboard=reading=false;
-        }
-        super.mouseMoved(x,y);
+    private void claim(ReplyFocus.Mode mode){
+        var mouse=minecraft.mouseHandler;
+        var window=minecraft.getWindow();
+        input.claim(mode,mouse.getScaledXPos(window),mouse.getScaledYPos(window));
     }
     @Override public boolean keyPressed(KeyEvent event){
         int key=event.key(),index=key-InputConstants.KEY_1;
         if(key==InputConstants.KEY_UP || key==InputConstants.KEY_DOWN || key==InputConstants.KEY_LEFT
                 || key==InputConstants.KEY_RIGHT || key==InputConstants.KEY_TAB){
-            keyboard=true;
-            reading=false;
+            claim(ReplyFocus.Mode.KEYS);
         }
         if(index>=0 && index<6){
             if(live())reply(index);
@@ -268,7 +266,8 @@ public final class ConversationScreen extends Screen {
             setInitialFocus(replies[key==InputConstants.KEY_DOWN?0:replies.length-1]);
             return true;
         }
-        if(key==InputConstants.KEY_PAGEDOWN || key==InputConstants.KEY_PAGEUP || key==InputConstants.KEY_SPACE)reading=true;
+        if(key==InputConstants.KEY_PAGEDOWN || key==InputConstants.KEY_PAGEUP || key==InputConstants.KEY_SPACE)
+            claim(ReplyFocus.Mode.READING);
         if(key==InputConstants.KEY_PAGEDOWN){page(1);return true;}
         if(key==InputConstants.KEY_PAGEUP){page(-1);return true;}
         if(key==InputConstants.KEY_SPACE && live()){
@@ -278,7 +277,7 @@ public final class ConversationScreen extends Screen {
         return super.keyPressed(event);
     }
     @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
-        if(box.pages() && dy!=0){reading=true;page(dy>0?-1:1);return true;}
+        if(box.pages() && dy!=0){input.claim(ReplyFocus.Mode.READING,mx,my);page(dy>0?-1:1);return true;}
         return super.mouseScrolled(mx,my,dx,dy);
     }
     private boolean interrupted(Minecraft mc){
@@ -292,7 +291,14 @@ public final class ConversationScreen extends Screen {
         return ++age>=FolkTalk.TIMEOUT-5 || waiting && age-waitingSince>186;
     }
     int panelHeight(){return box.height();}
+    int panelTop(){return top;}
+    /** Vanilla draws subtitles over an in-game screen. Keep their
+     * right-aligned stack above the answers if they intersect. */
+    public int subtitleLift(int boxLeft){
+        return box==null?0:SpellHud.subtitleLift(height,boxLeft,left+box.width(),top);
+    }
     int lineIndex(){return offset;}
+    int readingStart(){return starts[offset];}
     Component words(){return page.words();}
     public long offer(){return page.offer();}
     /** Selectable responses on this turn, excluding navigation and settings. */
@@ -309,7 +315,7 @@ public final class ConversationScreen extends Screen {
         if(expired(minecraft)){onClose();return;}
         if(preview>=0)return;
         openFor++;
-        if(live() && SpeakingPace.auto && box.pages() && !all && openFor>53+pageLength() &&
+        if(live() && SpeakingPace.auto && box.pages() && !all && openFor>ReadingClock.dwell(pageLength(),SpeakingPace.rate()) &&
             SpeakingPace.letters(openFor-38)>=pageLength())page(1);
     }
     @Override public boolean isPauseScreen(){return false;}
@@ -365,15 +371,20 @@ public final class ConversationScreen extends Screen {
      * the actor, moving buttons or extra click to select an answer. */
     private boolean preview(GuiGraphicsExtractor g,int mx,int my){
         int index=-1;
-        if(reading){preview=-1;return false;}
-        if(keyboard)index=focusedAnswer();
+        var mode=input.at(mx,my);
+        if(mode==ReplyFocus.Mode.READING){preview=-1;return false;}
+        if(mode==ReplyFocus.Mode.KEYS)index=focusedAnswer();
         else for(int i=0;i<replies.length;i++)if(replies[i].isMouseOver(mx,my)){index=i;break;}
         if(index>=0 && !abbreviated(index))index=-1;
-        if(index!=preview){preview=index;previewAt=age;}
+        if(index!=preview){
+            preview=index;
+            replyClock.begin(0);
+            if(index>=0)replyStarts=SpeakingPace.starts(previews.get(index));
+        }
         if(preview<0)return false;
         var full=previews.get(preview);
         int n=box.previewRows();
-        int first=DialogueSize.passage(full.size(),n,age-previewAt,46+22*n);
+        int first=replyClock.show(replyStarts,n,minecraft.gui.hud.getGuiTicks(),SpeakingPace.rate());
         for(int i=first;i<Math.min(full.size(),first+n);i++)
             draw(g,full.get(i),left+7,top+box.header()+1+(i-first)*box.step(),LETTER);
         return true;

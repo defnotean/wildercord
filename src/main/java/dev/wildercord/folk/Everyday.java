@@ -41,6 +41,7 @@ public final class Everyday {
     private static final AttachmentType<Long> ALARM=AttachmentRegistry.create(Wildercord.id("last_startle"),b->{});
     static void init(){
         FamilyTable.init();
+        Fireside.init();
         ServerEntityEvents.ENTITY_LOAD.register((e,l)->{
             if(e instanceof Mob m)enrol(m);
         });
@@ -112,7 +113,11 @@ public final class Everyday {
             if(current.getGoal() instanceof RandomStrollGoal)idle=Math.min(idle,current.getPriority());
         }
         if(kind.hunts())m.getGoalSelector().addGoal(HoldGround.priority(m),new HoldGround(m,kind));
-        else m.getGoalSelector().addGoal(Math.max(5,idle-1),new AnimalDay(m,kind));
+        else{
+            int priority=Math.max(5,idle-1);
+            Fireside.enrol(m,priority);
+            m.getGoalSelector().addGoal(priority,new AnimalDay(m,kind));
+        }
     }
     static boolean hasHome(Mob m){return m.hasAttached(HAUNTS);}
     public static java.util.Optional<FamiliarGround> savedGround(Mob m){

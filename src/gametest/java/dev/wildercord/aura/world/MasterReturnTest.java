@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import com.mojang.authlib.GameProfile;
+import dev.wildercord.client.mixin.BossHealthOverlayAccessor;
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
 import dev.wildercord.world.sites.SoundCheck;
 import dev.wildercord.world.sites.StreetSoundRoll;
@@ -10,7 +11,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.BossEvent;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
@@ -102,6 +106,18 @@ public final class MasterReturnTest implements FabricClientGameTest {
             stats.blocks(),stats.binds(),stats.catches(),visitor.getHealth());
     }
 
+    private static boolean warned(Minecraft mc,int id,State frame){
+        if(!(mc.level.getEntity(id) instanceof SwordMaster master) || master.technique()!=frame.technique ||
+            frame.technique<=0 || master.edgeTick()!=frame.edge || master.attackElapsed(0)>=frame.edge)return false;
+        var combo=MasterTechniques.byId(frame.technique);
+        if(combo==null)return false;
+        var title=Component.translatable("boss.wildercord.master.status",MasterVictories.schoolName(MastersRules.EMBER),
+            Component.translatable(combo.translationKey())).getString();
+        var overlay=(BossHealthOverlayAccessor)mc.gui.hud.getBossOverlay();
+        return overlay.wildercord$events().values().stream().filter(BossEvent.class::isInstance)
+            .map(BossEvent.class::cast).anyMatch(e->e.getName().getString().equals(title));
+    }
+
     private void shield(ClientGameTestContext c,TestSingleplayerContext w,StreetSoundRoll film,boolean reset){
         var server=w.getServer();
         String label=reset?"release":"held";
@@ -126,7 +142,11 @@ public final class MasterReturnTest implements FabricClientGameTest {
             server.waitFor(s->visitor.isBlocking(),16);
             State previous=server.computeOnServer(s->check());
             System.out.println("RIM "+label+" entered "+previous);
+            // Leave the admission and recipe messages in the native log.
+            // Keep both the boss bar and the actual player's shield on screen.
+            c.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
             long called=-1,impact=-1;
+            boolean tellShot=false,catchShot=false;
             boolean lowered=false,resumed=false,turned=false,heldFirst=false;
             int firstBlocks=0;
             for(int i=0;i<243;i++){
@@ -145,13 +165,21 @@ public final class MasterReturnTest implements FabricClientGameTest {
                     impact=seen.now+seen.remaining;
                     require(firstBlocks>=2 && seen.blocking && seen.remaining>=7,"unearned bind "+seen);
                     if(reset)input.releaseKey(o->o.keyUse);
-                    c.takeScreenshot(TestScreenshotOptions.of("board_"+label+"_tell").disableCounterPrefix());
                 }
                 if(reset && called>=0 && !lowered && !seen.blocking){
                     lowered=true;
                     input.holdKey(o->o.keyUse);
                 }
                 if(lowered && seen.blocking)resumed=true;
+                // The server can announce a bind one render frame before
+                // the projected body and the updated boss bar reach the
+                // client. Record an actual visible draw, after the input.
+                if(!tellShot && called>=0 && seen.now>=called+2 && seen.now<impact-1 &&
+                        c.computeOnClient(mc->warned(mc,id,seen))){
+                    c.takeScreenshot(TestScreenshotOptions.of("board_"+label+"_tell").disableCounterPrefix());
+                    tellShot=true;
+                    System.out.println("RIM_VIEW "+label+" draw="+seen);
+                }
                 if(called>=0 && seen.now>=impact && !heldFirst){
                     require(seen.accepted==firstBlocks+1 && seen.hp==previous.hp,
                         "first clash should still be a clean block "+label+" "+seen);
@@ -162,8 +190,14 @@ public final class MasterReturnTest implements FabricClientGameTest {
                     if(!turned){
                         require(seen.disabled && !seen.blocking && seen.hp==previous.hp,"bad shield knock "+seen);
                         turned=true;
-                        c.takeScreenshot(TestScreenshotOptions.of("board_held_catch").disableCounterPrefix());
                     }
+                }
+                if(heldFirst && !catchShot && seen.now>=impact+1 && seen.now<=impact+5 &&
+                        c.computeOnClient(mc->mc.player.isBlocking()==reset &&
+                            mc.player.getCooldowns().isOnCooldown(mc.player.getOffhandItem())!=reset)){
+                    c.takeScreenshot(TestScreenshotOptions.of("board_"+label+"_catch").disableCounterPrefix());
+                    catchShot=true;
+                    System.out.println("RIM_VIEW "+label+" contact="+seen);
                 }
                 if(reset && called>=0)require(!seen.disabled,"unexpected lock "+seen);
                 if(seen.accepted!=previous.accepted || seen.blocking!=previous.blocking
@@ -172,6 +206,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
                 previous=seen;
                 if(called>=0 && seen.now-called>=28)break;
             }
+            require(tellShot && catchShot,"missing visible warning or response "+label+" "+tellShot+" "+catchShot);
             require(heldFirst && (reset?lowered && resumed:turned),
                 label+" did not see the expected answer "+previous);
             // A lowered shield still gets vanilla's ordinary block. Only
@@ -295,11 +330,13 @@ public final class MasterReturnTest implements FabricClientGameTest {
         var bout=bouts[slot];
         var teacher=bout.master.position();
         var pupil=bout.player.position();
-        var centre=teacher.lerp(pupil,.5).add(0,1.01,0);
+        var centre=teacher.lerp(pupil,.42).add(0,1.23,0);
         var axis=pupil.subtract(teacher).multiply(1,0,1).normalize();
         if(axis.lengthSqr()<.1)axis=new Vec3(0,0,1);
         var side=new Vec3(-axis.z,0,axis.x);
-        var eye=centre.add(side.scale(bout.school%2==0?6.31:-6.31)).add(axis.scale(3.75)).add(0,2.88,0);
+        // Keep some depth to read the hands and use a lower angle for
+        // foot plants. Move only the uninvolved spectator.
+        var eye=centre.add(side.scale(bout.school%2==0?6.04:-6.04)).add(axis.scale(2.38)).add(0,1.24,0);
         var toward=centre.subtract(eye);
         visitor.teleportTo(level,eye.x,eye.y-visitor.getEyeHeight(),eye.z,Set.of(),
             (float)toDegrees(atan2(-toward.x,toward.z)),
@@ -319,6 +356,35 @@ public final class MasterReturnTest implements FabricClientGameTest {
             t.edgeTick()-(int)t.attackElapsed(0),notes.beats(),notes.contacts(),notes.wounds(),b.player.getHealth());
     }
 
+    /** Aim from the observer's existing position at the moving pair.
+     * No warps, actor repositioning or changes to authoritative time.
+     * Pixel estimates describe the camera, not a measured body silhouette. */
+    private static final class Framing {
+        private static final int FOV=46;
+        private Vec3 focus;
+        private int tracked,minimum=Integer.MAX_VALUE;
+        private long total;
+        void follow(Minecraft mc,View view){
+            if(!(mc.level.getEntity(view.host) instanceof SwordMaster teacher)
+                || !(mc.level.getEntity(view.guest) instanceof net.minecraft.world.entity.player.Player pupil)
+                || !mc.player.isSpectator())return;
+            Vec3 next=teacher.position().lerp(pupil.position(),.42).add(0,1.23,0);
+            focus=focus==null?next:focus.lerp(next,.32);
+            Vec3 aim=focus.subtract(mc.player.getEyePosition());
+            if(aim.horizontalDistance()<.1)return;
+            mc.player.setYRot((float)toDegrees(atan2(-aim.x,aim.z)));
+            mc.player.setXRot((float)-toDegrees(atan2(aim.y,aim.horizontalDistance())));
+            double far=max(teacher.distanceTo(mc.player),pupil.distanceTo(mc.player));
+            int pixels=(int)round(1.8*mc.getWindow().getHeight()/(2*max(1,far)*tan(toRadians(FOV*.5))));
+            tracked++;minimum=min(minimum,pixels);total+=pixels;
+        }
+        void log(View view,int count){
+            require(tracked>=count-3,"missing spectator or model "+view+" "+tracked+"/"+count);
+            System.out.println("RETURN_FRAME "+view.label+" tracked="+tracked+" count="+count+
+                " estimatedMinimum="+minimum+" estimatedMean="+Math.round(total/(double)tracked));
+        }
+    }
+
     private void film(ClientGameTestContext c,TestSingleplayerContext w,StreetSoundRoll roll,int slot,boolean first){
         var server=w.getServer();
         if(!first)server.waitFor(s->{
@@ -332,6 +398,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
             mc.level.getEntity(view.guest) instanceof net.minecraft.world.entity.player.Player,23);
         Frame start=current;
         Frame last=start;
+        var framing=new Framing();
         int count=view.school==MastersRules.EMBER?93:63;
         int frames=0;
         for(int i=0;i<count;i++){
@@ -340,11 +407,15 @@ public final class MasterReturnTest implements FabricClientGameTest {
             Frame now=current;
             if(now.age>=TIME)break;
             String frame=String.format(java.util.Locale.ROOT,"return_%02d_%03d",view.school,i);
-            c.runOnClient(mc->roll.render(mc,frame,view.label+" phase="+view.phase+" "+mc.level.getGameTime()+" "+now));
+            c.runOnClient(mc->{
+                framing.follow(mc,view);
+                roll.render(mc,frame,view.label+" phase="+view.phase+" "+mc.level.getGameTime()+" "+now);
+            });
             last=now;
             frames++;
             c.waitTicks(1);
         }
+        framing.log(view,frames);
         System.out.println("RETURN_LENS "+view.school+" "+view.label+" phase="+view.phase+" frames="+frames+
             " beats="+(last.beats-start.beats)+" contacts="+(last.contacts-start.contacts)+
             " wounds="+(last.wounds-start.wounds)+" hpLost="+(start.hp-last.hp)+" ages="+start.age+"-"+last.age);
@@ -366,7 +437,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
             });
             c.runOnClient(mc->{
                 MastersNpcCaptureProbe.configure(mc);
-                mc.options.fov().set(78);
+                mc.options.fov().set(92);
             });
             w.getConnection().waitForChunksRender();
             shield(c,w,roll,false);
@@ -378,7 +449,7 @@ public final class MasterReturnTest implements FabricClientGameTest {
             });
             c.runOnClient(mc->{
                 if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();
-                mc.options.fov().set(64);
+                mc.options.fov().set(Framing.FOV);
             });
             for(int i=0;i<RINGS;i++){
                 int ring=i;

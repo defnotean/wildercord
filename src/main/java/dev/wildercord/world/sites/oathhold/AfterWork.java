@@ -48,6 +48,10 @@ final class AfterWork extends Goal {
     private @Nullable Bedside waiting;
     @Nullable Bedside bedside(){return waiting;}
     @Nullable MarketWalk market;
+    @Nullable LastHeel supper;
+    @Nullable CounterAsk question;
+    @Nullable LandingMeal table;
+    long seatedSince;
     private long marketDate=Long.MIN_VALUE;
     boolean marketMoney(){return mealTokens>1;}
     boolean buy(boolean loaf){
@@ -57,6 +61,19 @@ final class AfterWork extends Goal {
         return true;
     }
     void takeBreath(){fatigue=max(0,fatigue-7);}
+    boolean consumeLoaf(){
+        var store=actor.getInventory();
+        if(step!=null && step.spare() && TwoLoaves.loaves(store)<2)return false;
+        int slot=TwoLoaves.slot(store,false);
+        return slot>=0 && !store.removeItem(slot,1).isEmpty();
+    }
+    void portion(int size){
+        meals|=4;
+        hunger=max(0,hunger-size);
+        fatigue=max(0,fatigue-size/5);
+        actor.level().playSound(null,actor.blockPosition(),SoundEvents.GENERIC_EAT.value(),
+            SoundSource.NEUTRAL,.21F,.88F+clock.pace()/842F);
+    }
     private @Nullable MasqueTalk scene;
     MasqueTalk stage(){
         if(scene==null)scene=new MasqueTalk(actor);
@@ -123,6 +140,7 @@ final class AfterWork extends Goal {
         marketDate=in.getLongOr("MarketDate",Long.MIN_VALUE);
         if(road==0 && home!=null && in.getBooleanOr("BackFromMarket",false))
             market=MarketWalk.returning(this,base);
+        supper=in.read("BreadUpstairs",LastHeel.CODEC).filter(plan->plan.valid(home)).orElse(null);
         dated=in.getLongOr("LocalDate",Long.MIN_VALUE);
         meals=in.getIntOr("MealsToday",0)&7;
         spent=in.getIntOr("OnAccount",0)&7;
@@ -148,6 +166,7 @@ final class AfterWork extends Goal {
         if(road>0)out.putInt("Outward",road);
         if(marketDate!=Long.MIN_VALUE)out.putLong("MarketDate",marketDate);
         if(market!=null)out.putBoolean("BackFromMarket",true);
+        if(supper!=null)out.store("BreadUpstairs",LastHeel.CODEC,supper);
         if(heard!=null){
             var records=heard.records(actor.level().getGameTime(),actor.level().getOverworldClockTime());
             if(!records.isEmpty())out.store("AtTheCounter",PostNews.RECORDS,records);
@@ -179,7 +198,9 @@ final class AfterWork extends Goal {
         long sky=l.getOverworldClockTime(),now=l.getGameTime();
         if(market!=null && !market.headingHome() &&
                 (actor.isOnFire() || actor.hurtTime!=0 || actor.calledOut()))market.turnHome();
-        if(relief!=null)relief.tick(l,actor);
+        if(question!=null)question.tick(l,this);
+        else if(table!=null)table.tick(l,this);
+        else if(relief!=null)relief.tick(l,actor);
         else if(step!=null)step.tick(l);
         if((actor.tickCount&3)==0)feet.close(now);
         if(actor.isSleeping() && (actor.tickCount%11==0 || actor.tickCount==1)){
@@ -197,6 +218,12 @@ final class AfterWork extends Goal {
         }
         if((actor.tickCount+actor.getId())%83!=0 && actor.tickCount!=1)return;
         startDay(clock.date(sky));
+        if(supper!=null && table==null){
+            if(sky<supper.bought() || sky>supper.until()+2L*CityHours.DAY)supper=null;
+            else if(supper.pending() && sky>supper.until())supper=supper.finish(LastHeel.MISSED);
+            else if(supper.state()==LastHeel.LOOK && plan==DUTY && PostNews.atPost(actor) &&
+                    (actor.tickCount+actor.getId())%332==0)supper.invite(this);
+        }
         if(now>=lastTick+165 || now<lastTick){
             long elapsed=now-lastTick;
             int units=lastTick==0?1:(int)clamp(elapsed/165,0,11);
@@ -233,7 +260,7 @@ final class AfterWork extends Goal {
         return actor.line()!=0 || actor.atOars();
     }
     private void plan(long now){
-        if(now<checkAt || BreadPass.passing(actor.doorstep()))return;
+        if(now<checkAt || table!=null || BreadPass.passing(actor.doorstep()))return;
         checkAt=now+17+(actor.getId()&7);
         long sky=actor.level().getOverworldClockTime();
         boolean rain=actor.level().isRaining();
@@ -246,7 +273,8 @@ final class AfterWork extends Goal {
             // A colleague gave up part of a day off. Someone who has
             // handed the counter back after eating can serve again.
             if(next==DINNER && (spent&2)!=0 && (meals&2)!=0)next=DUTY;
-            if(dated==clock.date(sky))next=CounterQueue.next(next,meals,(spent&1)!=0);
+            if(dated==clock.date(sky) && !(next==SUPPER && supper!=null && supper.tonight(sky)))
+                next=CounterQueue.next(next,meals,(spent&1)!=0);
             if(next==leftEarly)next=RECOVER;
             else leftEarly=null;
         }
@@ -316,7 +344,8 @@ final class AfterWork extends Goal {
             case DRESS->road==1 && clock.commute().personal() &&
                 actor.position().distanceToSqr(Vec3.atBottomCenterOf(CivicRoads.at(base,home.sleep.end())))<16?1:0;
             case WASH,INSPECT->2;
-            case BREAKFAST,DINNER,SUPPER,SHOP->3;
+            case SUPPER->supper!=null && supper.tonight(actor.level().getOverworldClockTime())?1:3;
+            case BREAKFAST,DINNER,SHOP->3;
             case MAKE,READ,STROLL,BEAT->4;
             case VISIT,RELIEF->5;
             default->0;
@@ -349,7 +378,7 @@ final class AfterWork extends Goal {
     }
     @Override public void tick(){
         long now=actor.level().getGameTime();
-        if(interrupted || actor.isSleeping() || actor.isTrading() || BreadPass.passing(actor.doorstep())){
+        if(interrupted || actor.isSleeping() || actor.isTrading() || table!=null || BreadPass.passing(actor.doorstep())){
             queue.clear();return;
         }
         if(step!=null && step.stroll.busy() && actor.level() instanceof ServerLevel l){
@@ -395,7 +424,9 @@ final class AfterWork extends Goal {
             boolean back=road!=next || pause.turnBack(road);
             var route=path();
             double pace=clock.speed()*(fatigue>=75?.87:1)*(actor.level().isRaining()?1.082:1);
-            if(!back && clock.commute().personal() && (plan==WASH || plan==SHOP || plan.food())
+            if(!back && road==1 && supper!=null && actor.level() instanceof ServerLevel l &&
+                    LandingMeal.pause(l,this,now))return;
+            if(!back && road!=1 && clock.commute().personal() && (plan==WASH || plan==SHOP || plan.food())
                     && feet.index()>=route.last()-5){
                 if(actor.hurtTime>0 || actor.isOnFire() || !actor.freeForWork()){
                     queue.clear();return;
@@ -421,7 +452,7 @@ final class AfterWork extends Goal {
                         leaving=false;
                         PostNews.announce(actor,PostNews.LEFT,null);
                     }
-                    signal(back?LEAVE:plan==SLEEP?GO_HOME:LEAVE);
+                    signal(back?LEAVE:road==1?GO_HOME:LEAVE);
                     resting=false;wait=0;
                     return;
                 }
@@ -462,7 +493,11 @@ final class AfterWork extends Goal {
                 }
                 signal(wait<91?WASH:DRESS);
             }
-            case BREAKFAST,SUPPER,DINNER->eat(now);
+            case SUPPER->{
+                if(road==1){signal(RECOVER);resting=true;}
+                else eat(now);
+            }
+            case BREAKFAST,DINNER->eat(now);
             case VISIT,RELIEF->visit(now);
             case RECOVER,SHELTER,DRESS->{
                 resting=true;signal(plan);
@@ -486,21 +521,26 @@ final class AfterWork extends Goal {
             signal(RECOVER);resting=true;return;
         }
         var store=actor.getInventory();
-        boolean reserved=step!=null && step.spare();
+        int reserved=(step!=null && step.spare()?1:0)+
+            (supper!=null && supper.reserved() && plan!=SUPPER?1:0);
         if(wait==18 && mealTokens>0){
             // A paid meal from the household account. Don't remove
             // anything from player chests, or duplicate a full stack.
-            int shortage=(reserved?2:1)-TwoLoaves.loaves(store);
+            int shortage=reserved+1-TwoLoaves.loaves(store);
             for(int n=0;n<shortage && mealTokens>0;n++){
                 if(!store.addItem(new ItemStack(Items.BREAD)).isEmpty())break;
                 mealTokens--;
             }
         }
         signal(store.countItem(Items.BREAD)==0?SHOP:plan);
-        if(wait==86 && (!reserved || TwoLoaves.loaves(store)>1 || hunger>=88))for(int i=0;i<store.getContainerSize();i++){
+        if(wait==86 && (reserved==0 || TwoLoaves.loaves(store)>reserved || hunger>=88 || mealTokens<=0 &&
+                supper!=null && supper.reserved() && (reserved==1 || TwoLoaves.loaves(store)>1)))
+                for(int i=0;i<store.getContainerSize();i++){
             var item=store.getItem(i);
             if(item.is(Items.BREAD) && ItemStack.isSameItemSameComponents(item,new ItemStack(Items.BREAD))){
                 if(store.removeItem(i,1).isEmpty())break;
+                if(reserved>0 && TwoLoaves.loaves(store)<reserved && supper!=null && supper.reserved())
+                    supper=supper.finish(LastHeel.MISSED);
                 meals|=bit;hunger=max(0,hunger-43);
                 fatigue=max(0,fatigue-8);
                 if(actor.getHealth()<actor.getMaxHealth())actor.heal(1);

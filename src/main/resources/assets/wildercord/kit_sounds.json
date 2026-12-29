@@ -3321,6 +3321,45 @@
     "voice_alix_wick": {
       "part": "voice"
     },
+    "voice_bridge_0_0_0": {
+      "part": "voice"
+    },
+    "voice_bridge_0_0_1": {
+      "part": "voice"
+    },
+    "voice_bridge_0_0_2": {
+      "part": "voice"
+    },
+    "voice_bridge_0_0_3": {
+      "part": "voice"
+    },
+    "voice_bridge_0_1_0": {
+      "part": "voice"
+    },
+    "voice_bridge_0_1_1": {
+      "part": "voice"
+    },
+    "voice_bridge_0_1_2": {
+      "part": "voice"
+    },
+    "voice_bridge_0_2_0": {
+      "part": "voice"
+    },
+    "voice_bridge_0_2_1": {
+      "part": "voice"
+    },
+    "voice_bridge_0_2_2": {
+      "part": "voice"
+    },
+    "voice_bridge_0_3_0": {
+      "part": "voice"
+    },
+    "voice_bridge_0_3_1": {
+      "part": "voice"
+    },
+    "voice_bridge_0_3_2": {
+      "part": "voice"
+    },
     "voice_cuff_alone": {
       "part": "voice"
     },
@@ -3550,6 +3589,66 @@
       "part": "voice"
     },
     "voice_nash_wrap": {
+      "part": "voice"
+    },
+    "voice_nave_0_before": {
+      "part": "voice"
+    },
+    "voice_nave_0_common": {
+      "part": "voice"
+    },
+    "voice_nave_0_doubt": {
+      "part": "voice"
+    },
+    "voice_nave_0_end": {
+      "part": "voice"
+    },
+    "voice_nave_0_evidence": {
+      "part": "voice"
+    },
+    "voice_nave_0_introduction": {
+      "part": "voice"
+    },
+    "voice_nave_0_last": {
+      "part": "voice"
+    },
+    "voice_nave_0_margin": {
+      "part": "voice"
+    },
+    "voice_nave_0_meeting": {
+      "part": "voice"
+    },
+    "voice_nave_0_offer": {
+      "part": "voice"
+    },
+    "voice_nave_0_personal": {
+      "part": "voice"
+    },
+    "voice_nave_0_question": {
+      "part": "voice"
+    },
+    "voice_nave_0_question_back": {
+      "part": "voice"
+    },
+    "voice_nave_0_relief": {
+      "part": "voice"
+    },
+    "voice_nave_0_secret": {
+      "part": "voice"
+    },
+    "voice_nave_0_space": {
+      "part": "voice"
+    },
+    "voice_nave_0_thanks": {
+      "part": "voice"
+    },
+    "voice_nave_0_token": {
+      "part": "voice"
+    },
+    "voice_nave_0_unsigned": {
+      "part": "voice"
+    },
+    "voice_nave_0_week": {
       "part": "voice"
     },
     "voice_pebble_admit": {

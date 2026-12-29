@@ -116,6 +116,20 @@ public final class ReturnLessonTest extends BuildingGallery {
         leave();
         var firstPass=opening(0);
         check(firstPass.form.cut==RoadForm.Cut.SCYTHE,"different first cut");
+        int id=pupil.getId();
+        client.waitFor(mc->mc.level.getEntity(id) instanceof SectMember f &&
+            f.matchStart()==firstPass.when && SectCompany.lesson(f.matchCode()) &&
+            mc.level.getGameTime()>=firstPass.when+firstPass.form.launch/3,40);
+        client.runOnClient(mc->{
+            var f=(SectMember)mc.level.getEntity(id);
+            var move=SectCompany.move(f,f.matchCode());
+            int t=(int)(mc.level.getGameTime()-f.matchStart());
+            check(move.cut==firstPass.form.cut && t<move.launch,"missed the pupil's preparation "+t);
+            var hand=move.frame(t,true).weapon();
+            check(hand.isFinite() && !move.dangerous(t),"early or invalid strike");
+            System.out.println("LESSON LOAD "+move.actor.method()+" "+move.cut+" tick "+t+" launch "+move.launch);
+        });
+        photo("preparation");
         world.getServer().waitFor(s->level.getGameTime()>=firstPass.when+firstPass.form.finish+1,52);
         photo("caught");
         block(opening(1));

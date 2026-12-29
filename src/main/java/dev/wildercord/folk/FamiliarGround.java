@@ -64,6 +64,12 @@ public record FamiliarGround(long time,int food,int water,int energy,Optional<Gl
             amount(energy+(rest?45:-1)),rest?Optional.of(at):bed,eat?Optional.of(at):grazing,landing,
             other.equals(LifeHistory.NONE)?friend:other,rider,dish,rides,lastRide,lastVisit,keeper);
     }
+    /** Resting where we were ordered to wait needn't erase the
+     * window or hearth that the animal chose for itself. */
+    FamiliarGround rested(){
+        return new FamiliarGround(time,food,water,amount(energy+24),bed,grazing,landing,
+                friend,rider,dish,rides,lastRide,lastVisit,keeper);
+    }
     FamiliarGround greet(UUID who,GlobalPos at,String flavour){
         boolean meal=!flavour.isBlank();
         return new FamiliarGround(time,meal?amount(food+36):food,meal?amount(water+12):water,energy,

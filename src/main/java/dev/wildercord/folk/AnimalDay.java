@@ -53,6 +53,7 @@ public final class AnimalDay extends Goal {
     private YardCompany.Invitation pending;
     private YardCompany game;
     private BarnVisit visit;
+    private FiresideLine line;
     private Recall.Room invited,room;
     private Recall.Hello hello=Recall.Hello.PLAIN;
     private boolean atPlace,paused;
@@ -200,8 +201,12 @@ public final class AnimalDay extends Goal {
             return watch(person,REASSURE);
         if(kind==Kindred.HOUND){
             if(fetch(l,person))return true;
-            if(person instanceof ServerPlayer p && p.fishing!=null && nature(CURIOSITY)>33)
-                return watch(p,WATCH_ROD);
+            if(person instanceof ServerPlayer p && p.fishing!=null){
+                if(self instanceof Wolf dog && Fireside.household(dog)){
+                    var cast=FiresideLine.join(l,dog,p,home,seed);
+                    if(cast!=null && watch(p,WATCH_ROD)){line=cast;return true;}
+                }else if(nature(CURIOSITY)>33)return watch(p,WATCH_ROD);
+            }
         }
         var prior=Life.history(self).last(Life.identity(person),RETURN);
         if(homecoming && home.energy()>=23 && (prior==null || now-prior.when()>=1100)){
@@ -369,6 +374,7 @@ public final class AnimalDay extends Goal {
         if(room!=null)return room.active(self,(ServerPlayer)companion,self.level().getGameTime());
         if(work==GREET && (!visual() || atPlace && companion.distanceToSqr(where)>36))return false;
         if(game!=null)return game.active(self.level().getGameTime());
+        if(line!=null)return line.active(self.level().getGameTime());
         if(visit!=null && !visit.available(self,(Mob)companion))return false;
         long t=self.level().getGameTime()-began;
         if(t<0 || t>126+length || companion!=null && (!companion.isAlive() || companion.isRemoved()
@@ -449,6 +455,7 @@ public final class AnimalDay extends Goal {
         long now=l.getGameTime();
         if(room!=null){done=room.step(self,(ServerPlayer)companion,now);return;}
         if(game!=null){done=game.step(l,now);return;}
+        if(line!=null){done=line.tick(l,now);return;}
         if(work==BRING && !carry()){done=true;return;}
         look(now);
         boolean fixed=work==WATCH || work==WATCH_ROD || atPlace;
@@ -549,6 +556,7 @@ public final class AnimalDay extends Goal {
         self.getNavigation().stop();
         room=null;
         if(game!=null){game.release();game=null;}
+        if(line!=null){line.stop();line=null;}
         if(sat && self instanceof TamableAnimal a && !a.isOrderedToSit())a.setInSittingPose(false);
         if(lay && self instanceof Cat c)c.setLying(false);
         if(ate && self instanceof AbstractHorse h)h.setEating(false);

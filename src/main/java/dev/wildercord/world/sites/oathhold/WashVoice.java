@@ -26,7 +26,8 @@ public record WashVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             if(route==2 && SeventhPane.valid(p))parcel(p,a);
             NineLives.hint(p,a);
         }
-        return words(f,trust(p),route);
+        var page=words(f,trust(p),route);
+        return f.lane().cat()?CatErrands.home(p,actor,a,route,page):page;
     }
     private static final String[][] WORK={
         {"I just beat enough sand out of that rug to put a beach upstairs.",

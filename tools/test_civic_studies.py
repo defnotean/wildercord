@@ -66,6 +66,24 @@ class CivicStudiesTest(TestCase):
             with self.assertRaises(ValueError):
                 report.read_review(note, 'a7654321')
 
+    def test_chosen_camera_must_be_present_on_the_reviewed_build(self):
+        with TemporaryDirectory() as folder:
+            note = Path(folder) / 'review.json'
+            actor = report.STUDIES[0]
+            selected = {}
+            cameras = ('At rest', 'Reverse')
+            self.assertEqual('At rest', report.select_angle(actor, cameras, selected))
+            payload = dict(head='01234567', notes={}, angles={actor.key: 'Reverse'})
+            note.write_text(json.dumps(payload), encoding='utf-8')
+            report.read_review(note, '01234567', selected)
+            self.assertEqual('Reverse', report.select_angle(actor, cameras, selected))
+            with self.assertRaises(ValueError):
+                report.select_angle(actor, ('At rest',), selected)
+            payload['angles'] = {'no_such_wardrobe': 'At rest'}
+            note.write_text(json.dumps(payload), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                report.read_review(note, '01234567', {})
+
     def test_local_paths_and_notes_are_data(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

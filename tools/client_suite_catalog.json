@@ -2285,6 +2285,210 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.ReplyHearingTest"]
   },
+  "hearth-visit": {
+    "description": "Find the companion at home, keep a promise on the walk and let the animal choose its return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.HearthVisitTest"]
+  },
+  "float-side": {
+    "description": "Follow the familiar animal to the bank and watch its interest in the float and the cast.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.FloatsideTest"]
+  },
+  "lantern-flame": {
+    "description": "Inspect the bearer and the flame together through the full movement.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.LanternFlameTest"]
+  },
+  "duels-first": {
+    "description": "Meet the first eight masters in sustained combat under controlled loadouts.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterFirstEightTest"]
+  },
+  "duels-final": {
+    "description": "Meet the remaining eight masters under the same conditions.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterFinalEightTest"]
+  },
+  "nave-exchange": {
+    "description": "Keep the singer’s confidence and bring the page to the reader.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.NaveExchangeTest"]
+  },
+  "nave-named": {
+    "description": "Arrange a personal rehearsal and return to the choir.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.NaveNamedTest"]
+  },
+  "nave-unaided": {
+    "description": "Let the choir choose how to approach the reader without assistance.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.NaveUnaidedTest"]
+  },
+  "paired-hearing": {
+    "description": "Check real blade contacts and audible reactions in a paired exchange.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.PairedHearingTest"]
+  },
+  "loaf-upstairs": {
+    "description": "Follow the closing market workers carrying the last bread upstairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LoafUpstairsTest"]
+  },
+  "tin-cup": {
+    "description": "Carry the Archivist’s record to Ida, ask permission and follow the work across weather and a return visit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.IdaJourneyTest"]
+  },
+  "school-profile": {
+    "description": "Follow readers through gardeners at work and compare a full-length front, side and carrying view.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SchoolProfilePlayTest"]
+  },
+  "local-break": {
+    "description": "Ask about a real tea stop at a neighbour’s counter and follow a reader to the Lantern House.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LocalBreakTest"]
+  },
+  "belfry-hearing": {
+    "description": "Hear the Warden’s release from the moving bell, compare strikes and escapes, then interrupt the bell through cover.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.BelfryHearingTest"]
+  },
+  "master-bells": {
+    "description": "Lock trial strength to actual challengers and check onlookers, late visitors, withdrawals, departures and death.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterBellsTest"]
+  },
+  "pear-watch": {
+    "description": "Join two friends at a door and ask about a pear on a later visit.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.PearWatchTest"]
+  },
+  "cat-holiday": {
+    "description": "Take a familiar cat out and return for its own household recollection.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.CatHolidayTest"]
+  },
+  "canal-outings": {
+    "description": "Give all eight canal companions their own real outings, tests and remembered discoveries.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.EightBasketsTest"]
+  },
+  "city-crossings": {
+    "description": "Follow each portrait sitter at work, including the dockhand on a rainy return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.CityDressCrossingsTest"]
+  },
+  "glass-teeth": {
+    "description": "Inspect the Sandmaw’s jaw contact, passenger and the three turning jets from beside the sand.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.GlassTeethTest"]
+  },
+  "court-exchange": {
+    "description": "Join a rehearsal at the High Court and return to hear how it went.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingExchangeTest"]
+  },
+  "court-signal": {
+    "description": "Agree on a signal and verify the hearing after it is used.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingSignalTest"]
+  },
+  "court-late": {
+    "description": "Arrive late and follow the missed hearing.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingLateTest"]
+  },
+  "court-unaided": {
+    "description": "Let both petitioners settle the rehearsal without a visitor.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingUnaidedTest"]
+  },
+  "court-east": {
+    "description": "Check the eastern arches and their speakers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingEastTest"]
+  },
+  "court-west": {
+    "description": "Check the western arches and their speakers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HearingWestTest"]
+  },
+  "loaf-unaided": {
+    "description": "Let two neighbours decide how to share their bread.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LoafUnaidedTest"]
+  },
+  "loaf-quiet": {
+    "description": "Give a tired baker some quiet at supper.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LoafQuietTest"]
+  },
+  "loaf-interrupted": {
+    "description": "Interrupt the invitation before either neighbour makes a promise.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LoafInterruptedTest"]
+  },
+  "loaf-missed": {
+    "description": "Find the people who never made it upstairs for the meal.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LoafMissedTest"]
+  },
+  "wild-hearing": {
+    "description": "Compare the stag’s scored calls and hoof impacts with interrupted releases and escapes.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.WildHearingTest"]
+  },
+  "glacier-hearing": {
+    "description": "Trace head, bite and tail cues on both phases of the Frost Wyrmling.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.GlacierHearingTest"]
+  },
+  "silk-hearing": {
+    "description": "Check each of the Matron’s sweeping forelegs, her bites and real misses.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.SilkHearingTest"]
+  },
+  "esra-signal": {
+    "description": "Answer Esra’s lighthouse signal over a real dive and try a second surface reading at dawn.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.EsraJourneyTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

@@ -2,7 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -84,13 +85,17 @@ final class MarketPath {
     }
     static @Nullable Walk across(BlockPos origin,BlockPos start,BlockPos end,Predicate<BlockPos> open){
         if(start.getY()!=end.getY() || start.distManhattan(end)>LIMIT || !open.test(end))return null;
-        var checked=new HashSet<BlockPos>();
+        // A side alley seen first via the long road is still worth
+        // taking if a shorter approach appears before we get there.
+        var best=new HashMap<BlockPos,Integer>();
         var heap=new PriorityQueue<>(ORDER);
         heap.add(new Step(start,0,start.distManhattan(end),null));
-        checked.add(start);
+        best.put(start,0);
         int budget=198;
-        while(!heap.isEmpty() && --budget>=0){
+        while(!heap.isEmpty()){
             var current=heap.remove();
+            if(current.walked>best.get(current.at))continue;
+            if(--budget<0)break;
             if(current.left==0){
                 var points=new ArrayList<BlockPos>(current.walked+1);
                 for(var k=current;k!=null;k=k.prior){
@@ -103,7 +108,9 @@ final class MarketPath {
             for(var dir:Direction.Plane.HORIZONTAL){
                 var next=current.at.relative(dir);
                 int left=next.distManhattan(end);
-                if(left+current.walked>=LIMIT || !checked.add(next) || !open.test(next))continue;
+                if(left+current.walked>=LIMIT || best.getOrDefault(next,LIMIT+1)<=current.walked+1)continue;
+                if(!open.test(next)){best.put(next,-1);continue;}
+                best.put(next,current.walked+1);
                 heap.add(new Step(next,current.walked+1,left,current));
             }
         }
@@ -123,7 +130,9 @@ final class MarketPath {
             return place(p,stop) && (toward==null || StreetSeat.vacant(p,seat(),toward));
         }
     }
-    static @Nullable Spot watch(OathholdCitizen p,BlockPos stage,boolean sit,int offset){
+    private static final int CHOICES=4;
+    static List<Spot> watch(OathholdCitizen p,BlockPos stage,boolean sit,int offset){
+        var places=new ArrayList<Spot>(CHOICES);
         var view=stage.getZ()>=p.getZ()?Direction.SOUTH:Direction.NORTH;
         var side=view.getClockWise();
         if(sit)for(int d=6;d<=8;d++)for(int k=0;k<7;k++){
@@ -131,18 +140,25 @@ final class MarketPath {
             var seat=stage.relative(view.getOpposite(),d).relative(side,shift);
             if(!p.level().hasChunkAt(seat) || StreetSeat.Place.facing(p.level().getBlockState(seat))!=view)continue;
             var spot=new Spot(seat.relative(view),view);
-            if(spot.free(p))return spot;
+            if(spot.free(p))places.add(spot);
+            if(places.size()==CHOICES)return places;
         }
         for(int k=0;k<7;k++){
             var near=stage.relative(view.getOpposite(),5).relative(side,floorMod(k+offset,7)-3);
-            if(place(p,near))return new Spot(near,null);
+            if(place(p,near))places.add(new Spot(near,null));
+            if(places.size()==CHOICES)return places;
         }
-        return null;
+        return places;
     }
     static @Nullable Spot nearby(OathholdCitizen p,BlockPos at,int offset){
+        var open=benches(p,at,offset);
+        return open.isEmpty()?null:open.getFirst();
+    }
+    static List<Spot> benches(OathholdCitizen p,BlockPos at,int offset){
+        var places=new ArrayList<Spot>(CHOICES);
         // A short search around a workroom, counter or study table.
         // No furniture index to invalidate if the player rebuilds.
-        for(int radius=2;radius<=12;radius++){
+        for(int radius=1;radius<=12;radius++){
             int side=2*radius;
             for(int k=0;k<4*side;k++){
                 int n=floorMod(k+offset,4*side),u=n%side;
@@ -159,22 +175,23 @@ final class MarketPath {
                     var face=StreetSeat.Place.facing(p.level().getBlockState(step));
                     if(face==null || !StreetSeat.vacant(p,step,face))continue;
                     var spot=new Spot(step.relative(face),face);
-                    if(place(p,spot.stop()))return spot;
+                    if(spot.stop().equals(at) || !place(p,spot.stop()))continue;
+                    places.add(spot);
+                    if(places.size()==CHOICES)return places;
                 }
             }
         }
-        return null;
+        return places;
     }
-    static @Nullable Spot counter(OathholdCitizen p,BlockPos at){
-        Spot best=null;
-        double distance=Double.POSITIVE_INFINITY;
-        for(var dir:Direction.Plane.HORIZONTAL)for(int x=-1;x<=1;x++){
+    static List<Spot> counter(BlockPos at,Vec3 from,Predicate<BlockPos> free){
+        var spots=new ArrayList<Spot>(8);
+        // Only the left diagonal. The next direction contributes the other one.
+        for(var dir:Direction.Plane.HORIZONTAL)for(int x=-1;x<=0;x++){
             var q=at.relative(dir,x==0?2:1).relative(dir.getClockWise(),x);
-            double far=q.distToCenterSqr(p.position());
-            if(far<distance && place(p,q)){
-                distance=far;best=new Spot(q,null);
-            }
+            if(!free.test(q))continue;
+            spots.add(new Spot(q,null));
         }
-        return best;
+        spots.sort(Comparator.comparingDouble(q->q.stop().distToCenterSqr(from)));
+        return spots;
     }
 }

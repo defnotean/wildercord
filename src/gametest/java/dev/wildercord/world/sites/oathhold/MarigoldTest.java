@@ -26,22 +26,27 @@ public final class MarigoldTest extends CrewWalkTest {
     private OathholdCitizen tyne,nash;
     private UUID guest;
     private int frames;
+    private static final double AISLE_X=-41,AISLE_Z=621.87,CENTRE=-41.73;
     @Override protected int distance(){return 6;}
     @Override protected int fieldOfView(){return 68;}
     @Override protected int delay(boolean first){return first?51:8;}
     // The dragon crosses more than six blocks of paving in one turn.
-    // Stand just behind the row of seats, at normal walking eye height.
-    // The line of sight stays below the silk and above the dialogue.
+    // Stand in the open aisle beside the seats at walking eye height.
+    // The planter behind the row blocks voices even if a spectator
+    // can see out through its leaves.
     private void audience(String name){
-        view(name,-42,2.62,620.92,-42,1.88,628);
+        view(name,AISLE_X,2.62,AISLE_Z,CENTRE,1.8,628);
     }
     private void frame(){
         var eye=user().getEyePosition();
+        var forward=pos(CENTRE,0,628).subtract(pos(AISLE_X,0,AISLE_Z)).normalize();
+        check(level.noCollision(user(),user().getBoundingBox().deflate(.001)),"audience inside scenery "+eye);
         for(var performer:new OathholdCitizen[]{tyne,nash}){
-            double depth=performer.getZ()-eye.z;
-            double extent=Math.abs(performer.getX()-eye.x)+.6;
-            check(depth>3.35 && extent<1.13*depth && user().distanceToSqr(performer)<=121,
-                "outside the audience view "+eye+" "+detail());
+            var delta=performer.position().subtract(eye);
+            double depth=delta.dot(forward);
+            double extent=Math.abs(delta.x*forward.z-delta.z*forward.x)+.6;
+            check(depth>2.58 && extent<1.13*depth && user().distanceToSqr(performer)<=121
+                && user().hasLineOfSight(performer),"outside the clear audience view "+eye+" "+detail());
         }
     }
 

@@ -104,4 +104,59 @@ class SpareRodTest {
         assertTrue(with.welcomes(14901));
         assertFalse(new Knock.Space(Knock.NEVER,0,other,0).welcomes(710101));
     }
+    @Test void aDirectionBelongsToOneVisitorAndOneStop(){
+        var offer=open.stage(OFFER,130);
+        var q=new StillWater.Direction(player,OFFER,130,"Talk with an empty hand.");
+        assertTrue(q.applies(offer,222,8329));
+        assertFalse(q.applies(null,133,8329));
+        assertFalse(q.applies(offer,129,8329));
+        assertFalse(q.applies(offer,310,8329));
+        assertFalse(q.applies(offer,167,12401));
+        assertFalse(q.applies(offer.accept(8300,170),182,8312));
+        var rival=seek(other,8225,120,FishBasket.NEW).stage(OFFER,130);
+        assertFalse(q.applies(rival,138,8329));
+        assertTrue(StillWater.invitation(FishBasket.NEW).contains("empty hand"));
+        assertTrue(StillWater.invitation(FishBasket.NEW.giveRod()).contains("one rod"));
+    }
+    @Test void quietIsDeliberateAndTheMemorySurvivesTheWalkHome(){
+        assertSame(open,open.hush(true));
+        var ready=open.accept(8440,300).hush(true);
+        assertFalse(ready.quiet());
+        var shore=ready.fish(7,690);
+        assertTrue(shore.quiet());
+        assertFalse(shore.mark(LISTENED));
+        assertFalse(StillWater.recall(shore).contains("hush"));
+        var listened=shore.reel(1,892,55).note(LISTENED);
+        assertTrue(StillWater.recall(listened).contains("thread"));
+        var talk=listened.hush(false);
+        assertFalse(talk.quiet());
+        assertTrue(talk.mark(LISTENED));
+        assertSame(talk,talk.hush(false));
+        assertEquals(listened.basket(),talk.basket());
+        assertEquals(listened.casts(),talk.casts());
+        assertEquals(listened.next(),talk.next());
+        assertFalse(StillWater.recall(talk.note(SHARED)).contains("pan"));
+        var supper=talk.note(COOKED).stage(FINISHED,1200);
+        assertTrue(StillWater.recall(supper).contains("hush at the pool"));
+        var codec=SpareRod.CODEC;
+        var ops=com.mojang.serialization.JsonOps.INSTANCE;
+        for(var old:new SpareRod[]{open,shore,listened,supper})
+            assertEquals(old,codec.parse(ops,codec.encodeStart(ops,old).getOrThrow()).getOrThrow());
+        assertFalse(supper.arrange(24000,1500).mark(HUSH|LISTENED|COOKED));
+    }
+    @Test void aBadDayAtTheWaterDoesNotOfferAnEmptyPanOrSevenChoices(){
+        assertTrue(StillWater.supper(FishBasket.NEW).contains("bare hooks"));
+        assertTrue(StillWater.supper(FishBasket.NEW.add(1,true)).contains("One fish"));
+        var cast=open.accept(8400,200).fish(0,442);
+        for(int fish=0;fish<=6;fish++)for(int flags=0;flags<16;flags++){
+            var bag=(flags&1)==0?FishBasket.NEW:FishBasket.NEW.giveRod();
+            for(int i=0;i<fish;i++)bag=bag.add(1,true);
+            var at=cast.pack(bag).note(((flags&2)!=0?CATCH:0)|((flags&4)!=0?SHARED:0)|((flags&8)!=0?HUSH:0));
+            var menu=StillWater.catches(at,bag).menu();
+            assertTrue(menu.size()<=6);
+            assertEquals(menu.size(),menu.stream().map(c->c.next()).distinct().count());
+            assertTrue(menu.stream().anyMatch(c->c.next()==StillWater.LEAVE));
+            assertFalse(menu.stream().anyMatch(c->c.next()==(at.quiet()?StillWater.QUIET:StillWater.AGAIN)));
+        }
+    }
 }

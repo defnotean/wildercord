@@ -1,10 +1,12 @@
 package dev.wildercord.client;
 
+import dev.wildercord.folk.Speech;
+import dev.wildercord.folk.Utterance;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Properties;
+import java.util.UUID;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -13,9 +15,10 @@ public final class SpeakingPace {
     private SpeakingPace(){}
     private static final String[] SPEED={"instant","quick","steady","slow"};
     private static final int[] RATES={0,52,30,16};
-    private static final ArrayDeque<Component> RECENT=new ArrayDeque<>();
+    private static final RecentLines RECENT=new RecentLines();
     private static int rate;
     static boolean auto,large;
+    public static float textScale(){return large?1.25F:1;}
     private static final java.nio.file.Path FILE=FabricLoader.getInstance().getConfigDir().resolve("wildercord-reading.properties");
     static void load(){
         if(!Files.isRegularFile(FILE))return;
@@ -58,12 +61,22 @@ public final class SpeakingPace {
         };
     }
     public static void log(Component name,Component words){
-        if(RECENT.size()>=24)RECENT.removeFirst();
-        RECENT.addLast(name.copy().withStyle(net.minecraft.ChatFormatting.GOLD).append(Component.literal("   "))
-            .append(words.copy().withStyle(net.minecraft.ChatFormatting.WHITE)));
+        RECENT.text(null,0,name,words);
     }
-    static List<Component> recent(){return List.copyOf(RECENT);}
+    public static void log(UUID actor,long start,Component name,Component words){
+        RECENT.text(actor,start,name,words);
+    }
+    public static void heard(Utterance cue,int viewer,Speech.Line line,String speaker){
+        RECENT.voice(cue,viewer,line,speaker);
+    }
+    public static List<Component> recent(){return RECENT.read();}
     static void clear(){RECENT.clear();}
+    static int rate(){return RATES[rate];}
+    static int[] starts(List<FormattedCharSequence> lines){
+        int[] offsets=new int[lines.size()+1];
+        for(int i=0;i<lines.size();i++)offsets[i+1]=offsets[i]+length(lines.get(i));
+        return offsets;
+    }
     static int letters(int ticks){
         return rate==0?Integer.MAX_VALUE:1+Math.max(0,ticks)*RATES[rate]/20;
     }

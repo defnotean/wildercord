@@ -16,12 +16,13 @@ final class CourtTools {
     private CourtTools(){}
 
     static void draw(FairPaint d,CourtGuest g,Vector3f hi,Vector3f lo,Vector3f mid,
-                     double t,int side,int detail,double work,double lift){
+                     double t,int side,int detail,double work,double lift,LampHands pose,float sleeve){
         int c=g.colour();
         boolean close=detail==2;
         double slant=atan2((hi.y-lo.y)*side,abs(hi.x-lo.x));
         double span=hi.distance(lo);
-        regalia(d,g,t,side,detail,lift);
+        regalia(d,g,pose,sleeve,detail);
+        HearingHands.knot(d,g,pose.settlement(),mid,slant,span,t);
         switch(g.task()){
             case CLOTH -> {
                 d.push(mid.x,mid.y,mid.z-.513).lean(slant).yaw(PI).scale(span*.927);
@@ -38,6 +39,7 @@ final class CourtTools {
                 }
                 d.push(0,.38,0).yaw(PI+.237*sin(t*.067+g.id()));
                 object(d,g.hearing(),t,c,detail);
+                HearingHands.tray(d,g,pose.settlement(),detail);
                 d.pop();
                 d.pop();
             }
@@ -126,28 +128,48 @@ final class CourtTools {
         }
     }
 
-    private static void regalia(FairPaint d,CourtGuest g,double t,int side,int detail,double lift){
-        int c=g.colour(),trim=tone(c,112);
-        d.push(0,lift,0);
-        d.box(0,14.23,0,9.21,1.782,5.315,trim);
-        d.box(0,14.38,0,9.584,.643,5.641,GOLD);
-        for(int s:SIDES){
-            rod(d,s==side?PAPER:c,1.134,3.44*s,21.763,-1.976,-1.665*s,14.83,-2.741);
-            if(g.hearing()==null || g.drill()){
-                d.box(3.208*s,22.069,0,3.034,1.594,5.026,c);
-                d.box(3.273*s,21.663,0,3.188,.343,5.185,GOLD);
+    /** Breast fastening on the outside of each garment at the upper
+     * seam. The three narrow sailor coats and the heavy oilskin have
+     * distinct depths even though they share the same occupation. */
+    static double facing(CourtGuest g,double shoulder){
+        double depth= switch(g.post().archetype()){
+            case BLACKSMITH,ALCHEMIST_HERBALIST->.591;
+            case BAKER_COOK,JEWELER_BANKER,CITY_WATCHMAN->.652;
+            case FISHMONGER_SAILOR->shoulder>5?.649:shoulder>4.72?.801:shoulder>4.58?.563:.588;
+            case SCHOLAR_SCRIBE->.609;
+            case STREET_SWEEPER->.701;
+            default->.752;
+        };
+        return depth*shoulder+.126;
+    }
+    private static void regalia(FairPaint d,CourtGuest g,LampHands pose,float sleeve,int detail){
+        // Stay on the collar as the speaker bows. The coat already
+        // supplies a waist and sleeves, so the court adds just its chain,
+        // bright enamel pin and a short loop in the road's second colour.
+        double radius=sleeve>0?sleeve:4.09;
+        double x=radius*.47,z=-facing(g,radius);
+        double y=21.86;
+        int c=g.colour();
+        int trim=g.hearing()==null?PAPER:g.hearing().road.tokens.get(g.drill()?0:1).rgb;
+        d.push(0,14.18+pose.lift(),0).rotate(pose.spine());
+        d.push(0,-14.18,0);
+        rod(d,c,.438,radius*.677,23.63,-radius*.493,x,y,z);
+        rod(d,GOLD,.193,radius*.281,23.652,-radius*.517,x,y,z);
+        d.push(x,y,z);
+        d.push(0,0,-.069).lean(PI*.25);
+        d.box(0,0,0,1.124,1.124,.392,GOLD);
+        d.box(0,0,-.229,.818,.818,.227,c);
+        d.pop();
+        if(detail>0){
+            d.box(.027,.049,-.414,.405,.454,.157,trim);
+            for(int j:new int[]{-1,1}){
+                d.push(j*.147,-.461,.014).lean(j*.186+.051*sin(.101*pose.t()+g.id()));
+                d.box(0,-.51,0,.326,1.137,.182,j==1?trim:c);
+                d.box(0,-.951,-.115,.341,.211,.133,GOLD);
+                d.pop();
             }
         }
-        d.push(.419*side,14.07,-3.026).lean(PI*.25);
-        d.box(0,0,0,1.878,1.88,.485,GOLD);
-        d.box(0,0,-.364,1.136,1.136,.317,c);
-        d.pop();
-        d.push(-side*2.67,13.937,-2.117).lean(.11*sin(t*.148+side)).tip(.121);
-        d.box(0,-3.44,0,2.272,7.124,.451,c);
-        d.box(0,-6.118,0,2.372,.478,.552,GOLD);
-        if(detail>0)tassel(d,trim,0,-6.785,0,2.109,.217*sin(t*.15));
-        d.pop();
-        d.pop();
+        d.pop();d.pop();d.pop();
     }
 
     /** Each person brought the thing they talked about. */

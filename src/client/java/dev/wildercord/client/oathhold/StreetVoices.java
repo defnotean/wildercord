@@ -1,6 +1,8 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.SpeakingPace;
+import dev.wildercord.client.ReadingArea;
 import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.folk.Speech;
 import dev.wildercord.folk.Utterance;
@@ -36,7 +38,7 @@ public final class StreetVoices {
         ClientPlayNetworking.registerGlobalReceiver(Utterance.TYPE,(p,c)->receive(c.client(),p));
         ClientTickEvents.END_CLIENT_TICK.register(StreetVoices::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->clear());
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,Wildercord.id("neighbourhood_words"),StreetVoices::caption);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,Wildercord.id("neighbourhood_words"),StreetVoices::caption);
     }
     static boolean listening(){return !voices.isEmpty();}
     public static String remark(){return InPassing.current();}
@@ -110,6 +112,7 @@ public final class StreetVoices {
         final LivingEntity actor;
         final Utterance cue;
         final Speech.Line line;
+        final InPassing.Reading reading=new InPassing.Reading();
         Voice sound;
         boolean dead,muffled;
         float through=.288F;
@@ -198,15 +201,19 @@ public final class StreetVoices {
     private static int captionTop=-1,captionActor=-1;
     // WalkingTalk is immediately after this layer. Reserve only the
     // pixels this frame actually used, leaving urgent speech in place.
+    public static ReadingArea walkingArea(Minecraft mc,int width,int height){
+        var area=ReadingArea.available(mc,width,height,InPassing.margin(mc));
+        return captionTop<0?area:new ReadingArea(area.width(),min(area.bottom(),captionTop-3),area.above(),area.below());
+    }
     public static int walkingEdge(Minecraft mc,int height){
-        return captionTop<0?height-InPassing.margin(mc):captionTop-3;
+        return walkingArea(mc,mc.getWindow().getGuiScaledWidth(),height).bottom();
     }
     public static boolean captioning(int actor){return actor==captionActor;}
     private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
         captionTop=captionActor=-1;
         if(voices.isEmpty() && InPassing.current().isEmpty())return;
         Minecraft mc=Minecraft.getInstance();
-        if(mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden())return;
+        if(mc.player==null || mc.gui.screen()!=null || mc.gui.overlay()!=null || mc.gui.hud.isHidden())return;
         Turn near=null;
         double best=Double.MAX_VALUE;
         for(var turn:voices.values()){
@@ -221,21 +228,16 @@ public final class StreetVoices {
         var font=mc.font;
         var text=Component.literal(Utterance.label(near.actor,near.line)+"  ").withColor(0xFAD193)
             .append(Component.literal(near.line.words()).withColor(0xFFF3D7));
-        int width=min(min(g.guiWidth()-32,362),font.width(text)+16);
-        if(width<76)return;
-        var lines=font.split(text,width-13);
-        int rows=max(2,min(6,(g.guiHeight()/4-8)/10));
-        if(lines.size()>rows){
-            int count=(lines.size()+rows-1)/rows;
-            int page=(int)Math.clamp((long)near.ms()*count/Math.max(1,near.line.duration()),0,count-1);
-            lines=lines.subList(page*rows,min(lines.size(),(page+1)*rows));
-        }
-        int height=lines.size()*10+8;
-        int x=(g.guiWidth()-width)/2,y=max(6,g.guiHeight()-height-InPassing.margin(mc));
-        captionTop=y;
+        var area=InPassing.area(mc,g,font.width(text),true);
+        if(area.width()<76)return;
+        var lines=font.split(text,area.wrap());
+        int first=area.first(lines.size(),near.ms(),near.line.duration());
+        int end=min(lines.size(),first+area.rows());
+        captionTop=area.paint(mc,g,lines.subList(first,end),near.muffled?0xFF998989:0xFF78D6B7,0);
         captionActor=near.actor.getId();
-        g.fill(x,y,x+width,y+height,0xCB100E17);
-        g.fill(x,y,x+2,y+height,near.muffled?0xFF998989:0xFF78D6B7);
-        for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),x+7,y+4+i*10,0xFFFFFFFF,false);
+        // Only the caption actually shown to this listener. Other
+        // audible voices, blocked rooms and late pages are not copied.
+        if(near.reading.completed(area.wrap(),first,end,lines.size()))
+            SpeakingPace.heard(near.cue,mc.player.getId(),near.line,Utterance.label(near.actor,near.line));
     }
 }

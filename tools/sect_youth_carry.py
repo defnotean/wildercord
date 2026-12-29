@@ -1,6 +1,6 @@
 """Objects that occupy a pupil's hands, and the habits of those hands."""
 from carving import ring as R,cut,bands,bevel,strip
-from sect_art import C,F,M,Y
+from sect_art import C,M,Y
 from folk_art import HAND as X
 from sect_anatomy import swatch
 
@@ -47,7 +47,12 @@ def scroll(p):
     a=p.rig.joints['kit_roll']
     a.boxes.clear()
     z=.493
-    bevel(a,'laces',X,Y+2.429,z,2.137,7.674,2.213,.278)
+    bevel(a,'laces',X,Y+2.429,z,2.137,7.674,2.213,.441)
+    # Waxed closure on the lower third of the manuscript and an
+    # open edge which follows the actual bevel around the roll.
+    bevel(a,'solewrap',X,Y+3.619,z,2.159,.264,2.25,.419)
+    bevel(a,'wheat',X,Y+3.69,z,2.172,.097,2.272,.426)
+    bevel(a,M,X+.329,Y+3.567,z-1.161,.327,.318,.213,rz=43)
     bevel(a,'silkshade',X,Y+6.371,z,2.238,.233,2.332,.303)
     bevel(a,'rice',X,Y+6.544,z,1.868,.24,2.052,.279)
     bevel(a,'solewrap',X,Y+6.658,z,1.359,.083,1.43,.24)
@@ -79,6 +84,15 @@ def produce(p):
           north='basketry',south='basketry',west='basketry',east='basketry')
     bevel(a,'willow',x,y+2.178,z,7.917,.97,4.966,.259)
     bevel(a,'solewrap',x,y+1.733,z,7.994,.268,5.047,.259)
+    for s in (-1,1):
+        for n in range(3):
+            # Woven ends turn back under the rim beside each fist.
+            u=x+s*(3.459-.114*n)
+            v=z-.745+.439*n
+            strip(a,'willow',(u,y+.763,v),(u+s*.589,y+1.657,v-.147),.318,.358)
+            strip(a,'welt',(u+s*.589,y+1.657,v-.147),(u+s*.357,y+2.712,v+.199),.236,.341)
+        for j in range(3):
+            a.box('welt',x+3.92*s,y+2.146,z-.651+j*.72,.168,.968,.119)
     for j in range(7):
         a.box('welt',x-2.416+j*.789,y+2.161,z-2.478,.104,.817,.146)
     for j,(dx,dz,h,d) in enumerate(((-1.328,-.546,3.199,2.413),(1.068,-.619,3.141,2.117),
@@ -93,7 +107,9 @@ def produce(p):
     strip(a,'sedge',(x-1.863,y+2.671,z+1.22),(x-3.017,y+5.863,z+.694),.321,.296)
     for x1,y1,x2,y2 in [(-2.228,3.723,-1.209,5.334),(-2.631,4.573,-4.86,4.381),
                          (-2.772,5.174,-4.138,6.419),(-2.568,4.817,-2.426,6.474)]:
-        strip(a,'sedge',(x+x1,y+y1,z+.82),(x+x2,y+y2,z+.598),1.004,.698,end=(.422,.571))
+        mid=(x+.53*x2+.47*x1,y+.48*y1+.52*y2+.303,z+.571)
+        strip(a,'sedge',(x+x1,y+y1,z+.82),mid,.628,.552,end=(1.089,.467))
+        strip(a,'sedge',mid,(x+x2,y+y2,z+.598),1.02,.467,end=(.136,.282))
     for j in range(3):
         u=x-2.214+j*.814
         t=2.746-.451*(j%2)
@@ -141,26 +157,31 @@ def fidget(p,i,clip):
     elif i==5:
         clip.sway('kit_waster',(2.417,1.417,1.109),.19)
     elif i==7:
+        from sect_youth_courtyard import hemline
         clip.sway('kit_fan',(2.077,1.134,1.879),.43)
         suspend(p)
+        hemline(p)
     elif i==8:
         # Tilt the spoon around the gripping hand, independently of the bowl.
         from math import sin,cos,tau
         clip.rot('spoon',{j/32:(6.6*sin(tau*j/16),.46*sin(tau*j/8),6.63*cos(tau*j/16))
                           for j in range(33)})
         clip.sway('kit_mortar',(.641,1.024,.561),.23)
+        for action in p.rig.clips.values():
+            action.rot('cup_fingers',{0:(0,0,0) if action is clip else (107,21,-9)})
     elif i==9:
         clip.sway('kit_waster',(1.141,3.42,.987),.21)
     elif i==10:
         clip.sway('kit_catch',(1.581,3.74,.875),.49)
     elif i==11:
+        from sect_youth_courtyard import hemline
         clip.sway('kit_ledger',(1.662,1.21,.634),.76)
         suspend(p)
+        hemline(p,11)
 
 
 def fan(p):
     from math import sin,cos,radians
-    from sect_tailor import PHOENIX
     a=p.rig.joints['kit_fan']
     a.boxes.clear()
     # The painting continues across the folded leaves. The red plum
@@ -169,15 +190,16 @@ def fan(p):
     z=-.416
     def paint(j):
         def pixel(q,y):
-            angle=radians(10.5*(j+(.5-(q+.5)/7)))
-            reach=5.164-(y+.5)*3.621/26
+            angle=radians(10.5*(j+(.5-(q+.5)/12)))
+            reach=5.192-(y+.5)*3.643/42
             u=-reach*sin(angle)
             v=reach*cos(angle)
             if u<-.196:
-                x0=int((u+4.211)*5.46)
-                y0=int((4.609-v)*7.918)
-                if 0<=x0<19 and 0<=y0<24 and PHOENIX[y0][x0]!=' ':
-                    return M,int(PHOENIX[y0][x0])
+                x0=int((u+4.287)*10.669)
+                y0=int((4.752-v)*14.313)
+                if 0<=x0<40 and 0<=y0<49:
+                    thread,tone=p.rig.paint['gilt_flight'][2](x0,y0)
+                    if thread!='rice':return thread,tone
             else:
                 if abs(v-(u*.669+1.716))<.091 and u<2.993:return 'solewrap',2
                 if abs(v-(3.923-.32*u))<.078 and .881<u<3.552:return 'solewrap',1
@@ -185,20 +207,25 @@ def fan(p):
                 for xx,yy,d in [(1.3,2.519,.52),(3.341,2.839,.483),(1.96,4.073,.473),
                                   (2.509,3.173,.363),(.718,2.143,.293),(3.694,2.062,.333)]:
                     r=(u-xx)**2+(v-yy)**2
-                    if r<.014:return M,4
-                    if r<d*d and r*(1.85 if abs(u-xx)+abs(v-yy)>d else 1)<d*d:
-                        return C,1 if q%3==0 else 2
+                    if r<.012:return M,4
+                    for k in range(5):
+                        tx=xx+d*.501*sin(radians(k*72))
+                        ty=yy+d*.501*cos(radians(k*72))
+                        if (u-tx)**2+(v-ty)**2<(.482*d)**2:
+                            return C,1 if r<.031 else 2+(v>ty)
             if y<1:return 'silkshade',2
-            return 'rice',2 if q in (0,6) else 3
+            if q in (0,11):return 'laces',2
+            return 'rice',3 if (j%2==1)==(q<6) else 2
         return pixel
     for j in range(-7,8):
-        leaf=p.rig.texture('plum'+str(j),7,26,paint(j))
+        leaf=p.rig.texture('plum'+str(j),12,42,paint(j))
         turn=j*10.5
-        base=z+(j%2)*.088
+        base=z+(j%2)*.119
         cut(a,'rice',R(Y+1.543,.317,.156,.017,x,base),R(Y+5.164,1.01,.156,.017,x,base),
             rz=turn,pivot=(x,Y,base),north=leaf,south=leaf)
         a.box('solewrap',x,Y+.877,base-.027,.156,1.978,.219,rz=turn,pivot=(x,Y,base))
         a.box('sable',x,Y+1.624,base-.097,.388,.116,.192,rz=turn,pivot=(x,Y,base))
+        a.box('welt',x,Y+1.314,base-.111,.125,.483,.059,rz=turn,pivot=(x,Y,base))
     for s in (-1,1):
         a.box('solewrap',x,Y+2.319,z-.274,.218,5.79,.277,rz=s*80,pivot=(x,Y,z))
     bevel(a,M,x,Y,z-.331,.581,.584,.339,rz=45)
@@ -230,7 +257,16 @@ def suspend(p):
             poses={}
             for t in sorted({0,1,*[min(1,k) for k,_ in arm+fore]}):
                 twist=product(matrix(at(arm,t)),matrix(at(fore,t)))
-                poses[t]=angles(product(transpose(twist),matrix((6,-s*4,s*1.497))))
+                if p.role=='dancer':
+                    # Spread the formal sleeves around the jade knot when
+                    # both hands meet at the fan. Leave the wrists alone.
+                    from math import sin,tau
+                    open_fan='kit_fan' in clip.tracks
+                    bank=(11.31 if open_fan else 4.278)+1.457*sin(t*tau+.441*s)
+                    pitch=4.6+1.327*sin(t*tau-.332)
+                    target=(pitch,-s*4.051,s*bank)
+                else:target=(6,-s*4,s*1.497)
+                poses[t]=angles(product(transpose(twist),matrix(target)))
             clip.rot('silk_'+side,poses)
 
 
@@ -302,6 +338,15 @@ def fishing(p):
         strip(b,'iron',(u+s*.681,y+.159,z),(u+s*1.063,y-.735,z-.126),.481,.427)
         strip(b,'iron',(u+s*.102,y-1.782,z),(u+s*.613,y-2.967,z),.438,.549,end=(.851,.664))
     b.box('silver',u,y+.269,z-.622,1.364,.213,.108)
+    for s in (-1,1):
+        # Folded gill plates, rays down each fin and a notched tail.
+        strip(b,'silver',(u+s*.604,y+.301,z-.286),(u+s*.712,y-.331,z-.308),.423,.518)
+        strip(b,'iron',(u+s*.437,y+.197,z+.131),(u+s*1.176,y-.661,z),.409,.389,end=(.307,.208))
+        strip(b,'silver',(u+s*.706,y-.113,z-.121),(u+s*1.074,y-.677,z-.194),.168,.138)
+        strip(b,'silver',(u+s*.194,y-2.047,z-.221),(u+s*.62,y-3.018,z-.308),.119,.142)
+        bevel(b,'silver',u+s*.153,y+1.568,z-.162,.53,.251,.664,.121,rz=s*19)
+    bevel(b,'iron',u,y-1.863,z,.746,.369,.914,.151)
+    b.box('silver',u,y+.215,z+.612,1.117,.194,.192)
     for j in range(3):
         b.box('paper',u+(1-j%2)*.151,y-.173-j*.391,z-.611,.342,.113,.088)
 
@@ -327,3 +372,12 @@ def folio(p):
     a.box('welt',x-.177,y+2.611,z-1.091,1.314,.113,.068)
     a.box('pearl',x-.174,y+1.197,z-1.017,.376,.376,.177,rz=45)
     a.box(C,x+.923,y-4.071,z,.398,1.579,.198,rz=7)
+    for j in range(5):
+        a.box('silkshade',x-1.841,y+.133*j,z-.391+.213*j,.092,6.347,.056)
+    for s in (-1,1):
+        a.box('welt',x+s*1.183-.228,y,z-.997,.087,6.193,.114)
+        a.box('welt',x-.219,y+s*3.031,z-1.011,2.417,.107,.154)
+        for end in (-1,1):
+            bevel(a,'wheat',x+s*1.075-.188,y+end*2.951,z-1.094,.154,.142,.089,rz=45)
+    a.box('welt',x-.146,y+1.893,z-1.024,1.226,.097,.111)
+    a.box('solewrap',x-.143,y+.67,z-1.031,.764,.132,.113)

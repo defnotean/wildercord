@@ -120,6 +120,7 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 
 	public HollowMatron(EntityType<? extends HollowMatron> type,Level level){super(type,level);xpReward=HollowMatronRules.TIER.xp;setPersistenceRequired();}
 	public static AttributeSupplier.Builder createAttributes(){
+		WildSound.MATRON.prepare();
 		return createMobAttributes().add(Attributes.MAX_HEALTH,HollowMatronRules.HEALTH).add(Attributes.ARMOR,HollowMatronRules.ARMOUR).add(Attributes.ARMOR_TOUGHNESS,HollowMatronRules.TIER.toughness)
 			.add(Attributes.MOVEMENT_SPEED,HollowMatronRules.SPEED).add(Attributes.ATTACK_DAMAGE,HollowMatronRules.TIER.melee).add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,1)
 			.add(Attributes.STEP_HEIGHT,1.1);
@@ -219,6 +220,9 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 	private void hiss(ServerLevel level,float volume,float pitch){
 		var h=head();
 		Feels.sound(level,h,"aura_hollow_matron_hiss",volume,pitch);
+		silkCloud(level,h);
+	}
+	private void silkCloud(ServerLevel level,Vec3 h){
 		var f=ahead(getYRot());level.sendParticles(ParticleTypes.ITEM_COBWEB,h.x+f.x,h.y,h.z+f.z,8,.4,.2,.4,.05);
 	}
 
@@ -365,7 +369,8 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 			if(move==HollowMatronRules.BRISTLE)aim+=180;
 			face(aim);still();pose(move,form.duration(),form.contact(0));
 			dance=new EncounterExchange(form,level,this,target,spot(),28,0xF0ACFF,forward);
-			hiss(level,1.2F,move==HollowMatronRules.SCYTHE?1.15F:.86F);
+			WildSound.MATRON.open(level,this,move);
+			silkCloud(level,head());
 			return;
 		}
 		switch(move){
@@ -420,15 +425,16 @@ public final class HollowMatron extends PathfinderMob implements Enemy {
 		int move=move();
 		boolean bite=move==HollowMatronRules.BITE,barbs=move==HollowMatronRules.BRISTLE;
 		var blow=dance.advance(level,this,target,since());
+		WildSound.MATRON.play(level,this,move,dance,blow,since());
 		if(blow!=null){
 			double base=bite?HollowMatronRules.BITE_DAMAGE:
 				barbs?HollowMatronRules.BRISTLE_DAMAGE:HollowMatronRules.SCYTHE_DAMAGE;
-			if(bite && blow.index()==1)hiss(level,1.7F,.82F);
-			else if(barbs)sound(level,position(),SoundEvents.SILVERFISH_AMBIENT,1.4F,.6F+blow.index()*.2F);
-			else sound(level,head(),SoundEvents.PLAYER_ATTACK_SWEEP,1.34F,.68F+blow.index()*.2F);
+			if(bite && blow.index()==1)silkCloud(level,head());
+			boolean heard=false;
 			for(var p:prey(level)){
 				if(!blow.hits(p)||!hasLineOfSight(p))continue;
 				if(!hit(level,p,blow.damage((float)base),0,position(),0))continue;
+				if(!heard){WildSound.MATRON.received(level,this,move,p,blow);heard=true;}
 				blow.impact(this,p);
 				if(barbs)p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,HollowMatronRules.BRISTLE_WEAK,0,false,true),this);
 				if(bite && blow.index()==1){

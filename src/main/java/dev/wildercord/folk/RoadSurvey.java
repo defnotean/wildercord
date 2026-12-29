@@ -54,15 +54,30 @@ final class RoadSurvey {
         var block=level.getBlockState(at);
         if(block.is(Blocks.CRAFTING_TABLE))return true;
         return switch(job){
-            case MILLER -> block.is(Blocks.SMOKER);
+            // The flour bins and the reading tables are part of the
+            // existing watermill and rune library in every rotation.
+            case MILLER -> block.is(Blocks.SMOKER) || block.is(Blocks.BARREL) && flour(level,at);
             case NETWEAVER,SHEPHERD -> block.is(Blocks.LOOM);
             case TUTOR,DELVER,ASSAYER -> block.is(Blocks.SMITHING_TABLE);
             case RUNESMITH -> block.is(Runesmith.SCRIBING_DESK);
-            case PAPERMAKER,COURIER,SURVEYOR -> block.is(Blocks.CARTOGRAPHY_TABLE);
+            case COURIER,SURVEYOR -> block.is(Blocks.CARTOGRAPHY_TABLE);
+            case PAPERMAKER -> block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.DARK_OAK_FENCE)
+                && level.getBlockState(at.above()).is(Blocks.DARK_OAK_PRESSURE_PLATE);
             case BOATWRIGHT,FACTOR,BEEKEEPER,LIGHTKEEPER -> block.is(Blocks.BARREL);
             case HERBALIST -> block.is(Blocks.BREWING_STAND);
             case LOOKOUT -> block.is(Blocks.FLETCHING_TABLE);
         };
+    }
+
+    private static boolean flour(ServerLevel level,BlockPos at){
+        // Work from the front bin. The pot stands on its companion
+        // behind the composter, with no floor against that bin's sides.
+        for(var d:SIDES){
+            var bin=at.relative(d);
+            if(level.isLoaded(bin) && level.getBlockState(bin).is(Blocks.BARREL)
+                    && level.getBlockState(bin.above()).is(Blocks.FLOWER_POT))return true;
+        }
+        return false;
     }
 
     /** The apiary's settling shed is nine blocks up the terraces.

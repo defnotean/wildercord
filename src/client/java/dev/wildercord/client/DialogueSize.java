@@ -129,14 +129,9 @@ record DialogueSize(int width,int height,int rows,int lines,int header,int step,
     int offset(int off,int count){return Math.clamp(off,0,Math.max(0,count-lines));}
     /** A stowed prompt must not cover the crosshair, a warning or
      * the action bar. Yield its wording first, then the whole prompt. */
-    static int walkingRows(int height,int bottom,float scale,boolean sameVoice,int lines){
-        int room=(int)Math.floor((bottom-height/2-6)/scale);
+    static int walkingRows(ReadingArea area,float scale,boolean sameVoice,int lines){
+        int room=(int)Math.floor((area.bottom()-area.below())/scale);
         if(room<17)return -1;
         return sameVoice?0:Math.min(Math.min(2,lines),(room-17)/10);
-    }
-    static int passage(int count,int rows,int elapsed,int duration){
-        if(count<=rows)return 0;
-        int pages=(count+rows-1)/rows;
-        return (Math.max(0,elapsed)/duration%pages)*rows;
     }
 }

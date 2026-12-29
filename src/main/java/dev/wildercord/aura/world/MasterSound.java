@@ -302,8 +302,12 @@ final class MasterSound {
 
     static @Nullable Detail material(BlockState state) {
         var type=state.getSoundType();
-        if(type==SoundType.METAL || type==SoundType.CHAIN || type==SoundType.ANVIL || type==SoundType.COPPER
-            || type==SoundType.COPPER_GRATE || type==SoundType.COPPER_BULB) return Detail.SCRAPE_METAL;
+        // Iron has its own sound family. Check the struck block before
+        // tool tags, which group iron furnishings with stone and ores.
+        if(type==SoundType.IRON || type==SoundType.METAL || type==SoundType.CHAIN || type==SoundType.ANVIL
+            || type==SoundType.NETHERITE_BLOCK || type==SoundType.HEAVY_CORE || type==SoundType.LANTERN
+            || type==SoundType.COPPER || type==SoundType.COPPER_GRATE || type==SoundType.COPPER_BULB
+            || type==SoundType.COPPER_GOLEM_STATUE) return Detail.SCRAPE_METAL;
         if(type==SoundType.WOOD || type==SoundType.NETHER_WOOD || type==SoundType.CHERRY_WOOD
             || type==SoundType.BAMBOO_WOOD) return Detail.SCRAPE_WOOD;
         if(state.is(BlockTags.MINEABLE_WITH_SHOVEL)) return Detail.SCRAPE_SOIL;

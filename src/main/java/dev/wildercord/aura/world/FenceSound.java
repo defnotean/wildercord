@@ -55,34 +55,97 @@ final class FenceSound {
         if(sliding<4)return null;
         return sliding>=13?Cut.PRESSURE:Cut.BIND;
     }
+    record Air(boolean lead,Cut cut,double gain,float rate) {}
+
+    private static float rate(int school,float control){
+        // Same grade blend as the exchange, frozen at acceptance. Someone
+        // gaining a point halfway through cannot trigger a second stroke.
+        float schoolPitch=SchoolCadence.of(MastersRules.schoolId(school)).pitch;
+        return clamp(1.08F/(1.14F-.15F*control)*(.78F+.22F*schoolPitch),.78F,1.2F);
+    }
+
+    /** Solo and paired exercises use the same measured takes. The
+     * passing edge reaches the space its opponent left before the end
+     * of the evasion. Never pre-announce contact or start before a cue
+     * is committed. A short counter may need the quicker air take. */
+    static Air air(FencingPass.Motion motion,int leadSchool,int replySchool){
+        var a=motion.from();var b=motion.to();
+        if(a.meet()!=null || b.cue()!=MISS && b.cue()!=CROSS)return null;
+        boolean lead=motion.initiator();
+        var hand=motion.end(lead);
+        var pose=hand.pose();
+        double travel=length(motion.start(lead),hand)/(11.*max(1,b.tick()-a.tick()));
+        Cut cut=pose==GuardPose.LUNGE || pose==SlipLine.LATE?Cut.THRUST:
+            pose==GuardPose.RISE?Cut.RISE:pose==GuardPose.DROP || travel>.87?Cut.CUT:Cut.SWING;
+        float control=motion.control(lead);
+        float pitch=rate(lead?leadSchool:replySchool,control);
+        int contact=round(motion.intentTime()),space=contact-a.tick();
+        if(space<1)return null;
+        int advance=PracticeSound.advance(cut,pitch);
+        if(advance>space){
+            pitch=min(1.26F,pitch*(advance-.15F)/(space+.15F));
+            if(PracticeSound.advance(cut,pitch)>space && cut!=Cut.SWING)cut=Cut.SWING;
+            advance=PracticeSound.advance(cut,pitch);
+        }
+        if(motion.time()!=max(a.tick(),contact-advance))return null;
+        return new Air(lead,cut,.22+min(.22,travel*.24)+control*.035,pitch);
+    }
+
+    /** Emission is on this tick's rendered exercise blade. Either
+     * fencer can take the lead. Its mark and bearing are its own. */
+    static Vec3 edge(SectMember actor,FencingPass.Motion motion,boolean lead){
+        var steel=SwordMesh.practice(actor.school(),DiscipleForm.of(actor.person()).grade(actor.strength()));
+        var frame=PracticeLane.frame(motion,lead,actor.matchCode(),actor.person().height,steel,
+            actor.sparring().ground(actor));
+        var at=frame.transformPosition(steel.centerline(steel.reach()*.67F));
+        return Vec3.atBottomCenterOf(actor.matchMark()).add(at.x,at.y,at.z);
+    }
+
+    private static Cut slide(FencingPass.Beat a,FencingPass.Beat b){
+        if(b.cue()!=LOCK || b.tick()-a.tick()<(a.cue()==CROSS?4:3))return null;
+        return slip(a,b);
+    }
+
+    /** One rasp per moving bind. A hold in place, a broken meeting,
+     * or two frames of contact cannot grow a long scrape. */
+    static Cut sliding(FencingPass pass,FencingPass.Motion motion){
+        if(motion.since()!=1 || !motion.bound())return null;
+        var a=motion.from();
+        Cut cue=slide(a,motion.to());
+        if(cue==null)return null;
+        while(a.tick()>0 && a.cue()==LOCK){
+            var previous=pass.sample(a.tick()-1);
+            if(!previous.bound())break;
+            if(slide(previous.from(),a)!=null)return null;
+            a=previous.from();
+        }
+        return cue;
+    }
+
     static void drill(ServerLevel l,SectMember m,SectMember other,FencingPass pass,int age){
+        if(m.isSilent() || other.isSilent())return;
         var motion=pass.sample(age);
         var a=motion.from();var b=motion.to();
-        var v=m.position().add(0,m.getBbHeight()*.65,0);
-        double weight=1.14-m.power()*.0015;
-        double rate=1.08/weight;
-        if(age==0)at(l,v,Cut.GRIP,false,.18,rate);
+        double rate=rate(m.school(),motion.control(true));
+        if(age==0)at(l,m.position().add(0,m.getBbHeight()*.65,0),Cut.GRIP,false,.18,rate);
         if(motion.until()==1 && b.cue()==FencingPass.Cue.RETURN)
-            at(l,v,Cut.TURN,false,.16,rate);
-        if(motion.until()==2 && a.meet()==null && (b.cue()==MISS || b.cue()==CROSS)){
-            boolean first=motion.initiator();
-            var side=first?b.lead():b.reply();
-            var pose=side.pose();
-            var cut=pose==GuardPose.LUNGE?Cut.THRUST:pose==GuardPose.RISE?Cut.RISE:
-                    pose==GuardPose.DROP || speed(a,b)>.98?Cut.CUT:Cut.SWING;
-            at(l,first?v:other.position().add(0,1,0),cut,false,.23+min(.22,speed(a,b)*.18),rate);
+            at(l,m.position().add(0,m.getBbHeight()*.65,0),Cut.TURN,false,.16,rate);
+        var wind=air(motion,m.school(),other.school());
+        if(wind!=null){
+            var striker=wind.lead()?m:other;
+            at(l,edge(striker,motion,wind.lead()),wind.cut(),false,wind.gain(),wind.rate());
         }
-        if(motion.since()==1 && a.cue()==LOCK && b.cue()==LOCK){
-            var scrape=slip(a,b);
-            if(scrape!=null){
-                var p=a.meet();var q=b.meet();float t=motion.amount();
-                at(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x()+(q.x()-p.x())*t,
-                        p.y()+(q.y()-p.y())*t,p.z()+(q.z()-p.z())*t),
-                        scrape,false,.22,rate-.09);
-            }
+        var scrape=sliding(pass,motion);
+        if(scrape!=null){
+            var p=a.meet();var q=b.meet();float t=motion.amount();
+            at(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x()+(q.x()-p.x())*t,
+                    p.y()+(q.y()-p.y())*t,p.z()+(q.z()-p.z())*t),
+                    scrape,false,scrape==Cut.PRESSURE?.29:.23,
+                    .5*(rate+rate(other.school(),motion.control(false)))-.09);
         }
         if(motion.since()!=0 || age<1)return;
-        var before=pass.sample(age-1).from();
+        var entering=pass.sample(age-1);
+        var before=entering.from();
         double pace=speed(before,a);
         if(a.cue()==CROSS){
             var mark=a.meet();
@@ -94,15 +157,21 @@ final class FenceSound {
             // A long reaching touch should not sound like a guard break.
             pace=min(1.3,(left.speed()+right.speed())*.73);
             double angle=abs(sin(asin(clamp(left.angle(),-1,1))-asin(clamp(right.angle(),-1,1))));
-            at(l,p,meet(false,pace,angle,weight),false,.31+min(.32,pace*.27),rate-.11*pace);
+            boolean lead=entering.initiator();
+            float skill=entering.control(lead);
+            double weight=1.14-.15*skill;
+            var pitch=rate(lead?m.school():other.school(),skill);
+            at(l,p,meet(false,pace,angle,weight),false,.31+min(.32,pace*.27),pitch-.11*pace);
         }else if(a.cue()==CHECK || a.cue()==HEEL){
+            var v=m.position().add(0,m.getBbHeight()*.65,0);
             at(l,v.lerp(other.position().add(0,a.cue()==HEEL?.35:1,0),.64),Cut.CHECK,false,.48,rate);
         }else if(a.cue()==YIELD){
             var foot=pass.winner()==m.seat()?other:m;
-            at(l,foot.position(),Cut.PIVOT,false,.31,rate);
-        }else if(a.cue()==STEP && age>=14 && pace>.62 && b.cue()!=CROSS){
+            at(l,foot.position(),Cut.PIVOT,false,.31,rate(foot.school(),motion.control(foot==m)));
+        }else if(wind==null && a.cue()==STEP && age>=14 && pace>.62 && b.cue()!=CROSS){
             var foot=length(before.lead(),a.lead())>length(before.reply(),a.reply())?m:other;
             if(foot.onGround() && !foot.isInWater()){
+                rate=rate(foot.school(),motion.control(foot==m));
                 var floor=foot.getBlockStateOn().getSoundType();
                 if(floor==net.minecraft.world.level.block.SoundType.STONE)
                     at(l,foot.position(),Cut.PLANT,false,.15,rate);

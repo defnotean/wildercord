@@ -3,6 +3,10 @@ package dev.wildercord.world.sites.oathhold;
 import dev.wildercord.world.dungeons.Stonework;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.SeaPickleBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import static net.minecraft.core.Direction.*;
 import static net.minecraft.world.level.block.Blocks.*;
 import static dev.wildercord.world.sites.oathhold.RoyalMasonry.*;
@@ -228,13 +232,60 @@ final class LeapingMarlin {
                 p.rib(x+u*5,7,17,x+u*5,9,12,EDGE);
                 p.lamp(x+u*4,6,16,2,false);
             }
+            // Leave the raised serving end at x12 in place and keep
+            // the full width of the walk through the front door.
             p.across(x-2,2,15,x+2,WOOD);
             p.put(x,3,15,LANTERN);
-            for(int u:SIDES){
-                p.put(x+u,3,15,HEAVY_WEIGHTED_PRESSURE_PLATE);
-                p.stair(x+u,2,14,SPRUCE_STAIRS,NORTH);
-                p.stair(x+u,2,16,SPRUCE_STAIRS,SOUTH);
+            for(int u=-2;u<=1;u++){
+                p.stair(x+u,2,13,OAK_STAIRS,NORTH);
+                p.stair(x+u,2,17,OAK_STAIRS,SOUTH);
             }
+            for(int u:SIDES)p.put(x+u,3,15,HEAVY_WEIGHTED_PRESSURE_PLATE);
+            pickles(p,x-2,3,15);
+        }
+    }
+
+    // The old service route crossed the tops of two tables. Keep that
+    // exact deck and landing, move the crockery past the seats, and put
+    // an oak bench between two steps down to the aisle.
+    private static void booth(Stonework p,int middle){
+        p.box(middle-2,2,6,middle+2,2,9,WOOD);
+        for(int s:SIDES){
+            p.stair(middle+s*2,2,8,STONE_BRICK_STAIRS,s>0?WEST:EAST);
+            p.put(middle+s*2,3,9,BARREL);
+            p.put(middle+s*2,4,9,s>0?LANTERN:POTTED_BLUE_ORCHID);
+        }
+        p.across(middle-1,3,9,middle+1,EDGE);
+        for(int x=middle-1;x<=middle+1;x++){
+            p.stair(x,3,7,OAK_STAIRS,NORTH);
+            p.put(x,4,9,x==middle?CAKE:LIGHT_WEIGHTED_PRESSURE_PLATE);
+        }
+    }
+
+    private static void pickles(Stonework p,int x,int y,int z){
+        p.put(x,y,z,SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.WATERLOGGED,false)
+            .setValue(SeaPickleBlock.PICKLES,2));
+    }
+
+    private static void mess(Stonework p){
+        booth(p,-4);
+        booth(p,10);
+        // Long common table beside the front door. Leave the straight
+        // walk to the stairs and the gap behind Len's book untouched.
+        p.along(4,2,5,8,WOOD);
+        for(int z=5;z<=8;z++){
+            p.stair(2,2,z,OAK_STAIRS,WEST);
+            p.stair(6,2,z,OAK_STAIRS,EAST);
+        }
+        p.put(4,3,5,LANTERN);
+        pickles(p,4,3,6);
+        p.put(4,3,7,HEAVY_WEIGHTED_PRESSURE_PLATE);
+        p.put(4,3,8,CAKE);
+        // Short table beside the barrel store.
+        for(int x=-5;x<=-4;x++){
+            p.stair(x,2,0,OAK_STAIRS,NORTH);
+            p.put(x,2,2,WOOD);
+            p.put(x,3,2,x==-5?FLOWER_POT:LIGHT_WEIGHTED_PRESSURE_PLATE);
         }
     }
 
@@ -256,28 +307,19 @@ final class LeapingMarlin {
         p.put(13,3,-4,POTTED_RED_MUSHROOM);
         p.put(13,3,-1,LANTERN);
         p.across(4,2,-3,10,EDGE);
-        p.across(4,3,-3,10,WOOD);
+        p.put(4,3,-3,WOOD);
+        p.put(10,3,-3,WOOD);
         p.put(11,2,-3,CRAFTING_TABLE);
         p.put(4,4,-3,LANTERN);
-        p.put(6,4,-3,FLOWER_POT);
-        p.put(8,4,-3,CAKE);
+        pickles(p,6,3,-3);
+        p.put(8,3,-3,CAKE);
         p.put(10,4,-3,POTTED_FERN);
-        for(int x=5;x<=11;x+=2)p.stair(x,2,-1,SPRUCE_STAIRS,SOUTH);
+        for(int x=5;x<=8;x++)p.stair(x,2,-1,OAK_STAIRS,SOUTH);
         for(int x=-4;x<=2;x+=3){
             p.box(x,2,-9,x+1,3,-9,BARREL);
             p.put(x,4,-9,COMPOSTER);
         }
-        for(int x:new int[]{-5,9}){
-            int z=7;
-            p.box(x-1,2,z-1,x+3,2,z,WOOD);
-            p.put(x,3,z,LANTERN);
-            p.put(x+2,3,z,CAKE);
-            for(int j:new int[]{-1,1,3}){
-                p.stair(x+j,2,z+1,SPRUCE_STAIRS,SOUTH);
-                p.stair(x+j,2,z-2,SPRUCE_STAIRS,NORTH);
-                p.put(x+j,3,z-1,LIGHT_WEIGHTED_PRESSURE_PLATE);
-            }
-        }
+        mess(p);
         p.box(-7,2,-3,-6,3,-2,BARREL);
         p.put(-6,4,-2,LANTERN);
     }
@@ -304,7 +346,21 @@ final class LeapingMarlin {
             p.across(s*4-2,11,8,s*4+2,SPRUCE_PLANKS);
             p.put(4*s,12,8,POTTED_AZURE_BLUET);
             p.put(4*s+1,12,8,LANTERN);
-            p.stair(4*s,11,7,DARK_OAK_STAIRS,NORTH);
+        }
+        // A blue strip is still caught behind the chimney. The book
+        // has gone, as the guest in Room Six described.
+        p.put(-4,11,-8,CHISELED_BOOKSHELF.defaultBlockState()
+            .setValue(ChiseledBookShelfBlock.FACING,SOUTH));
+        p.put(-4,13,-8,WALL_BANNER.blue().defaultBlockState().setValue(WallBannerBlock.FACING,SOUTH));
+        for(int s:SIDES){
+            for(int x=3;x<=6;x++)p.stair(s*x,11,10,OAK_STAIRS,SOUTH);
+            p.put(s*6,11,8,s>0?CRAFTING_TABLE:CARTOGRAPHY_TABLE);
+            for(int x=5;x<=6;x++){
+                p.stair(s*x,11,-1,OAK_STAIRS,SOUTH);
+                p.put(s*x,11,-3,EDGE);
+            }
+            p.put(s*6,12,-3,s<0?CANDLE:POTTED_RED_MUSHROOM);
+            p.put(s*5,12,-3,LIGHT_WEIGHTED_PRESSURE_PLATE);
         }
         for(int z:new int[]{-2,6}){
             p.across(-14,18,z,14,OAK);
@@ -348,21 +404,42 @@ final class LeapingMarlin {
         for(int i:SIDES){
             p.lamp(i*4,7,0,2,false);
             p.across(i*4-1,2,-4,i*4+1,WOOD);
-            p.put(i*4,3,-4,CAKE);
-            p.stair(i*4,2,-3,DARK_OAK_STAIRS,SOUTH);
-            p.stair(i*4,2,-5,DARK_OAK_STAIRS,NORTH);
+            p.stair(i*4,2,-4,STONE_BRICK_STAIRS,NORTH);
+            p.put(i*4,2,-5,WOOD);
+            p.put(i*4,3,-5,CAKE);
             p.across(i*5-1,10,6,i*5+1,EDGE);
             p.put(i*5,11,6,FLOWER_POT);
-            p.stair(i*5,10,5,SPRUCE_STAIRS,NORTH);
-            p.stair(i*5,10,7,SPRUCE_STAIRS,SOUTH);
+            for(int x=4;x<=6;x++)p.stair(i*x,10,8,OAK_STAIRS,SOUTH);
         }
+        // Both flights keep their original stepped crossings.
+        // Set the shared tables where the market arcade opens out.
+        for(int z=1;z<=4;z++){
+            p.stair(-6,2,z,OAK_STAIRS,WEST);
+            p.stair(-2,2,z,OAK_STAIRS,EAST);
+            p.put(-4,2,z,WOOD);
+            p.stair(6,2,z,OAK_STAIRS,WEST);
+            p.put(8,2,z,WOOD);
+            for(int x:new int[]{-4,8})p.put(x,3,z,z==1?LANTERN:z==4?CAKE:HEAVY_WEIGHTED_PRESSURE_PLATE);
+        }
+        for(int z=-4;z<=-2;z++){
+            p.stair(6,10,z,OAK_STAIRS,WEST);
+            p.put(8,10,z,WOOD);
+        }
+        p.put(8,11,-4,LANTERN);
+        p.put(8,11,-2,HEAVY_WEIGHTED_PRESSURE_PLATE);
         p.across(-5,2,8,5,LOW);
         p.across(-4,3,8,4,BRICKS);
         for(int i:new int[]{-3,0,3}){
             p.put(i,2,8,SMOKER);
-            p.put(i,4,8,CAULDRON);
-            p.across(i-1,5,8,i+1,LOW);
-            p.post(i,6,8,7,IRON_CHAIN);
+            p.put(i,4,8,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,3));
+            p.across(i-1,6,8,i+1,LOW);
+            p.put(i,7,8,IRON_CHAIN);
+        }
+        // Leave the pots open and the strip below the hood lit. The
+        // blue streamers are visible from the pier on either approach.
+        for(int s:SIDES){
+            p.put(4*s,4,8,LANTERN);
+            p.put(4*s,6,9,WALL_BANNER.lightBlue().defaultBlockState().setValue(WallBannerBlock.FACING,SOUTH));
         }
         for(int j=0;j<8;j++){
             for(int u=-2;u<=2;u++){
@@ -374,7 +451,12 @@ final class LeapingMarlin {
         p.box(-3,10,-5,3,13,-5,AIR);
         for(int s:SIDES)p.along(3*s,10,-10,-5,SPRUCE_FENCE);
         p.box(-6,10,-7,-4,10,-5,EDGE);
-        p.put(-5,11,-6,CAULDRON);
+        // Nim can still top up the last pot without leaving the lookout.
+        for(int i=0;i<3;i++){
+            p.put(i-6,10,-5,SMOKER.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,SOUTH));
+            p.put(i-6,11,-5,WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL,i+1));
+        }
         p.put(-4,11,-6,LANTERN);
     }
 }

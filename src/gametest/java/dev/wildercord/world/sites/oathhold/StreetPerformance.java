@@ -40,6 +40,11 @@ public final class StreetPerformance {
         return d!=null && (lie?d.choice()==CottonDay.LIE && d.outcome()==CottonDay.BROKEN:
             d.choice()==CottonDay.NONE && d.outcome()==CottonDay.UNPICKED);
     }
+    public static boolean quiet(ServerLevel l,ServerPlayer p,boolean completed){
+        var e=StillWater.trip(cast(l,12));
+        return e!=null && e.invited(p.getUUID()) && e.mark(SpareRod.HUSH)
+            && e.mark(SpareRod.LISTENED)==completed;
+    }
     public static boolean meal(ServerLevel l,ServerPlayer p){
         var e=StillWater.trip(cast(l,12));
         return e!=null && e.invited(p.getUUID()) && !e.basket().spare() && e.basket().landings()>0 &&

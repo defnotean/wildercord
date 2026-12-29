@@ -156,6 +156,45 @@ class OutcomeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.paired(first, later)
 
+    def test_a_changed_finish_cannot_enter_matched_results(self):
+        early = report.Run("old", {}, pair())
+        later = report.Run("current", {}, pair())
+        for i in (0, 1):
+            later.rows[i, "FINISH"].update(format=2, held=22)
+        self.assertEqual(14, len(report.paired(early, later)))
+        self.assertTrue(all(a["mode"] == b["mode"] != "FINISH" for a, b in report.paired(early, later)))
+        self.assertEqual(later.rows, report.parse(raw(later.rows.values()), 0))
+        with TemporaryDirectory() as temp:
+            report.write(Path(temp), later, early)
+            text = (Path(temp)/"Master-outcomes.md").read_text(encoding="utf-8")
+            self.assertIn("stayed close behind a shield", text)
+        later.rows[0, "READ"]["format"] = 2
+        with self.assertRaises(ValueError):
+            report.paired(early, later)
+
+    def test_shield_riposte_has_to_be_earned(self):
+        base = dict(trial(mode="FINISH"), format=2, held=22)
+        self.assertEqual(1, report.score(base)["converted"])
+        for change in (dict(held=0), dict(attempts=1), dict(format=3), dict(format=True),
+                       dict(attacks=[dict(tick=38, arrow=False, charge=1, dealt=6)]),
+                       dict(chains=[dict(base["chains"][0], available=-1)])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                report.inspect(dict(base, **change))
+        mixed = pair()
+        mixed[0, "FINISH"] = base
+        with self.assertRaises(ValueError):
+            report.parse(raw(mixed.values()), 0)
+
+    def test_uneven_start_is_diagnostic_only(self):
+        uneven = pair()
+        uneven[0, "CIRCLE"].update(masterStart=8250, masterMax=8250, masterEnd=8250)
+        receipt = raw(uneven.values())
+        self.assertEqual(uneven, report.trial_events(receipt, 0))
+        with self.assertRaisesRegex(ValueError, "Master health varied"):
+            report.parse(receipt, 0)
+        with self.assertRaises(ValueError):
+            report.trial_events(raw(list(uneven.values())[:-1]), 0)
+
     def test_legacy_zero_damage_is_numeric(self):
         key = (0, "READ")
         row = dict(school="ember", response="READ", hp="0.0", ticks=442, losses=0, chains=4,

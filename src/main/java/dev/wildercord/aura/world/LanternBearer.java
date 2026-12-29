@@ -261,10 +261,10 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 		if(move()==LanternBearerRules.DORMANT)return position().add(0,.3,0);
 		return position().add(ahead(getYRot()).scale(.3)).add(0,3.0,0);
 	}
-	/** Its lantern, more or less: hanging off the crook in its left hand, out in front of it. */
-	private Vec3 lamp(){
-		var f=ahead(getYRot());var r=new Vec3(-f.z,0,f.x);
-		return position().add(f.scale(1.1)).add(r.scale(-.9)).add(0,1.7,0);
+	/** The fire centre follows the same sampled lantern as the mesh. */
+	Vec3 lamp(){
+		return position().add(LanternCarry.offset(move(),since(),tell(),roused(),getYRot(),
+				getDeltaMovement().horizontalDistanceSqr()>.0004,tickCount));
 	}
 	/** The blade of its spade, more or less: down at its right side. */
 	private Vec3 blade(){
@@ -551,7 +551,7 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 		}
 	}
 
-	/** Where the lantern is, whirled round over its hood, {@code el} ticks in. */
+	/** The projectile always starts in the original, committed world orbit. */
 	private Vec3 overhead(long el){double a=el*.9;return position().add(Math.cos(a)*1.1,4.1,Math.sin(a)*1.1);}
 	/**
 	 * The wisps. The lantern whirled round over its hood, faster and brighter through the tell; then its wisps loosed one after another,
@@ -563,8 +563,9 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 		if(target!=null && el<tell+last)aim=turned(aim,yawTo(target.position()),10);
 		face(aim);still();
 		var top=overhead(el);
-		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,top.x,top.y,top.z,el<tell?1+(int)(el*3/Math.max(1,tell)):2,.05,.05,.05,.005);
-		if(el<tell){if(el%4==0)sound(level,top,SoundEvents.SOUL_ESCAPE.value(),1F,.6F+el/(float)tell*.6F);return;}
+		var glow=lamp();
+		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,glow.x,glow.y,glow.z,el<tell?1+(int)(el*3/Math.max(1,tell)):2,.05,.05,.05,.005);
+		if(el<tell){if(el%4==0)sound(level,glow,SoundEvents.SOUL_ESCAPE.value(),1F,.6F+el/(float)tell*.6F);return;}
 		long k=el-tell;
 		if(k%LanternBearerRules.WISP_EVERY==0 && k<=last){
 			int i=(int)(k/LanternBearerRules.WISP_EVERY);
@@ -769,7 +770,7 @@ public final class LanternBearer extends PathfinderMob implements Enemy {
 	}
 
 	/** The lantern held up high over its hood. */
-	private Vec3 raised(){return position().add(ahead(getYRot()).scale(.3)).add(0,4.3,0);}
+	private Vec3 raised(){return lamp();}
 	/**
 	 * The rite, once, half beaten. The lantern held up high over its hood and the souls of the field streaming up out of the graves into
 	 * it while the candles flare, the edge of the blast traced in soul dust at the last; then it bursts, throwing everyone near, and a

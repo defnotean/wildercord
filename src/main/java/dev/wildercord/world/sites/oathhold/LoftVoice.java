@@ -17,7 +17,11 @@ public record LoftVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var f=actor.lamplighter();
         return Component.literal(f.street().name+"   ·   "+f.work());
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        if(actor.lamplighter().nave())NaveInvite.listen(actor,p,first,done);
+        else actor.listenAtWindow(p,first,done);
+    }
+    @Override public long context(){return actor.lamplighter().nave()?NaveInvite.context(actor):0;}
     @Override public Page page(int n,VisitorBook b){return tell(actor.lamplighter(),n,0,false,"");}
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         var f=actor.lamplighter();
@@ -28,7 +32,7 @@ public record LoftVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         int seen=roads(p);
         if(n==2)Herbarium.trace(p,a);
         if(n==4 && bloom(k))GardenShade.wear(p,a);
-        return tell(f,n,k,b.find(key())>0,knows(seen,a)?contact(p,a):"");
+        return NaveInvite.offer(actor,p,n,tell(f,n,k,b.find(key())>0,knows(seen,a)?contact(p,a):""));
     }
     static String memory(LoftFolk.Trade t){
         return switch(t){

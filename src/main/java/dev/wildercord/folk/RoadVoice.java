@@ -103,6 +103,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     }
 
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
+        if(route>=EsraLookout.OPEN && resident instanceof Mob watch)return new EsraLookout(watch,p).page(route);
+        if(route>=IdaWorkshop.OPEN && resident instanceof Mob artisan)return new IdaWorkshop(artisan,p).page(route);
         if(route>=TamiInn.OPEN && resident instanceof Mob station)return new TamiInn(station,p).page(route);
         if(route>=PaxTable.OPEN && resident instanceof Mob m)return new PaxTable(m,p).page(route);
         if(route>=MossWork.OPEN && resident instanceof Mob helper)return new MossWork(helper,p).page(route);
@@ -174,6 +176,8 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         if(replies!=null)replies.greeting(menu);
         if(resident instanceof Mob who){
             NumberNine.greeting(who,p,menu);
+            if(RoadHand.look(who)==RoadHand.LIGHTKEEPER)new EsraLookout(who,p).greeting(menu);
+            if(IdaRain.read(p)!=null)new IdaWorkshop(who,p).greeting(menu);
             if(TamiLatch.read(p)!=null)new TamiInn(who,p).greeting(menu);
             if(RoadHand.look(who)==RoadHand.DELVER)new PaxTable(who,p).greeting(menu);
             if(MossPatch.works(RoadHand.look(who)))new MossWork(who,p).greeting(menu);

@@ -40,7 +40,7 @@ final class MarketTalk {
     static String question(MarketStop stop){
         return switch(stop.kind()){
             case STAGE->"Watch the turn together?";
-            case BREAD->"What makes a good loaf?";
+            case BREAD->"Taking that home for supper?";
             case TEA->"Mind some company?";
             case BENCH->"What's on the page?";
             case WINDOW->"What caught your eye?";
@@ -54,10 +54,10 @@ final class MarketTalk {
                 "Watch their feet.","Look up.",
                 "Oh! The heel moves before the shoulder. Wait for it. Let's see that again.",
                 "There it is. I was watching so hard for a step I missed the whole sweep.");
-            case BREAD->new Words("If I say the heel, people think I'm being polite. You?",
-                "The heel. More butter.","The middle, while it's warm.",
-                "You understand. That's why a good loaf comes with two ends.",
-                "You'd get on with me. I'd have the ends off before you could reach for a knife.");
+            case BREAD->new Words("I like the heel best. The trouble with eating alone is that you get both of them.",
+                "Ask a neighbour to share.","Have a quiet supper.",
+                "I will if I see someone from my landing. It'll be good to hear another voice up there.",
+                "Yes. Just me and my two heels. I could do with a little quiet.");
             case TEA->new Words("Stay a little. What do you do with the last mouthful?",
                 "Let the leaves settle.","Swallow it. Make a face.",
                 "I can wait. Listen to how quiet the street gets between carts.",
@@ -80,7 +80,7 @@ final class MarketTalk {
         return switch(stop.kind()){
             case STAGE->(choice==1?"feet of ":"turn of ")+stop.name();
             case TEA->choice==1?"quiet cup":"clove in the sleeve";
-            case BREAD->choice==1?"two heels":"warm middle";
+            case BREAD->choice==1?"a spare heel":"two heels";
             case WINDOW->choice==1?"paper fold":"window light";
             case COMPANY->choice==1?"a lull":"a brief hello";
             case BENCH->choice==1?"carry your shoes":"sketched bridge";
@@ -92,8 +92,8 @@ final class MarketTalk {
         return switch(what){
             case "quiet cup"->"I could do with another quiet cup like the one we sat over.";
             case "clove in the sleeve"->"I shake my cuffs out before I drink tea now. You'd laugh.";
+            case "a spare heel"->"You were the one who suggested I ask somebody upstairs, weren't you?";
             case "two heels"->"Good thing a loaf has two heels, eh?";
-            case "warm middle"->"Still after the warm bit in the middle? I'll take the ends.";
             case "paper fold"->"I think I've worked out how that paper was folded.";
             case "window light"->"Do you remember that window? I'd like to see it again at dusk.";
             case "a lull"->"I still think about what you said. Give people time to come to you.";

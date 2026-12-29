@@ -158,6 +158,8 @@ public final class SpellHud {
 	/** On leaving a world: the next one's mana bar starts from its own mana, not glides from this one's. */
 	static void forget() {
 		shownMana = -1;
+		drawnTop = -1;
+		ReadingArea.reset();
 		AuraHud.forget();
 	}
 
@@ -182,6 +184,7 @@ public final class SpellHud {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		drawnTop = -1;
+		ReadingArea.reset();
 		if (player == null || player.isSpectator()) {
 			return;
 		}
@@ -465,6 +468,7 @@ public final class SpellHud {
 		if (whyTop < top) {
 			top = whyTop;
 		}
+		ReadingArea.panel(x0, top);
 		drawnTop = top;
 		drawnRight = right;
 		drawnAt = System.nanoTime();
@@ -534,6 +538,7 @@ public final class SpellHud {
 			String text = font.plainSubstrByWidth(line.getString(), Math.max(40, guiWidth - x - 3));
 			g.text(font, text, x, y, alpha | 0xD8D0F0, true);
 		}
+		ReadingArea.panel(x, y);
 		return y;
 	}
 

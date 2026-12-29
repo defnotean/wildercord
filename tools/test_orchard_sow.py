@@ -64,6 +64,46 @@ class OrchardSowTest(unittest.TestCase):
                 self.assertLess(sample(self.clips['cold'][toe],'position',t)[2],-3.9)
                 self.assertEqual(sample(self.clips['standing'][toe],'position',t)[2],0)
 
+    def test_folded_front_claws_leave_the_nose_and_eyes_clear(self):
+        # Sample every rim of each moving claw in world space, including
+        # the rotations on the pastern and the breathing of the root.
+        for clip in self.pig.clips.values():
+            if not any(k.startswith('toe_') for k in clip.tracks):
+                continue
+            for s in (-1,1):
+                for i in (0,1):
+                    name=f'toe_{s}_{i}'
+                    joint=self.pig.joints[name]
+                    self.assertEqual(joint.data['parent'],f'hoof_{s}_{i}')
+                    for n in range(81):
+                        t=n*clip.seconds/80
+                        def moved(v):
+                            b=name
+                            while b:
+                                parent=self.pig.joints[b]
+                                keys=clip.tracks.get(b,{})
+                                v=pose(v,parent.point,sample(keys,'position',t),sample(keys,'rotation',t))
+                                b=parent.data.get('parent')
+                            return v
+                        for cube in joint.boxes:
+                            x,y,z=cube['origin']
+                            w,h,d=cube['size']
+                            vertices=[]
+                            for k,(dx,dz,width,depth,edge,*_) in enumerate(cube['wildercord_sections']):
+                                for a in (-1,1):
+                                    for b in (-1,1):
+                                        for u,v in ((width/2-edge,depth/2),(width/2,depth/2-edge)):
+                                            vertices.append(moved((x+w/2+dx+a*u,y+k*h,z+d/2+dz+b*v)))
+                            low=min(v[1] for v in vertices)
+                            self.assertTrue(.025<low<.115,(name,n,low))
+                            self.assertLess(max(v[1] for v in vertices),1.83)
+                            if not i:
+                                self.assertGreater(min(s*v[0] for v in vertices),3.4)
+                                self.assertLess(min(v[2] for v in vertices),-13.8)
+        for label in ('cold','awake'):
+            self.assertTrue(all('toe_'+str(s)+'_'+str(i) in self.clips[label]
+                                for i in (0,1) for s in (-1,1)))
+
     def test_hooves_touch_the_bed_or_road(self):
         # At rest the hind heel touches first. In bed the edge of a
         # folded upper leg can be the lowest point instead of either toe.
@@ -79,7 +119,9 @@ class OrchardSowTest(unittest.TestCase):
                         y=cube['origin'][1]+k*cube['size'][1]
                         z=cube['origin'][2]+cube['size'][2]*.5+dz
                         return y0+(y-y0)*cos(a)-(z-leg.point[2])*sin(a)-depth*.5*abs(sin(a))
-                    base=min(floor(cube,k) for cube in leg.boxes for k in (0,1))
+                    toe=self.pig.joints[name.replace('hoof_', 'toe_')]
+                    cubes=leg.boxes if label in ('cold','awake') else leg.boxes+toe.boxes
+                    base=min(floor(cube,k) for cube in cubes for k in (0,1))
                     root=list(clip['root']['position'].values())[i*(2 if label=='walk' else 1)][1]
                     shift=list(clip[name]['position'].values())[i][1]
                     low.append(base+root+shift)

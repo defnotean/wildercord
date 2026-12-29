@@ -2,6 +2,7 @@
 
 python tools/master_outcomes.py <output> <receipt> [<receipt> ...]
 Use --partial to inspect individual pairs while a native batch is running.
+Use --inspect-starts RECEIPT alone to diagnose an unequal trial without pooling it.
 Use repeated --earlier for a prior set of equal-kit receipts. Point --controls
 at two seven-reads receipts to report those older fixtures separately.
 """
@@ -60,7 +61,8 @@ def inspect(row):
             "Unknown school or play style")
     key = (index, mode)
     expected = 900 + index if mode == "FINISH" else 7 * index + RESPONSES.index(mode)
-    require(row["format"] == 1 and row["limit"] == LIMIT and row["mark"] == expected and
+    require(integer(row["format"], 1, 2 if mode == "FINISH" else 1) and
+            row["limit"] == LIMIT and row["mark"] == expected and
             integer(duration, 1, LIMIT), f"Wrong protocol or clock {key}")
     require(all(number(row[k]) for k in ("hpStart", "hpEnd", "masterStart", "masterMax", "masterEnd",
                                          "masterLoss", "restored")), f"Invalid health {key}")
@@ -115,6 +117,11 @@ def inspect(row):
                     (c["available"] == -1 or c["open"] <= c["available"] < c["close"]),
                     f"Displaced opening {key}")
         last = c["at"]
+    if row["format"] == 2:
+        require(mode == "FINISH" and row["held"] > 0 and row["attempts"] == 0,
+                f"Missing finishing defence {key}")
+        require(all(any(c["available"] >= 0 and max(c["open"]+2, c["available"]) <= a["tick"] < c["close"]
+                        for c in chains) for a in attacks), f"Early finishing swing {key}")
     return key
 
 
@@ -150,7 +157,7 @@ def score(row):
     return r
 
 
-def parse(log, first):
+def trial_events(log, first):
     trials = {}
     for line in log.splitlines():
         match = ROW.fullmatch(line)
@@ -162,7 +169,14 @@ def parse(log, first):
         trials[key] = row
     expected = {(first+i, mode) for i in range(2) for mode in LANES}
     require(trials.keys() == expected, f"Expected exactly two schools with eight lanes in pair {first}")
+    return trials
+
+
+def parse(log, first):
+    trials = trial_events(log, first)
     require(len({r["masterMax"] for r in trials.values()}) == 1, "Master health varied across lanes")
+    require(len({r["format"] for k, r in trials.items() if k[1] == "FINISH"}) == 1,
+            "Mixed finishing protocols in one receipt")
     return trials
 
 
@@ -188,6 +202,8 @@ def load(folders, partial=False):
         rows.update(parse(log, first))
     require(rows and (partial or launches.keys() == PAIRS.keys()), "Need all eight outcome pairs")
     require(len({r["masterMax"] for r in rows.values()}) == 1, "Maximum health varied across pairs")
+    require(len({r["format"] for k, r in rows.items() if k[1] == "FINISH"}) == 1,
+            "Mixed finishing protocols across pairs")
     return Run(head, launches, rows)
 
 
@@ -296,7 +312,10 @@ def lines_for(run, rows):
                  "a single conversion. A held shield, an undrawn sword or distance can leave no opportunity. "
                  "A dash denotes a missing denominator.", "",
                  "## Independent late counters", "",
-                 "A separate timing guest met each master after a single reduction to 6 HP at admission. "
+                 ("A separate guest stayed close behind a shield and waited two ticks into a visible recovery. "
+                  if run.rows[schools[0], "FINISH"]["format"] == 2 else
+                  "A separate timing guest used the original stepping routine. ") +
+                 "Each master was set to 6 HP once at admission. "
                  "The master could regenerate and fight freely. These are finishing attempts. "
                  "They do not contribute to the full-health results or their medians.", "",
                  "| School | Finish from 6 HP | Master HP left | Regained | Damage dealt | Returns |",
@@ -316,6 +335,12 @@ def paired(previous, current):
             "Compare equal coverage on two revisions")
     for key in previous.rows:
         a, b = previous.rows[key], current.rows[key]
+        if key[1] == "FINISH":
+            # The finishing exercises are independent and never enter the
+            # full-health matched table. Still validate both event streams.
+            inspect(a)
+            inspect(b)
+            continue
         require(all(a[k] == b[k] for k in ("format", "mark", "limit", "hpStart", "masterMax", "masterStart")),
                 f"Mismatched starts {key}")
     return [(score(previous.rows[k]), score(current.rows[k])) for k in sorted(current.rows) if k[1] != "FINISH"]
@@ -407,6 +432,30 @@ def compare_controls(out, before, after):
     (out/"Master-controls.md").write_text("\n".join(lines)+"\n", encoding="utf-8", newline="\n")
 
 
+def inspect_starts(out, folder):
+    """Diagnostic only. Retain the independent validation of each event."""
+    suite = json.loads((folder/"result.json").read_bytes())["suite"]
+    require(suite in PAIRS, "Expected one outcome pair")
+    first, entry = PAIRS[suite]
+    head, launch, log = checked_log(folder, suite, entry)
+    rows = trial_events(log, first)
+    maxima = sorted({r["masterMax"] for r in rows.values()})
+    out.mkdir(parents=True, exist_ok=True)
+    text = ["# Trial admission check", "", f"{head} · {launch} · {suite}", "",
+            "Diagnostic only. These rows do not enter any comparison or rating.", "",
+            ("Equal maximum health in this receipt." if len(maxima) == 1 else
+             "**Excluded from comparisons.** The master started with different maximum health across lanes."), "",
+            "| School | Play | Protocol | Master maximum | Starting HP | First guest attack (tick) | Damage | Restored | Result |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for i in (first, first+1):
+        for mode in LANES:
+            row = rows[i, mode]
+            first_attack = row["attacks"][0]["tick"] if row["attacks"] else "–"
+            text.append(f"| {row['school']} | {mode} | {row['format']} | {row['masterMax']:g} | {row['masterStart']:g} | "
+                        f"{first_attack} | {row['masterLoss']:.2f} | {row['restored']:.2f} | {endpoint(score(row))} |")
+    (out/f"Admission-{suite}-{launch}.md").write_text("\n".join(text)+"\n", encoding="utf-8", newline="\n")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -414,7 +463,13 @@ if __name__ == "__main__":
     parser.add_argument("--earlier", action="append", type=Path, default=[])
     parser.add_argument("--partial", action="store_true")
     parser.add_argument("--controls", type=Path, nargs=2, metavar=("OLD", "NEW"))
+    parser.add_argument("--inspect-starts", type=Path, metavar="RECEIPT")
     args = parser.parse_args()
+    if args.inspect_starts:
+        if args.receipts or args.earlier or args.controls or args.partial:
+            parser.error("--inspect-starts checks one receipt in isolation")
+        inspect_starts(args.output, args.inspect_starts)
+        raise SystemExit(0)
     if not (args.receipts or args.controls) or args.earlier and not args.receipts:
         parser.error("Supply native outcome receipts or two --controls receipts")
     if args.receipts:

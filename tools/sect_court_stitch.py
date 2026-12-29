@@ -191,16 +191,9 @@ def plume(a,p,q,w,metal=M,front=-1):
 
 
 def boots(p,s,size=1,ink='boot',tall=True):
-    a=p.rig.joints['foot_'+('right' if s>0 else 'left')]
+    from sect_shoes import court
+    court(p,s,size,ink)
     x=HIP*s
-    bands(a,['brogue',ink],R(0,3.61*size,4.65,.51,x,-.61),R(.57,3.68*size,4.66,.51,x,-.61),
-          R(1.31,3.39*size,4.41,.52,x,-.61,0,.09))
-    bevel(a,'brogue',x,.65,-.61,3.71*size,.17,4.7,.157)
-    cut(a,ink,R(1,3.27*size,3.88,.53,x,-.52),R(1.91,2.56*size,2.46,.39,x,.02))
-    # Leather sabatons have a raised welt. Keep the metal clasp up
-    # on the instep rather than painting the toe solid yellow.
-    bevel(a,'leather' if p.role=='sweeper' else ink,x,1.357,-1.776,2.192*size,.436,1.291,.166,rx=-23)
-    bevel(a,'leather' if p.role=='sweeper' else 'shadowgold',x,1.673,-1.239,1.074*size,.307,.541,.161,rx=-14)
     a=p.rig.joints['shin_'+('right' if s>0 else 'left')]
     cut(a,ink,R(1.45,2.33*size,2.42,.47,x),R(7.81,3.19*size,3.28,.636,x))
     bevel(a,'brogue',x,1.97,0,2.62*size,.38,2.76)

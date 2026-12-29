@@ -1,5 +1,18 @@
 package dev.wildercord.world.sites;
 
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.OathholdPopulation;
+import dev.wildercord.world.sites.oathhold.StreetSeat;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.BlastFurnaceMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.inventory.SmokerMenu;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -61,9 +74,128 @@ public final class CitadelWalkTest extends OathholdWalk {
         System.out.println("CITADEL 3 approaches, 12 beds, 5 chests, 8 targets, 4 flights, 13 pages at 5 lecterns");
     }
 
+    private void benches(boolean west){
+        int cx=west?-132:80,cz=west?-142:-124;
+        var path=new CityFootpath(level,169,cx-34,cz-34,cx+34,cz+35).from(cx,16,cz+30);
+        var free=new java.util.HashSet<BlockPos>();
+        for(int y:west?new int[]{17,26}:new int[]{17,27,37}){
+            for(int x=-28;x<=28;x++)for(int z=-24;z<=21;z++){
+                if(west && Math.abs(x)>=21 && z>=0)continue;
+                var b=at(cx+x,y,cz+z);
+                if(!b.is(SPRUCE_STAIRS) && !b.is(DARK_OAK_STAIRS))continue;
+                var face=b.getValue(StairBlock.FACING).getOpposite();
+                var foot=new BlockPos(x+cx,y,z+cz).relative(face);
+                path.steps(foot.getX(),y-1,foot.getZ());
+                check(free.add(foot),"occupied approach "+foot);
+            }
+        }
+        int count=free.size();
+        check(count==(west?90:61),"table places "+count);
+        if(west){
+            for(int s:new int[]{-1,1}){
+                path.near(cx+s*12,16,cz+24);
+                path.near(cx+s*8,16,cz+26);
+            }
+            for(int x=-160;x<=-120;x+=8)for(int y:new int[]{16,25})path.steps(x,y,-171);
+        }else{
+            path.steps(80,36,-105);
+            for(int x:new int[]{62,98})path.near(x,36,-115);
+        }
+        // One separate dismount per resident, reached entirely on their floor.
+        var posts=new java.util.HashSet<BlockPos>();
+        for(var p:OathholdPopulation.sampleAllPlannedCitizens()){
+            if(Math.abs(p.lx()-cx)>30 || Math.abs(p.lz()-cz)>32 || p.ly()<17)continue;
+            posts.add(new BlockPos(p.lx()-cx,p.ly(),p.lz()-cz));
+        }
+        int staff=posts.size();
+        var pairs=west?new int[][]{
+            {13,17,17,10,13},{-10,17,18,-10,13},{-5,17,-13,-8,-14},{5,17,-13,8,-14},
+            {-5,17,10,-8,10},{5,17,10,8,10},{21,17,-24,24,-23},{26,17,-24,24,-22},
+            {-28,17,-26,-26,-23},{-20,17,-26,-16,-23},{-12,17,-26,-9,-23},
+            {-4,17,-26,-1,-23},{4,17,-26,9,-23},{12,17,-26,14,-23},
+            {-28,26,-26,-26,-23},{-20,26,-26,-16,-23},{-12,26,-26,-9,-23},
+            {-4,26,-26,-1,-23},{4,26,-26,9,-23},{12,26,-26,14,-23}
+        }:new int[][]{{-4,17,6,-6,9},{4,17,-6,6,-9}};
+        for(var pair:pairs){
+            int x=cx+pair[0],y=pair[1]-1,z=cz+pair[2],tx=cx+pair[3],tz=cz+pair[4];
+            check(posts.remove(new BlockPos(pair[0],y+1,pair[2])) && free.remove(new BlockPos(tx,y+1,tz)),
+                "no table for "+x+" "+z);
+            path.steps(x,y,z);
+            var local=new CityFootpath(level,169,x-8,z-8,x+8,z+8).from(x,y,z);
+            check(local.steps(tx,y,tz)<=8,"distant bench "+x+" "+z);
+        }
+        check(posts.isEmpty(),"no assigned places "+posts);
+        System.out.println("CITADEL "+count+" walkable places for "+staff+" posts");
+    }
+
+    private ServerPlayer player(){return level.getServer().getPlayerList().getPlayers().getFirst();}
+
+    private void use(int x,int y,int z,Direction front){
+        var spot=pos(x+front.getStepX(),y,z+front.getStepZ());
+        server(()->{
+            var p=player();
+            p.teleportTo(level,spot.x,spot.y,spot.z,java.util.Set.of(),front.getOpposite().toYRot(),47,false);
+            p.setGameMode(GameType.SURVIVAL);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(12);
+        client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(spot)<.08,60);
+        var target=BlockPos.containing(pos(x,y,z));
+        client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
+            "reach "+target+" from "+spot+" hit "+mc.hitResult));
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void close(Class<? extends AbstractContainerMenu> type){
+        client.waitFor(mc->mc.gui.screen()!=null && type.isInstance(mc.player.containerMenu),60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+    }
+
+    private void sit(String name,int x,int y,int z,Direction front){
+        use(x,y,z,front);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        client.runOnClient(mc->{mc.player.setYRot(front.toYRot()+12);mc.player.setXRot(8);});
+        client.waitTicks(11);
+        client.takeScreenshot(TestScreenshotOptions.of("build_citadel_seated_"+name).disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(11);
+        server(()->check(!player().isPassenger() && player().onGround() && level.noCollision(player()),"stood beside "+name));
+    }
+
+    private void mess(){
+        server(()->player().getInventory().clearContent());
+        use(-144,17,-118,Direction.EAST);
+        close(SmokerMenu.class);
+        use(-120,17,-118,Direction.WEST);
+        close(BlastFurnaceMenu.class);
+        sit("steward",-143,17,-129,Direction.EAST);
+        sit("bunks",-147,26,-165,Direction.WEST);
+        server(()->player().setGameMode(GameType.SPECTATOR));
+    }
+
+    private void charts(){
+        use(87,17,-134,Direction.NORTH);
+        close(CartographyTableMenu.class);
+        sit("desk",87,17,-136,Direction.SOUTH);
+        sit("gallery",88,27,-106,Direction.SOUTH);
+        sit("sky",88,37,-106,Direction.SOUTH);
+        server(()->player().setGameMode(GameType.SPECTATOR));
+    }
+
     @Override protected void record(){
         place("citadel",-191,-215,191,2,this::highCity);
-        server(this::verifyUpper);
+        server(()->{
+            OathholdLaw.registerCityNow(level,0,169,0);
+            verifyUpper();
+            benches(true);
+            benches(false);
+        });
         view("west",-109,45,-12,-130,47,-107);
         loaded(-132,17,-124);
         view("standards",-132,34,-44,-132,46,-99);
@@ -74,6 +206,11 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("keep",-132,21,-111,-132,29,-162);
         view("loft",-153,29,-130,-119,30,-162);
         view("quarters",-124,19,-162,-143,19,-172);
+        view("kitchen",-135,18.62,-112,-142,19,-117);
+        view("intake",-128,18.62,-119,-121,18.8,-118);
+        view("tables",-137,18.62,-127,-141,18.1,-136);
+        view("watch",-150,27.62,-167,-143,27.4,-164);
+        mess();
         view("circle",-74,81,-103,-74,16,-101);
         view("roof",-86,86,-32,-137,42,-131);
         view("east",115,54,-6,110,56,-114);
@@ -88,6 +225,10 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("ground",92,20,-127,82,24,-120);
         view("study",97,39,-114,99,39,-122);
         view("atlas",80,40,-139,80,44,-124);
+        view("copy",83,18.62,-122,89,18,-120);
+        view("charts",84,28.62,-103,89,27.9,-104);
+        view("sight",80,38.62,-105,96,38.5,-72);
+        charts();
         view("belfry",134,60,0,150,70,-106);
         loaded(150,115,-140);
         view("west_front",150,38,-31,150,55,-88);
@@ -100,6 +241,7 @@ public final class CitadelWalkTest extends OathholdWalk {
         view("bells",118,109,-108,150,96,-139);
         time(18000);
         view("psalm",150,22,-149,150,33,-88);
+        view("dusk",80,38.62,-105,96,38.5,-72);
         view("moon",81,24,-32,84,47,-107);
         view("ember",-132,25,-54,-132,44,-105);
     }

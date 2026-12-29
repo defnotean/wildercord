@@ -2,6 +2,7 @@ package dev.wildercord.monster;
 
 import dev.wildercord.Wildercord;
 import dev.wildercord.aura.Aura;
+import dev.wildercord.aura.world.SwordMaster;
 import dev.wildercord.cast.DungeonBoss;
 import dev.wildercord.cast.Spirits;
 import dev.wildercord.player.Heart;
@@ -76,7 +77,28 @@ public final class Tempering {
 		return !(mob instanceof OwnableEntity owned && owned.getOwnerReference() != null);
 	}
 
+	/**
+	 * The trial locks after the lobby. Only its entrants set the threat and
+	 * MastersRules.health already accounts for each additional player. Keep
+	 * the same threat tag and attribute operation as other tempered bosses.
+	 */
+	public static void lockTrial(SwordMaster master) {
+		if (!master.started() || !(master.level() instanceof ServerLevel level) || master.entityTags().contains(TAG)) return;
+		int threat = TemperingRules.trialThreat(master.challengers(), id ->
+			level.getPlayerByUUID(id) instanceof ServerPlayer player ? threatOf(player) : 0);
+		master.addTag(TAG);
+		master.addTag(THREAT_TAG + threat);
+		double health = TemperingRules.health(threat);
+		if (health > 1.0001) modify(master, Attributes.MAX_HEALTH, HEALTH, health - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+	}
+
+	private static int threatOf(ServerPlayer player) {
+		return TemperingRules.threat(Heart.circles(player), Aura.stage(player));
+	}
+
 	private static void temper(Mob mob, ServerLevel level) {
+		// A summoned Sword Master has no roster until the challengers opt in.
+		if (mob instanceof SwordMaster) return;
 		mob.addTag(TAG);
 		if (!temperable(mob)) return;
 		int threat = 0;
@@ -85,7 +107,7 @@ public final class Tempering {
 			if (player.isSpectator()) continue;
 			double d = player.distanceToSqr(mob);
 			if (d <= TemperingRules.REACH * TemperingRules.REACH) {
-				threat = Math.max(threat, TemperingRules.threat(Heart.circles(player), Aura.stage(player)));
+				threat = Math.max(threat, threatOf(player));
 			}
 			if (d <= TemperingRules.PARTY_REACH * TemperingRules.PARTY_REACH) party++;
 		}

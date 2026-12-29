@@ -1,22 +1,23 @@
 """An agate-banded dune worm. Independent jaws hinge around an open throat."""
-from math import cos, sin, pi, radians, degrees, hypot, atan2
+from math import cos, sin, pi, radians, degrees, hypot, atan2, tan
 from carving import ring as R, cut, bevel, strip, bands
 from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset
+from geode_steps import grit, seat
 
 
 def sandmaw_wyrm():
     r=Rig('overhaul/sandmaw_wyrm',{
-        'jet':'0c0712 1a1021 241c31 493444 836353',
-        'scale':'3a201f 553029 7c4830 b27545 e6a666',
+        'jet':'0b0812 181122 21192b 392d41 69576a',
+        'scale':'442626 693e32 90573b b4764a e2ad72',
         'sand':'643521 905138 c28557 e2ac76 f8d49e',
-        'cap':'85492c b77446 d99b68 ecb583 f9d39c',
-        'agate':'3b121c 701f24 a9342a d64b37 f48664',
-        'scar':'4c191c 91241c b83727 d5563a f79d7a',
+        'cap':'915535 c28455 dfa575 f2c58e ffe4aa',
+        'agate':'491826 83232a a1312b d24c3a f38265',
+        'scar':'671f20 89241d ba3827 d45940 fe9673',
         'gold':'854111 ba681c e59923 faba3c ffe38e',
-        'ivory':'a36b45 d99e67 f3c692 f8dab3 fff3ce',
+        'ivory':'af8056 dcaa74 f4c996 fde1b4 fff4d1',
         'bone':'814028 a46040 d0905b e2ae73 fce0ae',
-        'dark':'09050b 150a10 22111b 361429 462132',
+        'dark':'080307 0c0507 170810 200d14 2b131c',
         'pulp':'1a0710 360f18 53101a 76211f aa3729',
         'vein':'bb380a f5801f fff498',
         'spark':'860b09 e42d0c ffc937'
@@ -27,19 +28,19 @@ def sandmaw_wyrm():
         d=min(14,round(r))
         if d<13:
             ink='agate' if y<13 else 'scar'
-            return ink,(0,1,1,2,2,2,3,4,2,3,2,1,1)[d]
-        if r<14:return 'cap',4
+            return ink,(0,1,1,2,2,4,2,3,3,4,2,1,1)[d]
+        if r<14:return 'cap',3
         return 'sand',1+(y<17)+(x//7+y//4)%5//4
 
     def stone(x,y):
-        if y==12:return 'scale',2
+        if y==12:return 'scale',3
         if y==0:return 'cap',4
-        if x in (0,14):return 'scale',2
+        if x in (0,14):return 'scale',3
         if (x+2*y+3)%17<2:return 'cap',3
-        return 'sand',1+(x<8)+(y<8)
+        return 'sand',2+int(((x+1)//5+y//4)%3==0)
 
     def enamel(x,y):
-        if x==0 or x==8:return 'bone',2
+        if x==0 or x==8:return 'bone',3
         if y<2+int(x%3==1):return 'bone',2+(x%2)
         if x==6 and y<8:return 'bone',3
         return 'ivory',2+int(x<4)
@@ -59,13 +60,16 @@ def sandmaw_wyrm():
                 return R(y+h,w,t,min(w,t)*.19,x,z-d)
             p=dict(ry=-angle,pivot=(x,y,z))
             cut(owner,'scale',local(rad-.17,-6.69,rad*.91,3.61),
-                local(rad-1.48,7.29,rad*.69,3.08),**p)
+                local(rad-.76,7.29,rad*.77,3.46),**p)
             d=rad+1.39
-            cut(owner,'sand',local(d,-5.64,rad*.99,1.96),
-                local(rad-.23,5.79,rad*.83,2.25),
+            cut(owner,'sand',local(d,-5.87,rad*1.02,2.32),
+                local(rad-.23,6.39,rad*.89,2.57),
                 north='geode' if (k+2*i)%4==1 or k==7 and i==0 else 'strata',**p)
-            cut(owner,'gold',local(d-.24,-6.43,rad*1.01,2.17),
-                local(d,-5.13,rad*1.02,2.32),**p)
+            cut(owner,'gold',local(d-.19,-6.49,rad*1.03,2.45),
+                local(d,-4.87,rad*1.05,2.71),**p)
+            # The scale dips to a small golden point over the next one.
+            cut(owner,'gold',local(d-.47,-7.97,.48,.97),
+                local(d+.72,-5.86,3.86,1.96),**p)
             if v>.18 or abs(u)>.98:
                 taper(owner,'jet',(x+u*(rad-.71),y+1.53,z+v*(rad-.71),4.78),
                       (x+u*(rad+3.22),y+2.33,z+v*(rad+3.22),2.73),
@@ -78,6 +82,11 @@ def sandmaw_wyrm():
     waist=tail.joint('waist',0,11,3)
     neck=waist.joint('neck',0,24,1)
     skull=neck.joint('cowl',0,37,-2)
+    # The lower ring rises out of the sand when the worm lifts its
+    # throat to aim. It is buried again with the main stack.
+    cut(tail,'scale',R(-27.21,20.64,20.33,5.41,0,-.42),
+        R(-12.37,26.14,25.89,7.41,0,.77),north='strata',east='strata',west='strata')
+    segment(tail,3,0,-8.21,.77,13.24)
     segment(tail,0,0,4,2,12.9)
     segment(waist,1,0,16,3,12.3)
     segment(neck,2,0,28,0,11.8)
@@ -150,13 +159,15 @@ def sandmaw_wyrm():
         if i%2:
             taper(skull,'jet',(*radial(17.33,.21),4.8),
                   (*radial(20.01,2.26),3.39),(*radial(23.13,6.71),.16))
-        ring(throat,'pulp',10.22,-12,4.88,3.37,7.57,-18)
-        ring(throat,'dark',7.96,-9.84,4.17,3.16,6.61,-17)
-        ring(throat,'pulp',6.34,-8.93,3.06,2.01,3.19,-11)
-        if i%2==0:ring(throat,'spark',7.93,-11.43,1.28,.69,.84,4)
-        taper(throat,'bone',(*radial(10.06,-15.6),2.18),
-              (*radial(8.72,-15.84),1.51),(*radial(6.16+i%2,-14.21),.13))
-        taper(throat,'bone',(*radial(7.12,-11.03),1.28),(*radial(4.66,-9.63),.11))
+        # Three rows of smaller inward teeth disappear into the dark.
+        ring(throat,'pulp',10.59,-12,4.94,3.64,7.91,-18)
+        ring(throat,'dark',7.97,-9.89,4.29,3.67,6.61,-17)
+        ring(throat,'pulp',6.84,-9.62,3.02,1.86,3.19,-11)
+        if i%2==0:ring(throat,'spark',9.73,-13.57,1.21,.51,.81,4)
+        taper(throat,'bone',(*radial(10.53,-15.61),2.51),
+              (*radial(8.93,-16.17),1.93),(*radial(6.21+.49*(i%3),-14.21),.12))
+        taper(throat,'pulp',(*radial(7.53,-11.31),1.71),
+              (*radial(4.53+.66*(i%2),-10.53),.13))
     # Four independently hinged quadrants. The fangs flare laterally,
     # curve around the lip and turn back rather than plug the throat.
     for j in range(4):
@@ -164,32 +175,62 @@ def sandmaw_wyrm():
         x,y=sin(radians(a)),cos(radians(a))
         plate=skull.joint('jaw_'+str(j),x*13.83,y0+y*13.83,-9.43)
         tusk=plate.joint('tusk_'+str(j),x*14,y0+y*14,-17.32)
-        def tooth(u,d,z):return x*d+y*u,y0+y*d-x*u,z
-        def jaw(owner,mat,off,d,z,w,h,length,rx=0,**tex):
-            bevel(owner,mat,*tooth(off,d,z),w,h,length,rx=rx,rz=-a,**tex)
-        jaw(plate,'jet',0,14.03,-13,17.24,6.73,12.81,14)
-        jaw(plate,'pulp',0,10.96,-15,15.18,3.6,9.19,14)
-        jaw(plate,'gold',0,16.89,-13.32,16.21,3.86,10.32,15)
-        jaw(plate,'sand',0,17.91,-13.11,15.21,3.46,9.8,15,up='geode')
-        jaw(plate,'cap',0,16.17,-18.28,14.32,4.78,4.76,north='geode')
-        jaw(plate,'vein',0,16.33,-20.54,9.05,.62,.93)
-        jaw(tusk,'bone',0,14.11,-20.3,12.46,4.98,5.37,-3)
-        bend=1 if j in (0,1) else -1
-        upper=j in (0,3)
-        taper(tusk,('bone','ivory','ivory','ivory'),
-              (*tooth(0,14.47,-20.09),6.63,5.53),
-              (*tooth(.36*bend,15.19,-23.95),6.07,5.63),
-              (*tooth(1.46*bend,14.28 if upper else 15.19,-27.48),4.79,3.91),
-              (*tooth(3.11*bend,12.05 if upper else 15.87,-30.08),2.56,2.58),
-              (*tooth(5.91*bend,8.46 if upper else 17.36,-31.42),.14,.21),north='tooth')
-        for s,_ in SIDES:
-            taper(tusk,('bone','ivory','ivory'),(*tooth(s*4.46,13.25,-19.22),4.62),
-                  (*tooth(s*5.91,13.45,-22.51),3.07),(*tooth(s*6.71,12.96,-24.43),2.18),
-                  (*tooth(s*7.01,10.72,-25.46),.21))
-            for n in range(4):
-                u=s*(1.17+n*1.89)
-                taper(plate,('bone','ivory'),(*tooth(u,12.64,-20.1),2.47),
-                      (*tooth(u,10.61,-20.48),1.94),(*tooth(u*.9,7.71+n*.37,-19.03),.12))
+        sx=1 if j<2 else -1
+        sy=1 if j in (0,3) else -1
+        sign=-sx*sy
+        def lip(owner,mat,*points,**detail):
+            # Octagonal sections cut across a fan. At either end the
+            # edge is almost radial, leaving narrow seams above & below.
+            sections=[]
+            for angle,radius,z,width,depth in points:
+                u=radians(angle-45)
+                w=width*cos(u)
+                sections.append(R(y0+radius*sin(u),w,depth,min(w,depth)*.27,
+                                  sign*radius*cos(u),z,sign*tan(u)))
+            bands(owner,mat,*sections,pivot=(0,y0,0),rz=degrees(atan2(-sx,-sy)),**detail)
+        lip(plate,'jet',(2,14.43,-13.11,5.69,11.47),(29,14.66,-13.1,6.73,12.83),
+            (63,14.1,-13.22,6.67,13.07),(87,14.06,-12.21,4.56,10.23))
+        lip(plate,'pulp',(1,11.16,-15.81,3.47,8.51),(27,11.53,-15.73,4.21,9.18),
+            (55,10.72,-15.37,3.71,10.24),(89,10.34,-14.42,2.81,8.22))
+        lip(plate,'gold',(3,17.15,-14.01,3.52,9.79),(29,17.29,-14.03,4.34,11.34),
+            (61,17.31,-13.45,4.83,10.43),(87,17.01,-12.94,3.38,9.19))
+        # A single exposed face of agate on each quarter.
+        side='east' if sign>0 else 'west'
+        lip(plate,'sand',(4,18.03,-13.82,3.29,8.81),(24,18.71,-13.41,4.16,10.16),
+            (66,18.43,-13.11,4.02,9.67),(84,17.31,-12.58,3.67,7.71),**{side:'strata'})
+        lip(plate,'sand',(23,20.48,-13.43,1.34,9.84),
+            (67,20.19,-13.09,1.37,9.51),**{side:'geode'})
+        lip(plate,'gold',(2,17.42,-18.36,4.21,1.32),(25,17.29,-18.94,3.95,2.24),
+            (61,17.11,-18.72,3.24,1.76),(87,15.34,-17.71,4.71,1.79))
+        lip(plate,'vein',(8,18.43,-19.39,.73,.76),(49,18.31,-19.81,.64,.91))
+        lip(tusk,'bone',(4,14.03,-20.44,2.56,4.17),(28,14.74,-20.61,5.64,5.81),
+            (59,14.34,-20.32,6.27,5.61),(84,12.77,-19.11,2.11,4.76))
+        lip(tusk,'ivory',(6,13.97,-22.13,.64,1.42),(27,14.57,-22.67,3.45,3.31),
+            (58,14.29,-22.74,4.57,3.44),(77,13.21,-21.43,1.83,2.34))
+        # The upper hook closes over the rim. The opposed lower hook
+        # turns back and down, leaving the inward row visible between.
+        def barb(x,h,z):return sx*x,y0+sy*h,z
+        if sy>0:
+            tip=[(10.03,10.53,-20.18,6.31,6.42),(11.81,11.26,-23.27,7.36,6.21),
+                 (13.24,10.57,-26.77,6.48,5.67),(14.29,8.59,-29.31,4.81,4.41),
+                 (14.81,5.88,-30.83,2.76,2.73),(14.36,1.62,-31.57,.13,.21)]
+        else:
+            tip=[(10.27,10.43,-20.41,6.31,6.47),(12.38,9.88,-22.51,7.19,6.37),
+                 (13.67,10.82,-25.83,6.27,5.87),(13.89,13.38,-28.15,4.68,4.74),
+                 (12.98,16.71,-29.99,2.84,2.77),(10.81,20.29,-30.59,.18,.16)]
+        taper(tusk,('bone','ivory','ivory','ivory','ivory'),
+              *((*barb(x,h,z),w,d) for x,h,z,w,d in tip),north='tooth')
+        # Curved smaller cusps lead back to the gold seam at the top.
+        for n in range(5):
+            angle=radians(7+n*12.84)
+            def cusp(radius,z,angle=angle):return barb(sin(angle)*radius,cos(angle)*radius,z)
+            d=7.63+(n%2)*.71
+            taper(plate,('bone','ivory'),(*cusp(13.73,-21.21),3.42,3.33),
+                  (*cusp(11.27,-22.39),2.67,2.32),(*cusp(d,-21.17),.16,.31))
+        taper(tusk,'ivory',(*barb(13.72,7.77,-21.71),3.27,3.39),
+              (*barb(13.21,5.19,-23.89),2.42,2.69),(*barb(11.56,2.53,-23.48),.13))
+        taper(tusk,'ivory',(*barb(11.13,8.26,-21.41),2.93,2.48),
+              (*barb(10.38,5.86,-23.33),2.16),(*barb(9.26,3.69,-22.17),.17))
 
     def flare(j,angle):
         a=pi/4+j*pi/2
@@ -231,7 +272,7 @@ def sandmaw_wyrm():
         ( 12,-45,-29,21,-2, -8, -3), # shear left
         (  7,-37, 31,24,-1, 13, -5)  # shear right
     ]
-    extra=[('cast',(18,-25,16,12,19,5,3)),('open',(-13,8,-14,18,33,8,1)),
+    extra=[('plunge',(17,-71,0,39,7,-33,-7)),('cast',(18,-25,16,12,19,5,3)),('open',(-13,8,-14,18,33,8,1)),
            ('die',(11,-65,-31,0,28,8,-25))]
     for name,(rear,whip,twist,jaw,clamp,pitch,lift) in extra+[('m'+str(i+1),q) for i,q in enumerate(moves)]:
         c=r.clip(name,1.81)
@@ -248,4 +289,6 @@ def sandmaw_wyrm():
             lead=1 if j==0 or j==3 else .88
             c.attack('jaw_'+str(j),flare(j,lead*jaw),flare(j,clamp),flare(j,(jaw+clamp)*.4))
             c.attack('tusk_'+str(j),flare(j,jaw*.37),flare(j,clamp*.32),flare(j,-3.7),at=.575)
+        seat(c,name)
+    grit(r,flare)
     return r

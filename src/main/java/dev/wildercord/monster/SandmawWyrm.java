@@ -71,6 +71,10 @@ public class SandmawWyrm extends EliteMonster {
 	private static final EntityDataAccessor<Integer> TELL = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Boolean> ROUSED = SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.BOOLEAN);
+	// The bearing at the lip, the central ray and its elevation. Sent
+	// once, so observers arriving during the second gout see the same aim.
+	private static final EntityDataAccessor<org.joml.Vector3fc> GRIT =
+		SynchedEntityData.defineId(SandmawWyrm.class, EntityDataSerializers.VECTOR3);
 	private static final int MOVES = SandmawRules.SCREE + 1;
 	private static final DustParticleOptions MAW = new DustParticleOptions(0xB0413E, 1.5F);
 	private @Nullable EncounterExchange exchange;
@@ -119,6 +123,7 @@ public class SandmawWyrm extends EliteMonster {
 		builder.define(TELL, 0);
 		builder.define(BEGAN, 0L);
 		builder.define(ROUSED, false);
+		builder.define(GRIT, new org.joml.Vector3f());
 	}
 
 	@Override
@@ -137,6 +142,16 @@ public class SandmawWyrm extends EliteMonster {
 	/** The move under way (see {@link SandmawRules}). */
 	public int move() {
 		return entityData.get(MOVE);
+	}
+
+	public org.joml.Vector3fc gritBearing() {
+		return entityData.get(GRIT);
+	}
+
+	static org.joml.Vector3fc gritBearing(Vec3 dir, Vec3 aim) {
+		return new org.joml.Vector3f((float)Math.toDegrees(Math.atan2(-dir.x, dir.z)),
+			(float)Math.toDegrees(Math.atan2(-aim.x, aim.z)),
+			(float)Math.toDegrees(Math.atan2(aim.y, aim.horizontalDistance())));
 	}
 
 	/** How long the tell of the move under way was given. */
@@ -458,6 +473,7 @@ public class SandmawWyrm extends EliteMonster {
 				int tell = SandmawRules.SPIT_TELL;
 				pose(move, tell, tell + gouts * SandmawRules.SPIT_GOUT + SandmawRules.SPIT_RECOVER);
 				aim = target.getEyePosition().subtract(mouth()).normalize();
+				entityData.set(GRIT, gritBearing(dir, aim));
 				fanOfGrit(level,0,tell,false);
 				playSound(SoundEvents.CAMEL_DASH_READY, 1.6F, 0.5F);
 				playSound(SoundEvents.SAND_FALL, 1.4F, 0.6F);

@@ -4,6 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.wildercord.client.oathhold.StreetVoices;
 import dev.wildercord.folk.Aside;
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.player.Spellbooks;
+import dev.wildercord.content.WildercordItems;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.components.Button;
 import dev.wildercord.world.sites.FourTradesTest;
 import dev.wildercord.world.sites.oathhold.*;
@@ -11,6 +14,8 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.GameType;
 
 public final class ReadingTest extends FourTradesTest {
@@ -98,16 +103,100 @@ public final class ReadingTest extends FourTradesTest {
             var button=mc.gui.screen().children().stream().filter(c->c instanceof Button b &&
                 b.getMessage().getString().startsWith("The very long name")).map(c->(Button)c).findFirst().orElseThrow();
             var scale=mc.getWindow().getGuiScale();
-            return new double[]{(button.getX()+button.getWidth()*.5)*scale,(button.getY()+button.getHeight()*.5)*scale};
+            return new double[]{(button.getX()+button.getWidth()*.5)*scale,(button.getY()+button.getHeight()*.5)*scale,scale};
         });
         client.getInput().setCursorPos(at[0],at[1]);
         client.waitTicks(5);
-        check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).showingReply()==0),"mouse preview");
+        client.runOnClient(mc->{
+            var screen=(ConversationScreen)mc.gui.screen();
+            var window=mc.getWindow();
+            var mx=mc.mouseHandler.getScaledXPos(window);
+            var my=mc.mouseHandler.getScaledYPos(window);
+            System.out.println("READING hover at "+mx+", "+my+" active "+mc.isWindowActive()+" reply "+screen.showingReply());
+            check(screen.showingReply()==0 && screen.offer()==offer,"mouse preview");
+        });
         picture("hover");
         key(InputConstants.KEY_PAGEDOWN);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen s
             && s.lineIndex()>0 && s.showingReply()<0),"reading control hidden behind the preview");
+        client.getInput().setCursorPos(at[0]+at[2],at[1]);
+        client.waitTicks(5);
+        check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen s
+            && s.lineIndex()>0 && s.showingReply()==0 && s.offer()==offer),"hover did not resume on pointer movement");
         client.getInput().setCursorPos(12,12);
+    }
+    private void subtitleStack(){
+        client.runOnClient(mc->{
+            SpeakingPace.large=true;
+            mc.options.showSubtitles().set(true);
+            mc.getWindow().setWindowed(960,720);
+            mc.options.guiScale().set(3);
+            mc.resizeGui();
+        });
+        client.waitTicks(12);
+        String warning="¡El caballo se ha asustado! Quédate detrás del poste. El carro todavía no ha doblado la esquina.";
+        server(()->{
+            var person=(OathholdCitizen)level.getEntity(actor);
+            check(FolkTalk.listening(user(),person),"resizing while walking ended the visit");
+            var at=person.blockPosition();
+            level.playSound(null,at,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.45F,1);
+            level.playSound(null,at,SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,.5F,1);
+            level.playSound(null,at,SoundEvents.HORSE_STEP_WOOD,SoundSource.NEUTRAL,.6F,1);
+            Aside.to(user(),person,person.getName().getString(),warning,true);
+        });
+        client.waitFor(mc->StreetVoices.captioning(actor) && StreetVoices.remark().equals(warning),40);
+        picture("walking_subtitles");
+        client.runOnClient(mc->{
+            int h=mc.getWindow().getGuiScaledHeight();
+            int top=StreetVoices.walkingEdge(mc,h)+3;
+            check(mc.gui.screen()==null && SpeakingPace.textScale()>1 && mc.options.highContrast().get()
+                && mc.options.showSubtitles().get(),"lost accessibility settings");
+            check(top>=h/2+6 && top<h-74,"warning obscured the crosshair or subtitle stack at "+top);
+            System.out.println("READING enlarged warning starts at "+top+" of "+h+" with subtitles enabled");
+        });
+        client.waitTicks(59);
+        picture("walking_subtitles_next");
+    }
+    private void crowded(){
+        // A raised spell panel moves the vanilla subtitle stack into
+        // the same strip the warning would otherwise use.
+        var saved=new ItemStack[]{ItemStack.EMPTY};
+        String shout="El caballo sigue aquí. ¡Espera a que pase!";
+        server(()->{
+            var person=(OathholdCitizen)level.getEntity(actor);
+            check(FolkTalk.listening(user(),person),"lost offer before the tool warning");
+            saved[0]=Spellbooks.cord(user()).copy();
+            Spellbooks.setCord(user(),new ItemStack(WildercordItems.ECHO_CORD));
+            user().sendOverlayMessage(Component.literal("Mind the reins."));
+            level.playSound(null,person.blockPosition(),SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,.55F,1);
+            level.playSound(null,person.blockPosition(),SoundEvents.HORSE_STEP_WOOD,SoundSource.NEUTRAL,.6F,1);
+            Aside.to(user(),person,person.getName().getString(),shout,true);
+        });
+        try{
+            client.waitFor(mc->StreetVoices.captioning(actor) && StreetVoices.remark().equals(shout)
+                && ReadingArea.panelTop()>0 && ReadingArea.subtitleBottom()>0,45);
+            client.runOnClient(mc->{
+                int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
+                var area=ReadingArea.available(mc,w,h,52);
+                check(mc.gui.screen()==null && area.bottom()<=h-76,"action bar obscured");
+                check(area.width()<ReadingArea.panelLeft() || area.bottom()<ReadingArea.panelTop(),"covered the Cord");
+                check(ReadingArea.subtitleBottom()<ReadingArea.panelTop(),"bottom subtitle on the Cord");
+                System.out.println("READING clear "+area+" panel "+ReadingArea.panelLeft()+", "+ReadingArea.panelTop()
+                    +" subtitle ends at "+ReadingArea.subtitleBottom());
+            });
+            picture("walking_cord");
+            key(InputConstants.KEY_APOSTROPHE);
+            client.waitForScreen(ConversationScreen.class);
+            server(()->level.playSound(null,user().blockPosition(),SoundEvents.WOODEN_DOOR_OPEN,SoundSource.BLOCKS,.5F,1));
+            client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen s
+                && ReadingArea.subtitleBottom()>0 && ReadingArea.subtitleBottom()<s.panelTop(),35);
+            check(client.computeOnClient(mc->!StreetVoices.captioning(actor)),"ambient text hid a private choice");
+            picture("book_subtitles");
+            key(InputConstants.KEY_APOSTROPHE);
+            check(client.computeOnClient(mc->mc.gui.screen()==null),"held controls still captured after subtitles");
+        }finally{
+            server(()->Spellbooks.setCord(user(),saved[0]));
+        }
     }
     private void danger(){
         // Only the actor's real offer is held. The local warning takes
@@ -122,6 +211,8 @@ public final class ReadingTest extends FourTradesTest {
         });
         client.waitFor(mc->StreetVoices.captioning(actor),40);
         picture("walking_warning");
+        subtitleStack();
+        crowded();
         server(()->{
             check(user().hurtServer(level,level.damageSources().generic(),1),"hit rejected");
             check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor))
@@ -172,6 +263,7 @@ public final class ReadingTest extends FourTradesTest {
         server(()->actor=level.getEntitiesOfClass(OathholdCitizen.class,user().getBoundingBox().inflate(32),a->a.atSill()==f).getFirst().getId());
         int scale=client.computeOnClient(mc->mc.options.guiScale().get());
         boolean high=client.computeOnClient(mc->mc.options.highContrast().get());
+        boolean subtitles=client.computeOnClient(mc->mc.options.showSubtitles().get());
         boolean large=client.computeOnClient(mc->SpeakingPace.large);
         boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
         try{
@@ -214,6 +306,7 @@ public final class ReadingTest extends FourTradesTest {
                 mc.gui.setScreen(null);
                 SpeakingPace.large=large;
                 if(mc.gui.hud.isHidden()!=hidden)mc.gui.hud.toggle();
+                mc.options.showSubtitles().set(subtitles);
                 mc.options.highContrast().set(high);
                 mc.options.guiScale().set(scale);
                 mc.getWindow().setWindowed(1280,720);
