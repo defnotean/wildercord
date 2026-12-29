@@ -26,6 +26,8 @@ public record OathForm(House house,int move) {
     }
 
     public static final int ANSWER_TELL=8;
+    public static final int CHECK=20, GIVE_GROUND=21;
+    public boolean closeWork(){return move==CHECK || move==GIVE_GROUND;}
 
     public boolean brace(){return switch(house){
         case CHAMPION,BASTION -> move==1;
@@ -44,7 +46,14 @@ public record OathForm(House house,int move) {
     };}
 
     /** Contact group on the model. A null group is an actual spell cast. */
-    public String bone(int stroke){if(!damage())return null;return switch(house){
+    public String bone(int stroke){
+        if(!damage())return null;
+        if(closeWork())return switch(house){
+            case BASTION,MARSHAL -> "board";
+            case FALCON -> "sword";
+            case CHAMPION -> "pommel";
+        };
+        return switch(house){
         case BASTION -> switch(move){
             case 2,4,10 -> "board";
             case 14 -> stroke==0?"board":"edge";
@@ -66,6 +75,10 @@ public record OathForm(House house,int move) {
     };}
 
     public int warning(int base,boolean empowered) {
+        if(closeWork()){
+            int beats=switch(house){case BASTION->16;case CHAMPION->12;case FALCON->13;case MARSHAL->15;};
+            return beats+(move==GIVE_GROUND?2:0)-(empowered?2:0);
+        }
         if(base<=0)return 0;
         int required;
         if(!damage() || brace())required=base;
@@ -83,7 +96,9 @@ public record OathForm(House house,int move) {
         return through(tell)+settle();
     }
 
-    public int span(){return switch(house){
+    public int span(){
+        if(closeWork())return (house==House.BASTION?6:house==House.CHAMPION?4:5)+(move==GIVE_GROUND?2:0);
+        return switch(house){
         case BASTION -> switch(move){case 2 -> 12;case 10,11 -> 8;default -> 5;};
         case CHAMPION -> switch(move){case 9 -> 3;case 10 -> 7;case 16,3 -> 6;default -> 4;};
         case FALCON -> switch(move){case 1,9,11,16 -> 7;case 8 -> 3;default -> 5;};
@@ -122,7 +137,10 @@ public record OathForm(House house,int move) {
 
     /** Signed distance over the committed travel. The body moves once per
      * tick through level collision. The intent echo uses the same curve. */
-    public double travel(){return switch(house){
+    public double travel(){
+        if(move==GIVE_GROUND)return -.56;
+        if(move==CHECK)return 0;
+        return switch(house){
         case BASTION -> switch(move){case 2 -> 8.4;case 4 -> .91;case 5,9 -> .66;
             case 10 -> 4.16;case 12 -> 1.36;case 14 -> .92;default -> 0;};
         case CHAMPION -> switch(move){case 3 -> 2.68;case 6 -> 2.35;
@@ -159,6 +177,7 @@ public record OathForm(House house,int move) {
             return total*Mth.clamp((age-tell)/(through(tell)-tell),0F,1F);
         double t=Mth.clamp((age-tell)/span(),0F,1F);
         if(house==House.BASTION && move==2)return total*t;
+        if(move==GIVE_GROUND)t=Math.min(1,t*1.72);
         return total*t*t*(3-2*t);
     }
 }

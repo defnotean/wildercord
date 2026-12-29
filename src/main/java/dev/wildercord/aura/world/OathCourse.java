@@ -27,6 +27,28 @@ final class OathCourse {
         cast=null;
     }
 
+    /** Inside the guard, plant the feet if there is no safe space
+     * behind us. The ordinary deck still supplies the next answer.
+     * Return -1 to turn in place, 0 to use the normal deck. */
+    static int close(Mob knight,net.minecraft.world.entity.LivingEntity target,float bearing,
+                     long now,long[] last,int previous){
+        var delta=target.position().subtract(knight.position());
+        double d=delta.horizontalDistanceSqr();
+        if(d>2.48 || Math.abs(delta.y)>1.1)return 0;
+        if(!knight.hasLineOfSight(target))return -1;
+        if(d>.012 && Math.abs(net.minecraft.util.Mth.wrapDegrees(bearing-knight.getYRot()))>9)return -1;
+        boolean pressed=d<.58;
+        if(!pressed && (previous==OathForm.CHECK || previous==OathForm.GIVE_GROUND))return 0;
+        if(pressed && previous!=OathForm.GIVE_GROUND && now-last[OathForm.GIVE_GROUND]>=82 && knight.onGround()){
+            var path=OathForm.direction(bearing);
+            double dBack=path.clear(knight,-.56);
+            var landing=knight.getBoundingBox().move(path.forward().scale(dBack));
+            if(dBack<-.55 && knight.level().noCollision(knight,landing)
+                    && !knight.level().noCollision(knight,landing.move(0,-.24,0)))return OathForm.GIVE_GROUND;
+        }
+        return now-last[OathForm.CHECK]>=52?OathForm.CHECK:0;
+    }
+
     /** Returns true when the knight has struck a wall. */
     <T extends Mob & OathForm.Knight> boolean advance(ServerLevel level,T knight,float yaw) {
         OathForm form=knight.form();
@@ -43,10 +65,15 @@ final class OathCourse {
         if(warned!=i && age<start){
             warn(level,knight,heading,form,age,tell,i,yaw);
         }
+        if(age==start && form.bone(i)!=null){
+            for(var foe:OathboundCombat.targetsIn(level,knight,origin,7.7))WeaponPath.observe(foe);
+        }
         if(age<=start)return false;
 
         double stride=form.distance(age,tell)-form.distance(age-1,tell);
         double free=heading.clear(knight,stride);
+        if(form.move()==OathForm.GIVE_GROUND && (!knight.onGround() ||
+                level.noCollision(knight,knight.getBoundingBox().move(heading.forward().scale(free)).move(0,-.24,0))))free=0;
         if(Math.abs(free)>1e-6)knight.move(MoverType.SELF,heading.forward().scale(free));
         Vec3 step=knight.position().subtract(origin);
         boolean blocked=Math.abs(stride-step.dot(heading.forward()))>.06;
@@ -78,10 +105,20 @@ final class OathCourse {
         if(!nearby.isEmpty()){
             var edge=rig.sweep(form,tell,i,age,yaw,step);
             for(var foe:nearby) {
-                if(struck.contains(foe.getUUID()) || !SlippingSteel.contact(knight,edge,origin,foe,start+form.span()-age)
-                        || !knight.hasLineOfSight(foe))continue;
+                if(struck.contains(foe.getUUID()))continue;
+                var hit=WeaponPath.meet(knight,edge,origin,foe);
+                SlippingSteel.observe(knight,edge,origin,foe,start+form.span()-age,hit!=null);
+                if(hit==null)continue;
                 struck.add(foe.getUUID());
+                float before=foe.getHealth()+foe.getAbsorptionAmount();
                 OathboundCombat.impact(level,knight,foe,form,origin);
+                if(before>foe.getHealth()+foe.getAbsorptionAmount()){
+                    Vec3 p=hit.point();
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,p.x,p.y,p.z,
+                        6,.05,.04,.05,.035);
+                    level.playSound(null,p.x,p.y,p.z,SoundEvents.PLAYER_ATTACK_STRONG,SoundSource.HOSTILE,
+                        .72F,form.house()==OathForm.House.BASTION?.64F:.87F);
+                }
             }
         }
         if(castNow || age==start+form.span()){

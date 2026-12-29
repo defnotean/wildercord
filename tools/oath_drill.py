@@ -482,10 +482,62 @@ def sequence(r,kind,label,strokes):
     clip(r,kind,label,length,t)
 
 
+def infighting(kind):
+    # Compact levers. Keep the other hand out of the work. The falcon
+    # catches the staff in both hands automatically in solve().
+    p,q,*_=REST[kind]
+    if kind=='bastion':
+        # Catch the blow at a slant, straighten the thick shield at the
+        # elbow and drop the weight behind its near rim.
+        wind=((15,19,-4,-38,-29,6),(-11,19,-5,49,-5,9),
+              (3,16,3),(0,-.6,1),-8,-6)
+        press=((14,21,-2,-56,-18,23),(-1.8,17,-8,32,1,5),
+               (-8,-14,1),(-.7,-1.3,-.9),5,9)
+        full=((16,19,-3,-63,-16,27),(1,16.7,-15,4,4,-4),
+              (-16,-32,-5),(-1,-1.6,-3.1),12,17)
+        pull=shift(press,off=(0,.7,-1,-9,4,3),lean=(-1,-4,1),cloth=4)
+    elif kind=='champion':
+        # Withdraw the blade behind the shoulder. The ruby pommel comes
+        # down the centre while the free palm covers the jaw.
+        wind=((10.1,25,-3,148,24,-13),(-6,24,-8,46,8,18),
+              (4,-34,-4),(0,-.4,.9),-11,-9)
+        press=((3.4,20,-7,167,15,-9),(-8,22,-7,20,-8,21),
+               (-7,-5,-6),(0,-1,-.8),-2,5)
+        full=((-1.8,16,-14,194,6,5),(-10,20,-2,6,-25,35),
+              (-18,29,-7),(1,-1.8,-2.6),13,23)
+        pull=shift(press,hand=(-2,1,-2,20,-1,5),lean=(-4,17,3),step=6,cloth=9)
+    elif kind=='falcon':
+        # A short staff check, left hand sliding. No overhead windmill.
+        wind=((10,14,-4,116,27,-10),q,(-5,-27,-10),(1,-1.9,.7),-6,-3)
+        press=((8,16,-7,92,9,-8),q,(-11,-4,-8),(0,-1.2,-1),-1,10)
+        full=((7.5,19,-16,81,-5,-11),q,(-24,11,-4),(0,-1,-4),16,21)
+        pull=shift(press,hand=(1,2,-4,-13,-1,6),lean=(-5,5,6),step=10,cloth=7)
+    else:
+        # The marshal sinks low, then rolls the light shield up the
+        # forearm and takes the chin with its top edge.
+        wind=((10,22,0,-71,-12,8),(-9,13,-5,12,38,24),
+              (-16,23,7),(-1,-3,1),-9,-5)
+        press=((12,21,1,-55,-23,15),(-2,14,-7,6,27,11),
+               (-13,-5,4),(0,-2,-1),-3,4)
+        full=((13,19,-1,-59,-13,8),(1,22,-14,-7,-14,-11),
+              (-6,-31,-7),(1,.1,-3),12,19)
+        pull=shift(press,off=(1,4,-3,-11,-31,-17),lean=(6,-12,-4),step=8,cloth=6)
+    # A compressed hold followed by the strike and the check. On the
+    # yielding variant move the rear foot first and strike on the plant.
+    yield_back=(shift(wind,hips=(0,-.94,-.36),step=-3,cloth=4),
+                shift(press,lean=(5,0,0),step=-13,cloth=-9),
+                shift(full,hips=(0,-.5,1.3),step=-18,cloth=-22),
+                shift(pull,step=-14,cloth=-8))
+    return (wind,press,full,pull),yield_back
+
+
 def drill(r,kind):
     living(r,kind)
     guard,book={'falcon':falcon_book,'champion':champion_book,
                 'marshal':marshal_book,'bastion':bastion_book}[kind](kind)
+    check,draw=infighting(kind)
+    book[20]=[check]
+    book[21]=[draw]
     for move,strokes in book.items():
         sequence(r,kind,'m'+str(move),strokes)
     rest=REST[kind]

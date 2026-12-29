@@ -227,7 +227,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	boolean replyTouches(ServerPlayer player) {
 		var contact=steel();
-		return contact!=null && contact.hits(position(),player.getBoundingBox());
+		return contact!=null && WeaponPath.meet(this,contact,position(),player)!=null;
 	}
 
 	private void commitStrike(LivingEntity target) {

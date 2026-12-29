@@ -43,6 +43,22 @@ class OathSteelTest {
         assertEquals(63,strokes);
     }
 
+    @Test void compactBlowsAreBoundToEquipmentAndHaveAnOutside(){
+        for(var h:OathForm.House.values())for(int m:new int[]{OathForm.CHECK,OathForm.GIVE_GROUND}){
+            var f=new OathForm(h,m);
+            assertEquals(switch(h){case BASTION,MARSHAL->"board";case CHAMPION->"pommel";case FALCON->"sword";},f.bone(0));
+            int tell=f.warning(0,false);
+            assertTrue(tell>=12 && f.duration(tell)>f.through(tell));
+            for(double d:new double[]{0,.24,.48,.72,.85}){
+                assertTrue(connects(f,0,0,0,d,0),f+" at "+d);
+                assertTrue(connects(f,0,-d,0,0,90),f+" across "+d);
+            }
+            assertFalse(connects(f,0,0,0,2.5,0),f.toString());
+            assertFalse(connects(f,0,0,0,-2.25,0),f.toString());
+            assertFalse(connects(f,0,0,3.8,.5,0),f.toString());
+        }
+    }
+
     @Test void forwardBladeDoesNotDamageTheWholeLane() {
         var f=new OathForm(CHAMPION,OathboundBladeChampionRules.GUILLOTINE_SLAM);
         assertTrue(connects(f,0,0,0,4.7,0));
@@ -56,12 +72,14 @@ class OathSteelTest {
         assertThrows(IllegalArgumentException.class,()->rig.sweep(f,TELL,0,f.through(TELL)+1,0,Vec3.ZERO));
     }
 
-    @Test void closeToTheHaftIsSafeButTheRearEdgeCanHit() {
+    @Test void aTurningHalberdCanConnectWithTheHaftOrTheHead() {
         var f=new OathForm(FALCON,OathboundHalberdierRules.TEMPEST_WHIRL);
         assertTrue(connects(f,0,0,0,-3.3,0));
-        assertFalse(connects(f,0,0,0,-1.25,0));
+        assertTrue(connects(f,0,0,0,-1.25,0));
+        assertFalse(connects(f,0,0,2,-1.25,0));
         assertTrue(connects(f,0,0,0,3.5,0));
-        assertFalse(connects(f,0,0,0,1.25,0));
+        assertTrue(connects(f,0,0,0,1.25,0));
+        assertFalse(connects(f,0,0,2,1.25,0));
         assertTrue(connects(new OathForm(FALCON,7),0,0,0,2.35,0));
         assertTrue(connects(new OathForm(BASTION,4),0,0,0,2.5,0));
         assertTrue(connects(new OathForm(CHAMPION,3),0,0,0,4,0));

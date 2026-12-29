@@ -195,7 +195,7 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 		course.reset();
 		getNavigation().stop();
 
-		if (target != null) {
+		if (target != null && nextMove != 0) {
 			aim = yawTo(target.position());
 			face(aim);
 		} else {
@@ -262,7 +262,7 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 		}
 
 		double dist = distanceTo(target);
-		if (dist > 3.2) {
+		if (dist > 3.2 || !hasLineOfSight(target)) {
 			getNavigation().moveTo(target, 1.04);
 			if (tickCount % 12 == 0 && onGround()) {
 				Feels.sound(level, position(), "duelist_knight_step", 0.80F, 0.86F + random.nextFloat() * 0.1F);
@@ -273,7 +273,8 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 		turnToward(yawTo(target.position()), 12.0F);
 
 		if (gapTicks <= 0 && dist <= 9.0) {
-			int next = chooseMove(level, dist);
+			int next = OathCourse.close(this, target, yawTo(target.position()), level.getGameTime(), lastUsed, deck.last());
+			if (next == 0) next = chooseMove(level, dist);
 			if (next > 0) {
 				startMove(level, next, target);
 			}
@@ -464,6 +465,7 @@ public final class OathboundBannerMarshal extends PathfinderMob implements Enemy
 	}
 
 	private float yawTo(Vec3 at) {
+		if (at.subtract(position()).horizontalDistanceSqr() <= .012) return getYRot();
 		return (float) Math.toDegrees(Math.atan2(-(at.x - getX()), at.z - getZ()));
 	}
 

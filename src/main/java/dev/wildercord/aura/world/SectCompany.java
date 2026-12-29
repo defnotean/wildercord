@@ -268,7 +268,7 @@ public final class SectCompany {
             level.playSound(null,m.getX(),m.getY()+1,m.getZ(),SoundEvents.TRIDENT_HIT,SoundSource.NEUTRAL,.39F,1.72F);
         }
         if(!struck && !parried && form.dangerous(t) &&
-                form.sweep(t,yaw,0,0).hits(m.position(),guest.getBoundingBox())){
+                WeaponPath.meet(m,form.sweep(t,yaw,0,0),m.position(),guest)!=null){
             struck=true;
             overlay("point");
         }

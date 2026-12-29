@@ -34,7 +34,7 @@ public final class SwordMesh {
     private final int row;
     private final float[] points;
     private final int[] faces;
-    private final int[] cutting;
+    private final int[] weapon;
     private final float reach;
     private final float[] spine;
 
@@ -85,20 +85,18 @@ public final class SwordMesh {
         reach=end;
         var quads=obj.getAsJsonArray("faces");
         faces=new int[quads.size()*5];
-        int n=0;
-        var edges=new int[quads.size()*4];
+        weapon=new int[quads.size()*4];
+
         int first=obj.get("steel").getAsInt(),after=obj.get("stop").getAsInt();
         for(int f=0;f<quads.size();f++) {
             var quad=quads.get(f).getAsJsonArray();
             for(int i=0;i<5;i++) faces[5*f+i]=quad.get(i).getAsInt();
             if(material(f)<0 || material(f)>=MATERIALS)throw new IllegalArgumentException("Unknown blade metal");
-            // The wrapping, pommel and bent ends of a crossguard cannot
-            // hit. Retain the full sharpened section right to its heel.
-            if(f>=first && f<after)
-                for(int i=1;i<=4;i++) edges[n++]=faces[5*f+i]*3;
+            // A physical interception can also meet the guard, shaft or pommel.
+            for(int i=0;i<4;i++)weapon[4*f+i]=faces[5*f+i+1]*3;
         }
-        if(n==0 || reach<=0) throw new IllegalArgumentException("Empty cutting edge on row "+row);
-        cutting=java.util.Arrays.copyOf(edges,n);
+        if(first<0 || first>=after || after>quads.size() || reach<=0)
+            throw new IllegalArgumentException("Invalid cutting edge on row "+row);
     }
 
     public int row() { return row; }
@@ -107,7 +105,7 @@ public final class SwordMesh {
     public int point(int face,int corner) { return faces[face*5+corner+1]; }
     public float[] positions() { return points.clone(); }
     public float reach() { return reach; }
-    int[] steel() { return cutting; }
+    int[] weapon() { return weapon; }
     float[] vertices() { return points; }
 
     /** Supporting vertex including the pommel, guard and

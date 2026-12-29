@@ -185,7 +185,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 		course.reset();
 		getNavigation().stop();
 
-		if (target != null) {
+		if (target != null && nextMove != 0) {
 			aim = yawTo(target.position());
 			face(aim);
 		} else {
@@ -297,7 +297,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 		}
 		getLookControl().setLookAt(target, 30.0F, 30.0F);
 		double dist = distanceTo(target);
-		if (dist > 2.6) {
+		if (dist > 2.6 || !hasLineOfSight(target)) {
 			if (!getNavigation().moveTo(target, 1.05)) {
 				getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0);
 			}
@@ -311,7 +311,8 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 			return;
 		}
 
-		int next = pickNextMove(level, target, dist);
+		int next = OathCourse.close(this, target, yawTo(target.position()), level.getGameTime(), lastUsed, deck.last());
+		if (next == 0) next = pickNextMove(level, target, dist);
 		if (next > 0) {
 			startMove(level, next, target);
 		}
@@ -504,6 +505,7 @@ public final class OathboundBastion extends PathfinderMob implements Enemy, Oath
 	}
 
 	private float yawTo(Vec3 at) {
+		if (at.subtract(position()).horizontalDistanceSqr() <= .012) return getYRot();
 		return (float) Math.toDegrees(Math.atan2(-(at.x - getX()), at.z - getZ()));
 	}
 

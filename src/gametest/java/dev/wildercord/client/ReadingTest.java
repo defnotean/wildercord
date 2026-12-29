@@ -97,6 +97,11 @@ public final class ReadingTest extends FourTradesTest {
             key(InputConstants.KEY_ESCAPE);
             server(()->check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor)),"closed"));
             client.runOnClient(mc->mc.options.highContrast().set(true));
+            // Contrast swaps a resource pack. The screen can receive input
+            // several seconds before the loading overlay fades out.
+            client.waitTicks(5);
+            for(int i=0;i<120 && client.computeOnClient(mc->mc.gui.overlay()!=null);i++)client.waitTicks(3);
+            check(client.computeOnClient(mc->mc.gui.overlay()==null),"pack still loading");
             stress();
             System.out.println("READING walked "+distance+" and kept the original reply");
         }finally{

@@ -23,7 +23,7 @@ public final class BladeSweep {
     public BladeSweep(SwordMesh blade,List<Matrix4f> frames,float scale) {
         if(frames.isEmpty() || !Float.isFinite(scale) || scale<=0) throw new IllegalArgumentException();
         this.steel=blade.vertices();
-        this.faces=blade.steel();
+        this.faces=blade.weapon();
         this.frames=List.copyOf(frames);
         radius=scale*(blade.reach()+48)/16;
     }
@@ -39,14 +39,35 @@ public final class BladeSweep {
     }
 
     public boolean hits(Vec3 foot,AABB target) {
-        Vec3 offset=target.getCenter().subtract(foot);
-        float w=(float)target.getXsize()*.5F,h=(float)target.getYsize()*.5F,d=(float)target.getZsize()*.5F;
-        if(!Double.isFinite(offset.lengthSqr()+w+h+d) || Math.abs(offset.x)>w+radius
-                || Math.abs(offset.z)>d+radius || Math.abs(offset.y)>h+radius) return false;
-        var half=new Box(w,h,d);
+        return crosses(foot,target,target,new Box(target,target,false));
+    }
+
+    /** A witness on the rendered surface, including the interpolated
+     * weapon socket. Parameter t runs from 0 to 1 inside this game tick. */
+    public record Touch(Vec3 point,Vec3 socket,double t){}
+
+    public @org.jspecify.annotations.Nullable Touch touch(Vec3 foot,AABB then,AABB now) {
+        var half=new Box(then,now,true);
+        return crosses(foot,then,now,half)?half.contact:null;
+    }
+
+    private boolean crosses(Vec3 foot,AABB then,AABB target,Box half){
+        // Subtract world positions in double precision. Move BOTH
+        // participants to the same instant, including a moving target
+        // that ends the tick wholly on the other side of the blade.
+        Vec3 begin=then.getCenter().subtract(foot);
+        Vec3 end=target.getCenter().subtract(foot);
+        if(!Double.isFinite(begin.lengthSqr()+end.lengthSqr()+half.x+half.y+half.z)
+                || beyond(begin.x,end.x,half.x+radius) || beyond(begin.y,end.y,half.y+radius)
+                || beyond(begin.z,end.z,half.z+radius))return false;
         float[] prior=null,now=new float[steel.length];
-        for(var joint:frames) {
-            float a=joint.m30()-(float)offset.x,b=joint.m31()-(float)offset.y,c=joint.m32()-(float)offset.z;
+        for(int index=0;index<frames.size();index++) {
+            var joint=frames.get(index);
+            double u=frames.size()==1?1:(double)index/(frames.size()-1);
+            if(half.precise)half.frame(now,foot,joint,u);
+            float a=joint.m30()-(float)(begin.x+(end.x-begin.x)*u);
+            float b=joint.m31()-(float)(begin.y+(end.y-begin.y)*u);
+            float c=joint.m32()-(float)(begin.z+(end.z-begin.z)*u);
             for(int i=0;i<steel.length;i+=3) {
                 float x=steel[i],y=steel[i+1],z=steel[i+2];
                 now[i]=joint.m00()*x+joint.m10()*y+joint.m20()*z+a;
@@ -66,9 +87,88 @@ public final class BladeSweep {
         return false;
     }
 
+    private static boolean beyond(double a,double b,double radius){
+        return a>radius && b>radius || a< -radius && b< -radius;
+    }
+
     /** The three box normals, triangle plane, and nine edge cross products
      * form the separating axes for an axis-aligned box and a triangle. */
-    private record Box(float x,float y,float z) {
+    private static final class Box {
+        final float x,y,z;
+        final boolean precise;
+        final AABB start,end;
+        double before,after;
+        float[] latest;
+        Vec3 socket,previous;
+        Touch contact;
+        Box(AABB a,AABB b,boolean precise){
+            x=(float)(.5*Math.max(a.getXsize(),b.getXsize()));
+            y=(float)(.5*Math.max(a.getYsize(),b.getYsize()));
+            z=(float)(.5*Math.max(a.getZsize(),b.getZsize()));
+            this.precise=precise;
+            start=a;
+            end=b;
+        }
+        void frame(float[] vertices,Vec3 foot,Matrix4f m,double u){
+            latest=vertices;
+            before=after;
+            after=u;
+            previous=socket;
+            socket=foot.add(m.m30(),m.m31(),m.m32());
+        }
+
+        // Clip only SAT-positive triangles. Carry time along every edge.
+        // A crouching head or a rising shoulder changes the corresponding
+        // box plane at the same rate. Never combine two poses into one box.
+        private record Sample(Vec3 relative,double t) {
+            Sample mix(Sample b,double weight){
+                return new Sample(relative.lerp(b.relative,weight),t+(b.t-t)*weight);
+            }
+        }
+        private Sample sample(float[] v,int i){
+            return new Sample(new Vec3(v[i],v[i+1],v[i+2]),v==latest?after:before);
+        }
+        private double inside(Sample p,int axis,int sign){
+            var v=p.relative;
+            double a,b,d;
+            if(axis==0){a=start.getXsize();b=end.getXsize();d=v.x;}
+            else if(axis==1){a=start.getYsize();b=end.getYsize();d=v.y;}
+            else {a=start.getZsize();b=end.getZsize();d=v.z;}
+            return .5*(a+(b-a)*p.t)-sign*d;
+        }
+        private boolean witness(float[] a,int i,float[] b,int j,float[] c,int k){
+            // Three original vertices and at most one more per plane.
+            Sample[] polygon=new Sample[10],out=new Sample[10];
+            polygon[0]=sample(a,i);
+            polygon[1]=sample(b,j);
+            polygon[2]=sample(c,k);
+            int count=3;
+            for(int axis=0;axis<3;axis++)for(int sign=-1;sign<=1;sign+=2){
+                Sample last=polygon[count-1];
+                double d=inside(last,axis,sign);
+                int n=0;
+                for(int q=0;q<count;q++){
+                    Sample p=polygon[q];
+                    double e=inside(p,axis,sign);
+                    if((d<0)!=(e<0))out[n++]=last.mix(p,d/(d-e));
+                    if(e>=0)out[n++]=p;
+                    last=p;
+                    d=e;
+                }
+                if(n==0)return false;
+                count=n;
+                var swap=polygon;
+                polygon=out;
+                out=swap;
+            }
+            Sample p=polygon[0];
+            for(int q=1;q<count;q++)if(polygon[q].t<p.t)p=polygon[q];
+            Vec3 anchor=previous==null || before==after?socket:previous.lerp(socket,(p.t-before)/(after-before));
+            Vec3 center=start.getCenter().lerp(end.getCenter(),p.t);
+            contact=new Touch(center.add(p.relative),anchor,p.t);
+            return true;
+        }
+
         boolean strip(float[] a,float[] b,int u,int v) {
             return triangle(a,u,a,v,b,v) || triangle(a,u,b,v,b,u);
         }
@@ -85,7 +185,8 @@ public final class BladeSweep {
             if(Math.abs(nx*ax+ny*ay+nz*az)>x*Math.abs(nx)+y*Math.abs(ny)+z*Math.abs(nz)+1E-7F) return false;
             return !outside(ux,uy,uz,ax,ay,az,cx,cy,cz)
                 && !outside(vx,vy,vz,ax,ay,az,bx,by,bz)
-                && !outside(cx-bx,cy-by,cz-bz,bx,by,bz,ax,ay,az);
+                && !outside(cx-bx,cy-by,cz-bz,bx,by,bz,ax,ay,az)
+                && (!precise || witness(a,i,b,j,c,k));
         }
 
         private boolean outside(float u,float v,float w,float a,float b,float c,float p,float q,float r) {

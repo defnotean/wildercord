@@ -1,0 +1,82 @@
+package dev.wildercord.aura.world;
+
+import dev.wildercord.Wildercord;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** Two server observations. Neither travels over the network nor survives
+ * removal. Only players and people actually involved in melee need one. */
+public final class WeaponPath {
+    private WeaponPath(){}
+    private static final class Data {
+        static final AttachmentType<Step> STEP=AttachmentRegistry.create(Wildercord.id("melee_step"),b->{});
+        static void init(){}
+    }
+    public static void init(){Data.init();}
+
+    static final class Step {
+        private long tick=Long.MIN_VALUE;
+        private AABB prior,current;
+        private Object world;
+        private BladeSweep.Touch touch;
+        private int by;
+        AABB see(Object dimension,long time,AABB box){
+            if(tick!=time || world!=dimension){
+                prior=world==dimension && tick==time-1?current:null;
+                touch=null;
+                tick=time;
+                world=dimension;
+            }
+            current=box;
+            // Falling, dashing and crossing the blade are continuous.
+            // Do not strike through respawns, missing ticks or long jumps.
+            if(prior==null || prior.getBottomCenter().distanceToSqr(box.getBottomCenter())>16){
+                prior=null;
+                return box;
+            }
+            return prior;
+        }
+    }
+
+    public static AABB observe(LivingEntity actor){
+        var step=actor.getAttached(Data.STEP);
+        if(step==null){
+            step=new Step();
+            actor.setAttached(Data.STEP,step);
+        }
+        return step.see(actor.level().dimension(),actor.level().getGameTime(),actor.getBoundingBox());
+    }
+
+    /** Last actual meeting point this tick, for synchronized reactions. */
+    static BladeSweep.@Nullable Touch contact(LivingEntity actor,LivingEntity target){
+        var step=target.getAttached(Data.STEP);
+        return step!=null && step.tick==target.level().getGameTime() && step.by==actor.getId()?step.touch:null;
+    }
+
+    /** Require an unobstructed physical chain. A clear eye ray alone
+     * cannot justify a cut through a waist-high parapet or a jamb. */
+    private static boolean clear(Level level,LivingEntity actor,Vec3 from,Vec3 to){
+        return from.distanceToSqr(to)<1.e-10 || level.clip(new ClipContext(from,to,
+            ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,actor)).getType()==HitResult.Type.MISS;
+    }
+
+    public static BladeSweep.@Nullable Touch meet(LivingEntity actor,BladeSweep arm,Vec3 foot,LivingEntity target){
+        Level level=actor.level();
+        if(actor==target || !actor.isAlive() || !target.isAlive() || level!=target.level())return null;
+        var hit=arm.touch(foot,observe(target),target.getBoundingBox());
+        if(hit==null || !actor.hasLineOfSight(target))return null;
+        Vec3 chest=actor.position().add(0,actor.getBbHeight()*.6,0);
+        if(!clear(level,actor,chest,hit.socket()) || !clear(level,actor,hit.socket(),hit.point()))return null;
+        var step=target.getAttached(Data.STEP);
+        step.touch=hit;
+        step.by=actor.getId();
+        return hit;
+    }
+}

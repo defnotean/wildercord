@@ -1589,6 +1589,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.client.ReadingTest"]
   },
+  "close-work": {
+    "description": "Test knight decisions at a wall, against players and golems, through a rush and around stairs.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.TightQuartersTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

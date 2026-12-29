@@ -27,6 +27,7 @@ public final class OathSteel {
     private static final int[] BOX={0,1,3,2, 4,6,7,5, 0,4,5,1, 2,3,7,6, 0,2,6,4, 1,5,7,3};
     private static final float DEG=(float)Math.PI/180;
     private final Map<String,Mesh> metal=new HashMap<>();
+    private final Map<String,Mesh> striking=new HashMap<>();
     private final Map<Integer,Map<String,Track>> clips=new HashMap<>();
 
     private record Mesh(float[] vertices,int[] quads,List<String> lineage) {}
@@ -108,8 +109,8 @@ public final class OathSteel {
 
     private static OathSteel armament(OathForm.House house){
         Map<Integer,List<String>> manifest=new HashMap<>();
-        int n=house==OathForm.House.BASTION?19:18;
-        for(int id=1;id<=n;id++){
+        for(int id=1;id<=OathForm.GIVE_GROUND;id++){
+            if(id==19 && house!=OathForm.House.BASTION)continue;
             var form=new OathForm(house,id);
             var parts=new ArrayList<String>();
             for(int i=0;i<form.strokes();i++){
@@ -161,6 +162,42 @@ public final class OathSteel {
             }
             clips.put(id,Map.copyOf(clip));
         }
+        striking.putAll(metal);
+        if(folder.equals("overhaul") && model.startsWith("oathbound_")){
+            for(String name:metal.keySet()){
+                switch(name){
+                    case "edge" -> assemble(name,bones,anim,"sword","edge","pommel");
+                    case "board" -> assemble(name,bones,anim,"off","board");
+                    case "sword","pommel" -> assemble(name,bones,anim,"sword","pommel");
+                }
+            }
+        }
+    }
+
+    /** The edge identifies a cue point, not the whole weapon. On the four
+     * knight rigs the fighting hand, grip, quillons, haft and blade form
+     * one rigid assembly. A shield blow never turns on the resting sword,
+     * nor does a pommel blow activate the trailing blade. Keep the original
+     * cue mesh separate. Fail on a rig change instead of drifting off pose. */
+    private void assemble(String group,Map<String,JsonObject> bones,JsonObject animations,
+                          String hand,String... fixed){
+        JsonObject joined=new JsonObject();
+        var boxes=new com.google.gson.JsonArray();
+        joined.add("cubes",boxes);
+        var pivot=vec(bones.get(hand).get("pivot"));
+        boxes.addAll(bones.get(hand).getAsJsonArray("cubes"));
+        for(var part:fixed){
+            var b=bones.get(part);
+            if(b==null)continue;
+            if(!b.get("parent").getAsString().equals(hand) || !pivot.equals(vec(b.get("pivot"))) || b.has("rotation"))
+                throw new IllegalStateException("Not rigid on "+hand+": "+part);
+            for(var e:animations.entrySet()){
+                var t=e.getValue().getAsJsonObject().getAsJsonObject("bones");
+                if(t!=null && t.has(part))throw new IllegalStateException(e.getKey()+" moves "+part);
+            }
+            boxes.addAll(b.getAsJsonArray("cubes"));
+        }
+        striking.put(group,mesh(joined,pivot,metal.get(group).lineage));
     }
 
     static OathSteel forHouse(OathForm.House house){return ARMORY.computeIfAbsent(house,OathSteel::armament);}
@@ -204,7 +241,7 @@ public final class OathSteel {
     }
 
     public BladeSweep sweep(int clip,String group,float yaw,float before,float after,Vec3 delta) {
-        Mesh mesh=metal.get(group);
+        Mesh mesh=striking.get(group);
         var poses=new ArrayList<Matrix4f>(13);
         for(int sample=0;sample<=12;sample++){
             float u=sample/12F;

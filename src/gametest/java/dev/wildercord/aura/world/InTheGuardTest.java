@@ -15,22 +15,17 @@ public final class InTheGuardTest extends CombatGallery {
     private String label;
     private Vec3 mark;
 
-    private void ready(OathForm.House h,int id,double x,double z){
-        clear();
-        mark=origin.add(x,0,z);
-        challenger(mark);
-        actor=switch(h){
+    static net.minecraft.world.entity.Mob create(net.minecraft.server.level.ServerLevel level,OathForm.House h){
+        net.minecraft.world.entity.Mob actor=switch(h){
             case BASTION -> AuraWorld.OATHBOUND_BASTION.create(level,EntitySpawnReason.COMMAND);
             case CHAMPION -> AuraWorld.OATHBOUND_BLADE_CHAMPION.create(level,EntitySpawnReason.COMMAND);
             case FALCON -> AuraWorld.OATHBOUND_HALBERDIER.create(level,EntitySpawnReason.COMMAND);
             case MARSHAL -> AuraWorld.OATHBOUND_BANNER_MARSHAL.create(level,EntitySpawnReason.COMMAND);
         };
         check(actor!=null,"Missing "+h);
-        actor.snapTo(origin.x,origin.y,origin.z,0,0);
-        actor.setYBodyRot(0);actor.setYHeadRot(0);actor.setOnGround(true);
-        actor.setPersistenceRequired();
-        check(level.addFreshEntity(actor),"Spawn "+h);
-        actor.setTarget(target);
+        return actor;
+    }
+    static void commit(net.minecraft.server.level.ServerLevel level,net.minecraft.world.entity.Mob actor,int id){
         switch(actor){
             case OathboundBastion a -> a.startMove(level,id,null);
             case OathboundBladeChampion a -> a.startMove(level,id,null);
@@ -38,6 +33,18 @@ public final class InTheGuardTest extends CombatGallery {
             case OathboundBannerMarshal a -> a.startMove(level,id,null);
             default -> throw new AssertionError("Wrong knight");
         }
+    }
+    private void ready(OathForm.House h,int id,double x,double z){
+        clear();
+        mark=origin.add(x,0,z);
+        challenger(mark);
+        actor=create(level,h);
+        actor.snapTo(origin.x,origin.y,origin.z,0,0);
+        actor.setYBodyRot(0);actor.setYHeadRot(0);actor.setOnGround(true);
+        actor.setPersistenceRequired();
+        check(level.addFreshEntity(actor),"Spawn "+h);
+        actor.setTarget(target);
+        commit(level,actor,id);
         start=level.getGameTime();
         var k=(OathForm.Knight)actor;
         tell=k.tell();
@@ -49,6 +56,10 @@ public final class InTheGuardTest extends CombatGallery {
         long age=level.getGameTime()-start;
         if(target.getHealth()<hp){
             hp=target.getHealth();
+            var hit=WeaponPath.contact(actor,target);
+            check(hit!=null,"damage without a surface "+label);
+            System.out.println("SURFACE "+label+" frame="+age+" at="+hit.point().subtract(origin)+
+                " grip="+hit.socket().subtract(origin)+" fraction="+hit.t()+" hp="+hp);
             if(first<0)first=(int)age;
             touches++;
             check(age>tell && age<=end && touches==1,"wrong damage frame "+label+" at "+age);
@@ -66,7 +77,7 @@ public final class InTheGuardTest extends CombatGallery {
         server(()->{
             System.out.println("REACH "+label+" move="+id+" z="+z+" tell="+tell+" through="+end+
                 " hit="+first+" damage="+(HEALTH-hp)+" x="+x+" attacker="+actor.position().subtract(origin));
-            if(key.equals("lane"))check(first>0,"missing ordinary contact "+label);
+            if(!key.equals("clear"))check(first>0,"missing ordinary contact "+label);
             if(key.equals("clear"))check(first==-1,"false reach "+label);
             seen++;
             clear();

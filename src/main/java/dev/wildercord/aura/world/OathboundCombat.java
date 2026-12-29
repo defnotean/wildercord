@@ -84,6 +84,19 @@ public final class OathboundCombat {
             case FALCON -> OathboundHalberdierRules.PIERCE;
             case MARSHAL -> OathboundBannerMarshalRules.PIERCE;
         };
+        if(form.closeWork()){
+            // A short hit makes room. Keep parry, shield, alliance,
+            // armour and hurt cooldown admission in GuardianBite.
+            double force=switch(form.house()){
+                case BASTION -> 11.0;
+                case CHAMPION -> 9.0;
+                case FALCON -> 8.0;
+                case MARSHAL -> 8.5;
+            };
+            land(level,self,foe,force*(second?1.15:1),pierce,
+                form.house()==OathForm.House.BASTION?1.04:.66,origin,.085);
+            return;
+        }
         if(technique!=null){
             double damage=technique.damage()*(second?1.15:1.0);
             // The two new second cuts share the original power budget.

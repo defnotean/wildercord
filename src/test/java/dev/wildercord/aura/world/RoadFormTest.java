@@ -101,12 +101,11 @@ class RoadFormTest {
         assertTrue(columns.contains(14) && columns.contains(15));
     }
 
-    @Test void hookHasNoContactInItsHandleOrInTheGapUnderTheBeard(){
+    @Test void hookHasASolidHandleAndARealGapUnderTheBeard(){
         var blade=new Figure(Kind.HUNTER,6).weapon();
         var prism=new BladeSweep(blade,java.util.List.of(new Matrix4f().scaling(1/16F)),1);
-        for(int i=0;i<20;i++){
-            assertFalse(prism.hits(Vec3.ZERO,new AABB(-.01,-.01,-(i+.1)/16,.01,.01,-i/16.)));
-        }
+        assertTrue(prism.hits(Vec3.ZERO,new AABB(-.13,-.1,-.68,.13,.1,-.62)));
+        assertFalse(prism.hits(Vec3.ZERO,new AABB(.29,-.1,-.68,.34,.1,-.62)));
         assertFalse(prism.hits(Vec3.ZERO,new AABB(-.01,-.26,-1.13,.01,-.21,-1)));
         assertTrue(prism.hits(Vec3.ZERO,new AABB(-.09,-.62,-1.26,.09,-.49,-1.12)));
     }

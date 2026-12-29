@@ -232,6 +232,7 @@
       "dev.wildercord.world.sites.WindowSeatTest",
       "dev.wildercord.aura.world.InTheGuardTest",
       "dev.wildercord.client.ReadingTest",
+      "dev.wildercord.aura.world.TightQuartersTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

@@ -195,6 +195,7 @@ public final class RoadCombat {
             mob.getEntityData().set(key.yaw,towards(opponent));
         anchor();
         if(wave)return true;
+        if(t==form.launch)WeaponPath.observe(opponent);
         Vec3 from=mob.position();
         step(world,form,t);
         if(t==form.launch || t==form.finish+1){

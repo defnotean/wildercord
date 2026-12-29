@@ -164,7 +164,7 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 		course.reset();
 		getNavigation().stop();
 
-		if (target != null) {
+		if (target != null && nextMove != 0) {
 			aim = yawTo(target.position());
 			face(aim);
 		} else {
@@ -230,7 +230,7 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 		}
 
 		double dist = distanceTo(target);
-		if (dist > 3.5) {
+		if (dist > 3.5 || !hasLineOfSight(target)) {
 			getNavigation().moveTo(target, 1.12);
 			if (tickCount % 10 == 0 && onGround()) {
 				Feels.sound(level, position(), "duelist_knight_step", 0.72F, 1.04F + random.nextFloat() * 0.12F);
@@ -241,7 +241,8 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 		turnToward(yawTo(target.position()), 15.0F);
 
 		if (gapTicks <= 0 && dist <= 8.4) {
-			int next = chooseMove(level, dist);
+			int next = OathCourse.close(this, target, yawTo(target.position()), level.getGameTime(), lastUsed, deck.last());
+			if (next == 0) next = chooseMove(level, dist);
 			if (next > 0) {
 				startMove(level, next, target);
 			}
@@ -342,6 +343,7 @@ public final class OathboundHalberdier extends PathfinderMob implements Enemy, O
 	}
 
 	private float yawTo(Vec3 at) {
+		if (at.subtract(position()).horizontalDistanceSqr() <= .012) return getYRot();
 		return (float) Math.toDegrees(Math.atan2(-(at.x - getX()), at.z - getZ()));
 	}
 

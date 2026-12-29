@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.wildercord.Wildercord;
 import dev.wildercord.aura.Aura;
 import dev.wildercord.aura.world.BladeSweep;
+import dev.wildercord.aura.world.WeaponPath;
 import dev.wildercord.aura.world.SectMember;
 import dev.wildercord.cast.Targets;
 import java.util.HashMap;
@@ -46,6 +47,7 @@ public final class SlippingSteel {
     }
     static void init(){
         Data.init();
+        WeaponPath.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers())tick(p);
         });
@@ -128,8 +130,10 @@ public final class SlippingSteel {
     }
 
     public static boolean contact(LivingEntity foe,BladeSweep edge,Vec3 from,LivingEntity target,int left){
+        return observe(foe,edge,from,target,left,WeaponPath.meet(foe,edge,from,target)!=null);
+    }
+    public static boolean observe(LivingEntity foe,BladeSweep edge,Vec3 from,LivingEntity target,int left,boolean hit){
         var bounds=target.getBoundingBox();
-        boolean hit=edge.hits(from,bounds);
         if(!(target instanceof ServerPlayer p))return hit;
         var trail=p.getAttached(Data.TRACK);
         if(trail==null)return hit;
@@ -146,6 +150,7 @@ public final class SlippingSteel {
     }
 
     private static void tick(ServerPlayer p){
+        WeaponPath.observe(p);
         var book=FerryKnot.book(p);
         var trail=p.getAttached(Data.TRACK);
         long t=p.level().getGameTime();
