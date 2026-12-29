@@ -51,7 +51,31 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
             && joy>.33 && abs(aside)<.31 && sin(t*.061+f.id())>.76;
         int brow=old?0xefd8b5:f.job()==SillFolk.Job.ROWER || f.job()==SillFolk.Job.HORSE?0xa75a24:
             f.job()==SillFolk.Job.BREAD?0x8d2915:0x271622;
+        d.push(0,.31,-.19).scale(.76,.686,.75);
         paint(d,t,k,f.id(),old,glasses,soft,facesAway,brow,IRIS[colour],SKIN[skin],FLUSH[skin],false);
+        d.pop();
+        if(glasses)spectacles(d,f.job()==SillFolk.Job.TEA,k);
+    }
+    private static void spectacles(FairPaint d,boolean gold,int k){
+        double y=3.124,z=-3.922;
+        int n=k==2?12:8;
+        int rim=gold?0xdd9e39:0x522533;
+        double radius=gold?1.069:1.116;
+        double wire=gold?.142:.231;
+        d.box(0,y+.157,z,1.073,wire+.033,.195,rim);
+        for(int s:PAIR){
+            double x=1.49*s;
+            for(int i=0;i<n;i++){
+                double angle=2*PI*i/n;
+                int color=i==n/4?gold?0xffdf96:0xb4744f:rim;
+                d.push(x+radius*cos(angle),y+radius*sin(angle),z).lean(angle);
+                d.box(0,0,0,wire,(2*radius+wire)*tan(PI/n)+.052,.174,color);
+                d.pop();
+            }
+            d.push(2.899*s,y+.111,-2.318).yaw(.209*s);
+            d.box(0,0,0,wire,wire+.036,3.396,rim);
+            d.pop();
+        }
     }
     void pupil(FairPaint d,int seat,double t,int detail){
         boolean instructor=seat==16,inner=seat==13;

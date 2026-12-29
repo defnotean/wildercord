@@ -45,3 +45,28 @@ def write(g):
     forest_scales(g)
     mirror_coat(g)
     trial_stations.write(g)
+
+
+# The isolated portrait pass leaves supporting actors, stations and the
+# Order's yard to the full asset build.
+PORTRAITS=(
+    archivist,cinder_warden,thalassor,kharvok,
+    nyxara,vaelkhor,
+)
+
+
+def selected(names):
+    if not names:return PORTRAITS
+    by_name={make.__name__:make for make in PORTRAITS}
+    unknown=set(names)-by_name.keys()
+    if unknown:raise ValueError(f'Unknown portrait(s) {sorted(unknown)}')
+    return tuple(by_name[name] for name in names)
+
+
+if __name__=='__main__':
+    import sys
+    import generate_assets
+    for make in selected(sys.argv[1:]):
+        actor=make()
+        actor.write(generate_assets)
+        print(actor.summary())

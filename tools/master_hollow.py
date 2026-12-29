@@ -13,7 +13,7 @@ def dyes(p):
         'smoke':'100e15 16121d 211925 322635 453046',
         'dusk':'1a1020 291832 412a43 633659 85496b',
         'amaranth':'371831 5d2a4e 874573 ac6297 d488ba',
-        'inside':'603157 8d527e b674aa c88ab8 f6b2d3',
+        'inside':'693769 a25d9e ca80be eaa7cd fec3e4',
         'iris':'240e2d 491858 742484 a83db3 d37bd8',
         'onyx':'0b0910 161219 211922 2b2327 423231',
         'brass':'623622 90522b b57336 e5a552 ffc975',
@@ -107,11 +107,19 @@ def cowl(p):
             strip(f,'inside',(0,-2.212,-1.179),(k*1.217,-3.626,-1.107),.529,.529)
         hand(p,b,s,'onyx','gold',curve=.678,fan=.463)
         for i in range(3):
-            x=s*(.14+i*.367)
-            y=-9.574-i*2.086+s*1.041
-            z=.86+i*.489
+            x=s*(.32+i*.623)
+            y=-10.265-i*1.713+s*(1.293 if i!=1 else -.516)
+            z=1.016+i*.466
+            # Pale lining catches light at the two breaks in the cuff.
+            crease=-5.677-.61*i
+            mid=x*.677
+            cut(f,'inside',R(crease-.131,1.307,.492,.219,mid,z-.238,.291*s),
+                R(-1.697,1.19,.543,.197,x*.314,.936+i*.234),north='shadow2')
             cut(f,'inside',R(y,1.381,.481,.181,x+.014*s,z,-s*.776),
-                R(-1.697,1.19,.543,.197,x-.339*s,.936+i*.234),north='shadow2')
+                R(crease,1.316,.506,.209,mid,z-.228,.291*s),north='shadow2')
+            if i==2:
+                cut(f,'dusk',R(crease-2.058,.491,.581,.137,x+.237*s,z+.162,.649*s),
+                    R(-2.464,1.314,.877,.268,x*.526,z-.577),north='shadow0')
             cut(f,'dusk',R(y+1.173,1.126,.443,.191,x+.099*s,z+.386,-s*.685),
                 R(-1.374,1.113,.521,.186,x-.317*s,1.107+i*.147),south='shadow0')
             cut(f,'inside',R(y-1.013,.23,.274,.081,x+.33*s,z-.079),

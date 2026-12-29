@@ -57,7 +57,16 @@ public final class FencerFit {
 
     /** Reach for a cuff, face or hand during a conversation. */
     public static void reach(Map<String,Quaternionf> angles,Quaternionf spine,int s,Vector3f point){
-        var socket=new Vector3f(4.03F*s,9.26F,.12F).rotate(spine).add(0,14.18F,0);
+        reach(angles,spine,0,s,point,4.03F);
+    }
+
+    public static Vector3f shoulder(Quaternionf spine,float lift,int s,float halfSpan){
+        return new Vector3f(halfSpan*s,9.26F,.12F).rotate(spine).add(0,14.18F+lift,0);
+    }
+
+    public static void reach(Map<String,Quaternionf> angles,Quaternionf spine,float lift,int s,
+            Vector3f point,float halfSpan){
+        var socket=shoulder(spine,lift,s,halfSpan);
         var target=new Vector3f(point).sub(socket);
         float length=target.length();
         if(length<.001F)target.set(0,-1,0);
@@ -67,6 +76,29 @@ public final class FencerFit {
         String k=s==1?"right":"left";
         angles.put("arm_"+k,new Quaternionf(spine).conjugate().mul(elbow.upper()));
         angles.put("fore_"+k,new Quaternionf(elbow.upper()).conjugate().mul(elbow.lower()));
+    }
+
+    /** A free walking step. Keep the floor height when shortening a
+     * stride underneath a long hem or a shoulder load. */
+    public static void plant(Map<String,Quaternionf> angles,float lift,int s,float hip,
+            float x,float rise,float z,float roll){
+        float y=1.46F+rise-14.54F-lift;
+        float limit=13.077F;
+        float dy=Math.clamp(y,-limit,-1.63F);
+        var end=new Vector3f(x-hip*s,dy,z);
+        float step=(float)Math.hypot(end.x,end.z);
+        float available=(float)Math.sqrt(Math.max(0,limit*limit-dy*dy));
+        if(step>available){
+            end.x*=available/step;
+            end.z*=available/step;
+        }
+        var knee=FighterRig.solve(end,new Vector3f(.35F*s,.14F,-1),
+            new Vector3f(0,-7.35F,0),new Vector3f(0,-5.73F,0));
+        String side=s==1?"right":"left";
+        angles.put("leg_"+side,knee.upper());
+        angles.put("shin_"+side,new Quaternionf(knee.upper()).conjugate().mul(knee.lower()));
+        float rad=(float)(Math.PI/180);
+        angles.put("foot_"+side,new Quaternionf(knee.lower()).conjugate().rotateYXZ(-11*s*rad,-roll*rad,0));
     }
 
     private static void fit(Map<String,Quaternionf> angles,Map<String,Vector3f> shifts,

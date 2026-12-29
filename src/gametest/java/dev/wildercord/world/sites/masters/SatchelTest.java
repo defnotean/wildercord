@@ -242,18 +242,26 @@ public final class SatchelTest extends BuildingGallery {
         server(()->check(FolkTalk.greet(user(),cast.get(who)),"meet "+who));
         client.waitForScreen(ConversationScreen.class);
         client.waitTicks(8);
-        button("This school");
-        waitReading(4,who);
-        button("About the lost mail");
-        waitReading(3,who);
+        readNext("This school",4,who);
+        readNext("About the lost mail",3,who);
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"post "+who);
     }
 
-    private void waitReading(int max,SectCast who){
+    private void readNext(String label,int max,SectCast who){
+        long before=client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).offer());
+        button(label);
+        // The same screen receives the new offer. Wait for the actual
+        // reply packet, never for an arbitrary number of header buttons.
+        client.waitFor(mc->!(mc.gui.screen() instanceof ConversationScreen screen) || screen.offer()!=before);
         String details=client.computeOnClient(mc->{
             if(!(mc.gui.screen() instanceof ConversationScreen screen))return "closed";
             var labels=screen.children().stream().filter(b->b instanceof Button).map(b->((Button)b).getMessage().getString()).toList();
-            return labels.size()>max+1?"stalled "+labels+" "+screen.getNarrationMessage().getString():"ok";
+            int n=screen.answerCount();
+            if(n<1 || n>max || screen.offer()==before)
+                return "stalled "+n+" answers "+labels+" "+screen.getNarrationMessage().getString();
+            if(label.equals("This school") && !labels.contains("About the lost mail"))
+                return "no mail choice "+labels;
+            return "ok";
         });
         if(!details.equals("ok")){
             picture("stalled");

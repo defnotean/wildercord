@@ -37,12 +37,28 @@ public final class FirstBellTest extends BuildingGallery {
         check(pupils.size()==SectCast.ROLL.size(),"roll "+pupils.size());
     }
 
-    private boolean clearView(SectMember actor,Vec3 eye,Vec3 target){
+    private boolean clearView(SectMember actor,Vec3 eye,Vec3 target,double margin){
         // Check both shoulders and the face against scenery. A clear ray
         // through the centre can still leave a doorway across half a body.
         if(!level.getBlockState(BlockPos.containing(eye)).isAir())return false;
         var ray=target.subtract(eye);
-        var side=new Vec3(-ray.z,0,ray.x).normalize().scale(.29);
+        var side=new Vec3(-ray.z,0,ray.x).normalize().scale(margin);
+        // Reject posts close to the lens and foliage that has no collision
+        // shape. A ray from a single point missed both of these in the garden.
+        if(margin>.41){
+            var normal=side.normalize();
+            for(double t=.02;t<.915;t+=.084){
+                var centre=eye.lerp(target,t);
+                double w=.24+.42*t;
+                for(int i=-1;i<=1;i++){
+                    var here=centre.add(normal.scale(w*i));
+                    for(int y=-1;y<=1;y++){
+                        var cell=BlockPos.containing(here.add(0,y*.527,0));
+                        if(!level.getBlockState(cell).isAir())return false;
+                    }
+                }
+            }
+        }
         var top=target.add(0,.64,0);
         for(var p:new Vec3[]{top,top.add(side),top.subtract(side),target,target.add(side),target.subtract(side),
                 target.add(0,-.71,0)}){
@@ -67,14 +83,17 @@ public final class FirstBellTest extends BuildingGallery {
             var target=m.position().add(0,1.026,0);
             Vec3 camera=target.add(0,.58,3.56);
             boolean clear=false;
+            boolean nap=m.duty()==SectDuty.SNOOZE;
+            double[] angles=nap?new double[]{-76,72,-91,91,-55,53,114,-121,151,-157,180,32,0}:
+                new double[]{14,-21,34,-37,62,-61,91,-91,118,-118,153,-153,180};
             choose:
-            for(double spread:new double[]{0,1}){
-                for(double angle:new double[]{14,-21,34,-37,62,-61,91,-91,118,-118,153,-153,180}){
+            for(double margin:new double[]{.65,.44,.29})for(double spread:new double[]{0,1}){
+                for(double angle:angles){
                     if((spread==0)!=(Math.abs(angle)<=91))continue;
                     double rad=Math.toRadians(m.getYRot()+angle);
                     for(double reach:new double[]{4.39,3.59,3.09,2.56}){
-                        var here=target.add(-Math.sin(rad)*reach,.598,Math.cos(rad)*reach);
-                        if(!clearView(m,here,target))continue;
+                        var here=target.add(-Math.sin(rad)*reach,nap?.347:.598,Math.cos(rad)*reach);
+                        if(!clearView(m,here,target,margin))continue;
                         camera=here;
                         clear=true;
                         break choose;

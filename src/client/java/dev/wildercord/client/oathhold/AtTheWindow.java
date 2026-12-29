@@ -17,6 +17,36 @@ import org.joml.Quaternionf;
  * put a hand free for the customer who comes to the window. */
 final class AtTheWindow {
     private AtTheWindow(){}
+    // Actual sleeve sockets in the two cuts of each trade. Keep these
+    // in model units so the spine, forearm and held article agree.
+    static float shoulder(SillFolk f){
+        return switch(f.job()){
+            case BREAD->7.01F;
+            case CLOTH->3.84F;
+            case TEA->4.43F;
+            case IRON->7.32F;
+            case HORSE->4.37F;
+            case INK->4.26F;
+            case FISH->4.54F;
+            case CASH->5.24F;
+            case MUSIC->4.08F;
+            case READER->3.83F;
+            case LUNCH->3.74F;
+            case DANCER->3.71F;
+            case ROWER->6.83F;
+            case BLOOMS->4.18F;
+            case PORTER->3.92F;
+        };
+    }
+    static double handSize(SillFolk f){
+        return switch(f.job()){
+            case BREAD,IRON,ROWER->1.38;
+            case INK,CASH,FISH->1.12;
+            case CLOTH,DANCER,READER,LUNCH,BLOOMS->.93;
+            default->1;
+        };
+    }
+
     private static double nod(SillFolk f,double t,int near){
         if(near==0)return 0;
         double q=f.visit(t)-(f.buyer()?40:11);
@@ -74,8 +104,16 @@ final class AtTheWindow {
         return (down+(f.buyer()?0:.104))*(1-a)+a*(.106-.074*nod(f,t,h.settlement())+.044*sin(t*.24));
     }
 
-    static boolean step(java.util.Map<String,Quaternionf> pose,LampHands h,SillFolk f,int s){
-        if(h.portrait())return false;
+    static double sit(SillFolk f,double work,double speed){
+        if(f.job()!=SillFolk.Job.HORSE || f.buyer())return 0;
+        double v=clamp((.681-speed)/.634,0.,1.)*work;
+        return v*v*(3-2*v);
+    }
+    static void step(java.util.Map<String,Quaternionf> pose,LampHands h,SillFolk f,int s){
+        if(h.portrait()){
+            dev.wildercord.aura.world.FencerFit.plant(pose,h.lift(),s,2.07F,s*2.513F,0,s*.43F,0);
+            return;
+        }
         double c=f.workTime(h.t()),weight=h.work();
         double wave=h.stride()+(s==1?0:PI);
         double shift=sin(wave)*h.speed(),rise=max(0,shift);
@@ -96,10 +134,18 @@ final class AtTheWindow {
             x+=.324;
             lead+=s*(.762+.716*weight*(1-fan)*sin(c*tempo));
         }
-        if(f.job()==SillFolk.Job.HORSE && h.work()>.95 && h.speed()<.14){
-            // A carver braces the work with a heel half a step forward.
-            lead+=s*2.175;
-            if(s>0)rise+=.091;
+        double seat=sit(f,h.work(),h.speed());
+        if(seat>0){
+            lead+=(-5.698+s*.978-lead)*seat;
+            x+=(3.897-x)*seat;
+            rise*=1-seat;
+            if(s>0){
+                // The apron falls over the knees. Its bottom hangs vertically
+                // while the upper panel follows the thighs, not the waist.
+                var apron=h.spine().conjugate().rotateX((float)toRadians(96));
+                pose.put("shavings",new Quaternionf().slerp(apron,(float)seat));
+                pose.put("turn_under",new Quaternionf().rotateX((float)(toRadians(-84)*seat)));
+            }
         }
         // Shorter turning steps carry a long hem. The skirt follows the
         // supporting hip rather than the leg swinging out in front.
@@ -115,9 +161,8 @@ final class AtTheWindow {
             case MUSIC->rise*=.593;
             default->{}
         }
-        dev.wildercord.aura.world.FighterRig.plant(pose,h.lift(),s,(float)(s*x),
-            (float)(1.633+rise*3.379),(float)lead,(float)(rise*25));
-        return true;
+        dev.wildercord.aura.world.FencerFit.plant(pose,h.lift(),s,2.07F,(float)(s*x),
+            (float)(rise*3.379),(float)lead,(float)(rise*25));
     }
     static Vector3f hand(LampHands h,SillFolk f,int side){
         if(SilkLine.busy(h))return SilkLine.pose(h).hand(h,side);
@@ -146,8 +191,9 @@ final class AtTheWindow {
                 y+=left?2.031+.714*cos(3*c):.089;z-=left?.514:0;
             }
             case HORSE->{
-                x=left?-2.597+1.071*lever:5.817;
-                y+=left?1.586+2.445*(1-lever):.173;z+=left?.448:-.041;
+                x=left?-2.172+1.806*lever:5.772;
+                y=lift+(left?21.181+1.539*(1-lever):20.269+.29*sin(c));
+                z=left?-7.312+.552*cos(c):-6.481;
             }
             case INK->{
                 x=left?-2.119+1.556*sin(2*c):7.087;
@@ -192,7 +238,8 @@ final class AtTheWindow {
             double greet=h.settlement()==1?f.call(t):0;
             if(!f.buyer()){
                 x+=(side*(4.159+greet*.73)-x)*a;
-                y+=((18.637+(left?.32:1.283+2.781*greet))/u-y)*a;
+                double level=f.job()==SillFolk.Job.HORSE?lift+19.263:18.637/u;
+                y+=(level+(left?.32:1.283+2.781*greet)/u-y)*a;
                 z+=((-7.179-(left?0:.772*greet))/u-z)*a;
             }else if(f.job()==SillFolk.Job.PORTER || left && f.job()==SillFolk.Job.DANCER){
                 y+=a*(left?1.018*greet:2.983*greet);z-=a*1.473;
@@ -212,6 +259,7 @@ final class AtTheWindow {
     static void draw(FairPaint d,LampHands h,SillFolk f,Vector3f a,Vector3f b,int k){
         d.preserveFaces();
         WindowDress.wear(d,h,f,k);
+        if(!h.portrait() && sit(f,h.work(),h.speed())>0)WindowDress.stool(d,k);
         if(SilkLine.busy(h)){SilkLine.pose(h).draw(d,h,a,b,k);return;}
         if(h.portrait() || h.work()<=0)return;
         var left=new Vector3f(-b.x,b.y,b.z);
@@ -239,7 +287,7 @@ final class AtTheWindow {
         double roll=extend?-.742+.101*cos(c):pinch?.312+.17*sin(c):.081*cos(c*2);
         double curl=extend?.1:pinch?.566:.939;
         if(!f.buyer())curl+=h.work()*f.call(h.t())*(.173-curl);
-        d.push(wrist.x,wrist.y,wrist.z).lean(s*roll);
+        d.push(wrist.x,wrist.y,wrist.z).lean(s*roll).scale(handSize(f)*(heavy?.543:.613));
         if(pinch){
             d.push(-.956,.558,-1.373).lean(.339);
             d.box(.009,.794,-.15,.751,1.816,.916,face.palm());

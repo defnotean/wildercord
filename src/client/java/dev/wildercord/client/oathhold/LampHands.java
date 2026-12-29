@@ -28,6 +28,7 @@ import dev.wildercord.world.sites.oathhold.WillowFolk;
 import dev.wildercord.world.sites.oathhold.FeatherFolk;
 import dev.wildercord.world.sites.oathhold.BenchHand;
 import dev.wildercord.world.sites.oathhold.SillFolk;
+import dev.wildercord.aura.world.FencerFit;
 import dev.wildercord.world.sites.oathhold.Teahouse;
 import dev.wildercord.world.sites.oathhold.FirstReader;
 import dev.wildercord.world.sites.oathhold.RescueCrew;
@@ -271,6 +272,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             }
         }
         float lift=(float)(-1.03+.633*pace*abs(sin(step))+.157*breath-4.109*bow);
+        if(f instanceof SillFolk g){
+            lift=Math.min(-.184F,lift);
+            lift+=(-4.754F-lift)*AtTheWindow.sit(g,duty,pace);
+        }
         if(f instanceof Teahouse g && g.seated() && duty>0)
             lift=(float)(10.11/size-11.7+.112*breath);
         if(f instanceof FeatherFolk g && g.seated() && duty>0)
@@ -325,13 +330,16 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
                 GuildTools.hand((BenchWork)f,t,s,lead,work,lift,breath);
             if(acting!=null && work<.2 && f instanceof SillFolk && !SilkLine.busy(this))target=acting.aim(target,lift,s);
-            var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
+            boolean fitted=f instanceof SillFolk;
+            var joint=f instanceof SillFolk local?FencerFit.shoulder(spine(),lift,s,AtTheWindow.shoulder(local)):
+                spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
             // Apply the two-bone reach limit before both the tool and
             // the arm use it. Both must follow exactly the same wrist.
             float len=target.distance(joint);
-            if(len>8.69F || len<1.48F){
+            float maximum=fitted?9.877F:8.69F;
+            if(len>maximum || len<1.48F){
                 if(len<.001F)return joint.add(0,-1.52F,0);
-                target.sub(joint).mul(Math.clamp(len,1.48F,8.69F)/len).add(joint);
+                target.sub(joint).mul(Math.clamp(len,1.48F,maximum)/len).add(joint);
             }
             return target;
         }
@@ -624,8 +632,12 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(portrait())mouth=.121+.073*sin(t*.674);
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
+            if(f instanceof SillFolk g){
+                FencerFit.reach(m,spine,lift,s,hand(s),AtTheWindow.shoulder(g));
+                AtTheWindow.step(m,this,g,s);
+                continue;
+            }
             FighterRig.reach(m,spine,lift,s,hand(s));
-            if(f instanceof SillFolk g && AtTheWindow.step(m,this,g,s))continue;
             if(f instanceof Teahouse g && g.seated() && work>0 && !portrait()){
                 double tap=g.id()==8 && s==1?g.action(t):0;
                 FighterRig.plant(m,lift,s,s*(g.id()==3?3.479F:2.898F),
@@ -655,7 +667,9 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var links=joints();
         boolean close=f instanceof SillFolk && distance<35*35;
         var body=close && expression==null?wearing(StreetFace.working((SillFolk)f,palette,t)):this;
-        String kit=close?"expression":f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
+        boolean fingers=close && !portrait && work>0 && !SilkLine.busy(this);
+        String kit=close?(fingers?"expression_hands":"expression"):
+            f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
         stack.pushPose();
         if(f instanceof Teahouse g && g.seated() && work>0 && !portrait())stack.translate(0,0,.693);
         if(f instanceof FeatherFolk g && g.seated() && work>0 && !portrait())stack.translate(-.538,0,0);

@@ -1,6 +1,8 @@
 """Kharvok, the walking crucible. Forked pincer, counterweighted hammer,
 rotating hearth and six legs moving in opposing tripods.
 """
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, ZERO, SIDES, offset, sin, cos, radians, pi
 
 
@@ -21,12 +23,11 @@ def kharvok():
     def patina(x,y):
         if x in (1,14) and y in (1,10):
             return 'gold',3
-        if abs(x-y)<2 or (x*17+y*9)%14<=2 and y<9:
-            return 'verdigris',x%4
-        if y in (5,6) and 0<x<16 and x%5:
-            return 'copper',1 if y==5 else 3
-        if abs(x-y)<4:
-            return 'verdigris',2
+        # Broad worn patches on the old copper, held by four pins.
+        if y in (0,11):return 'copper',3 if not y else 1
+        if (x-7-(y//3))**2+(y-6)**2<15 or (x+2*y)%23==0 or x<4 and y in (5,6,7):
+            return 'verdigris',2+(x*3+y*11)%13//10
+        return 'copper',2 if y<9 and (x+y*2)%19>1 else 1
     def scar(x,y):
         if x in (3,22) and y in (2,11):
             return 'gold',2
@@ -40,53 +41,60 @@ def kharvok():
     r.texture('patina',16,12,patina)
     r.texture('stamp',26,14,scar)
     chassis=r.root.joint('chassis',0,17,0)
-    chassis.box('shade',0,17,0,32,9,28)
-    chassis.box('iron',0,15,0,25,8,23)
-    chassis.box('rust',0,18,0,26,7,34)
+    bands(chassis,('shade','iron','rust'),R(10.48,16.4,17.2,4.37),R(12.82,25.41,25.72,6.15),
+          R(16.89,32.47,30.24,7.51),R(20.48,33.36,33.36,8.5))
     # Octagonal turret with deep-set windows and brass struts.
     deck=chassis.joint('turntable',0,22,0)
     for j in range(8):
         a=45*j
         def arcbox(mat,x,y,z,w,h,d,**uv):
             deck.box(mat,x,y,z,w,h,d,ry=a,pivot=(0,22,0),**uv)
-        arcbox('copper',0,21,-16,14.47,4.23,4.7,north='patina')
+        arcbox('copper',0,21,-16,14.47,4.23,4.7)
         arcbox('iron',0,26,-14.88,13.66,7.52,4.72)
         arcbox('shade',0,26,-17,10.29,6.34,2.41)
         arcbox('coals',0,26,-18.2,8.54,4.52,1.2)
         arcbox('flare',0,25.95,-18.89,6.54,3.47,.61)
         arcbox('white',0,25.76,-19.25,4.12,2.51,.29)
         for k in (-1,1):
+            arcbox('iron',k*6.71,24.89,-18.57,.71,12.73,.74)
+            arcbox('gold',k*5.4,30.32,-18.16,.76,.81,.69)
             arcbox('iron',k*2.26,25.9,-19.74,.88,5.61,1.13)
             arcbox('gold',k*4.11,21,-18.45,1.19,1.21,.93)
         arcbox('rust',0,30.29,-15.63,14.32,3.41,4.48)
         arcbox('copper',0,30.94,-16.2,14.22,1.32,4.81)
         arcbox('rust',0,33.53,-12.97,12.38,4.21,4.86)
-    deck.box('rust',0,33,0,22,7,22)
-    deck.box('copper',0,36,0,18.91,2.81,18.9)
-    deck.box('shade',0,37.11,0,16,2.24,16)
-    # A vertically travelling firebox under the cap.
+    bands(deck,('iron','copper','rust','copper'),R(31.51,28.3,28.3,8.29),
+          R(33.3,27.28,27.28,8.08),R(35.61,20.69,20.69,6.1),
+          R(36.22,17.87,17.87,5.19),R(37.18,15.49,15.49,4.58))
+    # Exhaust baffles descend in steps behind the ring. Their irregular
+    # heights leave the chimney and travelling firebox unobstructed.
+    for s,n in SIDES:
+        for j in range(4):
+            height=(5.4,8.28,6.65,9.72)[j]
+            x=s*(15.24-j*2.84)
+            z=2.11+j*2.67
+            bevel(deck,'iron',x,31.61+height*.5,z,2.61,height,3.08,.18)
+            bevel(deck,'steel',x,31.58+height,z,2.69,.51,3.15,.15)
+        taper(deck,'iron',(s*5.04,39.51,4,1.04),(s*7.41,41.01,4.41,1.04),
+              (s*11.73,41.01,4.21,1.04),(s*12.49,40.44,4.18,1.07),(s*12.49,34.31,4.13,1.07))
+        bevel(deck,'gold',s*10.62,41,4.29,1.12,1.56,1.56)
     pot=deck.joint('chimney',0,37,0)
-    pot.box('iron',0,39.26,0,11.23,6.71,11.23)
-    pot.box('coals',0,40.72,0,9.42,7.77,11.61)
-    pot.box('flare',0,40.13,-5.8,6.01,4.91,.71)
-    for s,n in SIDES:
-        pot.box('copper',s*3.21,40.75,-6.13,1.18,7.94,1.12)
-        pot.box('shade',s*5.53,40.75,-5.36,2.15,8.11,3.33)
-        deck.path('iron',[(s*6,37,4),(s*9,41,5),(s*13,41,5),(s*15,37,4),(s*15,31,4)],1.86)
-        deck.box('gold',s*12.38,41,5,1.52,2.56,2.56)
-    pot.box('steel',0,44.47,0,13.36,2.26,13.36)
-    pot.box('coals',0,45.67,0,10.15,.46,10.15)
-    pot.box('flare',0,46,0,7.13,.35,7.13)
-    for s,n in SIDES:
-        pot.box('iron',s*5.76,46,0,1.86,2.38,13.5)
-        pot.box('iron',0,46,s*5.76,9.71,2.38,1.82)
+    bands(pot,('iron','coals','rust','iron','steel'),
+          R(35.49,13.64,13.64,3.78),R(37.87,12.83,12.83,3.77),
+          R(41.69,11.46,11.46,3.38),R(42.7,10.83,10.83,3.09),
+          R(48.93,10.74,10.74,3.07),R(50.58,12.31,12.31,3.54))
+    for j in range(8):
+        bevel(pot,'copper',2.51,39.67,-5.54,.97,4.03,1.49,.21,ry=j*45,pivot=(0,39.67,0))
+        bevel(pot,'flare',-.36,39.71,-5.89,3.31,3.53,.76,.17,ry=j*45,pivot=(0,39.67,0))
+        bevel(pot,'shade',2.14,45.78,-4.87,.53,6.09,.73,.18,ry=j*45,pivot=(0,45.78,0))
+    bevel(pot,'coals',0,50.58,0,10.16,.48,10.16,.27)
+    bevel(pot,'flare',0,50.91,0,7.63,.36,7.63,.27)
     prow=deck.joint('mask',0,23,-16)
-    prow.box('steel',0,21.33,-18.62,8.53,5.11,3.88,rx=6)
-    prow.box('copper',0,20.7,-21.1,6.84,3.63,2.67,rx=8)
+    bevel(prow,'steel',0,20.79,-18.21,7.21,5.91,3.81,.18,rx=7)
+    bevel(prow,'copper',0,20.42,-19.12,5.38,4.46,3.09,.18,rx=8)
+    bevel(prow,'rust',0,20.37,-20.72,2.19,2.17,.81,.21)
     for s,n in SIDES:
-        prow.box('shade',s*2.34,20.62,-22.16,3.58,2.34,1.87,rz=s*17)
-        prow.box('flare',s*2.43,20.59,-23.28,2.69,1.16,.53,rz=s*17)
-        prow.box('gold',s*4.6,17.66,-20.19,2.71,5.94,2.19,rz=-s*29)
+        bevel(prow,'gold',s*1.88,20.99,-20.71,.69,.69,.71,.22)
         # Fore, middle and aft leg pairs do not share pivots, so they
         # can lift in two alternating tripods while the turret turns.
         for i in range(3):
@@ -98,25 +106,36 @@ def kharvok():
             q=(x+s*(9.7 if front else 12.6),18.31,z-6.61*front)
             tip=offset(q,s*5.48,-8.51,-7*front)
             toe=offset(tip,s*.91,-9.41,-2.22*front)
-            hip.box('iron',*p,8.14,7.53,7.86,ry=s*front*26)
-            hip.beam('shade',p,q,5.47,5.74)
-            hip.beam('copper',offset(p,y=.48),offset(q,y=.48),6.44,6.79,north='patina',up='patina')
-            hip.box('gold',*q,5.73,5.67,5.56,ry=s*front*26)
+            bevel(hip,'iron',*p,7.12,6.85,7.1,.24,ry=s*front*26)
+            strip(hip,'shade',p,q,5.09,5.54,end=(4.62,4.95))
+            strip(hip,'rust',offset(p,y=.79),offset(q,y=.87),4.92,5.37,end=(4.01,4.61))
+            bevel(hip,'gold',*q,5.33,5.27,5.14,.25,ry=s*front*26)
             leg=hip.joint('shin_'+n+str(i),*q)
-            leg.beam('iron',q,tip,6.68,7.16,lap=.58)
-            leg.beam('copper',offset(q,s*.31,.42,-.25),offset(tip,s*.31,.42,-.25),
-                     7.53,7.74,lap=.12,north='patina',south='patina',east='patina',west='patina')
-            leg.box('verdigris',*offset(tip,y=.99),6.51,3.27,6.63,ry=s*front*26)
+            mid=tuple((a+b)*.5 for a,b in zip(q,tip))
+            strip(leg,'iron',q,tip,5.69,6.06,end=(4.58,4.95),lap=.6)
+            for a,b,w,u in [(q,mid,7.66,6.94),(mid,tip,6.58,5.69)]:
+                strip(leg,'copper',offset(a,s*.31,.67,-.14),offset(b,s*.31,.49,-.14),
+                      w,w+.26,end=(u,u+.41),lap=.38,north='patina',south='patina',east='patina',west='patina')
+            strip(leg,'rust',offset(mid,y=.69),offset(mid,y=-.61),7.34,7.41,end=(7.01,7.19))
+            bevel(leg,'gold',*offset(mid,z=-3.57),1.62,1.61,1.12,.29)
             foot=leg.joint('talon_'+n+str(i),*tip)
-            foot.box('iron',*tip,5.38,4.19,5.31,ry=s*front*26)
-            foot.beam('rust',tip,offset(toe,y=2.51),4.91,4.78)
-            foot.beam('shade',offset(tip,y=-3.87),toe,3.08,2.91,lap=0)
-            foot.box('copper',*offset(tip,z=-2.74),2.1,2.16,1.56,rz=45)
+            x2,y2,z2=toe
+            # Asymmetric load points break up the silhouette of the six
+            # walking legs without moving a hip, knee or ankle pivot.
+            x2+=s*(-3.71,1.73,-1.04)[i]
+            bands(foot,('rust','copper','iron'),
+                  R(.02,1.67,2.09,.38,x2,z2),
+                  R(4.87,2.87,3.09,.61,(x2+tip[0])*.5,z2+front),
+                  R(tip[1]-.16,5.14,5.37,.81,tip[0],tip[2]),
+                  R(tip[1]+2.37,5.58,5.49,1.06,tip[0],tip[2]))
+            bevel(foot,'copper',*offset(tip,z=-2.74),1.73,1.71,1.27,.25,rz=45)
         arm=deck.joint('arm_'+n,s*14.54,26.31,-1.82)
-        arm.beam('iron',(s*14,26.2,-1.8),(s*29.41,30.56,-6.77),5.86,5.91)
-        arm.beam('copper',(s*18,27.2,-3.13),(s*24.79,29.16,-5.48),7.63,7.18,north='patina')
-        arm.box('rust',s*29.34,30.36,-6.71,8.18,8.44,8.64,rz=45)
-        arm.box('gold',s*29.34,30.36,-11.25,4.82,4.82,1.69,rz=45)
+        strip(arm,'iron',(s*14,26.2,-1.8),(s*29.41,30.56,-6.77),4.81,5.17,end=(4.22,4.73))
+        strip(arm,'gold',(s*18,27.2,-3.13),(s*21.04,28.13,-4.31),6.92,7.41,end=(6.75,7.12))
+        bevel(arm,'gold',s*19.61,27.73,-7.33,1.45,1.51,1.04,.27)
+        bevel(arm,'rust',s*29.34,30.36,-6.71,7.12,7.79,8.28,.25,rz=45)
+        bevel(arm,'gold',s*29.34,30.36,-11.06,4.1,1.59,4.13,.29,rx=-90)
+        bevel(arm,'iron',s*29.34,30.36,-11.93,2.21,.73,2.19,.29,rx=-90)
         tool=arm.joint('tool_'+n,s*29.34,30.36,-6.71)
         if s==1:
             # Throwing arm with a broad grooved head. The smaller upper
@@ -136,16 +155,20 @@ def kharvok():
             for side in (-1,1):
                 hammer('gold',29.34+side*8.32,51.11,2.41,2.89,15.26)
         else:
-            tool.beam('rust',(-29,30,-7),(-34,37,-9),6.77)
-            tool.box('steel',-34,37.8,-9,9.76,6.33,8.44,rz=13)
-            tool.box('gold',-34,37.8,-14.02,5.76,5.43,1.81,rz=45)
-            tool.box('coals',-34,37.8,-15.12,2.76,2.81,.85,rz=45)
+            strip(tool,'rust',(-29,30,-7),(-34,37,-9),6.02,6.13,end=(5.01,5.78))
+            bevel(tool,'iron',-34,37.8,-9,8.42,6.81,8.16,.28,rz=13)
+            bevel(tool,'gold',-34,37.8,-13.78,5.41,1.81,5.43,.29,rx=-90)
+            bevel(tool,'rust',-34,37.8,-14.94,3.13,.81,3.17,.29,rx=-90)
             for d,claw in SIDES:
                 finger=tool.joint('pincer_'+claw,-34+d*2,38.11,-9)
-                path=[(-34+d*dx,y,z) for dx,y,z in [(1,39,-9),(6,43,-10),(7.17,48,-11),
-                                                        (6.39,52,-12),(4,55,-12)]]
-                for j,(a,b) in enumerate(zip(path,path[1:])):
-                    finger.beam(('rust','copper','copper','gold')[j],a,b,5.4-j*1.17,6.31-j*1.34,lap=.92)
+                def prong(x,y,z,w):return -34+d*x,y,z,w,w*1.24
+                taper(finger,('iron','rust','copper','copper','rust','copper'),
+                      prong(1,39,-9,4.56),prong(6.13,42.37,-10,5.51),
+                      prong(7.86,45.49,-10.69,5.63),prong(8.01,49.67,-11.69,4.47),
+                      prong(6.81,53.03,-12.41,3.24),prong(5.39,55.27,-12.19,2.23),
+                      prong(3.19,56.72,-12.08,.21))
+                strip(finger,'rust',(-34+d*6.57,45.16,-10.69),(-34+d*3.87,47.34,-11.09),
+                      2.33,3.74,end=(.19,.57))
 
     for name,tempo in [('idle',3.19),('stride',1.36)]:
         c=r.clip(name,tempo,True)

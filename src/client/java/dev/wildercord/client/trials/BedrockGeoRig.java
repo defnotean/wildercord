@@ -314,7 +314,7 @@ public final class BedrockGeoRig {
             }
 		}
 		var mesh=new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
-        mesh.schoolFrame=indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
+        mesh.schoolFrame=!path.startsWith("animations/entity/folk/sill_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
             && Math.abs(rawPivots.get("body")[1]-14.18F)<.001F;
         return mesh;
 	}
@@ -766,7 +766,9 @@ public final class BedrockGeoRig {
                 (node.name.equals("haft") || node.name.equals("board") || node.name.equals("edge")
                 || node.name.equals("pommel")))return;
         // The near face has separate eyelids, brows, pupils and lips.
-        if((performing || "expression".equals(carried)) && ("fine_face".equals(node.name) || "blink".equals(node.name)
+        boolean handPose="expression_hands".equals(carried);
+        if(handPose && node.name.startsWith("static_fingers_"))return;
+        if((performing || "expression".equals(carried) || handPose) && ("fine_face".equals(node.name) || "blink".equals(node.name)
                 || "mouth".equals(node.name) || "still_eyes".equals(node.name)))return;
         if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
         // The occupied pillow carries its own folded quilt. Do not let

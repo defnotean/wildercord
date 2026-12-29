@@ -1,5 +1,7 @@
 """Vaelkhor is a walking silence. A cathedral crown floats over a bell,
 with moving strips of cloak and two disconnected articulated gauntlets."""
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, offset, sin, cos, radians
 
 
@@ -18,73 +20,72 @@ def vaelkhor():
         'star':'3ae0da b1fff3 edfffb',
     },{'lamp':'glow','star':'glow'})
     def banner(x,y):
-        if abs(x-5) in (4,5):
-            return 'gold',3 if x==1 else 1
-        if y in (0,1,18,19):
-            return 'gold',3
-        if (abs(x-5)+abs(y-10) in (3,4)) or (x==5 and 3<=y<=16):
-            return 'rim',2
-        if abs(x-5)==1 and y==10:
-            return 'lamp',3
-        if x in (2,8):
-            return 'depth',2
-    r.texture('standard',11,21,banner)
+        if x in (0,16):return 'gold',3 if y%7 else 1
+        if x in (1,15) and y>16 or y==30 and x not in (5,6,10,11):return 'rim',2
+        if ((x in (7,8,9) and 14<=y<=29) or (18<=y<=20 and 4<=x<=12) or
+                (y in (15,23) and x in (4,12)) or (x in (6,10) and y in (14,25,26))):
+            return 'rim',3 if (x+y)%7 else 2
+        if x in (3,4,12,13) and y<13:return 'teal',2
+        if (x+y*3)%61<2:return 'gold',2
+        return 'teal',1 if x<6 else 2
+    r.texture('standard',17,33,banner)
     def tile(x,y):
-        if x in (0,8) or y in (0,15) or abs(x-4)==abs(y-7):
-            return 'gold',1
-        if x==4 or y==7:
-            return 'star',2
-        return 'lamp',1+(x+y)%3
-    r.texture('glass',9,16,tile)
-    def boss(x,y):
-        if abs(x-6)+abs(y-6)==5:
-            return 'rim',2
-        if abs(x-6)+abs(y-6)<4:
-            return 'lamp',2
-        if x in (1,11) or y in (1,11):
-            return 'gold',1
-    r.texture('inlay',13,13,boss)
+        h=abs(x-10)
+        if h>8:return 'depth',1
+        if h>7 or y>31:return 'gold',2
+        if y in (29,30) or abs(h-abs((y+3)%12-6))<1:return 'depth',2
+        if y<13 and h+y<11:return 'star',2
+        if h<=1 or y==26:return 'star',1
+        return 'lamp',1+(x*3+y)%3
+    r.texture('glass',21,35,tile)
 
     robe=r.root.joint('mantle',0,33,0)
-    robe.box('void',0,31,1,28,23,14)
-    robe.box('slate',0,34,4.74,32,20,12.46,south='standard')
-    robe.box('void',0,33,-4.1,24,19,8)
+    bands(robe,('void','slate'),R(19.67,13.38,8.19,1.83,0,-.46),
+          R(26.14,24.17,14.41,3.61,0,.38),R(43.41,30.44,20.82,4.97,0,2.64),south='standard')
+    cut(robe,'void',R(19.13,9.67,5.01,.96,0,-5.79),R(44.01,24.61,8.13,1.31,0,-4.91))
     for s,n in SIDES:
-        robe.box('depth',s*14,30,-1,6.82,24,13,rz=-s*9)
-        robe.box('iron',s*11.61,32.27,-6,4,22,6.21,rz=-s*4)
-        robe.beam('gold',(s*11.43,40,-10),(s*8.66,21,-9.26),1.01,1.7)
+        strip(robe,'depth',(s*14.93,19.11,-1.04),(s*13.65,41.23,-1.06),3.11,9.14,end=(6.74,12.49))
+        strip(robe,'iron',(s*9.67,21.97,-6.98),(s*12.41,42.72,-6.82),2.51,4.01,end=(3.17,6.11))
+        strip(robe,'gold',(s*11.43,40,-10),(s*8.66,21,-9.26),.91,1.49,end=(.53,.86))
         # Thin hanging strips at unequal depths, separately hinged at the yoke.
         for i,(x,y,z,w,h) in enumerate([(15,40,-7.15,5.24,22),(12.9,25,-7.32,4.78,16.41),
                                         (9,22,-5,5.9,10),(4.1,20,-3,5.7,11),(13,34,5,9,22),
                                         (6,31,8,9,21),(18,33,-2,4,15)]):
-            strip=robe.joint('banner_'+n+str(i),x*s,y,z)
+            cloth=robe.joint('banner_'+n+str(i),x*s,y,z)
             mat=('teal','depth','slate','depth')[i%4]
             sides={'north':'standard'} if i in (0,3) else {'south':'standard'} if i==5 else {}
-            strip.box(mat,x*s,y-h/2,z,w,h,2.81,**sides)
-            strip.box('gold',x*s,y-h*.93,z,w+.48,.81,3.07)
+            x1=x*s
+            x2=x1+s*(2.29 if i in (1,4,6) else -.7)
+            z2=z+(-3.43 if i in (0,1) else .61)
+            h=h*(1.06 if i in (0,2) else 1.19)
+            cut(cloth,mat,R(y-h,w*.76,1.07,.21,x2,z2,.13*s),R(y+.23,w,2.19,.29,x1,z),**sides)
+            strip(cloth,'gold' if i<3 else 'depth',
+                  (x2-.39*w,y-h+1.27-.049*w*s,z2-.48),(x2+.39*w,y-h+1.27+.049*w*s,z2-.48),
+                  .41,.56,end=(.49,.66))
             for j in range(3):
                 tip=(i*3+2*j)%5+1
-                strip.box('rim' if j==0 and i in (0,1) else mat,s*(x+(j-1)*w/3),y-h-tip*.48,
-                          z,w/3,tip,1.65)
+                xx=x2+s*(j-1)*w*.24
+                strip(cloth,'rim' if j==0 and i in (0,1) else mat,
+                      (xx,y-h+.87,z2-.12),(xx+s*.24,y-h-tip,z2-.29),w*.26,.94,end=(.31,.32))
     train=robe.joint('standard',0,21,-8.83)
-    train.box('teal',0,13.1,-8.53,8.57,16.37,3.49,north='standard')
-    train.box('teal',0,5.33,-8.47,5.06,4.12,2.76,rz=45)
-    train.box('gold',0,3.62,-8.64,2.03,3.24,2.27,rz=45)
+    cut(train,'teal',R(5.61,5.76,1.97,.39,0,-9.03),R(21.34,8.44,2.27,.48,0,-9.47),north='standard')
+    cut(train,'depth',R(-1.12,1.02,.78,.16,0,-9.01),R(6.67,4.37,1.72,.31,0,-8.99))
+    bevel(train,'gold',0,5.76,-10.28,1.64,2.46,.91,.21,rz=45)
     for s,n in SIDES:
-        robe.beam('gold',(s*10.77,24.52,-9),(0,18.2,-10.86),1.83,1.64)
-        robe.beam('rim',(s*10.77,23.82,-10),(0,17.28,-11.92),.6,.75)
-    train.box('gold',0,18.36,-11.09,4,4,1.94,rz=45)
-    train.box('lamp',0,18.36,-12.21,2.15,2.15,1.07,rz=45)
+        strip(robe,'gold',(s*10.77,24.52,-9),(0,18.2,-10.86),1.27,1.51,end=(1.16,1.27))
+        strip(robe,'rim',(s*10.77,23.82,-10),(0,17.28,-11.92),.54,.75)
+    bevel(train,'gold',0,18.36,-11.09,2.31,2.34,1.94,.21,rz=45)
+    bevel(train,'rim',0,18.36,-12.21,1.37,1.37,1.07,.21,rz=45)
     crown=robe.joint('cathedral',0,43,-1)
-    crown.box('slate',0,45,0,32,9,21)
-    crown.box('gold',0,48.21,.3,34,1.73,22)
-    crown.box('iron',0,50.32,.3,31,3.23,19)
-    crown.box('depth',0,53.32,1,24,4.74,17)
+    bands(crown,('slate','gold','iron','depth'),
+          R(40.63,31.01,19.71,4.36,0,.41),R(47.39,32.31,20.47,5.41,0,.38),
+          R(48.69,32.77,21.06,5.89,0,.31),R(50.69,28.29,19.21,4.78,0,.46),
+          R(54.43,20.87,15.61,3.87,0,1))
     for s,n in SIDES:
         crown.beam('gold',(s*18.23,39.4,-11),(0,46.86,-13.43),3.26,3.35)
         crown.beam('rim',(s*18.31,38.69,-12.76),(0,45.99,-15.22),.83,.84)
         crown.beam('umber',(s*18.86,40.21,-11.61),(0,47.85,-14),1.54,2.37)
-        crown.box('teal',s*16.6,44.62,0,4.53,9.23,22.87,rz=-s*5)
+        cut(crown,'depth',R(39.67,4.51,22.87,1.21,s*16.17,0),R(49.29,3.29,16.51,.91,s*16.54,0))
         crown.box('gold',s*17.41,39.74,0,3.33,2.43,24.71)
         crown.box('rim',s*18.42,40.19,-12.45,2.33,2.36,2.45,rz=45)
         for i in range(3):
@@ -94,42 +95,54 @@ def vaelkhor():
                                      (-15,41,-6,4.42,12),(15,41,-6,4.42,12),
                                      (-12,48,6.7,6,8),(12,48,6.7,6,8),(0,50,7.14,8,9)]):
         tower=crown.joint('tower_'+str(i),x,y,z)
-        tower.box('slate',x,y+h*.47,z,w,h,w,north='glass',south='glass')
-        tower.box('gold',x,y-.04,z,w+1.3,1.53,w+1.24)
+        # Arched stained glass in a pointed recess. Set the smaller
+        # towers behind the central lancet and pitch each roof separately.
+        front=i<5
+        z=z-(2.84 if i in (1,2) else 5.31 if i in (3,4) else 0)
+        h=h-(2.61 if i==0 else 4.4 if i==7 else 1.21)
+        cut(tower,'slate',R(y-.31,w,w,.61,x,z),R(y+h,w*.83,w*.85,.52,x,z),
+            north='glass',south='glass')
+        bevel(tower,'gold',x,y-.04,z,w+1.3,1.53,w+1.24,.16)
         for s,_ in SIDES:
-            tower.box('gold',x+s*w*.46,y+h*.47,z-w*.47,.91,h+.23,1.49)
-            tower.beam('gold',(x+s*w*.56,y+h-.26,z-w*.53),(x,y+h+w*.61,z-w*.53),1.07,1.14)
-        tower.box('teal',x,y+h+1.51,z,w*.77,3.77,w*.72)
-        tower.box('lamp',x,y+h+.74,z-w*.44,w*.43,1.92,1.28)
-        tower.box('gold',x,y+h+3.71,z,1.63,4.39,1.68)
-        tower.box('rim',x,y+h+5.91,z,.76,2.84,1.03)
+            strip(tower,'gold',(x+s*w*.46,y-.28,z-w*.47),
+                  (x+s*w*.39,y+h-.07,z-w*.46),.88,1.29,end=(.63,.77))
+            strip(tower,'gold',(x+s*w*.45,y+h-.24,z-w*.53),
+                  (x,y+h+w*.59,z-w*.53),.89,1.16,end=(.71,.88))
+        cut(tower,'teal',R(y+h-.31,w*.89,w*.83,.54,x,z),
+            R(y+h+w*.71,.54,.54,.14,x,z))
+        cut(tower,'lamp' if front else 'depth',R(y+h-.13,w*.63,1.07,.27,x,z-w*.43),
+            R(y+h+w*.42,.24,.36,.09,x,z-w*.43))
+        y+=w*.41+(1.44 if i==0 else 0)
+        bevel(tower,'gold',x,y+h+1.36,z,1.22,3.79,1.18,.21)
+        bevel(tower,'rim',x,y+h+3.57,z,.59,3.26,.73,.19)
         if i in (0,3,4,5,6):
-            tower.box('rim',x,y+h+5.72,z,3.76,.86,.96)
+            bevel(tower,'rim',x,y+h+4.11,z,2.54,.51,.61)
     # The face is a hanging bell. The clapper can lag behind the swing.
     bell=crown.joint('great_bell',0,43,-10.7)
-    bell.hoop('gold',0,42.51,-10.7,1.9,.93,1.2,n=8)
-    for i,(y,w,h,mat) in enumerate([(39,5,2.23,'rim'),(37,7,2.3,'gold'),(34,8.97,4.51,'gold'),
-                                    (31.44,10.61,1.49,'umber'),(30.44,12.57,1.67,'rim')]):
-        bell.box(mat,0,y,-10.82,w,h,w*.83)
-    bell.box('gold',0,34.33,-14.78,7.84,4.11,.84,north='inlay')
-    bell.box('void',0,29.41,-10.82,10,.73,8.41)
+    bell.hoop('gold',0,42.43,-10.7,2.14,.91,1.2,n=8)
+    bands(bell,('rim','umber','gold','gold','rim'),
+          R(30.92,9.77,9.77,2.81,0,-10.82),R(31.82,9.41,9.41,2.73,0,-10.82),
+          R(32.91,7.08,7.08,2.06,0,-10.82),R(36.09,6.61,6.61,1.93,0,-10.82),
+          R(38.24,5.23,5.23,1.51,0,-10.82),R(40.94,2.31,2.31,.67,0,-10.82))
+    bevel(bell,'gold',0,34.82,-14.31,1.23,1.29,.77,.19,rz=45)
+    bevel(bell,'void',0,30.91,-10.82,8.89,.48,8.89,.29)
     clapper=bell.joint('clapper',0,33,-10.82)
-    clapper.box('gold',0,29.72,-10.82,1.39,6.91,1.31)
-    clapper.box('rim',0,26.92,-10.82,2.6,2.74,2.71,rz=45)
-    clapper.box('star',0,26.92,-12.21,1.23,1.33,.97,rz=45)
+    bevel(clapper,'gold',0,30.66,-10.82,.97,5.37,1.24,.23)
+    bevel(clapper,'rim',0,28.58,-10.82,1.74,1.92,1.87,.28)
+    bevel(clapper,'gold',0,28.56,-11.76,.88,.91,.56,.23,rz=45)
 
     for s,n in SIDES:
         x=28*s
         arm=robe.joint('vambrace_'+n,x,24,1)
-        arm.box('depth',x,24,1,9.32,11.47,10.41,rx=-14)
-        arm.box('teal',x,14,4,5.71,14.53,2.74,rx=-15,north='standard')
-        arm.box('slate',x+s*3.14,17,3,3.16,11.19,2.68)
-        arm.box('gold',x,23.45,-3,11.78,13.98,6.33,rz=s*15)
-        arm.box('umber',x,24,-5,10.43,12.42,4.45,rz=s*15)
-        arm.box('rim',x,24,-6,11.04,13.47,1.41,rz=s*15)
+        strip(arm,'depth',(s*21.31,23.61,3.76),(x,24,.31),7.41,8.11,end=(9.22,9.73))
+        cut(arm,'teal',R(4.94,2.51,.87,.19,x-s*2.7,2.31),R(21.83,5.61,2.39,.41,x-s*1.71,1.87),
+            north='standard')
+        cut(arm,'slate',R(6.61,.63,.67,.16,x+s*1.01,3.21),R(22.11,3.87,1.76,.41,x+s*1.27,2.93))
+        keel(arm,('gold','umber','rim'),(2.49,x,24,11.03,11.12,.28),(-1.47,x,24,10.22,10.31,.29),
+             (-4.47,x,24,9.39,9.37,.29),(-5.86,x,24,9.62,9.61,.28))
         hand=arm.joint('palm_'+n,x,25,-7)
-        hand.box('iron',x,26,-10.92,10.64,12.36,9.67,rz=s*14)
-        hand.box('gold',x,26.71,-11.63,10.79,10.21,9.62,rz=s*14,north='inlay')
+        keel(hand,'umber',(-5.21,x,24.71,7.71,7.79,.27),(-12.27,x,26,9.54,9.98,.21))
+        bevel(hand,'umber',x,25.91,-12.94,8.29,2.68,8.19,.26,rx=-90,rz=s*14)
         closed=s==1
         for i in range(4):
             p=(x+s*(3.81-2.54*i),30.31+(1 if i in (1,2) else 0),-11.6)
@@ -137,16 +150,17 @@ def vaelkhor():
             reach=4.12 if closed else 4.65
             q=offset(p,s*(1.31-i*.87) if not closed else 0,2.78 if closed else reach,
                      -2.33 if closed else -1.34)
-            tip=offset(q,0,-3.51 if closed else 2.21,-3.58)
-            knuckle.beam('gold',p,q,2.39,3.93)
-            knuckle.box('umber',*q,2.31,2.44,3.69)
+            tip=offset(q,0 if closed else s*(1.31-i*.74),-3.51 if closed else (.34,1.19,-.47,-1.66)[i],-3.58 if closed else -4.61)
+            strip(knuckle,'gold' if closed else 'umber',p,q,2.13,3.16,end=(2.33,3.26))
+            bevel(knuckle,'gold',*q,2.34,2.54,3.25,.26)
             second=knuckle.joint('tip_'+n+str(i),*q)
-            second.beam('rim',q,tip,2.16,2.81)
-            second.box('gold',*tip,2.12,2.3,2.63)
+            strip(second,'rim' if closed else 'umber',q,tip,2.04,2.46,end=(1.83,2.29))
+            bevel(second,'gold',*tip,2.12,2.3,2.63,.23,rx=-16 if closed else -42-i*13)
             if closed:
-                second.box('rim',p[0],28.34,-16.69,2.28,3.69,2.46)
-        hand.beam('gold',(x-s*4.72,22.56,-10.42),(x-s*7,26.3,-12.55),3.15,4.22)
-        hand.box('rim',x-s*6.4,27.18,-14,3.59,3.62,4.17,rz=s*32)
+                bevel(second,'rim',p[0],28.34,-16.69,2.24,3.59,2.46,.24,rx=-16)
+        strip(hand,'gold',(x-s*3.79,22.56,-10.42),(x-s*6.18,26.3,-12.55),
+              3.11,3.72,end=(2.93,3.31))
+        bevel(hand,'rim',x-s*5.96,27.18,-14,3.23,3.41,3.72,.23,rz=s*32)
     pole=r.joints['palm_right'].joint('halberd',28,27,-13)
     def weapon(mat,x,y,z,w,h,d,roll=0):
         target.box(mat,x,y,z,w,h,d,rz=roll)

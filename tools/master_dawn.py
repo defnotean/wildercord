@@ -10,7 +10,7 @@ def dyes(p):
     colours(p,{
         'skin':'532127 753222 984e2f b86b42 dd8d5b',
         'lip':'581f1c 6a261c 813322 9f4931 ad5c42',
-        'snow':'896969 b59a94 dcc4b9 ffe8d7 fffced',
+        'snow':'9c736f c1978a edd6d2 fff7eb fffefb',
         'cloud':'9a6f58 bc8b72 dbad89 f5d8b3 fff8db',
         'cream':'8d6044 b08362 d6ab7c edbb81 ffe5b2',
         'linen':'986f5b bf9274 e0b492 fde2bd fff6d6',
@@ -38,6 +38,8 @@ def dyes(p):
     a=Loom(p,'robes',18,40,'sunset',2,10)
     a.fill('sunset',(6,0),(10,4),(11,39),(4,39),v=3)
     a=Loom(p,'feather',12,20,'snow',3,9)
+    a.fill('snow',(0,11),(10,19),(0,19),v=1)
+    a.line('snow',(9,3),(4,17),v=4)
     a.line('snow',(6,1),(6,18),v=4)
 
 
@@ -120,13 +122,25 @@ def vestments(p):
     bevel(a,'gold',0,-5.348,-.347,1.083,.268,.336)
     for s,a,f,b in p.sides('arm','forearm','hand'):
         cut(a,'linen',R(-4.816,2.563,2.813,.578),R(.461,2.471,2.764,.527))
+        # Overlapping flight feathers, with a short, rose-shadowed
+        # layer on top and individual raised spines below the collar.
         for i in range(3):
             for j in range(3):
                 x=s*(.039+j*.518)
                 y=.681-i*1.221
                 z=-1.418+j*.872
-                cut(a,'snow',R(y-2.699,.338,.558,.157,x+1.214*s,z-.276,-.761*s),
-                    R(y,1.402,1.694,.411,x,z),north='feather')
+                out=(1.317+.178*i+.132*j)*s
+                cut(a,'snow',R(y-2.214-.264*j,.316,.536,.13,x+out,z-.316,-.617*s),
+                    R(y,1.597,1.696,.411,x,z),north='feather')
+                if j==0:
+                    strip(a,'snow',(x+.064*s,y-.046,z-.856),
+                        (x+out*.927,y-2.116,z-.609),.116,.155)
+                    cut(a,'snow',
+                        R(y-1.149,.419,.447,.115,x+.904*s,z-.761,-.192*s),
+                        R(y+.509,1.498,.657,.206,x-.244*s,z-.661),north='feather')
+                if j==1:
+                    cut(a,'snow',R(y-1.562,.33,.57,.152,x+1.988*s,z-.693,.357*s),
+                        R(y+.361,1.477,1.066,.342,x+.234*s,z-.434),north='feather')
         for j in range(3):
             y=-12.648-j*.548
             x=-s*(2.078-j*.451)

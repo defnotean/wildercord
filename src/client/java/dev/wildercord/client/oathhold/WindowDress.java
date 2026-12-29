@@ -31,16 +31,33 @@ final class WindowDress {
     }
     static int trim(SillFolk f){return HEM[f.job().ordinal()];}
     static void wear(FairPaint d,LampHands h,SillFolk f,int k){
-        if(f.buyer()){
-            d.push(0,11.4+h.lift(),0).rotate(h.spine()).scale(-1,1,1);
-            ErrandBasket.pack(d,h,f,cloth(f),k);
-            d.pop();
-        }
         if(h.expression()==null)return;
-        var top=h.spine().transform(new Vector3f(0,11.85F,0));
-        d.push(top.x,11.4+h.lift()+top.y,top.z).rotate(h.gaze());
+        var top=h.spine().transform(new Vector3f(0,11.01F,0));
+        d.push(top.x,14.18+h.lift()+top.y,top.z).rotate(h.gaze());
         h.expression().draw(d,f,h.t(),k);
         d.pop();
+    }
+
+    static void stool(FairPaint d,int k){
+        for(int side:PAIR){
+            d.box(0,7.642,side*1.664,11.884,1.143,3.222,side<0?0xba6f36:0x985233);
+            for(int j:PAIR){
+                d.push(4.502*side,3.632,j*2.086).lean(side*.102);
+                d.box(0,0,0,1.019,7.176,1.16,WALNUT);
+                if(k>0)d.box(0,1.52,0,1.139,.516,1.27,SADDLE);
+                d.pop();
+                if(k==2)d.box(4.407*side,7.667,j*3.313,.342,.341,.189,0x562832);
+            }
+            d.box(0,2.075,side*2.081,9.09,.561,.624,0x6e3222);
+        }
+        if(k==2){
+            for(int i=0;i<9;i++){
+                d.push(-3+i*.822,.176,-7.97-1.49*cos(i*3.746)).yaw(i*.957);
+                d.box(0,0,0,.782,.242,.281,i%2==0?STRAW:LINEN);
+                d.box(.306,.185,0,.193,.163,.273,SADDLE);
+                d.pop();
+            }
+        }
     }
 
     static void flower(FairPaint d,int color,int k){

@@ -69,14 +69,9 @@ public record SillFolk(int id,String name,OpenHouses shop,int seat,Job job,Plann
         };
     }
     public float breadth(){
-        float build=switch(job){
-            case BREAD->1.372F;
-            case IRON,CASH,ROWER->1.265F;
-            case DANCER,READER,PORTER,LUNCH->1.117F;
-            case BLOOMS,TEA,CLOTH->1.171F;
-            default->1.187F;
-        };
-        return build+(id*31%7-3)*.014F;
+        // Each cut carries its own dimensions. Only the slight variation
+        // between neighbours belongs to the wearer.
+        return 1+(id*31%7-3)*.014F;
     }
     public String first(){return name.split(" ",2)[0];}
     public int pair(){return shop.id()/2;}
@@ -140,6 +135,9 @@ public record SillFolk(int id,String name,OpenHouses shop,int seat,Job job,Plann
             double yaw=(face>0?180:0)+face*direction*90*turn;
             return new Step(direction*8*(2*start-1),-face*.864*(1-away),(float)yaw,1);
         }
+        // The woodcarver works seated. A customer turns his shoulders,
+        // never the stool or the soles resting on the floor.
+        if(job==Job.HORSE)return new Step(0,-face*.045,post.yaw(),1);
         double a=attention(t),theta=(t+id*19)*2*PI/(169+id%7*12);
         double x=(.297*sin(theta)+.052*sin(theta*2))*(1-a);
         double yaw=post.yaw()-x*36+(1-a)*9*sin(workTime(t))+.811*a*cos(t*.185);

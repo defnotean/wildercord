@@ -17,52 +17,6 @@ import static dev.wildercord.client.oathhold.WindowDress.*;
  * waist strap so they swing with the body rather than the forearm. */
 final class ErrandBasket {
     private ErrandBasket(){}
-    static void pack(FairPaint d,LampHands h,SillFolk f,int c,int k){
-        switch(f.job()){
-            case DANCER->{
-                double v=.781*h.speed()*sin(h.stride());
-                for(int s:PAIR)plume(d,CLARET,GOLD,0,2.08,4.172,s*(5.616+v),-4.116+s*v,8.667,3.101,.772*s,k>0);
-            }
-            case ROWER->{
-                for(int i=0;i<(k>0?3:1);i++){
-                    d.push(-5.677,5.838,1.516+i*.483).yaw(PI).scale(1,1.366,1);
-                    halo(d,3.099+.576*i,.749,10);
-                    d.pop();
-                }
-                d.box(-8.921,2.438,1.726,1.023,6.599,1.157,STRAW);
-                d.box(-8.921,1.724,1.726,1.206,1.377,1.379,CLARET);
-            }
-            case PORTER->{
-                for(int s:PAIR)beam(d,SADDLE,1.359,.763,s*3.933,10.334,-3.989,s*3.295,2.099,-4.297);
-                d.box(0,5.018,6.693,11.931,11.258,6.296,WALNUT);
-                d.box(0,7.881,6.991,12.245,5.799,6.732,SADDLE);
-                for(int s:PAIR){
-                    d.box(s*3.953,5.431,7.037,1.112,11.151,7.115,OXIDE);
-                    d.box(s*3.953,5.157,10.691,1.621,1.626,.468,GOLD);
-                }
-                d.box(0,11.816,6.672,8.427,2.447,5.412,STRAW);
-                d.box(.782,11.906,6.642,.719,2.615,5.616,LINEN);
-                if(k>0){
-                    d.push(-.94,8.321,10.539).lean(.244).yaw(PI);
-                    letter(d,1);d.pop();
-                    d.push(0,9.786,5.329).tip(-h.speed()*.393);
-                    plume(d,CLARET,GOLD,4.991,0,.304,7.634+.68*cos(h.t()*.26),-4.388,3.111,2.045,-.412,true);d.pop();
-                }
-            }
-            case READER,BLOOMS->{
-                beam(d,SADDLE,1.351,.919,-3.984,10.196,-4.151,4.427,1.083,-4.494);
-                beam(d,SADDLE,1.146,.667,-3.889,10.336,4.237,4.441,.974,4.137);
-                d.box(4.677,1.69,.783,3.826,5.443,6.821,WALNUT);
-                d.box(6.311,2.494,.871,1.492,3.423,7.085,SADDLE);
-                d.box(7.182,2.469,.754,.367,1.166,1.438,GOLD);
-            }
-            case LUNCH->{
-                d.box(0,1.001,0,11.22,1.763,8.688,LINEN);
-                for(int s:PAIR)plume(d,SILK,LINEN,0,1.063,4.483,4.734*s,-1.003+.933*s,7.026,2.67,.361*s,false);
-            }
-            default->{}
-        }
-    }
     static void draw(FairPaint d,LampHands h,SillFolk f,Vector3f a,Vector3f b,int k){
         var m=a.lerp(b,.5F,new Vector3f());
         double t=h.t(),w=f.workTime(t),stride=h.speed()*sin(h.stride());

@@ -4,6 +4,7 @@ No external art or reference data enters these rigs."""
 from folk_art import Person, HAND as X, S, star, roll, brim, purse
 from folk_motion import Motion, hold, say
 from sect_class import glasses, basket
+from folk_hearth import cook, stablemaster, emissary, caravaneer
 
 Y=12.47
 H='hide'
@@ -77,134 +78,6 @@ def sleeved(p,mat):
         a.box('skin',X*s,16.81,0,3.47,1.66,3.51)
 
 
-def cook():
-    p=Person("cook",0,'grey',L,L,'chestnut',width=1.22,smile=1,age=True,face=2,brow=12)
-    h=p.head
-    b=p.body
-    # Puffed baker's cap and two curled ends on the moustache.
-    beard(p,curled=True)
-    for s in S:
-        p.face.box('blossom',s*3.21,26.64,-4.36,1.54,.69,.25)
-        h.box('grey',4.41*s,27.54,1.87,1.61,2.91,4.12,rz=s*23)
-        p.face.box('grey',s*2.52,29.57,-4.72,3.05,.74,.7,rz=-s*13)
-        a=p.legs[s]
-        a.box(B,s*2.04,15/4,0,4.15,4.72,4.28)
-        a.box(H,s*2.04,5.61,.12,4.49,.92,4.54)
-    h.box(L,0,31.51,-.23,9.84,2.6,9.55)
-    h.box(W,0,32.42,-.01,10.15,1.38,9.96,rz=4)
-    for x,y,d in [(-4,34.66,3.81),(0,35.11,5.87),(3.53,35.28,4.47)]:
-        h.box(W,x-.72,y,.23,d,4.37,9.66,rz=-x*3.49,ry=x*1.61)
-        h.box(W,x-.62,y+1.42,-.41,d+.46,2.5,8.52,rx=-7,rz=6)
-        h.box(W,x-.72,y,-4.42,d-.46,3.41,2.81,rz=-x*3.54)
-    h.box(L,-.72,33.61,0,13.01,2.27,10.0,rz=4)
-    h.box(W,-1.11,37,0,6.8,2.51,7.83,rz=5)
-    sleeved(p,L)
-    apron(p,L,L,11.94,5.47)
-    p.scarf(C,'berry')
-    b.box(C,-.74,20.58,-4.54,1.76,4.18,.85,rz=-17)
-    b.box(C,-2.09,20.45,-4.38,1.48,3.12,.91,rz=18)
-    b.box('paper',0,17.1,-3.81,10.2,3.75,1.84)
-    b.box('paper',0,14.61,-3.93,10.94,2.19,1.77)
-    p.skirt.box(C,2.83,9.19,-4.23,3.12,2.69,.42,rz=-12)
-    p.skirt.box('blue',-.62,6.83,-4.34,2.64,1.96,.38,rz=7)
-    for j in range(3):
-        p.skirt.box('berry',1.93+j*.96,10.43-j*.21,-4.59,.21,.84,.17,rz=-12)
-    # Checked towel beneath the pocket.
-    t=b.joint('towel',-4.13,14.67,-4.14)
-    for j in range(4):
-        t.box(W if j%2 else C,-5.55+j*.97,10.06,-4.26,.98,8.31,.83,rz=-6,pivot=(-4.13,14.67,-4.14))
-    for j in range(3):
-        t.box(C,-4.21-.31*j,12.62-2.66*j,-4.84,4.12,.88,.21,rz=-6)
-    b.box(L,-3.64,13.42,-5.14,4.79,3.48,1.01)
-    for s in S:
-        b.box('wood',-3.35+s,16.89,-4.92,.57,4.18,.63,rz=s*-13)
-        b.box(H,-3.35+1.48*s,18.97,-4.95,1.23,1.58,1.12,rz=-s*13)
-    p.motion.append(('towel',(4.5,2,2.33),.72))
-    # The egg has its own pivot. Flip in the pan's coordinate system.
-    a=p.grip[1]
-    a.box(B,X,Y,-2.03,1.45,1.29,7.48)
-    a.box('iron',X,Y,-5.55,1.48,.91,3.98)
-    z=-10.52
-    barrel(a,X,Y,z,'iron',9.57,1.47)
-    barrel(a,X,Y+.71,z,I,8.18,.49)
-    for j in range(8):
-        a.box('coal',X,Y+1,z-4.47,3.97,1.7,.85,ry=45*j,pivot=(X,Y,z))
-    e=a.joint('egg',X,Y+1.19,z)
-    for dx,dz,w in [(-.52,.82,4.91),(1.04,-.23,3.51),(-1.14,-1.27,3.72)]:
-        barrel(e,X+dx,Y+1.27,z+dz,W,w,.39)
-    barrel(e,X+.25,Y+1.66,z+.21,'ochre',2.34,.73)
-    barrel(e,X+.25,Y+1.98,z+.21,'lantern',1.91,.57)
-    m=Motion(p,hold(23,54,-12,reach=-24,out=17),hold(-23,54,31,reach=-15,out=4,swing=36),
-             torso=(-3,7,-3),look=(2,-6,3),step=17,pace=1.22,greet='wave')
-    a=m.work(3.06)
-    m.arms(a,1,{.11:hold(6,53,7,out=17),.24:hold(12,39,-7,out=21),
-                .29:hold(40,61,-26,out=23),.44:hold(37,43,-4,out=21),
-                .57:hold(22,45,5,out=20),.66:hold(8,48,-1,out=19),
-                .81:hold(28,46,-8,reach=-22,out=17)})
-    a.move('egg',{0:(0,0,0),.28:(0,0,0),.35:(0,8.53,-1),.44:(0,13.94,-1.5),
-                    .52:(0,11.62,-1),.58:(0,5.81,0),.62:(0,0,0),1:(0,0,0)})
-    a.rot('egg',{0:(0,0,0),.28:(0,0,0),.37:(98,0,0),.45:(181,0,0),
-                 .54:(273,0,0),.62:(360,0,0),1:(360,0,0)})
-    m.turn(a,'head',{.12:(-15,-19,4),.28:(-11,-26,7),.43:(17,-23,7),.61:(-12,-26,0),.77:(-6,14,1)})
-    m.turn(a,'body',{.19:(-12,7,2),.31:(6,4,-3),.5:(0,-13,4),.67:(-7,0,0)})
-    m.soften(a)
-    return p
-
-
-def stablemaster():
-    p=Person("stablemaster",7,'chestnut','sage','moss',H,width=1.02,eye='moss',brow=9,smile=1,face=8)
-    p.locks(-1)
-    bun(p,1.86,34.66,2.72,3.58,True)
-    for s in S:
-        p.face.hoop(G,s*4.65,25.62,-.97,.91,.43,.36,8)
-        for j in range(3):
-            p.hair.box('chestnut',s*(4.41+j*.31),30.53-j*.95,-3.56+j*.04,1.13,1.94,1.88,rz=s*(13-16*j))
-        a=p.legs[s]
-        a.box(H,2.14*s,7.47,0,4.13,8.49,4.54)
-        a.box(B,2.09*s,7.68,0,4.45,1.17,4.81)
-        a.box(M,3.17*s,7.63,-2.57,1.26,1.12,.48)
-        a.box(B,2.12*s,2,0,4.11,2.21,4.05)
-        a.box(H,2.17*s,3.85,0,4.32,.88,4.58)
-        p.body.box(B,3.54*s,19,-2.81,1.48,8.84,1.51,rz=-s*8)
-        p.body.box(M,3.83*s,20.74,-3.26,1.56,1.51,.97)
-        p.arms[s].box('sage',s*X,19.72,.26,4.54,5.88,5.26,rz=s*5)
-        p.arms[s].box(L,s*X,17.48,.24,4.69,1.47,5.34,rz=s*5)
-    p.body.box(L,-.16,20,-2.78,1.75,6.96,.61,rz=-23)
-    p.body.box('moss',1,20.33,-3.01,2.42,6.51,.69,rz=31)
-    p.cuffs(B,H,B)
-    p.skirt.box('sage',.12,11.54,.09,9.24,3.24,6.65,rz=-5)
-    purse(p.skirt,-4.44,10.93,-2.93,3.96)
-    star(p.trim,1.2,17,-2.88,L,.78)
-    roll(p.pack,0,19.16,5.71,16.75,3.03,B,L)
-    roll(p.pack,0,13.91,5.32,10.79,1.52,G,'moss')
-    for s in S:
-        p.pack.box(B,s*3.48,20.98,1.34,1.21,3.95,8.91,rx=14)
-        p.pack.box(H,s*3.54,21.86,4.2,1.39,1.62,7.12,rx=8)
-    # A currycomb and reins hang independently from the fist.
-    a=p.grip[1]
-    a.box(B,X,Y,.24,.88,6.21,.87)
-    a.box(H,X,Y+3.55,0,4.52,1.41,2.33)
-    for j in range(5):a.box('straw',X-1.71+j*.87,Y+4.75,.05,.66,1.6+j%2*.34,1.97)
-    r=a.joint('reins',X,Y,.28)
-    for j in range(2):
-        z=-1.28-j*.79
-        r.path(B,[(X-1,Y,z),(X-.31,Y+1.62,z),(X+1.4,Y+.87,z),(X+2.69,Y-5.31-j*2,z),
-                  (X+.92,Y-7.52-j*2,z),(X-1.35,Y-6.76-j*2,z),(X-1.93,Y-4.11,z),(X-1,Y,z)],.5)
-        r.hoop(M,X+2.3,Y-5-j*2,z-.22,.85,.34,.41,8)
-    p.motion.append(('reins',(5,7,3.2),.24))
-    m=Motion(p,hold(19,66,-6,out=18,reach=-13),hold(6,126,88,reach=14,out=24,swing=29),
-             torso=(-5,9,-4),look=(7,-9,4),pace=.97,greet='nod',step=26,phase=.44)
-    a=m.work(4.02)
-    m.arms(a,1,{.14:hold(21,67,10,reach=21,out=18),.31:hold(42,64,-28,reach=25),
-                  .47:hold(21,48,0,reach=26),.61:hold(26,56,-18,out=36),.76:hold(21,74,1,out=34)})
-    m.arms(a,-1,{.19:hold(39,71,112,reach=38,swing=26),.31:hold(42,56,92,reach=62),
-                 .44:hold(41,49,71,reach=67),.52:hold(38,62,89,reach=52),.72:hold(26,79,77,reach=14)})
-    a.rot('reins',{0:(0,0,0),.17:(6,8,29),.36:(28,-8,11),.55:(-16,1,-24),.72:(9,4,12),1:(0,0,0)})
-    m.turn(a,'head',{.24:(-24,-14,4),.4:(-13,6,-3),.6:(-13,-19,0),.88:(8,17,-4)})
-    m.soften(a)
-    return p
-
-
 def scroll(p,s,sealed=True):
     h=p.grip[s]
     x=X*s
@@ -216,56 +89,6 @@ def scroll(p,s,sealed=True):
     if sealed:
         h.box('berry',x,Y+2.31,-2.74,2.21,1.89,.93,rz=-21)
         star(h,x,Y+2.35,-3.2,'lantern',.61)
-
-
-def emissary():
-    p=Person("emissary",4,'cloud','berry','violet','indigo',width=.98,age=True,face=17,eye='violet',brow=19,smile=-1)
-    h=p.head
-    glasses(p)
-    for s in S:
-        for j in range(3):
-            barrel(h,4.86*s,26.18+j*1.49,.69,'cloud',3.25-j*.27,1.93)
-        h.box(G,s*4.71,25.53,-1.28,.53,3.77,.47)
-        star(h,s*4.71,23.81,-1.29,'gem',.86)
-    brim(h,'indigo',31.43,5.67,2)
-    brim(h,G,30.52,5.75,.68)
-    a=p.head
-    a.box('indigo',-.82,34.57,.51,8.62,6.7,7.9,rz=16)
-    a.box('indigo',-4.14,36.48,.42,5.04,4.73,6.12,rz=39)
-    a.box('indigo',-6.37,34.59,.2,2.77,3.69,2.88,rz=-20)
-    star(a,.52,33.6,-4.16,'lantern',1.79)
-    for t in (0,45):a.box(G,.52,33.61,-4.42,.53,5.26,.45,rz=t)
-    tassel=a.joint("hatband",-6.64,33.51,.2)
-    tassel.box(M,-6.65,32.17,.18,.36,3.2,.42)
-    tassel.box(G,-6.63,30.39,.16,1.11,1.19,1.24)
-    tassel.box('straw',-6.65,28.71,.19,1.61,2.11,1.45)
-    p.motion.append(('hatband',(7.22,4.21,8.44),.4))
-    p.robe('berry',L,.95)
-    p.skirt.box(L,.16,6.68,-4.07,3.12,11.08,.77)
-    for s in S:
-        p.skirt.box('indigo',s*3.24,6.83,-3.87,2.47,11.25,.83)
-        p.skirt.box(G,s*2.14,6.72,-4.34,.53,11.32,.56)
-        p.body.box(L,1.6*s,19.65,-3.21,1.43,4.1,.63,rz=s*21)
-        p.body.box(G,3*s,17.97,-3.01,.53,9.02,.52,rz=s*9)
-        p.arms[s].box('indigo',s*X,20.18,.21,4.59,5,5.38)
-        p.arms[s].box(G,s*X,17.81,.22,4.68,.55,5.53)
-        star(p.arms[s],s*X,19.94,-2.61,'gem',1.12)
-    p.cloak('berry',G,21.74)
-    for j in range(3):
-        star(p.cape,0,19-j*6.89,4.38+j*1.22,'lantern',2.06-j*.26)
-    p.scarf(L)
-    p.cuffs('indigo',L,'violet')
-    scroll(p,1)
-    m=Motion(p,hold(14,65,-23,reach=14,out=17,roll=-20),hold(4,86,86,reach=60,swing=23,out=6),
-             look=(6,-6,-3),torso=(3,12,1),pace=1.23,step=16,phase=.27)
-    a=m.work(5.4)
-    m.turn(a,'head',{.15:(-11,-17,3),.37:(-13,5,0),.48:(0,14,-3),.61:(-3,12,1),.87:(4,-8,0)})
-    m.arms(a,1,{.11:hold(31,86,-22,reach=35),.31:hold(29,73,-26,reach=31),
-                .6:hold(31,65,-42,reach=12,out=14),.67:hold(42,19,-40,reach=15,out=10),.84:hold(35,26,-24,out=17)})
-    m.arms(a,-1,{.11:hold(26,75,73,reach=49),.4:hold(33,92,121,reach=36,swing=27),
-                 .54:hold(38,98,138,reach=38,swing=21),.77:hold(-6,61,79,out=8)})
-    m.soften(a)
-    return p
 
 
 def earring(h,s,x=4.72,y=25.74,z=-.69):
@@ -298,65 +121,6 @@ def shawl(p,cloth,edge,fringe=False):
             if fringe:a.box(edge,x,17.49-.49*s*(1.5-j),-2.79,.67,1.58+(j%2),.73)
         p.body.box(cloth,s*2.11,21.51,-2.68,6.88,4.58,2.32,rz=s*25)
         p.body.box(edge,s*2.41,19.84,-3.25,6.55,.73,1.49,rz=s*25)
-
-
-def caravaneer():
-    p=Person('caravaneer',5,'coal',L,H,'chestnut',face=15,width=1.16,smile=1,eye='coal')
-    p.locks()
-    beard(p)
-    h=p.head
-    for s in S:
-        earring(h,s)
-        p.skirt.box(L,s*2.41,10.41,.14,5.39,6.61,6.75,rz=s*5)
-        p.skirt.box('straw',s*2.58,7.3,.14,5.63,1.3,6.8,rz=s*5)
-    brim(h,'ochre',32.04,5.83,3.05)
-    brim(h,C,33.53,5.57,1.52)
-    brim(h,'straw',34.5,5.23,1.86)
-    brim(h,'ochre',35.66,4.03,1.34)
-    for s in S:
-        h.box('straw',2.12*s,31.47,-4.94,6.27,2.02,1.39,rz=-s*19)
-        h.box('ochre',2.27*s,32.92,-4.89,6.44,1.34,1.58,rz=-s*19)
-        h.box('ochre',4.74*s,32.1,-.61,1.11,3.04,7.49,rx=16)
-    h.box(C,2.79,34.64,-4.23,1.48,3.81,2.76,rz=21)
-    star(h,2.53,33.61,-5.79,'glass',.91)
-    p.stash()
-    p.cuffs(L,B)
-    shawl(p,'sea',L,True)
-    b=p.body
-    b.box(H,.17,17.76,-4.41,1.82,14.02,1.21,rz=-42)
-    b.box(M,.48,18.23,-5.12,2.23,1.91,.71,rz=45)
-    b.box(B,0,13.74,-.18,10.68,2.27,7.19)
-    b.box(M,0,13.61,-4.1,2.86,2.28,.72)
-    b.box(B,0,13.61,-4.59,1.48,1.22,.51)
-    purse(b,-4.28,11.84,-3.46,4.31)
-    a=p.pack
-    a.box(B,0,19.87,9.01,12.67,17.4,5.3)
-    a.box(H,0,20.82,11.79,12.94,8.66,1.57)
-    for j in range(3):roll(a,0,26.45+4.67*j,8.29,15.99-j*1.29,2.44,M,[C,H,B][j])
-    for s in S:
-        a.box('wood',s*6.84,21.9,7.86,1.21,22.17,1.26)
-        a.box('straw',s*6.93,20.21,8.72,4.13,6.23,5.74,rz=s*4)
-        a.box(B,s*7,22.11,8.72,4.38,.78,5.91,rz=s*4)
-        a.box(B,s*7,17.62,8.72,4.46,.71,6.04)
-        a.box(H,s*6.21,13.49,8.66,4.11,4.92,4.73)
-        a.box(L,s*4.33,23.84,12.67,.89,19.82,1.12)
-        a.box(G,s*4.33,19.82,13.42,1.84,1.72,.69)
-    a=p.grip[1]
-    a.path('wood',[(X,Y-12,-.33),(X,Y+10.56,-.33),(X+1.55,Y+13,-.34),
-                   (X+4.56,Y+13,.01),(X+5.36,Y+10.71,0)],1.43)
-    for y in (2,6,20):a.box(M,X,y,0,1.76,1.17,1.68)
-    lantern(a,X+5.47,Y+10.34,-.46)
-    p.motion.append(('lamp',(5.21,2,9.77),.26))
-    m=Motion(p,hold(6,51,5,out=13,roll=-4),hold(23,92,79,out=9,reach=-11,swing=31),
-             torso=(-9,2,3),look=(9,-3,-2),phase=.66,step=21,pace=1.1,greet='nod')
-    a=m.work(5.15)
-    m.arms(a,1,{.19:hold(32,67,-14,reach=-23,out=21,roll=-8),.41:hold(23,75,3,out=12,reach=14),
-                .67:hold(13,68,-12,out=16),.81:hold(2,42,8,out=17)})
-    m.turn(a,'head',{.16:(14,-31,3),.45:(6,18,0),.67:(0,36,-2),.79:(5,34,3)})
-    m.turn(a,'body',{.15:(-4,-22,-3),.42:(-8,13,1),.64:(-9,23,2)})
-    a.rot('lamp',{0:(0,0,0),.23:(13,0,14),.44:(-15,7,-23),.61:(12,9,12),.85:(-6,0,-6),1:(0,0,0)})
-    m.soften(a)
-    return p
 
 
 def conical(p,cloth='straw',slope=1):

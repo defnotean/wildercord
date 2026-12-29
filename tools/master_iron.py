@@ -8,10 +8,10 @@ from master_needle import S,Loom,belt,stockings,torso,pad
 def forge(p):
     colours(p,{
         'void':'09080c 100d13 17131a 211c21 362a31',
-        'steel':'231b22 463740 6a5961 8d797b b7a3a0',
+        'steel':'29202c 625467 8d8190 b3a3a5 e9d3c7',
         'coal':'18151d 271f29 372f39 56444b 766064',
-        'plate':'231c24 362b36 51444d 705d60 937978',
-        'rim':'463439 6e595f 95807f c4ad9f ebdaca',
+        'plate':'271e29 493b4b 756571 a2929a d2bdbd',
+        'rim':'533d44 8a747e bb9fa1 e2c8bf f7e5d7',
         'rivet':'483337 6f5556 a38982 dbbcaa ffe9d5',
         'leather':'25151d 3a2222 572e28 7c4832 a5633f',
         'hide':'24141d 36222a 4a2d2b 684038 875844',
@@ -21,6 +21,8 @@ def forge(p):
     for i in range(3):
         a=Loom(p,'anvil'+str(i),25,17,'plate',1+i,16)
         a.fill('steel',(2,1),(8,1),(14,16),(6,16),v=i+1)
+        a.fill('coal',(17,0),(24,0),(24,14),(21,14),v=1)
+        a.line('rim',(0,1),(23,1),v=i+2)
         a.line('rim',(2,1),(7,16),v=i+1)
         a.line('coal',(0,14),(24,14),v=1)
         a.line('rim',(0,16),(24,16),v=i+1)
@@ -135,10 +137,13 @@ def pauldrons(p):
                     u,v=x+s*q*w*.197,y-q*.427+.13
                     bevel(a,'coal',u,v,-d*.512,.471,.451,.383)
                     bevel(a,'rivet',u,v,-d*.519-.178,.367,.336,.338)
+                    a.box('rim',u-.037,v+.079,-d*.519-.349,.171,.087,.075)
         cut(f,'plate',R(.669-m.reach,1.421,1.633,.339),R(.281,2.196,2.524,.494),north='anvil1')
         for j in range(2):
             w=1.887+j*.897
             pad(f,'rim','steel',0,-3.768+j*2.921,0,w,w+.237,.597+j*.133,-s*(6+j*5))
+        if s<0:
+            pad(f,'rim','plate',0,-2.217,0,2.379,2.519,.581,7)
         strip(f,'rim',(-.017,-3.828,-.93),(.111,-.339,-1.417),.239,.214)
         bevel(f,'plate',0,-4.24,-.177,1.931,.541,1.912)
         hand(p,b,s,'coal','coal',curve=.633,fan=.418)

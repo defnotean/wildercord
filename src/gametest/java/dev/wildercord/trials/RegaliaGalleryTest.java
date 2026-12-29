@@ -344,6 +344,28 @@ public final class RegaliaGalleryTest implements FabricClientGameTest {
                 server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
                 c.waitTicks(8);
                 c.takeScreenshot(TestScreenshotOptions.of("regalia_"+portrait).disableCounterPrefix());
+                // Use the same live creature at a player's eye height.
+                // Then look back up the far flank for seams hidden by
+                // the armour, wings or weapon in the painted view.
+                double far=Math.min(15.0,Math.max(distance*1.92,8.5));
+                double look=Math.toDegrees(Math.atan2(1.62-focus,far));
+                server.runCommand("tp @a 0.0 181 "+far+" 180 "+look);
+                c.waitTicks(5);
+                c.takeScreenshot(TestScreenshotOptions.of("approach_"+portrait).disableCounterPrefix());
+                double rad=Math.toRadians(111);
+                double side=distance*1.23;
+                double dip=Math.toDegrees(Math.atan2(eye-focus,side));
+                server.runCommand("tp @a "+(Math.sin(rad)*side)+" "+(181+eye-1.62)+" "+
+                    (Math.cos(rad)*side)+" 69 "+dip);
+                c.waitTicks(6);
+                c.runOnClient(mc->{
+                    if(mc.level.getEntity(id)==null)throw new AssertionError("Lost "+portrait+" in profile");
+                });
+                c.takeScreenshot(TestScreenshotOptions.of("flank_"+portrait).disableCounterPrefix());
+                if (name.equals("mojito") || name.equals("ashen_stag") || name.equals("sword_master")){
+                    server.runCommand("tp @a 0.0 " + (181+eye-1.62) + " " + distance + " 180 " + pitch);
+                    c.waitTicks(6);
+                }
                 if (name.equals("mojito")) dogFrames(c,id);
                 if (name.equals("ashen_stag")) stagFrames(c,id);
                 if (name.equals("sword_master")) {

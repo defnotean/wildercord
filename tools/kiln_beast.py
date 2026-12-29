@@ -1,5 +1,7 @@
 """A knuckle-walking foundry. Iron sleeves are separated by glowing seams,
 while the weight of each forearm transfers to four articulated knuckles."""
+from carving import ring as R, cut, bevel, strip, bands
+from encounter_sculpture import cross, keel, taper
 from rig_art import Rig, SIDES, ZERO, offset
 
 
@@ -13,9 +15,9 @@ def cinder_warden():
         'copper':'431724 86302c b9482e e16634 ff9e49',
         'vent':'851707 e74009 ff840c',
         'melt':'ee3405 ff8208 ffd038',
-        'fire':'ff820c ffdf61 fff9c0',
-        'eye':'eb3212 ff6807 ffe963',
-        'glare':'ffcf40 ffe15a fffff0',
+        'fire':'e94809 ff9b0b ffed70',
+        'eye':'9e1514 d7240f ff3d14',
+        'glare':'ff5c12 ff7a08 ffd444',
     },{'vent':'glow','melt':'glow','fire':'glow','eye':'eyes','glare':'eyes'})
     def kiln(x,y):
         if x in (0,19) or y in (0,13):
@@ -35,113 +37,149 @@ def cinder_warden():
             return 'coal',1
     r.texture('rift',16,14,plates)
     pelvis=r.root.joint('haunches',0,15,8)
-    pelvis.box('coal',0,15,9,19,12,14)
-    pelvis.box('iron',0,14,10,21,5,14)
+    bands(pelvis,('coal','iron','coal'),R(8.67,14,11,3,0,8),R(13.17,21,16,4.2,0,9),
+          R(16.44,22,15,4,0,9),R(21.16,15,12,2.69,0,7))
     trunk=pelvis.joint('kiln',0,17,7)
-    trunk.box('char',0,23,.2,25,19,19,rx=-12,south='kiln')
-    trunk.box('coal',0,30,0,30,13,18,rx=-9)
-    trunk.box('iron',0,35.3,1,27,4,17)
-    trunk.box('melt',0,16,-8.56,16.4,8.7,5.84)
-    trunk.box('fire',0,16,-11.55,5.45,7.97,.82)
-    for i in (-3,-2,-1,1,2,3):
-        trunk.box('bronze',i*2.52,16.5,-11.85,.77,8.66,1.43,rz=-i*3)
-    for y,w,d in [(11.72,18,10),(12.96,22,13),(20.34,24,15)]:
-        trunk.box('bronze' if y!=12.96 else 'coal',0,y,-6,w,1.67,d)
-        trunk.box('copper',0,y+.56,-6.54,w+.31,.53,d)
+    # The furnace is suspended in a round cast-iron yoke. A flared
+    # lower lip and refractory bricks keep its heat inside the ribs.
+    bands(trunk,'char',R(11.45,13.6,14,3.8,0,-1),R(17.8,22.4,21,5.9,0,.1),
+          R(24.87,26.14,20.72,5.93,0,.42),R(33.85,29.71,18.7,4.22,0,.86),south='kiln')
+    bands(trunk,('coal','iron'),R(28.19,30.31,18.21,4.47),R(34.2,28.33,19.11,5.47),
+          R(37.52,23.92,16.19,4.21,0,1))
+    bands(trunk,('bronze','coal','copper'),R(8.71,4.91,5.8,1,0,-7),
+          R(9.6,5.11,6.2,1.26,0,-7),R(10.74,6.62,6.2,1.26,0,-7),R(12.5,7.1,6.6,1.4,0,-7))
+    bands(trunk,('bronze','coal','copper','melt','bronze'),R(10.91,14,13.62,3.6,0,-6.28),
+          R(11.84,16.39,17.73,4.43,0,-6.98),R(12.78,19.32,18.75,4.49,0,-7.26),
+          R(13.31,20.16,19.07,4.69,0,-7.28),R(19.83,23.8,20.04,5.42,0,-7.09),
+          R(21.39,25.59,21.25,5.8,0,-6.75))
+    cut(trunk,'fire',R(13.89,3.16,.51,.11,0,-16.82),R(18.58,4.21,.92,.17,0,-17.14))
+    for s,n in SIDES:
+        for j in range(3):
+            x=(2.49,5.28,8.66)[j]
+            z=(-16.75,-16.75,-13.96)[j]
+            strip(trunk,'bronze',(x*s,13.07,z),((x+1.09)*s,20.21,z-.47),.96,1.3,end=(1.24,1.52))
     for s,n in SIDES:
         # Reinforced stacks with open mouths and a slotted refractory lining.
         chimney=trunk.joint('stack_'+n,s*6,35,3.5)
-        chimney.box('char',s*6,41,3.5,8,15.32,8,north='kiln',south='kiln')
-        for y,w,h in [(38,10,1.52),(39.45,9,1.26),(47.54,9.7,2.34)]:
-            chimney.box('iron',s*6,y,3.5,w,h,w)
-        chimney.box('vent',s*6,43,-.6,2.71,6.3,.78)
-        chimney.box('melt',s*6,41.91,-1,1.78,4.2,.68)
-        chimney.box('melt',s*6,48.75,3.5,6.87,.66,6.87)
+        cx=5.19*s
+        bands(chimney,('char','iron','coal','char','basalt'),
+              R(33.29,10.64,10.64,2.57,cx,3.5),R(38.04,10.41,10.41,2.26,cx,3.5),
+              R(39.29,10.03,10.03,2.21,cx,3.5),R(40.24,6.24,6.24,1.61,cx,3.5),
+              R(46.58,6.23,6.23,1.53,cx,3.5),R(48.32,6.63,6.63,1.57,cx,3.5),south='kiln')
+        for y in (40.11,44.91,46.53):
+            bevel(chimney,'coal',cx,y,3.5,6.82,.43,6.85,.27)
+        bevel(chimney,'vent',cx,42.11,.37,2.14,4.84,.56)
+        bevel(chimney,'melt',cx,41.82,.09,1.47,3.91,.37)
+        bevel(chimney,'melt',cx,48.26,3.5,5.68,.57,5.68,.23)
         for k in (-1,1):
-            chimney.box('basalt',s*6,49.47,3.5+k*4.24,9.6,1.81,1.34)
-            chimney.box('basalt',s*6+k*4.24,49.47,3.5,1.34,1.81,7.13)
-        trunk.path('bronze',[(s*8,39,6),(s*14,39,6),(s*16,37,6),(s*16,31,6)],1.53)
+            bevel(chimney,'iron',cx,49.32,3.5+k*3.03,6.78,1.86,1.35)
+            bevel(chimney,'iron',cx+k*3.05,49.32,3.5,1.48,1.87,5.69)
+        taper(trunk,'bronze',(s*7.9,39.04,4.97,1.1),(s*13.1,38.53,4.97,1.12),
+              (s*14.25,37.43,4.97,1.13),(s*14.25,31.17,4.97,1.12))
+        for j in (0,1):
+            bevel(trunk,'char',s*(10.13+j*2.49),38.93-j*.37,4.97,.62,1.42,1.4)
         for j in range(3):
             trunk.box('bronze',s*(10.7+j*.43),30-5*j,-8.3,3.83,5.65,5.3,rz=s*(13-j*9))
             trunk.box('iron',s*(10.7+j*.43),30-5*j,-11.37,1.43,1.56,1.26)
 
     head=trunk.joint('brow',0,31,-7)
-    head.box('coal',0,30,-12,16,13.31,12)
-    head.box('basalt',0,35.46,-12.2,12.36,4.57,9.74,north='kiln')
-    head.box('iron',0,34.15,-13.23,5,6.72,12.07,rx=-9)
-    head.box('bronze',0,32,-19.66,2.6,5.76,2.19,rx=-14)
-    head.box('coal',0,28.8,-20.2,9.32,2.91,3.4)
+    keel(head,'coal',(-5,0,30,14.8,12.4,.22),(-15,0,30,15.3,12.86,.28),(-18.1,0,30,12.1,10.78,.22))
+    bands(head,('basalt','iron'),R(32.19,13.67,11.41,2.58,0,-11.18),
+          R(34.72,12.52,10.42,2.29,0,-11.46),R(36.58,9.47,9.35,2.1,0,-11.01),north='kiln')
+    strip(head,'basalt',(0,31.94,-19.96),(0,36.82,-15.11),3.7,2.8,end=(3.2,2.68))
+    bevel(head,'bronze',0,37.22,-12.15,1.43,2.35,4.67,.19,rx=15)
+    bevel(head,'char',0,28.72,-19.64,6.12,2.92,4.56,.21)
     for s,n in SIDES:
-        head.box('char',s*7.34,28.63,-13.42,3.6,11.53,8.8,rz=-s*8)
-        head.box('bronze',s*8.56,29,-13,2.33,7.74,6)
-        head.box('iron',s*9.44,29,-13,1.2,3.4,3.17,rx=45)
-        head.box('eye',s*4.17,30.9,-18.7,4.04,2.31,1.51,rz=14*s)
-        head.box('glare',s*3.78,30.77,-19.47,1.56,1.32,.51,rz=14*s)
-        head.box('basalt',s*4.67,32.64,-19.43,7.36,2.02,3.5,rz=14*s)
-        head.box('copper',s*4.73,33.64,-20.18,6.57,.51,2.47,rz=14*s)
-        head.box('basalt',s*2.27,28.74,-22.21,2.5,1.16,.72,rz=-s*9)
+        bevel(head,'basalt',s*6.72,28.79,-13.42,3.24,9.97,8.14,.25,rz=-s*8)
+        bevel(head,'bronze',s*7.81,29,-13,1.94,7.14,5.63)
+        bevel(head,'iron',s*8.74,29,-13,1.22,3.21,3.11,.26,rx=45)
+        bevel(head,'eye',s*3.23,30.79,-18.32,2.07,1.44,1.27,.22,rz=14*s)
+        bevel(head,'glare',s*3.24,30.73,-19.09,.87,.81,.51,.27,rz=14*s)
+        strip(head,'basalt',(s*.14,31.82,-19.34),(s*5.49,33.3,-18.09),1.78,2.87,end=(2.21,2.53))
+        strip(head,'iron',(s*.32,32.46,-20.53),(s*5.37,33.89,-19.17),.49,.81,end=(.31,.59))
+        bevel(head,'coal',s*1.28,28.91,-22.09,1.16,1.12,.65,.26,rz=s*9)
     jaw=head.joint('grille',0,25,-12)
-    jaw.box('char',0,24,-17.4,15.1,9.1,8)
-    jaw.box('vent',0,24,-21.54,12.6,6.18,1.5)
-    jaw.box('melt',0,23.64,-22.2,12,4.1,.9)
-    jaw.box('fire',0,23.57,-22.85,11.97,4.46,.59)
+    keel(jaw,'char',(-12,0,24.37,13.47,7.69,.23),(-17.41,0,24.36,13.54,8.69,.18),
+         (-21.72,0,24.28,12.71,7.18,.21))
+    bevel(jaw,'vent',0,24,-21.54,11.41,5.69,1.48)
+    bevel(jaw,'melt',0,23.96,-22.27,11.02,4.28,.9)
+    bevel(jaw,'fire',0,23.34,-22.77,10.51,2.82,.59)
     for i in range(-3,4):
-        jaw.box('char',i*2.04,24,-23.08,.77,6.97,1.72,rx=-5)
-        jaw.box('bronze',i*2.04,25.9,-24.06,.76,1.97,.41)
-    for y in (20.6,27.33):
-        jaw.box('basalt',0,y,-20.37,15.54,1.7,7.53)
-        jaw.box('copper',0,y+.55,-23.92,13.5,.47,1.3)
+        bevel(jaw,'char',i*1.77,24,-23.08,.66,5.04,1.72,.21,rx=-5)
+        bevel(jaw,'bronze',i*1.77,25.66,-24.06,.61,1.54,.58,.22)
+    for y in (21.13,26.94):
+        bevel(jaw,'basalt',0,y,-20.37,12.73,1.72,7.71,.15)
+        bevel(jaw,'copper',0,y+.57,-23.92,10.41,.29,1.31)
+        for i in range(-2,3):
+            bevel(jaw,'char',i*2.32,y,-24.07,2.18,1.47,1.24,.24)
     for s,n in SIDES:
-        jaw.box('iron',s*7.1,24.21,-21.7,2.13,7.97,4.22)
-        jaw.box('bronze',s*7.16,24.41,-24.1,1.08,1.39,.88)
+        bevel(jaw,'iron',s*6.04,24.16,-21.69,1.62,6.72,4.16)
+        bevel(jaw,'bronze',s*6.14,24.37,-24.01,.9,1.11,.87)
 
         shoulder=trunk.joint('arm_'+n,s*12.19,31,-.7)
-        shoulder.box('vent',s*17.7,28.9,-3,12,13,12,rx=13,rz=s*32)
-        for j in range(3):
-            shoulder.box(('char','basalt','coal')[j],s*(14.8+2.5*j),34.3-j*4.6,-3.5-j*1.35,
-                         11.86-j,6.24,15.4,rx=14,rz=s*28,north='rift')
-        shoulder.box('iron',s*21.25,21.51,-6.03,10.25,8.86,10.3,rz=s*21)
-        shoulder.box('bronze',s*21.88,20.48,-6.75,11.61,3.19,11.56,rx=28,rz=s*18)
+        # One continuous core through each joint, fractured basalt
+        # sleeves above it. Keep the cracks visible in the side view.
+        strip(shoulder,'vent',(s*15.1,33.26,-2.62),(s*21.66,20.19,-6.76),
+              10.83,11.14,end=(8.89,10.43))
+        bands(shoulder,('iron','char','melt','basalt','char'),
+              R(18.79,9.13,9.51,2.71,s*21.51,-6.93,.32*s),
+              R(24.87,11.26,12.17,3.21,s*20.16,-6.04,.25*s),
+              R(28.07,12.47,14.73,4.34,s*18.83,-5.12,.38*s),
+              R(28.89,12.49,14.33,4.43,s*18.47,-5.06,.39*s),
+              R(33.36,11.73,13.87,3.69,s*16.72,-3.78,.29*s),
+              R(36.67,8.97,10.08,2.79,s*15.71,-2.77,.13*s),north='rift')
+        for j in (0,1,2):
+            bevel(shoulder,'basalt',s*(18.28+j*2.71),32.72-j*2.8,-3.7-j*.93,
+                  6.82,5.32,13.26,.23,rx=9,rz=s*(27-j*4))
+        taper(shoulder,'melt',(s*15.35,34.18,-10.23,.47),(s*17.06,32.3,-11.18,.8),
+              (s*16.87,31.14,-12.17,.87),(s*19.23,29.92,-12.64,.93),
+              (s*21.61,26.61,-12.97,.79),(s*21.47,24.57,-12.24,.63))
         elbow=shoulder.joint('elbow_'+n,s*21.66,20.19,-6.76)
-        elbow.box('char',s*23.43,16.2,-10.45,11.21,14,11.7,rx=32,rz=10*s,
-                  north='rift',south='rift',up='rift',east='rift',west='rift')
-        elbow.box('melt',s*24.11,14.31,-13.8,13.13,1.08,12.65,rx=13,rz=8*s)
-        elbow.box('basalt',s*26.41,16.66,-12.48,8.33,6.71,13.61,rx=12,rz=8*s,
-                  north='rift',east='rift',west='rift')
-        elbow.box('char',s*23.97,16.44,-9.35,13.5,9,11.74,rx=28,rz=9*s,north='rift')
-        elbow.box('basalt',s*24.24,15.18,-14.34,10.34,7.79,6.29,rx=25,rz=12*s,north='rift')
-        elbow.box('iron',s*24.62,12.12,-12.5,15,3.54,14.68,rx=10,rz=-s*7)
-        elbow.box('bronze',s*24.67,11.82,-12.7,15.59,1.29,15.2,rx=10,rz=-s*7)
+        strip(elbow,'char',(s*21.48,23.36,-5.93),(s*24.96,7.64,-15.58),
+              9.66,10.79,end=(12.64,13.64))
+        bands(elbow,('coal','basalt','melt','char','iron','basalt'),
+              R(7.46,14.21,13.92,3.15,s*24.94,-15.31,.12*s,-.07),
+              R(10.26,16.43,15.71,3.33,s*24.69,-14.25,.11*s,-.09),
+              R(12.87,16.63,15.58,3.88,s*24.37,-13.11,.09*s,-.13),
+              R(13.72,16.14,15.3,3.51,s*24.27,-12.97,.09*s,-.14),
+              R(18.84,15.07,14.13,3.38,s*23.15,-10.52,.24*s,-.14),
+              R(20.76,12.43,13.53,3.81,s*22.23,-9.09,.31*s,-.12),
+              R(23.27,9.74,10.47,3.06,s*21.51,-7.36,.24*s,-.1),
+              north='rift',east='rift',west='rift')
+        for j in (-1,0,1):
+            bevel(elbow,'basalt' if j else 'char',s*(23.62+j*4.21),16.76+j*.48,-15.71+abs(j),
+                  4.23,7.21,6.89,.23,rx=26,rz=s*(9-j*4))
+        taper(elbow,'melt',(s*23.38,21.21,-14.64,.61),(s*22.7,18.91,-18.45,.94),
+              (s*22.23,15.78,-20.26,.91),(s*24.98,14.86,-20.86,.98),
+              (s*25.32,13.41,-21.64,1.28),(s*29.69,14.04,-20.21,.66))
         palm=elbow.joint('palm_'+n,s*24.86,9.6,-13.3)
-        palm.box('coal',s*25,6.43,-14.7,15,10.1,13.64)
-        palm.box('basalt',s*25,8.71,-17,15.6,5.18,11.68,rx=13,north='rift')
+        bands(palm,('coal','char','basalt'),R(1.43,13.72,11.01,2.98,s*25,-15.84),
+              R(7.72,16.93,14.52,3.09,s*25,-16.98),R(10.28,17.31,14.98,3.18,s*25,-15.27),
+              R(13.69,15.73,12.85,2.84,s*24.47,-12.76,.13*s))
         for j in range(4):
             x=s*(19.18+3.94*j)
             zd=-21.13+(j-1.5)**2*.61
             finger=palm.joint(n+'_knuckle_'+str(j),x,8.66,zd+1)
-            finger.box('coal',x,3.97,zd,3.76,7.94,5.26)
-            finger.box('basalt',x,5.54,zd-.87,3.65,4.55,5.11,rx=14)
-            finger.box('iron',x,1.89,zd-1.72,3.43,2.86,2.23)
-        palm.box('char',s*17.7,5.2,-15.93,4.93,8.82,6.77,rz=-s*17)
-        palm.box('copper',s*17.5,3.11,-18,4.39,3.5,3.65,rz=-s*17)
+            h=(8.28,8.91,9.14,8.1)[j]
+            bands(finger,('coal','char','iron','basalt'),
+                  R(0,3.31,4.67,.68,x-s*.12,zd-.42),R(1.31,3.64,5.51,.65,x,zd-.47),
+                  R(h*.45,3.71,5.95,.69,x,zd-.72),R(h*.49,3.73,5.64,.67,x,zd-.69),
+                  R(h,3.82,6.14,.81,x+s*.04,zd+.32))
+            bevel(finger,'basalt',x,h-.97,zd-.9,3.69,3.48,5.46,.17,rx=17)
+            bevel(finger,'iron',x,1.86,zd-2.52,3.28,2.54,2.41,.21)
+        bevel(palm,'char',s*17.7,5.2,-15.93,4.93,8.82,6.77,.26,rz=-s*17)
+        bevel(palm,'basalt',s*17.5,3.11,-18,4.39,3.5,3.65,.26,rz=-s*17)
         thigh=pelvis.joint('leg_'+n,s*6.8,16.3,9.44)
-        thigh.box('char',s*8.91,12.3,9.88,10.51,12,13.21,rx=-20)
-        thigh.box('basalt',s*9.71,11.4,4.5,9.74,9.73,7.22,rx=-17,north='rift')
+        bevel(thigh,'char',s*8.91,12.3,9.88,10.51,12,13.21,rx=-20)
+        bevel(thigh,'basalt',s*9.71,11.4,4.5,9.74,9.73,7.22,rx=-17,north='rift')
         foot=thigh.joint('foot_'+n,s*9.22,8.8,9.6)
-        foot.box('iron',s*9.26,6.3,10.96,9.07,9.94,8.67)
-        foot.box('bronze',s*9.26,6.25,10.96,10,2.68,9.83)
-        foot.box('coal',s*9.32,2.74,9.44,11.18,5.48,12.27)
+        bevel(foot,'iron',s*9.26,6.3,10.96,9.07,9.94,8.67)
+        bevel(foot,'bronze',s*9.26,6.25,10.96,10,2.68,9.83)
+        bevel(foot,'coal',s*9.32,2.74,9.44,11.18,5.48,12.27)
         for j in (-1,0,1):
-            foot.box('basalt',s*(9.4+3.46*j),2,3,3.34,4,6.2,rx=0)
+            bevel(foot,'basalt',s*(9.4+3.46*j),2,3,3.34,4,6.2,rx=0)
 
     head.translate(0,2.94,2.11)
-    trunk.box('char',0,16,-11.1,16.71,9.44,7.12)
-    trunk.box('melt',0,16.62,-14.46,14.14,7.12,2.19)
-    trunk.box('fire',0,16.62,-15.68,9.78,6.57,.81)
-    for j in (-3,-2,-1,1,2,3):
-        trunk.box('char',2.13*j,16.79,-16.12,.77,7.91,1.24,rz=-j*3)
-    trunk.box('bronze',0,12.43,-14.67,16.3,1.11,4.37)
-    trunk.box('copper',0,20.06,-14.67,16.3,.84,4.37)
     # A little piston travel on the shoulder leaves the fists grounded.
     idle=r.clip('idle',3.4,True)
     idle.sway(trunk,(0,.85,0),move=True).sway(head,(3,7,2),.25)

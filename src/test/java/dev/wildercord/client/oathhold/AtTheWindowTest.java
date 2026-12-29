@@ -33,8 +33,22 @@ class AtTheWindowTest {
             for(var b:mesh.getAsJsonArray("bones"))
                 assertTrue(bones.add(b.getAsJsonObject().get("name").getAsString()));
             for(var key:java.util.List.of("head","body","fine_face","shin_left","shin_right",
-                    "grip_left","grip_right","fore_left","fore_right","foot_left","foot_right"))
+                    "grip_left","grip_right","fore_left","fore_right","foot_left","foot_right",
+                    "static_fingers_right","static_fingers_left"))
                 assertTrue(bones.contains(key),name+" lacks "+key);
+            var who=SillFolk.ALL.stream().filter(f->f.rig(0).equals(name)||f.rig(1).equals(name)).findFirst().orElseThrow();
+            for(var entry:mesh.getAsJsonArray("bones")){
+                var b=entry.getAsJsonObject();
+                var bone=b.get("name").getAsString();
+                var pivot=b.getAsJsonArray("pivot");
+                if(bone.startsWith("arm_") || bone.startsWith("fore_") || bone.startsWith("grip_")){
+                    if(!bone.endsWith("left") && !bone.endsWith("right"))continue;
+                    int sign=bone.endsWith("left")?-1:1;
+                    assertEquals(AtTheWindow.shoulder(who)*sign,pivot.get(0).getAsFloat(),.001F,name+" "+bone);
+                    assertEquals(bone.startsWith("arm_")?23.44F:bone.startsWith("fore_")?18.41F:13.56F,
+                        pivot.get(1).getAsFloat(),.001F,name+" "+bone);
+                }
+            }
             var clips=json("animations/entity/folk/"+name+".animation.json").getAsJsonObject("animations");
             for(var key:java.util.List.of("idle","walk","work","greet","talk"))
                 assertTrue(clips.has("animation."+name+"."+key),name+" lacks "+key);
@@ -83,7 +97,8 @@ class AtTheWindowTest {
                 double t=i*16.45-f.phase(0);
                 float u=.917F+i%7*.025F;
                 var v=LampHands.at(f,t,0,u,i!=28,i*.8,f.buyer()?.614:.12,false,i<5?1:0);
-                for(var q:v.joints().values())assertTrue(q.isFinite());
+                var joints=v.joints();
+                for(var q:joints.values())assertTrue(q.isFinite());
                 v=v.wearing(StreetFace.working(f,i%4,t));
                 var out=new Count();
                 var d=new FairPaint(new PoseStack().last(),out,true);
@@ -93,13 +108,28 @@ class AtTheWindowTest {
                 assertTrue(out.vertices>=72 && out.vertices%4==0);
                 if(first && i==14)assertTrue(samples.add(out.point));
                 busy=Math.max(out.vertices,busy);
-                low=Math.min(low,out.minY);
+                if(AtTheWindow.sit(f,v.work(),v.speed())>0){
+                    assertTrue(out.minY>=-.0001 && out.minY<.019,"feet of the stool "+out.minY);
+                }else low=Math.min(low,out.minY);
                 high=Math.max(high,out.maxY);
                 reach=Math.max(reach,out.maxX);
                 for(int side:new int[]{-1,1}){
-                    var joint=v.spine().transform(new org.joml.Vector3f(6.25F*side,9.85F,.12F)).add(0,11.4F+v.lift(),0);
-                    float gap=joint.distance(v.hand(side));
-                    assertTrue(gap>=1.479 && gap<=8.691,"reach "+f.name());
+                    assertTrue(f.breadth()>.957 && f.breadth()<1.043);
+                    String suffix=side<0?"left":"right";
+                    var joint=v.spine().transform(new org.joml.Vector3f(AtTheWindow.shoulder(f)*side,9.26F,.12F))
+                        .add(0,14.18F+v.lift(),0);
+                    var grip=v.hand(side);
+                    float gap=joint.distance(grip);
+                    assertTrue(gap>=1.479 && gap<=9.878,"reach "+f.name());
+                    var upper=v.spine().mul(joints.get("arm_"+suffix));
+                    var palm=new org.joml.Vector3f(0,-5.03F,-.12F).rotate(upper).add(joint)
+                        .add(new org.joml.Vector3f(0,-4.85F,-.24F).rotate(upper.mul(joints.get("fore_"+suffix))));
+                    assertEquals(0,palm.distance(grip),.001F,"tool separated from "+f.name());
+                    var thigh=joints.get("leg_"+suffix);
+                    var shin=new org.joml.Quaternionf(thigh).mul(joints.get("shin_"+suffix));
+                    var ankle=new org.joml.Vector3f(0,-7.35F,0).rotate(thigh).add(0,v.lift()+14.54F,0)
+                        .add(new org.joml.Vector3f(0,-5.73F,0).rotate(shin));
+                    assertTrue(ankle.y>=1.459F,f.name());
                 }
             }
             var d=new FairPaint(new PoseStack().last(),new Count(),true);
@@ -110,6 +140,24 @@ class AtTheWindowTest {
         System.out.println("WINDOWS poses "+samples.size()+" extents "+low+" to "+high+" width "+reach+" vertices "+busy);
         assertEquals(15,jobs.size());assertEquals(15,samples.size());
         assertTrue(low>.12 && high<2.642 && reach<1.07 && busy<8200);
+    }
+    @Test void theCarverNeverDragsHisStoolOrLiftsHisApronWithHisChest(){
+        var carver=SillFolk.ALL.stream().filter(f->f.job()==SillFolk.Job.HORSE).findFirst().orElseThrow();
+        var seat=carver.step(0);
+        for(int i=0;i<810;i+=3){
+            assertEquals(seat,carver.step(i));
+            var h=LampHands.at(carver,i,0,1,true,0,0,false,1);
+            assertEquals(-4.754F,h.lift(),.0001F);
+            var joints=h.joints();
+            var top=h.spine().mul(joints.get("shavings"));
+            var hem=top.transform(new org.joml.Vector3f(0,-5.636F,0));
+            assertEquals(-5.605F,hem.z,.008);
+            var flap=top.mul(joints.get("turn_under")).transform(new org.joml.Vector3f(0,-2.6F,0));
+            assertTrue(flap.y<-2.51 && Math.abs(flap.z)<.57);
+            var away=LampHands.at(carver,i,0,1,false,0,1,false,0);
+            assertFalse(away.joints().containsKey("shavings"));
+            assertTrue(away.lift()>-2);
+        }
     }
     @Test void theLineLeavesTheActualWristAndReachesTheSameWaterDuringSpeech(){
         var f=SillFolk.get(12);
