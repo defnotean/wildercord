@@ -1,0 +1,116 @@
+package dev.wildercord.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.world.sites.FourTradesTest;
+import dev.wildercord.world.sites.oathhold.*;
+import java.util.List;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.GameType;
+
+public final class ReadingTest extends FourTradesTest {
+    private int actor;
+    private void key(int code){
+        var input=client.getInput();
+        try{input.pressKey(code);client.waitTicks(2);}
+        finally{input.releaseKey(code);}
+        client.waitTicks(5);
+    }
+    private void sizes(String tag,int w,int h,int scale,boolean large){
+        client.runOnClient(mc->{
+            SpeakingPace.large=large;
+            mc.getWindow().setWindowed(w,h);
+            mc.options.guiScale().set(scale);
+            mc.resizeGui();
+            var ui=mc.gui.screen();
+            if(ui!=null)ui.resize(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight());
+        });
+        client.waitTicks(13);
+        client.runOnClient(mc->{
+            var screen=(ConversationScreen)mc.gui.screen();
+            double p=1.*screen.panelHeight()/screen.height;
+            check(p<=(large?.45:.30),"coverage "+tag+" "+p);
+            System.out.println("READING "+tag+" "+screen.width+" x "+screen.height+" panel "+screen.panelHeight()+" fraction "+p);
+        });
+        picture(tag);
+    }
+    private void stress(){
+        // Exercise the same packet and widgets with deliberately long
+        // text. This sample never carries a valid server choice token.
+        server(()->{
+            var body=Component.literal(("Hay que guardar las cartas antes de que llegue la primera barca. "+
+                "La tinta tarda en secarse y el patrón siempre salpica en el último peldaño. "+
+                "On the quay, two friends put their coats over the letters. ").repeat(4));
+            var label=Component.literal("The very long name of a household beyond the western end of the grand avenue");
+            List<Component> answers=List.of(label,Component.literal("Naar de brug"),Component.literal("Tomorrow"),
+                Component.literal("Ask about the landing"),Component.literal("¿Podemos vernos en el muelle?"),Component.literal("Wait"));
+            ServerPlayNetworking.send(user(),new FolkTalk.Say(actor,1002,true,label,body,answers,
+                17|(62<<7)|(84<<14)|(41<<21)));
+        });
+        client.waitForScreen(ConversationScreen.class);
+        sizes("narrow",800,480,2,false);
+        key(InputConstants.KEY_PAGEDOWN);
+        check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()>0),"next lines");
+        key(InputConstants.KEY_PAGEUP);
+        check(client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).lineIndex()==0),"first lines");
+        key(InputConstants.KEY_TAB);
+        picture("focus");
+        sizes("enlarged",800,480,2,true);
+        sizes("wide",1680,720,2,false);
+        key(InputConstants.KEY_ESCAPE);
+    }
+    @Override protected void record(){
+        street("readers",-96,-16,-17,63,true);
+        time(3487);
+        var f=SillFolk.get(33);
+        int x=f.post().lx(),z=f.post().lz();
+        view("work",x+.137,2.61,z-4.221,x,2.43,z);
+        loaded(x,0,z);
+        server(()->actor=level.getEntitiesOfClass(OathholdCitizen.class,user().getBoundingBox().inflate(32),a->a.atSill()==f).getFirst().getId());
+        int scale=client.computeOnClient(mc->mc.options.guiScale().get());
+        boolean high=client.computeOnClient(mc->mc.options.highContrast().get());
+        boolean large=client.computeOnClient(mc->SpeakingPace.large);
+        boolean hidden=client.computeOnClient(mc->mc.gui.hud.isHidden());
+        try{
+            meet(f.name(),"short",a->a.atSill()==f);
+            sizes("regular",1280,720,3,false);
+            key(InputConstants.KEY_L);
+            picture("log");
+            key(InputConstants.KEY_L);
+            client.runOnClient(mc->{if(hidden)mc.gui.hud.toggle();});
+            key(InputConstants.KEY_APOSTROPHE);
+            check(client.computeOnClient(mc->mc.gui.screen()==null),"mouse released");
+            var pos=client.computeOnClient(mc->mc.player.position());
+            var k=client.getInput();
+            try{k.holdKey(o->o.keyDown);client.waitTicks(6);}
+            finally{k.releaseKey(o->o.keyDown);}
+            picture("walking");
+            double distance=client.computeOnClient(mc->mc.player.position().distanceTo(pos));
+            check(distance>.12,"walked "+distance);
+            key(InputConstants.KEY_APOSTROPHE);
+            client.waitForScreen(ConversationScreen.class);
+            pick(0);
+            server(()->check(SmallKindnesses.list(user()).page(f.pair())==1,"original offer survived"));
+            sizes("second",1280,720,2,false);
+            key(InputConstants.KEY_ESCAPE);
+            server(()->check(!FolkTalk.listening(user(),(OathholdCitizen)level.getEntity(actor)),"closed"));
+            client.runOnClient(mc->mc.options.highContrast().set(true));
+            stress();
+            System.out.println("READING walked "+distance+" and kept the original reply");
+        }finally{
+            client.runOnClient(mc->{
+                mc.gui.setScreen(null);
+                SpeakingPace.large=large;
+                if(mc.gui.hud.isHidden()!=hidden)mc.gui.hud.toggle();
+                mc.options.highContrast().set(high);
+                mc.options.guiScale().set(scale);
+                mc.getWindow().setWindowed(1280,720);
+                mc.resizeGui();
+            });
+            server(()->user().setGameMode(GameType.SPECTATOR));
+        }
+    }
+    @Override protected void afterClose(TestWorldSave save){}
+}

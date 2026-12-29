@@ -231,6 +231,7 @@
       "dev.wildercord.world.sites.masters.FarBankTest",
       "dev.wildercord.world.sites.WindowSeatTest",
       "dev.wildercord.aura.world.InTheGuardTest",
+      "dev.wildercord.client.ReadingTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

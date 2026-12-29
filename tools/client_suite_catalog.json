@@ -1583,6 +1583,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.InTheGuardTest"]
   },
+  "reading": {
+    "description": "Play and stow a live exchange. Check choice focus, history, scrolling, contrast, large reading and four window layouts.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.client.ReadingTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",
