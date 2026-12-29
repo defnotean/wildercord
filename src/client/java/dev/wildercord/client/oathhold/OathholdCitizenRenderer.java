@@ -60,7 +60,7 @@ public class OathholdCitizenRenderer
 		state.skinTone = entity.skinTone();
 		state.waveTick = entity.waveTick();
 
-        if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        if(entity.outing()!=0 || entity.isSleeping() || state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
         var customer=entity.atSill();
         if(customer!=null){
             if(StreetVoices.current(entity.getId())!=null)return;

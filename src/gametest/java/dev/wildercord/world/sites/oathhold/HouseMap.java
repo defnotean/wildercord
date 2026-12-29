@@ -30,7 +30,26 @@ public final class HouseMap implements AutoCloseable {
     private final List<String> homes=new ArrayList<>(), palette=new ArrayList<>();
     private final Map<BlockState,Integer> ids=new IdentityHashMap<>();
     private final BlockState[] volume=new BlockState[HEIGHT*256];
-    private int made,beds,refused,columns;
+    private int made,beds,refused,columns,checked;
+    private final Map<Integer,List<CivicRoads.Home>> expected=new HashMap<>();
+    private static int bin(int x,int z){return (x>>4)+128*(z>>4);}
+    private void furnished(Tile tile){
+        CivicRoads.furnish(tile);
+        var sector=expected.get(bin(tile.clipMinLx(),tile.clipMinLz()));
+        if(sector==null)return;
+        for(var room:sector){
+            var head=CivicRoads.local(room.pillow);
+            for(int i=0;i<2;i++){
+                var slot=head.relative(room.head.getOpposite(),i);
+                if(!tile.inClip(slot.getX(),slot.getY(),slot.getZ()))continue;
+                var b=tile.get(slot.getX(),slot.getY(),slot.getZ());
+                if(!(b.getBlock() instanceof BedBlock) || b.getValue(BedBlock.FACING)!=room.head ||
+                    (b.getValue(BedBlock.PART)==net.minecraft.world.level.block.state.properties.BedPart.HEAD)!=(i==0))
+                    throw new AssertionError("missing "+i+" at "+slot+" for "+CivicRoads.local(room.post));
+                checked++;
+            }
+        }
+    }
     private final class Tile extends OathholdCanvas {
         private final boolean census;
         private Tile(ServerLevel level,int x,int z,boolean census){
@@ -94,6 +113,13 @@ public final class HouseMap implements AutoCloseable {
 
     public HouseMap(Path dir)throws IOException{
         this.dir=dir;
+        for(var h:CivicRoads.all()){
+            var p=CivicRoads.local(h.pillow);
+            var q=p.relative(h.head.getOpposite());
+            int a=bin(p.getX(),p.getZ()),b=bin(q.getX(),q.getZ());
+            expected.computeIfAbsent(a,k->new ArrayList<>()).add(h);
+            if(a!=b)expected.computeIfAbsent(b,k->new ArrayList<>()).add(h);
+        }
         Files.createDirectories(dir);
         var output=Files.newOutputStream(dir.resolve("stone.bin.gz"));
         blocks=new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(output,65536){
@@ -121,8 +147,10 @@ public final class HouseMap implements AutoCloseable {
         try{
             for(int x=-EDGE;x<EDGE;x+=16){
                 var tile=new Tile(l,x,z,true);
-                OathholdSectorPiece.buildCity(tile);
+                // Export the input used to compute extra beds, then measure the finished floor.
+                OathholdSectorPiece.buildCity(tile,false);
                 tile.collect();
+                furnished(tile);
             }
             if((z&127)==112)System.out.println("ROOMS through "+(z+15)+" beds "+beds+" standing "+made+" missed "+refused);
         }catch(IOException e){throw new UncheckedIOException(e);}
@@ -147,7 +175,8 @@ public final class HouseMap implements AutoCloseable {
         int expected=OathholdPopulation.countPlannedCitizens();
         System.out.println("ROOMS total columns "+columns+" planned "+expected+" stood "+made+" missed "+refused+
             " pillow blocks "+beds+" states "+ids.size()+" at "+dir.toAbsolutePath());
-        if(beds<5000 || columns!=EDGE*EDGE*4 || made+refused!=expected)
+        System.out.println("ROOMS assigned bed halves checked "+checked);
+        if(checked!=expected*2 || beds<5000 || columns!=EDGE*EDGE*4 || made+refused!=expected)
             throw new AssertionError("incomplete city survey");
     }
     static void leases(Path file)throws IOException{

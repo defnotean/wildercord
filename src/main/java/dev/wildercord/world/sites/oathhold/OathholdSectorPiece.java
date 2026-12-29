@@ -65,6 +65,10 @@ public final class OathholdSectorPiece extends StructurePiece {
 	}
 
 	static void buildCity(OathholdCanvas canvas) {
+		buildCity(canvas, true);
+	}
+
+	static void buildCity(OathholdCanvas canvas, boolean furnished) {
 		OathholdTerrain.prepareChunk(canvas);
 		OathholdFortifications.build(canvas);
 		OathholdInnerCore.build(canvas);
@@ -73,12 +77,17 @@ public final class OathholdSectorPiece extends StructurePiece {
 		OathholdOuterLandmarks.build(canvas);
 		OathholdOuterWards.build(canvas);
 		FigIsland.build(canvas);
-		homes(canvas);
+		homes(canvas, furnished);
 		OathholdPopulation.build(canvas);
 	}
 
 	public static void homes(OathholdCanvas canvas) {
+		homes(canvas, true);
+	}
+
+	private static void homes(OathholdCanvas canvas, boolean furnished) {
 		LamplightRooms.place(canvas);
 		ShipwrightRow.place(canvas);
+		if(furnished)CivicRoads.furnish(canvas);
 	}
 }

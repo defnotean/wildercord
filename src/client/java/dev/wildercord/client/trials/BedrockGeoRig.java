@@ -135,6 +135,11 @@ public final class BedrockGeoRig {
 		}
 	}
 
+	private static final class CommonWalks {
+        static final JsonObject TRACKS=readJson(dev.wildercord.Wildercord.id(
+            "animations/entity/folk/city_baker.animation.json")).getAsJsonObject("animations");
+    }
+
 	private record Clip(float length, boolean loop, Track[] rotTracks, Track[] posTracks) {
 		void sample(float timeSec, Quaternionf[] quatOut, float[] posOut, float weight, boolean blend,
 					float[] tmpVec, Quaternionf qSample, Quaternionf q0, Quaternionf q1) {
@@ -260,7 +265,21 @@ public final class BedrockGeoRig {
 		}
 
 		JsonObject animRoot = readJson(animId).getAsJsonObject("animations");
-		Map<String, Clip> clips = new HashMap<>();
+		// Off-duty actions belong to the same armature. A book or
+        // cup at a counter uses the seated arm tracks with the hips
+        // and legs left on their standing base.
+        if(animId.getPath().startsWith("animations/entity/folk/") && indices.containsKey("grip_right")
+                && indices.containsKey("grip_left") && indices.containsKey("fore_left")){
+            String prefix="animation."+animId.getPath().substring(animId.getPath().lastIndexOf('/')+1)
+                .replace(".animation.json","")+".";
+            if(!animRoot.has(prefix+"sleep") && (prefix.startsWith("animation.sill_") || prefix.startsWith("animation.dawn_"))){
+                for(String motion:List.of("sleep","lunch","drink","study","arrange","attend","consider","guide")){
+                    var relative=CommonWalks.TRACKS.get("animation.city_baker."+motion);
+                    if(relative!=null && !animRoot.has(prefix+motion))animRoot.add(prefix+motion,relative);
+                }
+            }
+        }
+        Map<String, Clip> clips = new HashMap<>();
 		for (var entry : animRoot.entrySet()) {
 			JsonObject aObj = entry.getValue().getAsJsonObject();
 			float length = aObj.has("animation_length") ? aObj.get("animation_length").getAsFloat() : 1.0F;
@@ -278,6 +297,16 @@ public final class BedrockGeoRig {
 				}
 			}
 			clips.put(entry.getKey(), new Clip(length, loop, rotTracks, posTracks));
+            String clip=entry.getKey();
+            if(clip.endsWith(".lunch") || clip.endsWith(".study") || clip.endsWith(".drink")){
+                var arms=rotTracks.clone();
+                for(int j=0;j<arms.length;j++){
+                    String bone=order.get(j);
+                    if(bone.equals("root") || bone.equals("hem") || bone.startsWith("shin_") ||
+                            bone.startsWith("foot_") || bone.startsWith("leg_"))arms[j]=null;
+                }
+                clips.put(clip+"_standing",new Clip(length,loop,arms,new Track[arms.length]));
+            }
 		}
 		return new BedrockGeoRig(roots, order.size(), clips, indices.getOrDefault("head", -1));
 	}

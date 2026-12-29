@@ -424,7 +424,21 @@ public class OathholdCitizen extends WanderingTrader {
     private long listeningUntil;
     private long greetedUntil;
 	private String givenName = "Citizen";
-	private int homeX;
+	private static final EntityDataAccessor<Long> OUTING =
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private AfterWork away;
+    public long outing(){return entityData.get(OUTING);}
+    public CityHours.Task activity(){return CityHours.Task.read(outing());}
+    void showTask(CityHours.Task task){
+        if(activity()!=task)entityData.set(OUTING,task==CityHours.Task.DUTY?0L:(level().getGameTime()<<6)|task.ordinal());
+    }
+    boolean engaged(){
+        return streetSpeaker() || errand!=null || bench!=null || ticket!=null || supper!=null || angler!=null ||
+            market!=null || window!=null || stall!=null || attention!=null || dancing!=null;
+    }
+    boolean calledOut(){return pursuitTargetId!=null || repairTargetPos!=null;}
+    AfterWork day(){return away;}
+    private int homeX;
 	private int homeY;
 	private int homeZ;
 	private int tetherRadius = 12;
@@ -465,6 +479,7 @@ public class OathholdCitizen extends WanderingTrader {
         builder.define(LAMP,0);
         builder.define(GARDEN,0L);
 		builder.define(DATA_STYLE, 0);
+		builder.define(OUTING,0L);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
@@ -481,6 +496,8 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
 		goalSelector.addGoal(2, new WatchmanPursuitGoal(this, 0.72));
 		goalSelector.addGoal(2, new RepairWorkGoal(this, 0.62));
+		away=new AfterWork(this);
+        goalSelector.addGoal(2,away);
 		goalSelector.addGoal(3, new QuayAngler.Shift(this));
 		goalSelector.addGoal(3, new PennyRow.Attend(this));
 		goalSelector.addGoal(3, new OrderSeat.Watch(this));
@@ -490,8 +507,8 @@ public class OathholdCitizen extends WanderingTrader {
 		goalSelector.addGoal(3, windowShift);
 		goalSelector.addGoal(4, new HomeTetherGoal(this, 0.42));
 		goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.30) {
-            @Override public boolean canUse(){return neighbour==null && super.canUse();}
-            @Override public boolean canContinueToUse(){return neighbour==null && super.canContinueToUse();}
+            @Override public boolean canUse(){return !away.hasPlans() && neighbour==null && super.canUse();}
+            @Override public boolean canContinueToUse(){return !away.hasPlans() && neighbour==null && super.canContinueToUse();}
         });
 		goalSelector.addGoal(9, new InteractGoal(this, Player.class, 3.0F, 0.5F));
 		goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
@@ -713,6 +730,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=Fishmonger.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=ShoreFolk.at(lx,ly,lz,archetype);
         takeLamp(lamp);
+        away.assign(CivicRoads.find(lx,ly,lz,archetype));
         var title=sand!=null?sand.who.name:lamp!=null?lamp.name():worker!=null?worker.name():player!=null?player.name():parcel!=null?parcel.name():road!=null?road.name():crew!=null?crew.name():gallery!=null?gallery.name():company!=null?company.title():club!=null?club.name():craft!=null?craft.name:games!=null?GamesGuest.title(games.index):
             passenger==null?null:passenger.title();
 		if(title!=null){
@@ -749,6 +767,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
+        if(!temporaryCrew && hasHome && level() instanceof ServerLevel server)away.visitClock(server);
         if(!level().isClientSide() && atSill()!=null)dev.wildercord.folk.Utterance.tick(this);
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);
         if(isSleeping() && light!=null && light.role instanceof RailShift.Tenant watch && level() instanceof ServerLevel)
@@ -822,6 +841,10 @@ public class OathholdCitizen extends WanderingTrader {
             var other=RailWatch.get(who.id()+(who.loft()?-6:6));
             if(other!=null)server.sendOverlayMessage(Component.literal(who.name()+" is asleep. Try "+other.name()+
                 (who.loft()?" downstairs.":" upstairs.")));
+            return InteractionResult.SUCCESS;
+        }
+        if(isSleeping() && away.hours()!=null){
+            server.sendOverlayMessage(Component.literal(givenName+" is asleep. Expect me at my post around "+away.hours().opening()+"."));
             return InteractionResult.SUCCESS;
         }
 		if (HarborFerry.isPilot(this)) {
@@ -1054,6 +1077,7 @@ public class OathholdCitizen extends WanderingTrader {
 		output.putString("GivenName", givenName);
 		if (stall != null) output.putString("ShopCounter", stall.name());
 		output.putBoolean("HasHome", hasHome);
+		if(!temporaryCrew && hasHome)away.save(output);
 		output.putInt("HomeX", homeX);
 		output.putInt("HomeY", homeY);
 		output.putInt("HomeZ", homeZ);
@@ -1143,6 +1167,7 @@ public class OathholdCitizen extends WanderingTrader {
 		ticket = PennyRow.at(input.getIntOr("Seat", 0), 1, 202);
 		supper = Maying.read(input.getIntOr("Maying",0));
 		angler = role == OathholdCitizenRules.Archetype.FISHMONGER_SAILOR ? QuayAngler.load(input) : null;
+        away.load(input,hasHome && !temporaryCrew);
 		setPersistenceRequired();
 	}
 

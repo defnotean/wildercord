@@ -24,6 +24,34 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
     private static final Identifier WHITE=Wildercord.id("textures/entity/aura/haze.png");
     private static final RenderStateDataKey<LaneHands> KIT=RenderStateDataKey.create(()->"wildercord:street_goods");
 
+    public static LaneHands between(OathholdCitizen actor,LivingEntityRenderState v,float p){
+        var duty=actor.activity();
+        float t=max(0,actor.level().getGameTime()-(actor.outing()>>>6)+p);
+        float seconds=t/20;
+        Act prop=REST;
+        float mix=clamp(t/6,0,1);
+        String move=null;
+        switch(duty){
+            case WASH->{prop=SIP;move="drink_standing";seconds*=1.22F;}
+            case BREAKFAST,DINNER,SUPPER->{prop=BREAK;move="lunch_standing";}
+            case READ->{prop=READ;move="study_standing";seconds%=6.21F;}
+            case MAKE,INSPECT,SHOP->{move="arrange";seconds%=4.56F;}
+            case TALK->{move="talk";seconds%=2.35F;}
+            case RELIEF,WATCH->{move="attend";seconds%=3.2F;}
+            case DRESS,RECOVER,SHELTER->{move="consider";seconds%=5.21F;mix*=.624F;}
+            case GO_HOME->{
+                if(!actor.level().isBrightOutside() && (actor.style()&3)!=0){
+                    move="guide";prop=LIGHT;seconds=v.walkAnimationPos*.16F;
+                }
+            }
+            default->{}
+        }
+        if(move==null)return null;
+        var h=new LaneHands(prop,move,seconds,mix,actor.style()&7,null);
+        if(prop!=REST)v.setData(KIT,h);
+        return h;
+    }
+
     public static LaneHands pose(OathholdCitizen person,LivingEntityRenderState state,float part){
         long data=person.walkAbout();
         if(data==0 || person.waveTick()>0 || state.distanceToCameraSq>52*52)return null;

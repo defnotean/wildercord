@@ -116,9 +116,10 @@ public final class FolkPortrait {
             dev.wildercord.client.oathhold.Sickroom.pillow(v,sleeper);
             var job=actor.archetype();
             int style=actor.style();
-            snap=new Frame(CityDress.rig(job,style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
+            var stall=actor.atSill();
+            snap=new Frame(stall==null?CityDress.rig(job,style):stall.rig(style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
                 v.ageInTicks,"sleep",v.ageInTicks/20,1,0,sleeper!=null && sleeper.resident()?"covered":"bedside",
-                CityDress.palette(actor.skinTone(),style),null);
+                stall==null?CityDress.palette(actor.skinTone(),style):stall.palette(actor.skinTone(),style),null);
         }
         else if(entity instanceof OathholdCitizen actor && actor.fighter()!=null){
             snap=exhibition(actor,v,partial);
@@ -184,6 +185,14 @@ public final class FolkPortrait {
                 if(citizen.atSill()!=null || citizen.atBench()!=null || citizen.fieldHand()!=null || citizen.tilt()!=null || citizen.pond()!=null || citizen.glass()!=null || citizen.rig()!=null || citizen.yard()!=null || citizen.puppets()!=null || citizen.artisan()!=null || citizen.performer()!=null || citizen.rider()!=null || citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
                 v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
+                return;
+            }
+            if(citizen.outing()!=0 && !citizen.atOars() && !citizen.isPassenger()){
+                var h=LaneHands.between(citizen,v,partial);
+                var off=new Frame(snap.role,snap.dye,snap.scale,snap.yaw,snap.age,h==null?null:h.motion(),
+                    h==null?0:h.sec(),h==null?0:h.mix(),h==null?.963F:.287F,"unarmed",snap.palette,null);
+                if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
+                v.setData(KEY,off);
                 return;
             }
             LampHands.capture(citizen,v,partial);
