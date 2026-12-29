@@ -36,6 +36,7 @@ public final class ConversationScreen extends Screen {
 
     public static void register(){
         WalkingTalk.register();
+        dev.wildercord.client.oathhold.StreetVoices.register();
         ClientPlayNetworking.registerGlobalReceiver(Say.TYPE,(message,context)->{
             Minecraft mc=Minecraft.getInstance();
             if(mc.level==null || mc.player==null)return;

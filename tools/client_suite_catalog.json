@@ -1607,6 +1607,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.PortraitSittingTest"]
   },
+  "stitched-sleeve": {
+    "description": "Overhear three performers on the pavement, keep a promise, witness the morning shift and return days later",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.AStitchedSleeveTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

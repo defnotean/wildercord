@@ -741,6 +741,7 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
+        if(!level().isClientSide() && atSill()!=null)dev.wildercord.folk.Utterance.tick(this);
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);
         if(isSleeping() && light!=null && light.role instanceof RailShift.Tenant watch && level() instanceof ServerLevel)
             RailShift.wake(this,watch);
@@ -762,6 +763,17 @@ public class OathholdCitizen extends WanderingTrader {
 			entityData.set(DATA_WAVE_TICK, waveTick() - 1);
 		}
 	}
+
+    // A city resident inherits the merchant inventory and bargaining
+    // protocol. Idle trader calls carry no information about this person.
+    @Override protected net.minecraft.sounds.@Nullable SoundEvent getAmbientSound(){return null;}
+    @Override protected net.minecraft.sounds.SoundEvent getTradeUpdatedSound(boolean acceptable){
+        return acceptable?SoundEvents.BOOK_PAGE_TURN:SoundEvents.ITEM_FRAME_ROTATE_ITEM;
+    }
+    @Override public net.minecraft.sounds.SoundEvent getNotifyTradeSound(){
+        var coin=dev.wildercord.content.WildercordSounds.kit("life_coin");
+        return coin==null?SoundEvents.BOOK_PAGE_TURN:coin;
+    }
 
 	@Override
 	public boolean removeWhenFarAway(double distance) {
@@ -823,7 +835,7 @@ public class OathholdCitizen extends WanderingTrader {
 			}
 			String warn = OathholdCitizenRules.dialogue(role, OathholdQuests.rank(server), true, dialogueIndex++);
 			server.sendSystemMessage(Component.literal("[" + givenName + "] " + warn).withStyle(ChatFormatting.RED));
-			level().playSound(null, blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
+			level().playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.NEUTRAL, 0.57F, 0.84F);
 			return InteractionResult.SUCCESS;
 		}
 
@@ -873,7 +885,6 @@ public class OathholdCitizen extends WanderingTrader {
 
 		String line = OathholdCitizenRules.dialogue(role, OathholdQuests.rank(server), false, dialogueIndex++);
 		server.sendSystemMessage(Component.literal("[" + givenName + " — " + role.title + "] " + line).withStyle(ChatFormatting.WHITE));
-		level().playSound(null, blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 0.7F, 1.05F);
 		return InteractionResult.SUCCESS;
 	}
 

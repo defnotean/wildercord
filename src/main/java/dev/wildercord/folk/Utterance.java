@@ -1,0 +1,114 @@
+package dev.wildercord.folk;
+
+import dev.wildercord.Wildercord;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/** One emission per turn, identified by performer UUID and start time.
+ * No incoming packet can request a line, choose an audience or change
+ * a clock. A late visitor may see the end of a line, never a re-run. */
+public record Utterance(int id,UUID actor,int listener,int witness,long start,String key,int volume)
+        implements CustomPacketPayload {
+    public static final Type<Utterance> TYPE=new Type<>(Wildercord.id("utterance"));
+    public static final StreamCodec<RegistryFriendlyByteBuf,Utterance> CODEC=
+        StreamCodec.ofMember(Utterance::write,Utterance::read);
+    public static final int QUIET=0, STREET=1, CALL=2, PRIVATE=3, STOP=4;
+    private static final class Data {
+        static final AttachmentType<Take> CURRENT=AttachmentRegistry.create(Wildercord.id("in_voice"),b->{});
+        static void init(){}
+    }
+    private record Take(Utterance line,long until,Set<UUID> told,@Nullable UUID owner){}
+    public static void init(){Data.init();PayloadTypeRegistry.clientboundPlay().register(TYPE,CODEC);}
+    @Override public Type<Utterance> type(){return TYPE;}
+    private void write(RegistryFriendlyByteBuf b){
+        b.writeVarInt(id);b.writeUUID(actor);b.writeVarInt(listener);b.writeVarInt(witness);
+        b.writeLong(start);b.writeUtf(key,96);b.writeByte(volume);
+    }
+    private static Utterance read(RegistryFriendlyByteBuf b){
+        return new Utterance(b.readVarInt(),b.readUUID(),b.readVarInt(),b.readVarInt(),b.readLong(),
+            b.readUtf(96),b.readUnsignedByte());
+    }
+    public int range(){return switch(volume){case QUIET,PRIVATE->6;case STREET->13;case CALL->19;default->0;};}
+    public boolean audience(UUID viewer,@Nullable UUID partner,double distance,boolean visible){
+        return volume>=QUIET && volume<STOP && (volume!=PRIVATE || viewer.equals(partner))
+            && distance>=0 && distance<=range()*range()*(visible?1.:.066)
+            && (visible || volume!=PRIVATE && volume!=QUIET);
+    }
+    public boolean matches(UUID who,int entity){return id==entity && actor.equals(who);}
+    public boolean reacts(int entity){return entity>0 && (listener==entity || witness==entity);}
+    public boolean viable(long now,int duration){return start>=now-duration && start<=now+20;}
+    public boolean supersedes(Utterance previous){
+        return id==previous.id && actor.equals(previous.actor) &&
+            (start>previous.start || start==previous.start && volume==STOP && key.equals(previous.key));
+    }
+    private static int number(@Nullable LivingEntity who){return who==null?-1:who.getId();}
+
+    public static int begin(LivingEntity actor,@Nullable LivingEntity to,@Nullable LivingEntity other,
+                            String key,int volume){
+        if(!(actor.level() instanceof ServerLevel level) || !actor.isAlive() || actor.isRemoved())return 0;
+        var line=Speech.get(key);
+        if(line==null || !actor.getName().getString().startsWith(line.speaker()) || volume<QUIET || volume>=STOP)return 0;
+        if(volume==PRIVATE && !(to instanceof ServerPlayer))return 0;
+        if(to!=null && (to.level()!=level || !to.isAlive() || to.distanceToSqr(actor)>400))return 0;
+        if(other!=null && (other.level()!=level || !other.isAlive() || other.distanceToSqr(actor)>400))other=null;
+        stop(actor);
+        long start=level.getGameTime()+3;
+        var packet=new Utterance(actor.getId(),actor.getUUID(),number(to),number(other),start,key,volume);
+        var take=new Take(packet,start+line.ticks(),new HashSet<>(),volume==PRIVATE?to.getUUID():null);
+        actor.setAttached(Data.CURRENT,take);
+        emit(actor,level,take);
+        return 3+line.ticks();
+    }
+    public static void stop(LivingEntity actor){
+        if(!(actor.level() instanceof ServerLevel level))return;
+        var take=actor.getAttached(Data.CURRENT);
+        if(take==null)return;
+        actor.removeAttached(Data.CURRENT);
+        var cue=take.line;
+        for(var p:level.players())if(take.told.contains(p.getUUID()) && ServerPlayNetworking.canSend(p,TYPE)){
+            ServerPlayNetworking.send(p,new Utterance(cue.id,cue.actor,-1,-1,cue.start,cue.key,STOP));
+        }
+    }
+    public static boolean speaking(LivingEntity actor){
+        var take=actor.getAttached(Data.CURRENT);
+        return take!=null && actor.level().getGameTime()<take.until;
+    }
+    /** Called on the speaker, never by every onlooker. */
+    public static void tick(LivingEntity actor){
+        var take=actor.getAttached(Data.CURRENT);
+        if(take==null || !(actor.level() instanceof ServerLevel level))return;
+        if(level.getGameTime()>=take.until){actor.removeAttached(Data.CURRENT);return;}
+        if(!actor.isAlive() || actor.isSleeping() || actor.hurtTime>0 || actor.isInLava()
+            || take.owner!=null && (!(level.getEntity(take.line.listener) instanceof ServerPlayer p)
+                || !p.getUUID().equals(take.owner) || !p.isAlive() || p.distanceToSqr(actor)>36)){
+            stop(actor);return;
+        }
+        if(actor.tickCount%7==0)emit(actor,level,take);
+    }
+    private static void emit(LivingEntity actor,ServerLevel level,Take take){
+        Utterance cue=take.line;
+        for(var p:level.players()){
+            if(!p.isAlive() || p.distanceToSqr(actor)>cue.range()*cue.range() || take.told.contains(p.getUUID())
+                || actor.isInvisibleTo(p) || !cue.audience(p.getUUID(),take.owner,p.distanceToSqr(actor),p.hasLineOfSight(actor)))continue;
+            take.told.add(p.getUUID());
+            if(ServerPlayNetworking.canSend(p,TYPE))ServerPlayNetworking.send(p,cue);
+            else {
+                var line=Speech.get(cue.key);
+                if(line!=null)p.sendSystemMessage(Component.literal(line.speaker()+"   ·   "+line.words()));
+            }
+        }
+    }
+}

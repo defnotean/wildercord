@@ -23,7 +23,7 @@ public final class SmallKindnesses {
             b->b.persistent(GiftList.SAVE).copyOnDeath().syncWith(GiftList.WIRE,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();ThreadBook.init();}
     public static GiftList list(Player p){return p==null?EMPTY:p.getAttachedOrElse(Data.GIFTS,EMPTY);}
     static void write(ServerPlayer p,GiftList old,GiftList now,SillFolk f){
         if(old==now)return;

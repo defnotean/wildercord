@@ -21,10 +21,12 @@ public record OverTheSill(OathholdCitizen actor) implements FolkTalk.Speaker {
     @Override public Page page(int n,VisitorBook b){return scene(actor.atSill(),n,GiftList.EMPTY);}
     @Override public Page page(ServerPlayer p,int n,VisitorBook b){
         var f=actor.atSill();
+        if(n>=SilkStreet.ASK)return SilkStreet.answer(actor,p,n);
         var before=SmallKindnesses.list(p);
         var after=decide(f,n,before);
         SmallKindnesses.write(p,before,after,f);
-        return scene(f,n,after);
+        var page=scene(f,n,after);
+        return n==0?SilkStreet.add(actor,p,page):page;
     }
     static GiftList decide(SillFolk f,int n,GiftList b){
         return switch(n){

@@ -63,6 +63,7 @@ public class OathholdCitizenRenderer
         if(state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
         var customer=entity.atSill();
         if(customer!=null){
+            if(StreetVoices.current(entity.getId())!=null)return;
             double t=entity.level().getGameTime()+(double)partial;
             float w=(float)customer.call(t);
             if(w<=.06 || !inEarshot(entity) || !customer.together(entity,t))return;

@@ -69,6 +69,8 @@ public final class FolkTalk {
 
     public static void init(){
         dev.wildercord.aura.world.Friendship.init();
+        Utterance.init();
+        Life.init();
         PayloadTypeRegistry.clientboundPlay().register(Say.TYPE,Say.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Reply.TYPE,Reply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Reply.TYPE,(msg,context)->answer(context.player(),msg));

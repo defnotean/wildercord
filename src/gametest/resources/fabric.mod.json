@@ -235,6 +235,7 @@
       "dev.wildercord.aura.world.TightQuartersTest",
       "dev.wildercord.world.sites.StreetSurveyTest",
       "dev.wildercord.world.sites.PortraitSittingTest",
+      "dev.wildercord.world.sites.AStitchedSleeveTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

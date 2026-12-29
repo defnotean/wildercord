@@ -1,0 +1,201 @@
+package dev.wildercord.client.oathhold;
+
+import dev.wildercord.Wildercord;
+import dev.wildercord.content.WildercordSounds;
+import dev.wildercord.folk.Speech;
+import dev.wildercord.folk.Utterance;
+import dev.wildercord.world.sites.oathhold.OathholdCitizen;
+import java.util.HashMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+import static java.lang.Math.*;
+
+/** Client presentation of a finite set of server turns. A speaker has
+ * one sound, one visible mouth and one subtitle clock. Playback continues
+ * while walking or using an item. Muting keeps the visual performance. */
+public final class StreetVoices {
+    private static final Map<Integer,Turn> voices=new HashMap<>();
+    private static final int NEARBY=4;
+    private StreetVoices(){}
+    public static void register(){
+        ClientPlayNetworking.registerGlobalReceiver(Utterance.TYPE,(p,c)->receive(c.client(),p));
+        ClientTickEvents.END_CLIENT_TICK.register(StreetVoices::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->clear());
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,Wildercord.id("neighbourhood_words"),StreetVoices::caption);
+    }
+    private static void clear(){voices.values().forEach(Turn::cancel);voices.clear();}
+    private static void receive(Minecraft mc,Utterance cue){
+        if(mc.level==null || mc.player==null)return;
+        var old=voices.get(cue.id());
+        if(old!=null && !cue.supersedes(old.cue))return;
+        if(cue.volume()==Utterance.STOP){
+            if(old!=null && cue.start()==old.cue.start()){old.cancel();voices.remove(cue.id());}
+            return;
+        }
+        Speech.Line line=Speech.get(cue.key());
+        if(line==null || cue.range()<=0 || !cue.viable(mc.level.getGameTime(),line.ticks())
+            || !(mc.level.getEntity(cue.id()) instanceof LivingEntity who)
+            || !cue.matches(who.getUUID(),who.getId()) || !who.isAlive() || !who.getName().getString().startsWith(line.speaker())
+            || cue.volume()==Utterance.PRIVATE && cue.listener()!=mc.player.getId())return;
+        if(old!=null)old.cancel();
+        else if(voices.size()>=NEARBY){
+            Turn far=null;
+            for(Turn turn:voices.values())if(turn.cue.volume()!=Utterance.PRIVATE
+                && (far==null || turn.actor.distanceToSqr(mc.player)>far.actor.distanceToSqr(mc.player)))far=turn;
+            if(far==null || cue.volume()!=Utterance.PRIVATE && who.distanceToSqr(mc.player)>=far.actor.distanceToSqr(mc.player))return;
+            far.cancel();voices.remove(far.cue.id());
+        }
+        voices.put(cue.id(),new Turn(cue,line,who));
+    }
+    private static void tick(Minecraft mc){
+        if(voices.isEmpty())return;
+        if(mc.level==null || mc.player==null){clear();return;}
+        voices.values().removeIf(turn->{
+            if(turn.advance(mc))return false;
+            turn.cancel();
+            return true;
+        });
+    }
+    private static final class Voice extends AbstractTickableSoundInstance {
+        final Turn turn;
+        Voice(Turn turn,SoundEvent sound){
+            super(sound,SoundSource.VOICE,SoundInstance.createUnseededRandom());
+            this.turn=turn;
+            this.pitch=1;
+            this.looping=false;
+            this.delay=0;
+            follow();
+        }
+        void follow(){
+            var speaker=turn.actor;
+            x=speaker.getX();y=speaker.getEyeY()-.109;z=speaker.getZ();
+            volume=switch(turn.cue.volume()){
+                case Utterance.QUIET,Utterance.PRIVATE->.793F;
+                case Utterance.CALL->1.14F;
+                default->.982F;
+            };
+            if(turn.muffled)volume*=.288F;
+        }
+        void hush(){stop();}
+        @Override public void tick(){
+            if(!turn.actor.isAlive() || turn.dead || turn.ms()>=turn.line.duration())stop();
+            else follow();
+        }
+    }
+    /** Wall time starts with the audio submission. This handles fractional
+     * ticks, frame drops and a slow server, without opening the mouth
+     * several frames before a queued line. Never re-start a late syllable. */
+    static final class Turn {
+        final LivingEntity actor;
+        final Utterance cue;
+        final Speech.Line line;
+        Voice sound;
+        boolean dead,muffled;
+        long zero=-1,paused;
+        int lag;
+        Turn(Utterance cue,Speech.Line line,LivingEntity actor){
+            this.cue=cue;this.line=line;this.actor=actor;
+        }
+        int ms(){return zero<0?-1:lag+(int)(((paused!=0?paused:System.nanoTime())-zero)/1_000_000L);}
+        boolean live(){return !dead && line.active(ms());}
+        void cancel(){
+            dead=true;
+            if(sound!=null){
+                sound.hush();Minecraft.getInstance().getSoundManager().stop(sound);sound=null;
+            }
+        }
+        boolean advance(Minecraft mc){
+            if(actor.level()!=mc.level || actor.isRemoved() || actor.isSleeping() || !actor.isAlive()
+                || actor.isInvisibleTo(mc.player) || mc.player.distanceToSqr(actor)>cue.range()*cue.range()+3)return false;
+            long now=System.nanoTime();
+            if(mc.isPaused()){
+                if(paused==0 && zero>=0)paused=now;
+                return true;
+            }
+            if(paused!=0){zero+=now-paused;paused=0;}
+            if(zero<0 || mc.player.tickCount%4==0)muffled=!mc.player.hasLineOfSight(actor);
+            if(muffled && (cue.volume()==Utterance.PRIVATE || cue.volume()==Utterance.QUIET
+                || mc.player.distanceToSqr(actor)>12))return false;
+            if(zero<0){
+                long late=mc.level.getGameTime()-cue.start();
+                if(late<0)return late>=-20;
+                if(late>=line.ticks())return false;
+                zero=now;
+                if(late>2)lag=(int)late*50;
+                else {
+                    var event=WildercordSounds.kit(line.event());
+                    if(event!=null && !actor.isSilent()){
+                        sound=new Voice(this,event);
+                        mc.getSoundManager().play(sound);
+                        zero=System.nanoTime();
+                    }
+                }
+            }
+            return live();
+        }
+    }
+    static @Nullable Turn current(int id){
+        var own=voices.get(id);
+        if(own!=null && own.live())return own;
+        for(var turn:voices.values())if(turn.cue.reacts(id) && turn.live())return turn;
+        return null;
+    }
+    static @Nullable SpeakingPose pose(OathholdCitizen actor,float yaw){
+        var turn=current(actor.getId());
+        if(turn==null)return null;
+        boolean speaking=turn.actor==actor;
+        var focus=speaking?actor.level().getEntity(turn.cue.listener()):turn.actor;
+        double h=0,v=0;
+        if(focus!=null && focus!=actor){
+            var d=focus.getEyePosition().subtract(actor.getEyePosition());
+            h=clamp(net.minecraft.util.Mth.wrapDegrees((float)toDegrees(atan2(-d.x,d.z))-yaw),-48,48);
+            v=clamp(toDegrees(atan2(d.y,d.horizontalDistance())),-32,33);
+        }
+        return SpeakingPose.frame(turn.line,turn.ms(),speaking,h,v,actor.atSill().id());
+    }
+
+    public record State(String key,int ms,int id,boolean submitted,boolean playing){}
+    public static @Nullable State status(int id){
+        var v=voices.get(id);
+        if(v==null || !v.live())return null;
+        return new State(v.line.key(),v.ms(),id,v.sound!=null,
+            v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound));
+    }
+    private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
+        if(voices.isEmpty())return;
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden())return;
+        Turn near=null;
+        double best=Double.MAX_VALUE;
+        for(var turn:voices.values()){
+            double d=turn.actor.distanceToSqr(mc.player)*(turn.cue.listener()==mc.player.getId()?.21:1);
+            if(turn.live() && d<best){best=d;near=turn;}
+        }
+        if(near==null)return;
+        var font=mc.font;
+        var text=Component.literal(near.line.speaker()+"  ").withColor(0xFAD193)
+            .append(Component.literal(near.line.words()).withColor(0xFFF3D7));
+        int width=min(min(g.guiWidth()-32,362),font.width(text)+16);
+        if(width<76)return;
+        var lines=font.split(text,width-13);
+        int height=lines.size()*10+8;
+        int x=(g.guiWidth()-width)/2,y=g.guiHeight()-height-66;
+        g.fill(x,y,x+width,y+height,0xCB100E17);
+        g.fill(x,y,x+2,y+height,near.muffled?0xFF998989:0xFF78D6B7);
+        for(int i=0;i<lines.size();i++)g.text(font,lines.get(i),x+7,y+4+i*10,0xFFFFFFFF,false);
+    }
+}

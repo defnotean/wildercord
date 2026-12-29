@@ -82,13 +82,17 @@ import org.joml.Vector3f;
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
 public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
-                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait,StreetFace expression){
+                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait,StreetFace expression,SpeakingPose acting){
     public LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
                      double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait){
-        this(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,null);
+        this(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,null,null);
     }
     LampHands wearing(StreetFace frame){
-        return new LampHands(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,frame);
+        return new LampHands(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,frame,acting);
+    }
+    LampHands perform(SpeakingPose scene,int palette){
+        return new LampHands(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,
+            settlement,portrait,scene.face(palette),scene);
     }
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
@@ -129,7 +133,12 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 t=RoadSalute.pose(g,age,verdict==2);
             }
         }
-        v.setData(KEY,at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict));
+        var view=at(f,t,turn,scale,actor.lighting(),v.walkAnimationPos,v.walkAnimationSpeed,actor.offDuty(),verdict);
+        if(f instanceof SillFolk maker && v.distanceToCameraSq<24*24){
+            var role=StreetVoices.pose(actor,turn);
+            if(role!=null)view=view.perform(role,maker.palette(actor.skinTone(),actor.style()));
+        }
+        v.setData(KEY,view);
     }
     public static void lesson(SectMember student,LivingEntityRenderState v,float partial,float size){
         long markAtFire=student.guestAtFire();
@@ -315,6 +324,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
                 f instanceof CookHands.Diner g?CookHands.eat(this,g,s,lead):
                 f instanceof Roundsman r?ShoulderLoads.hand(this,r,s,lead):
                 GuildTools.hand((BenchWork)f,t,s,lead,work,lift,breath);
+            if(acting!=null && work<.2 && f instanceof SillFolk)target=acting.aim(target,lift,s);
             var joint=spine().transform(new Vector3f(6.25F*s,9.85F,.12F)).add(0,11.4F+lift,0);
             // Apply the two-bone reach limit before both the tool and
             // the arm use it. Both must follow exactly the same wrist.
@@ -499,7 +509,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     }
     Quaternionf spine(){
         if(f instanceof WillowFolk g && !portrait())return WillowPlayers.spine(this,g);
-        if(f instanceof SillFolk g && !portrait())return AtTheWindow.spine(this,g);
+        if(f instanceof SillFolk g && !portrait()){
+            var axis=AtTheWindow.spine(this,g);
+            return acting==null?axis:acting.spine(axis);
+        }
         if(f instanceof BenchHand g && !portrait())return BenchHands.spine(this,g);
         if(f instanceof Teahouse g && !portrait())return KitchenHands.spine(this,g);
         if(f instanceof FeatherFolk g && !portrait())return PaperHands.spine(this,g);
@@ -520,6 +533,9 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             (float)(-.065-.327*bow+(player?.049:f.gesture()==CHOIR?.141:-.16)*work),(float)(-.043*speed*cos(stride)));
     }
     Quaternionf gaze(){
+        if(acting!=null)return acting.head(new Quaternionf().rotationYXZ(
+            (float)(.197*sin(.062*t+f.id())*(1-work)),(float)(-.043-.43*bow+.052*breath),
+            (float)(.09*cos(t*.083+f.id()))));
         if(portrait())return new Quaternionf().rotationYXZ(
             (float)(.074*sin(t*.088+f.id())),(float)(.046*breath+.044*sin(.24*t)),(float)(.073*cos(t*.054)));
         boolean choir=f.gesture()==CHOIR;

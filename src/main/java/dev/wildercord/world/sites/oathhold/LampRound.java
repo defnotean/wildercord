@@ -26,6 +26,7 @@ final class LampRound extends Goal {
         actor.atLamp(false);
     }
     @Override public void tick(){
+        if(role instanceof SillFolk maker && BehindTheCurtain.step(actor,maker))return;
         if(role instanceof Outrider && CompanyWalk.follow(actor))return;
         if(role instanceof RailShift.Tenant watch && RailShift.rest(actor,watch))return;
         if(role instanceof GateHours gate && RailShift.aisle(actor,gate,false))return;
