@@ -74,6 +74,18 @@ public final class OathholdCitizenRules {
 		String first = split > 0 ? name.substring(0, split) : name;
 		if(name.equals("Sen Bellis") || name.equals("Blue Jo") || name.equals("Nessa Plover") || name.equals("Pip Venn") || name.equals("Lou Marden"))return true;
         if(switch(name){
+            case "Kisa Blue","Simra Pear","Lani Gable","Isla Gale","Hua Pei","Esme Tal",
+                "Ines Kite","Nedda Crow","Yara Dunn","Ada Oast","Zuri Cope","Melia Horn",
+                "Suki Birch","Dava Ris","Greta Noll","Mira Salt","Nori Cairn","Cloe Dene",
+                "Rita Vale","Tavi Pink","Cerys Nail","Pia Needle","Anwen Lark","Ama Atlas",
+                "Bina Sorrel","Kim Nell","Nisa Gale","Nasrin Noon","Pola Crumb","Eda Moss",
+                "Peri Ford","Mona Peel","Helga Cord","Elsa Cord","Lise Ward","Fara Bess",
+                "Tess Gilt","Alba Moon","Ami Rose","Dara Finch","Rima Rye","Etta Gull",
+                "Rue Cress","Ronya Burl","Hana Pool","Jun Merino","Nao Ember","Thea Loam",
+                "Flora Wick","Jo Vane","Wren Flue","Irma Dill","Inez Bud","Cora Glass",
+                "Hester Pin","Tari Finch","Dorit Bell","Karin Knot","Asha Deep","Lula Hem",
+                "Nima Pike","Dora Shuttle","Sabine Frock","Rae Plum","Carla Root","Mabel Wing",
+                "Iris Thimble" -> true;
             case "Nell Joy","Elspeth Wicks","Liza Rill","May Blythe","Alice Brooks","Joy Tern",
                 "Rose Dew","Edith Kettle","Ivy Rain","Nora Press","Hilda Cask","Bea Morton",
                 "Lina Canton","Vera Starr","Iris Clark","Enid Clay","Frida Rowe" -> true;
@@ -161,6 +173,11 @@ public final class OathholdCitizenRules {
 		int skinTone = (h1 >>> 12) & 3;
         var willow=WillowFolk.at(lx,ly,lz,archetype);
         if(willow!=null)return new Identity(willow.name()+" — "+willow.part().title,willow.name(),willow.part().title,archetype,skinTone);
+        var window=SillFolk.at(lx,ly,lz,archetype);
+        if(window!=null){
+            String name=window.name(),job=window.job().title;
+            return new Identity(name+" — "+job,name,job,archetype,skinTone);
+        }
         var workerAtBench=BenchHand.at(lx,ly,lz,archetype);
         if(workerAtBench!=null){
             String name=workerAtBench.name(),job=workerAtBench.job().title;

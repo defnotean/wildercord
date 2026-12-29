@@ -676,6 +676,7 @@ public final class OathholdQuests {
             .then(FirstReader.command())
             .then(TouchKitchen.command())
             .then(GuildOrders.command())
+            .then(SmallKindnesses.command())
             .then(SoundingBook.command())
             .then(literal("lifeline").executes(ctx -> Lifeline.guide(ctx.getSource().getPlayerOrException())))
 			.executes(ctx -> {

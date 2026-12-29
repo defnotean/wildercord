@@ -1571,6 +1571,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.masters.FarBankTest"]
   },
+  "window-seat": {
+    "description": "Walk the 88 shop windows, find all 132 neighbours, follow the dancer and the cook and verify both counters after a favour.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.WindowSeatTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

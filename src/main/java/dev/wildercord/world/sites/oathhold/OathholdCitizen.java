@@ -97,6 +97,7 @@ public class OathholdCitizen extends WanderingTrader {
     public @Nullable WashDay washer(){return WashDay.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WASH.base);}
     public @Nullable WingMaker wingMaker(){return WingMaker.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WINGS.base);}
     public @Nullable WillowFolk underCarp(){return WillowFolk.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.WILLOW.base);}
+    public @Nullable SillFolk atSill(){return SillFolk.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.SILL.base);}
     public @Nullable BenchHand atBench(){return BenchHand.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.BENCH.base);}
     public @Nullable Teahouse atSteamer(){return Teahouse.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.TEA.base);}
     public @Nullable FeatherFolk atFairDesk(){return FeatherFolk.get((entityData.get(LAMP)&(IN_STEP-1))-ProcessionKind.FAIR.base);}
@@ -692,6 +693,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(lamp==null)lamp=YardHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=FogHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=WillowFolk.at(lx,ly,lz,archetype);
+        if(lamp==null)lamp=SillFolk.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=BenchHand.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=Teahouse.at(lx,ly,lz,archetype);
         if(lamp==null)lamp=FeatherFolk.at(lx,ly,lz,archetype);
@@ -861,7 +863,10 @@ public class OathholdCitizen extends WanderingTrader {
 		if (role.merchant && !isTrading()) {
 			OathholdQuestRules.Rank rank = OathholdQuests.rank(server);
 			this.offers = localOffers(rank);
-			server.sendOverlayMessage(Component.literal(givenName + " — " + role.title + " (Guild Rank " + rank.name() + " Rates)")
+            var windowWorker=atSill();
+            boolean thanks=windowWorker!=null && HouseSignature.serve(this.offers,SmallKindnesses.list(server),windowWorker,rank);
+            String terms=thanks?"Friend of the house":"Guild Rank "+rank.name()+" Rates";
+			server.sendOverlayMessage(Component.literal(givenName + " — " + role.title + " (" + terms + ")")
 				.withStyle(ChatFormatting.GOLD));
 			return super.mobInteract(player, hand);
 		}

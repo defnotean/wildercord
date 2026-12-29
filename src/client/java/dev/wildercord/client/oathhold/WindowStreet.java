@@ -21,6 +21,7 @@ final class WindowStreet {
         var level=mc.level;
         double t=level.getGameTime()+(double)mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean night=Playbill.night(level.getOverworldClockTime());
+        var gifts=dev.wildercord.world.sites.oathhold.SmallKindnesses.list(mc.player);
         var copper=Blocks.CHISELED_COPPER.waxed();
         var hinge=copper.exposed();
         var frame=copper.oxidized();
@@ -44,6 +45,9 @@ final class WindowStreet {
                 level.getBlockState(sill).is(hinge) && level.getBlockState(bar).is(frame) &&
                 level.getBlockState(sill.above()).isAir();
             if(!counter && !mark)continue;
+            var beam=origin.offset(f.x(0),5,f.z(1));
+            boolean wheel=counter && gifts.complete(f.id()/2) && level.hasChunkAt(beam) &&
+                level.getBlockState(beam).is(copper.unaffected());
             double time=f.clock(t);
             var stack=ctx.poseStack();
             stack.pushPose();
@@ -54,6 +58,7 @@ final class WindowStreet {
                 d.stallLight(night);
                 d.push(0,0,0).yaw(f.north()?PI:0);
                 if(counter)counter(d,f,time,bay<11*11?2:bay<18*18?1:0);
+                if(wheel)WindowFavours.wheel(d,f,time,bay<12*12?1:0);
                 if(mark)SignMaker.hang(d,f,time,sign<13*13?2:sign<20*20?1:0);
                 d.pop();
             });

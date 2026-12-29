@@ -37,6 +37,7 @@ enum ProcessionKind {
     RELAY("GateLetters",6128,RelayHand.class,RelayHand::get,RelayHand::read),
     PARADE("SunRoad",6080,SunBearer.class,SunBearer::get,SunBearer::read),
     COOK("StreetKitchen",5440,StreetCook.class,StreetCook::get,StreetCook::read),
+    SILL("MarketWindow",4800,SillFolk.class,SillFolk::get,SillFolk::read),
     BENCH("TradeWalk",4352,BenchHand.class,BenchHand::get,BenchHand::read),
     RIVER("RiverHand",4096,RiverHand.class,RiverHand::get,RiverHand::read),
     MARKET("LastBasket",4000,MarketHand.class,MarketHand::get,MarketHand::read),

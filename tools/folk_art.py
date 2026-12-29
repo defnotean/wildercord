@@ -258,6 +258,8 @@ def write(g):
     folk_sea.write(g)
     import folk_crowd
     folk_crowd.write(g)
+    import folk_windows
+    folk_windows.write(g)
     import road_fighters
     road_fighters.write(g)
     import folk_crossings

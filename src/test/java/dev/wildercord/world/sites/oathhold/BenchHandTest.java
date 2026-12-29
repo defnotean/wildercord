@@ -18,7 +18,8 @@ class BenchHandTest {
         var appearance=new HashSet<String>();
         var all=OathholdPopulation.sampleAllPlannedCitizens();
         var streets=new HashSet<String>();
-        assertEquals(ALL.stream().map(BenchHand::post).toList(),all.subList(all.size()-ALL.size(),all.size()));
+        int end=all.indexOf(SillFolk.ALL.getFirst().post());
+        assertEquals(ALL.stream().map(BenchHand::post).toList(),all.subList(end-ALL.size(),end));
         for(var l:GuildLane.ALL){
             var blends=new HashSet<Integer>();
             var sex=new HashSet<Boolean>();

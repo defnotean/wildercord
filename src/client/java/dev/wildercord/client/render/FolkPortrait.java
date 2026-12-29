@@ -173,13 +173,14 @@ public final class FolkPortrait {
             var witness=citizen.portrait();
             snap=witness!=null
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
-                :resident(citizen,v,CityDress.rig(job,style),CityDress.height(job,style),CityDress.seconds(job),
+                :resident(citizen,v,citizen.atSill()!=null?citizen.atSill().rig(style):CityDress.rig(job,style),
+                CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
             if(WINDOW.get()==citizen){
                 // Look at the listener. No mast, stall or outstretched
                 // paddle in front of the face. Keep the actual outfit.
                 v.walkAnimationSpeed=0;
-                if(citizen.atBench()!=null || citizen.fieldHand()!=null || citizen.tilt()!=null || citizen.pond()!=null || citizen.glass()!=null || citizen.rig()!=null || citizen.yard()!=null || citizen.puppets()!=null || citizen.artisan()!=null || citizen.performer()!=null || citizen.rider()!=null || citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
+                if(citizen.atSill()!=null || citizen.atBench()!=null || citizen.fieldHand()!=null || citizen.tilt()!=null || citizen.pond()!=null || citizen.glass()!=null || citizen.rig()!=null || citizen.yard()!=null || citizen.puppets()!=null || citizen.artisan()!=null || citizen.performer()!=null || citizen.rider()!=null || citizen.founder()!=null || citizen.watch()!=null || citizen.relay()!=null || citizen.standard()!=null || citizen.kitchen()!=null)v.setData(COSTUME,citizen.procession());
                 v.setData(KEY,new Frame(snap.role,snap.dye,snap.scale,v.bodyRot,snap.age,
                     "talk",snap.age/20,1,.55F,"unarmed",snap.palette,null));
                 return;
