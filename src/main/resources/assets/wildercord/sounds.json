@@ -8473,5 +8473,615 @@
         "attenuation_distance": 13
       }
     ]
+  },
+  "matter_light": {
+    "subtitle": "subtitles.wildercord.matter_light",
+    "sounds": [
+      {
+        "name": "wildercord:matter/light_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_coal": {
+    "subtitle": "subtitles.wildercord.matter_coal",
+    "sounds": [
+      {
+        "name": "wildercord:matter/coal_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_flare": {
+    "subtitle": "subtitles.wildercord.matter_flare",
+    "sounds": [
+      {
+        "name": "wildercord:matter/flare_1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "matter_burn": {
+    "subtitle": "subtitles.wildercord.matter_burn",
+    "sounds": [
+      {
+        "name": "wildercord:matter/burn_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "matter_pyre": {
+    "subtitle": "subtitles.wildercord.matter_pyre",
+    "sounds": [
+      {
+        "name": "wildercord:matter/pyre_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "matter_spit": {
+    "subtitle": "subtitles.wildercord.matter_spit",
+    "sounds": [
+      {
+        "name": "wildercord:matter/spit_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "matter_ash": {
+    "subtitle": "subtitles.wildercord.matter_ash",
+    "sounds": [
+      {
+        "name": "wildercord:matter/ash_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_wick": {
+    "subtitle": "subtitles.wildercord.matter_wick",
+    "sounds": [
+      {
+        "name": "wildercord:matter/wick_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "matter_rime": {
+    "subtitle": "subtitles.wildercord.matter_rime",
+    "sounds": [
+      {
+        "name": "wildercord:matter/rime_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_strain": {
+    "subtitle": "subtitles.wildercord.matter_strain",
+    "sounds": [
+      {
+        "name": "wildercord:matter/strain_1",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "matter_shard": {
+    "subtitle": "subtitles.wildercord.matter_shard",
+    "sounds": [
+      {
+        "name": "wildercord:matter/shard_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "matter_shelf": {
+    "subtitle": "subtitles.wildercord.matter_shelf",
+    "sounds": [
+      {
+        "name": "wildercord:matter/shelf_1",
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "matter_crunch": {
+    "subtitle": "subtitles.wildercord.matter_crunch",
+    "sounds": [
+      {
+        "name": "wildercord:matter/crunch_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "matter_melt": {
+    "subtitle": "subtitles.wildercord.matter_melt",
+    "sounds": [
+      {
+        "name": "wildercord:matter/melt_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "matter_pool": {
+    "subtitle": "subtitles.wildercord.matter_pool",
+    "sounds": [
+      {
+        "name": "wildercord:matter/pool_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_spray": {
+    "subtitle": "subtitles.wildercord.matter_spray",
+    "sounds": [
+      {
+        "name": "wildercord:matter/spray_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_lift": {
+    "subtitle": "subtitles.wildercord.matter_lift",
+    "sounds": [
+      {
+        "name": "wildercord:matter/lift_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "matter_slosh": {
+    "subtitle": "subtitles.wildercord.matter_slosh",
+    "sounds": [
+      {
+        "name": "wildercord:matter/slosh_1",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "matter_surge": {
+    "subtitle": "subtitles.wildercord.matter_surge",
+    "sounds": [
+      {
+        "name": "wildercord:matter/surge_1",
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "matter_sip": {
+    "subtitle": "subtitles.wildercord.matter_sip",
+    "sounds": [
+      {
+        "name": "wildercord:matter/sip_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_sand": {
+    "subtitle": "subtitles.wildercord.matter_sand",
+    "sounds": [
+      {
+        "name": "wildercord:matter/sand_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "matter_scree": {
+    "subtitle": "subtitles.wildercord.matter_scree",
+    "sounds": [
+      {
+        "name": "wildercord:matter/scree_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_roll": {
+    "subtitle": "subtitles.wildercord.matter_roll",
+    "sounds": [
+      {
+        "name": "wildercord:matter/roll_1",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "matter_strike": {
+    "subtitle": "subtitles.wildercord.matter_strike",
+    "sounds": [
+      {
+        "name": "wildercord:matter/strike_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "matter_fracture": {
+    "subtitle": "subtitles.wildercord.matter_fracture",
+    "sounds": [
+      {
+        "name": "wildercord:matter/fracture_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "matter_knock": {
+    "subtitle": "subtitles.wildercord.matter_knock",
+    "sounds": [
+      {
+        "name": "wildercord:matter/knock_1",
+        "attenuation_distance": 14
+      },
+      {
+        "name": "wildercord:matter/knock_2",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "matter_slide": {
+    "subtitle": "subtitles.wildercord.matter_slide",
+    "sounds": [
+      {
+        "name": "wildercord:matter/slide_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "matter_wood": {
+    "subtitle": "subtitles.wildercord.matter_wood",
+    "sounds": [
+      {
+        "name": "wildercord:matter/wood_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_vine": {
+    "subtitle": "subtitles.wildercord.matter_vine",
+    "sounds": [
+      {
+        "name": "wildercord:matter/vine_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "matter_trunk": {
+    "subtitle": "subtitles.wildercord.matter_trunk",
+    "sounds": [
+      {
+        "name": "wildercord:matter/trunk_1",
+        "attenuation_distance": 19
+      }
+    ]
+  },
+  "matter_seed": {
+    "subtitle": "subtitles.wildercord.matter_seed",
+    "sounds": [
+      {
+        "name": "wildercord:matter/seed_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_leaves": {
+    "subtitle": "subtitles.wildercord.matter_leaves",
+    "sounds": [
+      {
+        "name": "wildercord:matter/leaves_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_inhale": {
+    "subtitle": "subtitles.wildercord.matter_inhale",
+    "sounds": [
+      {
+        "name": "wildercord:matter/inhale_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_billow": {
+    "subtitle": "subtitles.wildercord.matter_billow",
+    "sounds": [
+      {
+        "name": "wildercord:matter/billow_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_slam": {
+    "subtitle": "subtitles.wildercord.matter_slam",
+    "sounds": [
+      {
+        "name": "wildercord:matter/slam_1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "matter_snap": {
+    "subtitle": "subtitles.wildercord.matter_snap",
+    "sounds": [
+      {
+        "name": "wildercord:matter/snap_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "matter_gust": {
+    "subtitle": "subtitles.wildercord.matter_gust",
+    "sounds": [
+      {
+        "name": "wildercord:matter/gust_1",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "matter_drift": {
+    "subtitle": "subtitles.wildercord.matter_drift",
+    "sounds": [
+      {
+        "name": "wildercord:matter/drift_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_static": {
+    "subtitle": "subtitles.wildercord.matter_static",
+    "sounds": [
+      {
+        "name": "wildercord:matter/static_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_charge": {
+    "subtitle": "subtitles.wildercord.matter_charge",
+    "sounds": [
+      {
+        "name": "wildercord:matter/charge_1",
+        "attenuation_distance": 11
+      }
+    ]
+  },
+  "matter_short": {
+    "subtitle": "subtitles.wildercord.matter_short",
+    "sounds": [
+      {
+        "name": "wildercord:matter/short_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "matter_arc": {
+    "subtitle": "subtitles.wildercord.matter_arc",
+    "sounds": [
+      {
+        "name": "wildercord:matter/arc_1",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "matter_fork": {
+    "subtitle": "subtitles.wildercord.matter_fork",
+    "sounds": [
+      {
+        "name": "wildercord:matter/fork_1",
+        "attenuation_distance": 30
+      }
+    ]
+  },
+  "matter_thunder": {
+    "subtitle": "subtitles.wildercord.matter_thunder",
+    "sounds": [
+      {
+        "name": "wildercord:matter/thunder_1",
+        "attenuation_distance": 34
+      }
+    ]
+  },
+  "matter_vacuum": {
+    "subtitle": "subtitles.wildercord.matter_vacuum",
+    "sounds": [
+      {
+        "name": "wildercord:matter/vacuum_1",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "matter_crush": {
+    "subtitle": "subtitles.wildercord.matter_crush",
+    "sounds": [
+      {
+        "name": "wildercord:matter/crush_1",
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "matter_warp": {
+    "subtitle": "subtitles.wildercord.matter_warp",
+    "sounds": [
+      {
+        "name": "wildercord:matter/warp_1",
+        "attenuation_distance": 19
+      },
+      {
+        "name": "wildercord:matter/warp_2",
+        "attenuation_distance": 19
+      }
+    ]
+  },
+  "matter_heart": {
+    "subtitle": "subtitles.wildercord.matter_heart",
+    "sounds": [
+      {
+        "name": "wildercord:matter/heart_1",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "wildercord:matter/heart_2",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "matter_flow": {
+    "subtitle": "subtitles.wildercord.matter_flow",
+    "sounds": [
+      {
+        "name": "wildercord:matter/flow_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_breath": {
+    "subtitle": "subtitles.wildercord.matter_breath",
+    "sounds": [
+      {
+        "name": "wildercord:matter/breath_1",
+        "attenuation_distance": 9
+      }
+    ]
+  },
+  "matter_race": {
+    "subtitle": "subtitles.wildercord.matter_race",
+    "sounds": [
+      {
+        "name": "wildercord:matter/race_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "matter_gasp": {
+    "subtitle": "subtitles.wildercord.matter_gasp",
+    "sounds": [
+      {
+        "name": "wildercord:matter/gasp_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "matter_stop": {
+    "subtitle": "subtitles.wildercord.matter_stop",
+    "sounds": [
+      {
+        "name": "wildercord:matter/stop_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_notch": {
+    "subtitle": "subtitles.wildercord.matter_notch",
+    "sounds": [
+      {
+        "name": "wildercord:matter/notch_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_wind": {
+    "subtitle": "subtitles.wildercord.matter_wind",
+    "sounds": [
+      {
+        "name": "wildercord:matter/wind_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_switch": {
+    "subtitle": "subtitles.wildercord.matter_switch",
+    "sounds": [
+      {
+        "name": "wildercord:matter/switch_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_latch": {
+    "subtitle": "subtitles.wildercord.matter_latch",
+    "sounds": [
+      {
+        "name": "wildercord:matter/latch_1",
+        "attenuation_distance": 10
+      },
+      {
+        "name": "wildercord:matter/latch_2",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_spring": {
+    "subtitle": "subtitles.wildercord.matter_spring",
+    "sounds": [
+      {
+        "name": "wildercord:matter/spring_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "matter_grains": {
+    "subtitle": "subtitles.wildercord.matter_grains",
+    "sounds": [
+      {
+        "name": "wildercord:matter/grains_1",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "matter_bowl": {
+    "subtitle": "subtitles.wildercord.matter_bowl",
+    "sounds": [
+      {
+        "name": "wildercord:matter/bowl_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "matter_shimmer": {
+    "subtitle": "subtitles.wildercord.matter_shimmer",
+    "sounds": [
+      {
+        "name": "wildercord:matter/shimmer_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "matter_chime": {
+    "subtitle": "subtitles.wildercord.matter_chime",
+    "sounds": [
+      {
+        "name": "wildercord:matter/chime_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "matter_clear": {
+    "subtitle": "subtitles.wildercord.matter_clear",
+    "sounds": [
+      {
+        "name": "wildercord:matter/clear_1",
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "matter_gong": {
+    "subtitle": "subtitles.wildercord.matter_gong",
+    "sounds": [
+      {
+        "name": "wildercord:matter/gong_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "matter_glint": {
+    "subtitle": "subtitles.wildercord.matter_glint",
+    "sounds": [
+      {
+        "name": "wildercord:matter/glint_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "matter_shatter": {
+    "subtitle": "subtitles.wildercord.matter_shatter",
+    "sounds": [
+      {
+        "name": "wildercord:matter/shatter_1",
+        "attenuation_distance": 14
+      }
+    ]
   }
 }

@@ -11,10 +11,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wildercord's own sounds. Every one is synthesised by {@code tools/sound_art.py}, which also writes
- * {@code sounds.json} (each event's variants and its subtitle). The tonal ones share one scale, so a
- * cast, its magic circle and its impact always sound well together: play them at pitch 1 (a little
- * random spread is fine) and they stay in key.
+ * Wildercord's own sounds. The base set and the performance, material,
+ * combat and spell banks are assembled by tools/feel/build.py.
+ * Remember the part alongside the event so speech, swords and other
+ * nearby activity never spend the spell mixer's voice allowance.
  */
 public final class WildercordSounds {
 	private WildercordSounds() {}
@@ -35,6 +35,10 @@ public final class WildercordSounds {
 	// ------------------------------------------------------------------ the feel kit
 
 	/** Every sound of the feel kit (tools/feel), by name; registered from the generated {@code kit_sounds.json}. */
+	private static final Map<String, String> PARTS = new HashMap<>();
+
+	public static String part(String name) { return PARTS.getOrDefault(name, ""); }
+
 	private static final Map<String, SoundEvent> KIT = new HashMap<>();
 
 	static {
@@ -43,6 +47,8 @@ public final class WildercordSounds {
 				com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 				for (String name : root.getAsJsonObject("events").keySet()) {
 					KIT.put(name, register(name));
+					var spec = root.getAsJsonObject("events").getAsJsonObject(name);
+					if (spec.has("part")) PARTS.put(name, spec.get("part").getAsString());
 				}
 			}
 		} catch (java.io.IOException | RuntimeException e) {

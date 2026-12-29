@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -36,7 +35,7 @@ public final class Tells {
 
 	/** Every modifier of the spell, by path (the whole spell: its runes as written, Knots untied). */
 	private static Map<String, Integer> modifiers(Cast cast, Feel feel) {
-		Map<String, Integer> counts = new HashMap<>();
+		Map<String, Integer> counts = new java.util.LinkedHashMap<>();
 		if (cast.info.spell().isEmpty()) {
 			counts.putAll(feel.mods());
 			return counts;
@@ -49,7 +48,7 @@ public final class Tells {
 		return counts;
 	}
 
-	/** The gold tells of a spell's modifiers, at the hand as it leaves: each one seen and heard once. */
+	/** The gold tells of a spell's modifiers, at the hand as it leaves: show every modifier, play only the leading accent. */
 	static void modifiers(Cast cast, Feel feel, Vfx.Theme theme, Vec3 hand) {
 		Map<String, Integer> mods = modifiers(cast, feel);
 		if (mods.isEmpty()) {
@@ -59,7 +58,7 @@ public final class Tells {
 		LivingEntity caster = cast.caster;
 		Vec3 look = caster.getLookAngle();
 		Vec3 feet = caster.position();
-		int note = 0;
+		MaterialSound.modifier(level, hand, mods);
 		for (Map.Entry<String, Integer> m : mods.entrySet()) {
 			int n = Math.min(3, m.getValue());
 			switch (m.getKey()) {
@@ -67,13 +66,11 @@ public final class Tells {
 					for (int i = 0; i < n; i++) {
 						Light.ring(level, hand, look, GOLD, 0.15, 0.35 + 0.18 * i, 0.03 + 0.012 * i, 7 + i);
 					}
-					Feels.sound(level, hand, "tell_rumble", 0.25F * n, 1.0F);
 				}
 				case "overcharge" -> {
 					Sigils.flash(level, hand, GOLD, 1.2F);
 					Vfx.radial(level, ParticleTypes.ELECTRIC_SPARK, hand, 8, 0.25);
 					Light.ring(level, hand, look, 0xFFF4C0, 0.2, 0.9, 0.06, 8);
-					Feels.sound(level, hand, "tell_rumble", 0.6F, 0.75F);
 				}
 				case "focus" -> Light.ring(level, hand, look, GOLD, 0.8, 0.08, 0.04, 8);
 				case "widen" -> {
@@ -90,32 +87,24 @@ public final class Tells {
 					Vec3 side = look.cross(UP).lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : look.cross(UP).normalize();
 					for (int i = -1; i <= 1; i++) {
 						Sigils.layer(level, hand.add(side.scale(0.35 * i)), look, SigilOption.CIRCLE, GOLD, 0.18F, 8, 0.3F);
-						Feels.sound(level, hand, "note_mod", 0.3F, Feels.step(2 + 2 * i + 2));
 					}
 				}
 				case "pierce" -> {
 					Light.ray(level, hand, hand.add(look.scale(3.0)), 0xFFF4C0, 0.015, 4);
-					Feels.sound(level, hand, "tell_zap", 0.3F, 0.75F);
 				}
-				case "homing" -> Feels.sound(level, hand, "note_mod", 0.35F, Feels.step(3));
-				case "chain" -> Feels.sound(level, hand, "tell_zap", 0.3F, 1.0F);
+				case "homing" -> Sigils.flash(level, hand, GOLD, .25F);
+				case "chain" -> Sigils.flash(level, hand, GOLD, .25F);
 				case "linger" -> Light.ring(level, hand, look, GOLD, 0.9, 0.2, 0.02, 12);
 				case "frugal" -> Light.ring(level, hand, look, GOLD, 0.1, 0.3, 0.012, 6);
-				case "rapid" -> Feels.sound(level, hand, "tell_tick", 0.4F, 1.26F);
+				case "rapid" -> Sigils.flash(level, hand, GOLD, .25F);
 				case "vow" -> {
 					ElementFx.flatSigil(level, feet, SigilOption.RING, GOLD, 1.5, 30, 0.05);
-					Feels.sound(level, feet, "tell_toll", 0.5F, 1.0F);
 				}
 				case "blood_price" -> {
 					ElementFx.groundRing(level, feet, 0xD2283C, 0.3, 1.4, 0.05, 10);
-					Feels.sound(level, hand, "tell_drip", 0.5F, 0.8F);
-					Feels.sound(level, feet, "tell_rumble", 0.3F, 0.5F);
 				}
 				default -> {
-					// Execute, Trial Key, Kindled, Unstable, Kindred, Thirst, Belated and add-on modifiers: one gold note each
-					// (their own moment comes when they take effect).
 					Sigils.flash(level, hand, GOLD, 0.35F);
-					Feels.sound(level, hand, "note_mod", 0.3F, Feels.step(note++));
 				}
 			}
 		}
@@ -125,19 +114,29 @@ public final class Tells {
 
 	/** A link handing on at a point (On Hit, On Reaction, On Weakness): a violet ring and a ting, the k-th a scale step higher and dimmer. */
 	public static void handoff(ServerLevel level, Vec3 at, int k) {
+		handoff(level, at, k, "");
+	}
+
+	public static void handoff(ServerLevel level, Vec3 at, int k, String id) {
 		float dim = k >= 4 ? 0.5F : 1.0F;
 		Light.ring(level, at, UP, VIOLET, 0.1, 0.8 * dim, 0.03, 7);
-		Feels.sound(level, at, "link_ting", 0.4F * dim, Feels.step(k));
+		if (!MaterialSound.link(level, at, id, true))
+			Feels.sound(level, at, "link_ting", 0.4F * dim, Feels.step(k));
 	}
 
 	/** A condition link that held (true) or didn't (false). */
 	public static void gate(Cast cast, boolean passed) {
+		gate(cast, passed, "");
+	}
+
+	public static void gate(Cast cast, boolean passed, String id) {
 		LivingEntity caster = cast.caster;
+		boolean marked = MaterialSound.link(cast.level, caster.position(), id, passed);
 		if (passed) {
 			ElementFx.groundRing(cast.level, caster.position(), VIOLET, 0.3, 1.2, 0.035, 8);
-			Feels.sound(cast.level, caster.position(), "gate_pass", 0.45F, 1.0F);
+			if (!marked) Feels.sound(cast.level, caster.position(), "gate_pass", 0.45F, 1.0F);
 		} else {
-			Feels.sound(cast.level, caster.position(), "gate_fail", 0.3F, 1.0F);
+			if (!marked) Feels.sound(cast.level, caster.position(), "gate_fail", 0.3F, 1.0F);
 		}
 	}
 
@@ -151,7 +150,7 @@ public final class Tells {
 			int k = i;
 			Scheduler.later(Math.max(0, ticks * i / 3), () -> {
 				if (caster.isAlive() && caster.level() == level) {
-					Feels.sound(level, caster.position(), "tell_tick", 0.35F, Feels.step(k));
+					MaterialSound.link(level, caster.position(), Runes.DELAY.id(), true);
 				}
 			});
 		}
@@ -161,21 +160,21 @@ public final class Tells {
 	public static void beat(Cast cast, int beat) {
 		LivingEntity caster = cast.caster;
 		ElementFx.groundRing(cast.level, caster.position(), VIOLET, 0.2, 1.0 + 0.3 * beat, 0.03, 7);
-		Feels.sound(cast.level, caster.position(), "tell_tick", 0.4F, Feels.step(beat * 2));
+		MaterialSound.link(cast.level, caster.position(), Runes.PULSE.id(), true);
 	}
 
 	/** Echo: the replay is announced by a dim violet ripple at the caster and a low ting. */
 	public static void echo(Cast cast) {
 		LivingEntity caster = cast.caster;
 		Light.ring(cast.level, caster.position().add(0, 1, 0), UP, VIOLET, 0.3, 1.4, 0.025, 9);
-		Feels.sound(cast.level, caster.position(), "link_ting", 0.35F, 0.75F);
+		MaterialSound.link(cast.level, caster.position(), Runes.ECHO.id(), true);
 	}
 
 	/** A reactive link armed (On Land, On Hurt, On Low Health): a violet seal at the feet and a clink, seen by everyone near. */
 	public static void armed(Cast cast) {
 		LivingEntity caster = cast.caster;
 		ElementFx.flatSigil(cast.level, caster.position(), SigilOption.RING, VIOLET, 1.1, 16, 0.1);
-		Feels.sound(cast.level, caster.position(), "note_link", 0.4F, 0.749F);
+		Feels.sound(cast.level, caster.position(), "matter_latch", .18F, .88F);
 	}
 
 	/** A reactive link going off: the ting it hands on with. */
@@ -183,9 +182,13 @@ public final class Tells {
 		handoff(cast.level, at, 0);
 	}
 
+	public static void sprung(Cast cast, Vec3 at, String id) {
+		handoff(cast.level, at, 0, id);
+	}
+
 	/** On Kill: a low bell over the fallen. */
 	public static void onKill(ServerLevel level, Vec3 at) {
-		Feels.sound(level, at, "tell_toll", 0.3F, 1.498F);
+		MaterialSound.link(level, at, Runes.ON_KILL.id(), true);
 	}
 
 	/** Whether a link is one of the conditions (they tell with a gate). */

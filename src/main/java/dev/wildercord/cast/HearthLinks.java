@@ -269,7 +269,7 @@ public final class HearthLinks {
 		}
 		ServerLevel level = w.child.level;
 		Vfx.emit(level, ParticleTypes.WAX_ON, trigger.pos(), 10, 0.4, 0.05);
-		dev.wildercord.cast.feel.Tells.sprung(w.child, trigger.pos());
+		dev.wildercord.cast.feel.Tells.sprung(w.child, trigger.pos(), w.link.link.id());
 		CastEngine.runSegment(w.child, w.link.next, trigger);
 	}
 

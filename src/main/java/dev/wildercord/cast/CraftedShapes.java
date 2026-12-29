@@ -268,7 +268,7 @@ final class CraftedShapes {
 		}
 		for (Entity e : sprung) {
 			CraftedVfx.linkSprung(cast.level, e, reaction);
-			dev.wildercord.cast.feel.Tells.handoff(cast.level, e.getBoundingBox().getCenter(), sprung.indexOf(e));
+			dev.wildercord.cast.feel.Tells.handoff(cast.level, e.getBoundingBox().getCenter(), sprung.indexOf(e), anchored.link.id());
 			// A creature that died of it is gone: the rest fires where it fell, as after On Kill.
 			Entity at = e.isAlive() ? e : null;
 			CastEngine.runSegment(cast.child(), anchored.next, new Cast.Trigger(e.getBoundingBox().getCenter(), hit.dir(), at, null, null));

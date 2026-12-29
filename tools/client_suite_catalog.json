@@ -1715,6 +1715,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.OneDayOffTest"]
   },
+  "under-the-bell": {
+    "description": "Resolve every material recording and listen to paid Survival casts, mixed releases and interruption.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.UnderTheBellTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

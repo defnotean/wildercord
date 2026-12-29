@@ -63,6 +63,7 @@ public final class Feels {
 			}
 			return;
 		}
+		if (!MaterialSound.body(level, at, kitName)) return;
 		float jitter = 1.0F + (level.getRandom().nextFloat() - 0.5F) * 0.06F;
 		Fx.sound(level, at, event, volume, pitch * jitter);
 	}
@@ -113,7 +114,13 @@ public final class Feels {
 		}
 		Signature.Cue cue = s.soundOf(phase);
 		if (cue != null) {
-			sound(level, at, feel, cue.name(), cue.volume(), cue.pitch());
+			// Keep the individual signature underneath the material, with a single lead.
+			float trim = RuneSound.of(feel.effectId()) == null ? 1 : switch (phase) {
+				case CUE -> .38F;
+				case IMPACT, TRAVEL -> .55F;
+				default -> .83F;
+			};
+			sound(level, at, feel, cue.name(), trim*cue.volume(), cue.pitch());
 		}
 		Hook hook = s.hookOf(phase);
 		if (hook != null) {
@@ -145,11 +152,16 @@ public final class Feels {
 
 	/** Retain the travel voice when an authored client body replaces the signature's particle hook. */
 	public static void travelSound(ServerLevel level, Vfx.Theme theme, Vec3 at) {
+		travelSound(level, theme, at, 3);
+	}
+
+	public static void travelSound(ServerLevel level, Vfx.Theme theme, Vec3 at, int tick) {
 		Feel feel = theme.feel();
 		if (feel == null) return;
+		MaterialSound.flight(level, at, feel, tick);
 		Signature signature = Signatures.of(feel);
 		Signature.Cue cue = signature == null ? null : signature.soundOf(Phase.TRAVEL);
-		if (cue != null) sound(level, at, feel, cue.name(), cue.volume(), cue.pitch());
+		if (cue != null) sound(level, at, feel, cue.name(), .55F * cue.volume(), cue.pitch());
 	}
 
 	/** TRAVEL: one tick of a projectile's flight. Returns whether the shape's own trail should still be drawn. */
@@ -158,6 +170,7 @@ public final class Feels {
 		if (feel == null) {
 			return true;
 		}
+		MaterialSound.flight(level, to, feel, tick);
 		Vec3 d = to.subtract(from);
 		if (theme.elements().size() > 1 && d.lengthSqr() > 1.0E-6) {
 			// Supporting effects ride around the main projectile in their own material.
@@ -186,6 +199,7 @@ public final class Feels {
 		Feel feel = theme.feel();
 		boolean standard = true;
 		boolean authored = Signatures.authoredOutcomes(feel);
+		boolean material = MaterialSound.contact(level, at, feel, size, authored);
 		if (feel != null) {
 			standard = run(Phase.IMPACT, feel, theme, level, at, null, null, null, 0);
 		}
@@ -197,7 +211,7 @@ public final class Feels {
         if (authored) {
 			// Actual owners supply outcome material/voice; a collision alone cannot invent success.
 		} else if (standard) {
-			Vfx.impactDefault(level, at, theme, size, true);
+			Vfx.impactDefault(level, at, theme, size, !material);
 		} else {
 			// The signature took over the sound and hooks; the flare and rings are still the shape's.
 			Vfx.impactDefault(level, at, theme, size, false);

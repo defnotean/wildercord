@@ -317,7 +317,8 @@ public final class SpellCaster {
 			var first = cast.info.root().groups.getFirst();
 			dev.wildercord.cast.feel.Feels.cue(cast, cast.feel(first), cast.theme(first));
 		}
-		if (charge < 0.2) {
+		if (charge < 0.2 && (cast.info.root().groups.isEmpty()
+				|| dev.wildercord.cast.feel.RuneSound.of(cast.feel(cast.info.root().groups.getFirst()).effectId()) == null)) {
 			// A tap has no release sound of its own (the charged release has): a short snap so it doesn't leave in silence.
 			dev.wildercord.cast.feel.Feels.sound(player.level(), player.position(), "tap_release", 0.45F, 1.0F);
 		}

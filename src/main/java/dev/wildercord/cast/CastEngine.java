@@ -62,6 +62,7 @@ public final class CastEngine {
 		if (seg == null || !cast.alive() || containsRestrictedLesson(seg) || !cast.takeSegment()) {
 			return;
 		}
+		dev.wildercord.cast.feel.MaterialSound.release(cast, seg, at);
 		if(seg != cast.info.root() || cast.depth>0)FormationVfx.continuation(cast,seg,at);
 		for (SpellPlan.Group group : seg.groups) {
 			SpellPlan.Link anchored = seg.link != null && seg.link.anchor == group ? seg.link : null;
@@ -96,7 +97,7 @@ public final class CastEngine {
 				}
 				Vfx.shockwave(child.level, pos, 2.0, Vfx.theme(""), 4);
 				Fx.sound(child.level, pos, net.minecraft.sounds.SoundEvents.MACE_SMASH_GROUND, 0.7F, 1.3F);
-				dev.wildercord.cast.feel.Tells.sprung(child, pos);
+				dev.wildercord.cast.feel.Tells.sprung(child, pos, id);
 				runSegment(child, link.next, new Cast.Trigger(pos, caster.getLookAngle(), caster, null, null));
 			});
 		} else if (id.equals(Runes.PULSE.id())) {
@@ -123,7 +124,7 @@ public final class CastEngine {
 					return;
 				}
 				Vfx.shockwave(child.level, caster.position(), 1.8, Vfx.theme(""), 3);
-				dev.wildercord.cast.feel.Tells.sprung(child, caster.position().add(0, 1, 0));
+				dev.wildercord.cast.feel.Tells.sprung(child, caster.position().add(0, 1, 0), id);
 				if (attacker != null && attacker.isAlive()) {
 					Vec3 dir = attacker.getBoundingBox().getCenter().subtract(caster.getEyePosition()).normalize();
 					runSegment(child, link.next, new Cast.Trigger(attacker.getBoundingBox().getCenter(), dir, attacker, null, null));
@@ -133,39 +134,39 @@ public final class CastEngine {
 			});
 		} else if (id.equals(Runes.IF_SNEAKING.id())) {
 			if (caster.isShiftKeyDown()) {
-				dev.wildercord.cast.feel.Tells.gate(cast, true);
+				dev.wildercord.cast.feel.Tells.gate(cast, true, id);
 				runSegment(cast, link.next, at);
 			} else {
-				dev.wildercord.cast.feel.Tells.gate(cast, false);
+				dev.wildercord.cast.feel.Tells.gate(cast, false, id);
 				refund(cast, link);
 			}
 		} else if (id.equals(Runes.IF_AIRBORNE.id())) {
 			if (!caster.onGround() && !caster.isInWater()) {
 				TechniqueVfx.airborne(cast.level, caster);
-				dev.wildercord.cast.feel.Tells.gate(cast, true);
+				dev.wildercord.cast.feel.Tells.gate(cast, true, id);
 				runSegment(cast, link.next, at);
 			} else {
-				dev.wildercord.cast.feel.Tells.gate(cast, false);
+				dev.wildercord.cast.feel.Tells.gate(cast, false, id);
 				refund(cast, link);
 			}
 		} else if (id.equals(Runes.COMBO.id())) {
 			if (cast.castNumber % 3 == 0) {
 				TechniqueVfx.combo(cast.level, caster);
 				Reactions.callout(cast, "combo", 0xF0C440);
-				dev.wildercord.cast.feel.Tells.gate(cast, true);
+				dev.wildercord.cast.feel.Tells.gate(cast, true, id);
 				runSegment(cast, link.next, at);
 			} else {
-				dev.wildercord.cast.feel.Tells.gate(cast, false);
+				dev.wildercord.cast.feel.Tells.gate(cast, false, id);
 				refund(cast, link);
 			}
 		} else if (ExplorerShapes.isCondition(id)) {
 			// If Wounded, If Outnumbered, If Wet: the runes of the world's conditions.
 			if (ExplorerShapes.conditionMet(cast, id)) {
 				ExplorerVfx.condition(cast.level, caster, id);
-				dev.wildercord.cast.feel.Tells.gate(cast, true);
+				dev.wildercord.cast.feel.Tells.gate(cast, true, id);
 				runSegment(cast, link.next, at);
 			} else {
-				dev.wildercord.cast.feel.Tells.gate(cast, false);
+				dev.wildercord.cast.feel.Tells.gate(cast, false, id);
 				refund(cast, link);
 			}
 		} else if (id.equals(Runes.ON_LOW_HEALTH.id())) {
@@ -176,7 +177,7 @@ public final class CastEngine {
 					return;
 				}
 				Vfx.shockwave(child.level, caster.position(), 2.4, Vfx.theme("life"), 4);
-				dev.wildercord.cast.feel.Tells.sprung(child, caster.position().add(0, 1, 0));
+				dev.wildercord.cast.feel.Tells.sprung(child, caster.position().add(0, 1, 0), id);
 				runSegment(child, link.next, new Cast.Trigger(caster.position().add(0, 1, 0), caster.getLookAngle(), caster, null, null));
 			});
 		} else if (id.equals(Runes.ECHO.id())) {
@@ -202,7 +203,7 @@ public final class CastEngine {
 				if (met) {
 					HearthLinks.passed(cast, id);
 				}
-				dev.wildercord.cast.feel.Tells.gate(cast, met);
+				dev.wildercord.cast.feel.Tells.gate(cast, met, id);
 				if (met) {
 					runSegment(cast, link.next, at);
 				} else {
@@ -599,6 +600,7 @@ public final class CastEngine {
 		String id = anchored.link.id();
 		if (id.equals(Runes.IMBUE.id())) {
 			// The rest isn't cast: it's stored in the item in hand (Self) or the block this touched.
+			dev.wildercord.cast.feel.MaterialSound.link(cast.level, hit.point(), id, true);
 			Imbuing.imbue(cast, hit);
 		} else if (id.equals(Runes.ON_HIT.id())) {
 			if (!entities.isEmpty()) {
@@ -607,11 +609,12 @@ public final class CastEngine {
 					if (n++ >= MAX_TRIGGERS_PER_HIT) {
 						break;
 					}
-					dev.wildercord.cast.feel.Tells.handoff(cast.level, e.getBoundingBox().getCenter(), n - 1);
+					dev.wildercord.cast.feel.Tells.handoff(cast.level, e.getBoundingBox().getCenter(), n - 1, id);
 					// The payload is paid once however many it fires at: each further one is a little weaker.
 					runSegment(cast.child(Math.pow(SpellNumbers.TRIGGER_FALLOFF, n - 1)), anchored.next, new Cast.Trigger(e.getBoundingBox().getCenter(), hit.dir(), e, null, null));
 				}
 			} else if (hit.block() != null) {
+				dev.wildercord.cast.feel.MaterialSound.link(cast.level, hit.point(), id, true);
 				runSegment(cast.child(), anchored.next, new Cast.Trigger(hit.point(), hit.dir(), null, hit.block(), hit.face()));
 			}
 		} else if (id.equals(Runes.ON_KILL.id())) {

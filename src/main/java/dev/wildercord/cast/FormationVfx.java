@@ -30,6 +30,8 @@ public final class FormationVfx {
 			broadcast(cast.level,cast.caster,payload);lead=false;
 		}
 		if(lead)broadcast(cast.level,cast.caster,new FormationPayload(cast.caster.getId(),"self",List.of(),List.of(),0xA8D8C0,1,FormationPayload.CIRCLE_ONLY,24,true,glyphs));
+		if(!cast.info.root().groups.isEmpty()
+				&& dev.wildercord.cast.feel.RuneSound.of(cast.feel(cast.info.root().groups.getFirst()).effectId())!=null)return;
 		Fx.sound(cast.level,cast.caster.position(),dev.wildercord.content.WildercordSounds.CIRCLE_OPEN,.35F,1F);
 		if(!cast.info.root().groups.isEmpty())Fx.sound(cast.level,cast.caster.position(),cast.theme(cast.info.root().groups.getFirst()).cast(),.55F,1F);
 	}

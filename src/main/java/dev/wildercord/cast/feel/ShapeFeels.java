@@ -74,7 +74,8 @@ final class ShapeFeels {
 		Gesture g = GESTURES.getOrDefault(path, new Gesture(1.0F, 0.5F));
 		float pitch = g.pitch() * (feel.has("quicken") ? 1.122F : 1.0F) * (feel.has("frugal") ? 1.122F : 1.0F);
 		float volume = g.volume() * (feel.has("frugal") ? 0.6F : 1.0F);
-		Feels.sound(level, hand, feel, gestureSound(feel.motion()), volume, Math.min(2.0F, pitch));
+		if (!MaterialSound.shape(level, hand, feel, volume, pitch))
+			Feels.sound(level, hand, feel, gestureSound(feel.motion()), volume, Math.min(2.0F, pitch));
 	}
 
 	static void register() {

@@ -255,10 +255,12 @@ public final class Charging {
 		if (!player.hasAttached(WildercordAttachments.CHARGE)) {
 			return artInterrupted || relayInterrupted || formInterrupted;
 		}
+		var lost = player.getAttached(WildercordAttachments.CHARGE);
 		stop(player);
 		FIZZLED.add(player.getUUID());
 		player.sendOverlayMessage(Component.translatable("message.wildercord.charge_interrupted").withStyle(ChatFormatting.GRAY));
-		Fx.sound(player.level(), player.position(), SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.4F);
+		if (lost == null || !dev.wildercord.cast.feel.MaterialSound.hold(player.level(), player.position(), lost.runes(), true))
+			Fx.sound(player.level(), player.position(), SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.4F);
 		return true;
 	}
 
@@ -315,7 +317,7 @@ public final class Charging {
 			new WildercordAttachments.Charge(spell, now, List.copyOf(ids), full, stages, 0, now + full, tuning.tracing()));
 		player.getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(
 			new AttributeModifier(SLOW, -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		Fx.sound(player.level(), player.position(), WildercordSounds.CIRCLE_OPEN, 0.5F, 1.0F);
+		Fx.sound(player.level(), player.position(), WildercordSounds.CIRCLE_OPEN, 0.17F, 1.0F);
 	}
 
 	private static void stop(ServerPlayer player) {
@@ -343,6 +345,8 @@ public final class Charging {
 		if (player.isShiftKeyDown()) {
 			channel.steady++;
 		}
+		if (player.level().getGameTime() - charge.start() == 4)
+			dev.wildercord.cast.feel.MaterialSound.hold(player.level(), player.position(), charge.runes(), false);
 		if (charge.stages() <= 0) {
 			return;
 		}
@@ -436,7 +440,8 @@ public final class Charging {
 			stop(player);
 			FIZZLED.add(player.getUUID());
 			player.sendOverlayMessage(Component.translatable("message.wildercord.charge_fizzled").withStyle(ChatFormatting.GRAY));
-			Fx.sound(player.level(), player.position(), SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.4F);
+			if (!dev.wildercord.cast.feel.MaterialSound.hold(player.level(), player.position(), charge.runes(), true))
+				Fx.sound(player.level(), player.position(), SoundEvents.FIRE_EXTINGUISH, 0.5F, 1.4F);
 		}
 	}
 

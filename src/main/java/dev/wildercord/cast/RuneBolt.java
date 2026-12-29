@@ -423,7 +423,7 @@ public class RuneBolt extends Projectile {
 		}
 		if (authoredFlight) {
 			// The authored body already contains every ingredient; a second trail obscures its silhouette.
-			dev.wildercord.cast.feel.Feels.travelSound(server, theme, to);
+			dev.wildercord.cast.feel.Feels.travelSound(server, theme, to, tickCount);
 			return;
 		}
 		// Uncovered groups retain the old travel hooks and supporting motes.
