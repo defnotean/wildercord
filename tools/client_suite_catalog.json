@@ -1565,6 +1565,12 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.TownhouseDoorsTest"]
   },
+  "far-bank": {
+    "description": "A far-bank school salmon comes to the bait. A named neighbour and a bucketed fish both stay safe.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.masters.FarBankTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

@@ -21,6 +21,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import static dev.wildercord.aura.world.SectDuty.*;
 import static dev.wildercord.aura.world.SectErrand.*;
 import static dev.wildercord.aura.world.SectHearth.noise;
@@ -121,9 +122,16 @@ public final class SectGather {
                         (level.getBlockState(nursery.below()).is(Blocks.GRASS_BLOCK) || level.getBlockState(nursery.below()).is(Blocks.MOSS_BLOCK)))
                 seed(level,who.address(),nursery,fish);
         }
-        if(quarry==null || !herd.contains(quarry)){
+        if(fish){
+            // A salmon can linger in the far corner indefinitely. Recheck
+            // the nearest open route to the float even if our first pick
+            // is still in the pond. Hunting keeps its existing quarry.
+            var bait=Vec3.atCenterOf(who.local(29,-26).below());
+            quarry=herd.stream().filter(f->PondLine.clear(level,f,bait))
+                .min(Comparator.comparingDouble(f->f.distanceToSqr(bait))).orElse(null);
+        }else if(quarry==null || !herd.contains(quarry)){
             var next=herd.stream().min(Comparator.comparingDouble(who::distanceToSqr)).orElse(null);
-            if(!fish && next!=quarry)who.reconsider();
+            if(next!=quarry)who.reconsider();
             quarry=next;
         }
     }
@@ -222,8 +230,16 @@ public final class SectGather {
         if(!level.getFluidState(water).is(FluidTags.WATER))return;
         work++;
         if(work%23==3)splash(level,water,2);
-        if(work<139 || quarry==null || !eligible(quarry,m.address(),true))return;
-        if(m.distanceToSqr(quarry)>38)return;
+        if(work<59 || quarry==null || !level.getGameRules().get(GameRules.MOB_DROPS)
+                || !eligible(quarry,m.address(),true))return;
+        var bait=Vec3.atCenterOf(water);
+        if(!PondLine.clear(level,quarry,bait))return;
+        double gap=quarry.distanceToSqr(bait);
+        if(gap>.49){
+            quarry.setDeltaMovement(PondLine.draw(quarry.position(),bait));
+            if(work%7==0)splash(level,quarry.blockPosition().atY(water.getY()),1);
+        }
+        if(work<139 || !PondLine.close(m.distanceToSqr(quarry),gap))return;
         splash(level,quarry.blockPosition().atY(water.getY()),14);
         noise(level,water,SoundEvents.FISHING_BOBBER_RETRIEVE,.6F);
         if(catchOne(level,m,true))loaded(m);

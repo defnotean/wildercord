@@ -76,6 +76,10 @@ public final class SchoolErrandsTest extends BuildingGallery {
     }
 
     private void report(){
+        var angler=crew.get(FISHING);
+        var fish=level.getEntitiesOfClass(Mob.class,new AABB(pos(23,-3,-31),pos(34,3,-22)),
+            m->SectGather.eligible(m,address,true));
+        System.out.println("POND "+fish.stream().map(f->f.position()+" d2="+f.distanceToSqr(angler)).toList());
         for(var m:crew.values()){
             var g=m.gathering();
             System.out.println("FIELD "+m.person()+" "+g.errand()+" "+m.duty()+" "+m.blockPosition()+" -> "+m.destination()

@@ -228,6 +228,7 @@
       "dev.wildercord.world.sites.FourLightsTest",
       "dev.wildercord.world.sites.LightOnTheRoadTest",
       "dev.wildercord.world.sites.TownhouseDoorsTest",
+      "dev.wildercord.world.sites.masters.FarBankTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",
