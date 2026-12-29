@@ -33,7 +33,7 @@ def write(path, header, data):
 def extract(log):
     tables = defaultdict(list)
     for line in log.splitlines():
-        m = re.search(r"\[STDOUT\]: (ACTOR-[A-Z]+|STREET-[A-Z]+) (.*)", line)
+        m = re.search(r"(?:^|\[STDOUT\]: )(ACTOR-[A-Z]+|STREET-[A-Z]+) (.*)", line)
         if m:
             tables[m[1]].append(m[2])
     rows = [s.split("|") for s in tables["ACTOR-ROLL"]]
