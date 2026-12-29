@@ -59,14 +59,24 @@ public record SillFolk(int id,String name,OpenHouses shop,int seat,Job job,Plann
         if(y!=1 || x< -192 || x>192 || z<0 || z>192)return null;
         var f=POSTS.get(key(x,z));return f!=null && a==f.job.role?f:null;
     }
-    public String rig(int style){
-        int family=switch(job){
-            case BREAD,CLOTH,IRON,LUNCH,DANCER->0;
-            case INK,FISH,READER,ROWER,PORTER->1;
-            case TEA,HORSE,BLOOMS->2;
-            case CASH,MUSIC->3;
+    public String rig(int style){return "sill_"+(2*job.ordinal()+(style&1));}
+    /** A local maker wears the colours of the sign. Neighbours dye
+     * their own clothes. Neither changes the complexion in an old save. */
+    public int palette(int tone,int style){
+        return switch(id){
+            case 5,11,37,25,13,14,89,4,10,33,6,12,9,24,114 -> tone&3;
+            default -> CityDress.palette(tone,style);
         };
-        return "sill_"+(4*family+(style&3));
+    }
+    public float breadth(){
+        float build=switch(job){
+            case BREAD->1.372F;
+            case IRON,CASH,ROWER->1.265F;
+            case DANCER,READER,PORTER,LUNCH->1.117F;
+            case BLOOMS,TEA,CLOTH->1.171F;
+            default->1.187F;
+        };
+        return build+(id*31%7-3)*.014F;
     }
     public String first(){return name.split(" ",2)[0];}
     public int pair(){return shop.id()/2;}

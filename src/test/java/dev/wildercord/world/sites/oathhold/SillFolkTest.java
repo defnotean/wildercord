@@ -32,7 +32,7 @@ class SillFolkTest {
             assertEquals(f.name(),who.givenName());
             assertEquals(f.job().title,who.title());
             int style=CityDress.outfit(who,p.lx(),1,p.lz());
-            assertTrue(faces.add(f.rig(style)+"/"+CityDress.palette(who.skinTone(),style)),f.name());
+            assertTrue(faces.add(f.rig(style)+"/"+f.palette(who.skinTone(),style)),f.name());
             tones.add(who.skinTone());cuts.add(style&1);
             if(f.id()%6==0){
                 assertTrue(tones.size()>=2 && cuts.size()==2,f.name()+" "+tones+" "+cuts);

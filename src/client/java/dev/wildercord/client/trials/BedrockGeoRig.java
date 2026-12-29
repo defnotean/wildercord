@@ -610,6 +610,9 @@ public final class BedrockGeoRig {
 	}
 
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
+        // The near face has separate eyelids, brows, pupils and lips.
+        if("expression".equals(carried) && ("fine_face".equals(node.name) || "blink".equals(node.name)
+                || "mouth".equals(node.name)))return;
         if("kit_line".equals(carried) && (node.name.equals("carried_net") || node.name.equals("cod")))return;
         // The occupied pillow carries its own folded quilt. Do not let
         // bent feet, sleeves or everyday equipment cut through the cloth.

@@ -25,7 +25,7 @@ final class AtTheWindow {
     static double bow(SillFolk f,double t,double work,int near){
         double c=f.workTime(t);
         double bend=switch(f.job()){
-            case BREAD->.081+.108*(.5+.5*sin(c*2));
+            case BREAD->.035+.073*(.5+.5*sin(c*2));
             case TEA->.137+.036*cos(c*2);
             case CLOTH,CASH,FISH->.073-.112*cos(c);
             case IRON->.121+.062*sin(3*c);
@@ -74,7 +74,54 @@ final class AtTheWindow {
         return (down+(f.buyer()?0:.104))*(1-a)+a*(.106-.074*nod(f,t,h.settlement())+.044*sin(t*.24));
     }
 
+    static boolean step(java.util.Map<String,Quaternionf> pose,LampHands h,SillFolk f,int s){
+        if(h.portrait())return false;
+        double c=f.workTime(h.t()),weight=h.work();
+        double wave=h.stride()+(s==1?0:PI);
+        double shift=sin(wave)*h.speed(),rise=max(0,shift);
+        double x=2.86+.462*h.bow();
+        double lead=cos(wave)*h.speed()*5.611;
+        double fan=f.attention(h.t());
+        if(f.job()==SillFolk.Job.DANCER){
+            double lean=(.546+.439*sin(c))*(1-fan)*weight;
+            lead+=s*2.196*lean;
+            if(s>0){
+                rise+=.893*lean*(1-h.speed());
+                x+=2.904*lean;
+            }
+            pose.put("hem",new Quaternionf().rotationYXZ((float)(.187*shift+.25*lean),
+                (float)(.031+.048*h.speed()),(float)(.108*lean)));
+        }else if(!f.buyer()){
+            double tempo=f.job()==SillFolk.Job.BREAD?2:1;
+            x+=.324;
+            lead+=s*(.762+.716*weight*(1-fan)*sin(c*tempo));
+        }
+        if(f.job()==SillFolk.Job.HORSE && h.work()>.95 && h.speed()<.14){
+            // A carver braces the work with a heel half a step forward.
+            lead+=s*2.175;
+            if(s>0)rise+=.091;
+        }
+        // Shorter turning steps carry a long hem. The skirt follows the
+        // supporting hip rather than the leg swinging out in front.
+        switch(f.job()){
+            case CLOTH,CASH,TEA,INK,BLOOMS,READER,DANCER->{
+                x*=.894;
+                rise*=f.job()==SillFolk.Job.DANCER?.687:.393;
+                lead*=f.job()==SillFolk.Job.READER?.79:.509;
+                if(f.job()!=SillFolk.Job.DANCER && s==1)
+                    pose.put("hem",new Quaternionf().rotationYXZ((float)(.105*shift),
+                        (float)(.037+.106*h.speed()),(float)(-.074*h.speed()*cos(wave-.417))));
+            }
+            case MUSIC->rise*=.593;
+            default->{}
+        }
+        dev.wildercord.aura.world.FighterRig.plant(pose,h.lift(),s,(float)(s*x),
+            (float)(1.633+rise*3.379),(float)lead,(float)(rise*25));
+        return true;
+    }
     static Vector3f hand(LampHands h,SillFolk f,int side){
+        // Tools use counter coordinates, facing the observer.
+        side=-side;
         double t=h.t(),c=f.workTime(t);
         double flip=.5+.5*cos(c),a=f.attention(t);
         double lever=.5+.5*sin(c*2);
@@ -83,62 +130,62 @@ final class AtTheWindow {
         double x=side*4.12,y=20.18/u,z=-7.73/u;
         boolean left=side<0;
         switch(f.job()){
-            case BREAD->{x=side*4.41;y=20.03/u;z=-(6.52+2.42*lever)/u;}
+            case BREAD->{x=side*4.99;y=19.532/u;z=-(6.61+2.09*lever)/u;}
             case CLOTH->{
-                x=side*(3.68+2.271*flip);
-                y+=left?.558*sin(c):.793+5.583*flip;
-                z+=left?-.471:.748+1.105*flip;
+                x=side*(4.812+2.459*flip);
+                y+=left?.558*sin(c):1.321+6.219*flip;
+                z+=left?-.153:.834+1.686*flip;
             }
             case TEA->{
                 x=left?-1.67+1.863*sin(c*2):3.681;
                 y+=left?3.234+.871*cos(c*4):.317;z+=left?.816*cos(c*2):.221;
             }
             case IRON->{
-                x=left?-3.72+1.987*sin(3*c):3.656;
+                x=left?-3.47+1.649*sin(3*c):5.797;
                 y+=left?2.031+.714*cos(3*c):.089;z-=left?.514:0;
             }
             case HORSE->{
-                x=left?-3.207+1.071*lever:3.827;
+                x=left?-2.597+1.071*lever:5.817;
                 y+=left?1.586+2.445*(1-lever):.173;z+=left?.448:-.041;
             }
             case INK->{
-                x=left?-3.115+1.765*sin(2*c):4.898;
+                x=left?-2.119+1.556*sin(2*c):7.087;
                 y+=left?1.3+.821*cos(3*c):1.91;z+=left?-2.341:.849;
             }
             case FISH->{
-                x=left?-4.324:4.467+1.567*sin(c);
+                x=left?-5.91:7.568+.871*sin(c);
                 y+=left?.417*sin(c):1.161+6.035*flip;
                 z+=left?1.273:1.011*flip;
             }
             case CASH->{
-                x=left?-3.796:2.614+2.747*flip;
-                y+=left?.391:5.795*flip;z+=left?-.142:2.982*flip;
+                x=left?-4.521:5.617+2.445*flip;
+                y+=left?.391:1.334+5.971*flip;z+=left?-.142:2.982*flip;
             }
             case MUSIC->{
-                x=left?-3.62:3.611;
+                x=left?-2.241:7.398;
                 y+=left?1.653+1.031*sin(c*3):.053;z+=left?1.162*cos(c*3):.128;
             }
             case READER->{x=side*4.29;y=16.22+lift-side*.462+.31*step;z=-6.172;}
             case LUNCH->{x=side*4.81;y=16.078+lift+.285*step;z=-6.485;}
-            case BLOOMS->{x=side*3.223+.667;y=16.761+lift+side*.993;z=-6.81+side*.46;}
+            case BLOOMS->{x=side*3.223+1.251;y=15.743+lift+side*.993;z=-6.81+side*.46;}
             case ROWER->{
                 x=left?-5.846:6.464;
                 y=lift+(left?20.826:13.982+.679*step);
                 z=left?-4.075:-1.861+step*4.253;
             }
             case PORTER->{
-                x=left?-5.893:4.853;
-                y=lift+(left?14.331:17.825+.519*sin(c));
+                x=left?-5.893:7.154;
+                y=lift+(left?14.331:19.81+3.48*flip);
                 z=left?-1.853-4.641*step:-6.689;
             }
             case DANCER->{
-                x=left?-6.584-3.66*lever:5.763+1.1*sin(c);
-                y=lift+(left?14.126+1.858*lever:20.126+3.981*flip);
+                x=left?-7.384-5.66*lever:8.213+1.284*sin(c);
+                y=lift+(left?14.126+3.515*lever:21.126+3.981*flip);
                 z=left?-1.624-step*3.922:-6.474;
             }
         }
         if(!f.buyer() && f.job()!=SillFolk.Job.BREAD)
-            y=max(18.37/u,18.621/u+.827*(y-20.18/u));
+            y=max(17.656/u,17.826/u+.842*(y-20.18/u));
         boolean full=f.job()==SillFolk.Job.READER || f.job()==SillFolk.Job.LUNCH || f.job()==SillFolk.Job.BLOOMS;
         if(!full){
             double greet=h.settlement()==1?f.call(t):0;
@@ -158,14 +205,64 @@ final class AtTheWindow {
         x+=(side*5.71-x)*travel;
         y+=(lift+15.317-y)*travel;
         z+=(-4.064-z)*travel;
-        return new Vector3f((float)x,(float)y,(float)z);
+        return new Vector3f((float)-x,(float)y,(float)z);
     }
 
     static void draw(FairPaint d,LampHands h,SillFolk f,Vector3f a,Vector3f b,int k){
         d.preserveFaces();
         WindowDress.wear(d,h,f,k);
         if(h.portrait() || h.work()<=0)return;
-        if(f.buyer())ErrandBasket.draw(d,h,f,a,b,k);
-        else ShopTools.draw(d,h,f,a,b,k);
+        var left=new Vector3f(-b.x,b.y,b.z);
+        var right=new Vector3f(-a.x,a.y,a.z);
+        d.push(0,0,0).scale(-1,1,1);
+        if(f.buyer())ErrandBasket.draw(d,h,f,left,right,k);
+        else ShopTools.draw(d,h,f,left,right,k);
+        if(h.expression()!=null && k>0){
+            fingers(d,h,f,left,false);
+            fingers(d,h,f,right,true);
+        }
+        d.pop();
+    }
+
+    private static void fingers(FairPaint d,LampHands h,SillFolk f,Vector3f wrist,boolean right){
+        var face=h.expression();
+        int s=right?1:-1;
+        double c=f.workTime(h.t());
+        boolean pinch=right && switch(f.job()){
+            case CASH,CLOTH,FISH,IRON,PORTER->true;
+            default->false;
+        };
+        boolean extend=!right && f.job()==SillFolk.Job.DANCER;
+        boolean heavy=f.job()==SillFolk.Job.BREAD || f.job()==SillFolk.Job.IRON;
+        double roll=extend?-.742+.101*cos(c):pinch?.312+.17*sin(c):.081*cos(c*2);
+        double curl=extend?.1:pinch?.566:.939;
+        if(!f.buyer())curl+=h.work()*f.call(h.t())*(.173-curl);
+        d.push(wrist.x,wrist.y,wrist.z).lean(s*roll);
+        if(pinch){
+            d.push(-.956,.558,-1.373).lean(.339);
+            d.box(.009,.794,-.15,.751,1.816,.916,face.palm());
+            d.box(.027,1.778,-.071,.786,.44,.771,face.crease());
+            d.pop();
+        }
+        if(!pinch || f.job()!=SillFolk.Job.CLOTH){
+            d.push(-s*1.171,.654,-1.127).lean(-s*.472);
+            d.box(0,0,0,1.369,1.666,1.479,face.palm());
+            d.box(.12*s,-.564,-.713,.979,.734,.628,face.crease());
+            d.pop();
+        }
+        for(int i=pinch?1:0;i<4;i++){
+            double end=extend?1.383:heavy?.288:.092;
+            double sway=(i-1.319)*(extend?.29:.047);
+            double y=.531-.131*abs(1-i);
+            d.push((i-1.426)*s*(heavy?.91:.771),y,-(heavy?2.084:1.601))
+                .lean(s*sway).tip(curl*.621);
+            double w=(heavy?.903:.739)-.027*i;
+            d.box(0,-.412,0,w,1.474+end,.98,face.palm());
+            d.push(0,-1.006-end*.466,0).tip(-1.477*curl);
+            d.box(0,-.414,0,w*.962,1.147,.88,face.palm());
+            d.box(.095*s,-.394,-.431,w*.629,.638,.115,face.crease());
+            d.pop();d.pop();
+        }
+        d.pop();
     }
 }

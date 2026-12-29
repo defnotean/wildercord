@@ -24,7 +24,7 @@ class AtTheWindowTest {
     @Test void everyOutfitHasAWorkingSkeletonAndTheFullDyeSheet()throws java.io.IOException{
         var roles=new HashSet<String>();
         for(var f:SillFolk.ALL)for(int n=0;n<4;n++)roles.add(f.rig(n));
-        assertEquals(16,roles.size());
+        assertEquals(2*SillFolk.Job.values().length,roles.size());
         for(var name:roles){
             var mesh=json("models/entity/folk/"+name+".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
             var header=mesh.getAsJsonObject("description");
@@ -84,6 +84,7 @@ class AtTheWindowTest {
                 float u=.917F+i%7*.025F;
                 var v=LampHands.at(f,t,0,u,i!=28,i*.8,f.buyer()?.614:.12,false,i<5?1:0);
                 for(var q:v.joints().values())assertTrue(q.isFinite());
+                v=v.wearing(StreetFace.working(f,i%4,t));
                 var out=new Count();
                 var d=new FairPaint(new PoseStack().last(),out,true);
                 var before=d.pos(.08,.09,.15);

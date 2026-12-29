@@ -82,7 +82,14 @@ import org.joml.Vector3f;
 /** The outside artisans use two hands independently. Inside the
  * choir, the book, lamp and flowers turn with the wrists. */
 public record LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
-                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait){
+                        double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait,StreetFace expression){
+    public LampHands(Procession f,double t,double stride,double speed,float lift,float yaw,float size,
+                     double work,double breath,double bow,RibbonPose ribbons,boolean resting,int settlement,boolean portrait){
+        this(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,null);
+    }
+    LampHands wearing(StreetFace frame){
+        return new LampHands(f,t,stride,speed,lift,yaw,size,work,breath,bow,ribbons,resting,settlement,portrait,frame);
+    }
     private static final RenderStateDataKey<LampHands> KEY=RenderStateDataKey.create(()->"wildercord:lamp");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     public static LampHands read(LivingEntityRenderState v){return v.getData(KEY);}
@@ -566,7 +573,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof SunBearer g)mouth=g.call(t)*work*(.167+.114*sin(t*.785));
         if(f instanceof LanternMakers.Friend)mouth=FairPaint.span(t,34,37,98,104)*(.15+.077*cos(t*.68)+.061*sin(t*.218));
         if(f instanceof WillowFolk g)mouth=g.call(t)*(.184+.131*sin(t*.746+f.id()));
-        if(f instanceof SillFolk g)mouth=settlement>0?g.call(t)*(.21+.147*sin(.941*t+g.id())):0;
+        if(f instanceof SillFolk)mouth=0;
         if(f instanceof BenchHand g && settlement>0)mouth=g.call(t)*(.21+.151*sin(t*.79+g.id()));
         if(f instanceof Teahouse g)mouth=g.call(t)*(.16+.16*sin(t*.725+g.id()));
         if(f instanceof FeatherFolk g)mouth=g.call(t)*(.184+.131*sin(t*.746+f.id()));
@@ -601,6 +608,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         m.put("mouth",new Quaternionf().rotationX((float)mouth));
         for(int s:SIDE){
             FighterRig.reach(m,spine,lift,s,hand(s));
+            if(f instanceof SillFolk g && AtTheWindow.step(m,this,g,s))continue;
             if(f instanceof Teahouse g && g.seated() && work>0 && !portrait()){
                 double tap=g.id()==8 && s==1?g.action(t):0;
                 FighterRig.plant(m,lift,s,s*(g.id()==3?3.479F:2.898F),
@@ -628,11 +636,14 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
     public void submit(PoseStack stack,SubmitNodeCollector collector,BedrockGeoRig mesh,Identifier skin,
             int palette,int light,int overlay,double distance){
         var links=joints();
-        String kit=f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
+        boolean close=f instanceof SillFolk && distance<35*35;
+        var body=close && expression==null?wearing(StreetFace.working((SillFolk)f,palette,t)):this;
+        String kit=close?"expression":f instanceof WardFolk nurse && nurse.job()!=WardFolk.Job.GUIDE?"bedside":"unarmed";
         stack.pushPose();
         if(f instanceof Teahouse g && g.seated() && work>0 && !portrait())stack.translate(0,0,.693);
         if(f instanceof FeatherFolk g && g.seated() && work>0 && !portrait())stack.translate(-.538,0,0);
         RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
+        if(f instanceof SillFolk g)stack.scale(g.breadth(),1,1.041F);
         stack.pushPose();
         stack.scale(size/16,size/16,size/16);
         stack.translate(0,lift,0);
@@ -642,7 +653,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(ATLAS),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
-            draw(d,distance<21*21?2:distance<43*43?1:0,light);
+            body.draw(d,distance<21*21?2:distance<43*43?1:0,light);
         });
         stack.popPose();
     }
@@ -670,7 +681,9 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             return;
         }
         if(f instanceof SillFolk g){
+            d.faceLight(true);
             AtTheWindow.draw(d,this,g,left,right,detail);
+            d.faceLight(false);
             d.pop();
             return;
         }

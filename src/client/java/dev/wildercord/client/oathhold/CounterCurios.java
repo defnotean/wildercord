@@ -19,8 +19,8 @@ final class CounterCurios {
     private CounterCurios(){}
 
     static void map(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        double x=b.x-1.752,y=b.y-.477,z=b.z-1.446;
-        d.push(x,y,z).tip(.293);
+        double x=b.x+.059,y=b.y-1.314,z=b.z-1.951;
+        d.push(x,y,z).tip(.188).scale(1.078,1.232,1.057);
         d.box(0,0,0,6.242,6.574,.366,LINEN);
         for(int s:PAIR){
             d.push(0,3.173*s,0).lean(PI*.5);
@@ -51,7 +51,7 @@ final class CounterCurios {
         rod(d,LINEN,.162,b.x,b.y,b.z,x,y,z);
         // Lift the head on the right. The line at the other end
         // draws the tail up over the wood on the low part of the stroke.
-        double swing=-1.589+.413*(.5+.5*cos(c))+.065*sin(3*c);
+        double swing=-1.25+1.24*(.5+.5*cos(c))+.065*sin(3*c);
         double tx=x+6.58*sin(swing),ty=y-6.58*cos(swing);
         d.push(x,y,z).lean(swing).scale(1.29,1.317,1.24);
         stem(d,STRAW,.59,8,0,0,0,.183,0,-1.084,0,1.11,.082,-2.053,0,1.159,
@@ -81,14 +81,14 @@ final class CounterCurios {
         d.pop();
     }
     static void coin(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        penny(d,b.x-.849,b.y+1.014,b.z-.931,1.343,c,k);
-        d.push(a.x+.977,a.y+.363,a.z-1.226);
+        penny(d,b.x-.377,b.y+1.757,b.z-1.734,1.583,c,k);
+        d.push(a.x+1.211,a.y+.479,a.z-1.941);
         turn(d,9,STRAW,-.487,1.363,1.986,1.363,1.994,0);
         for(int i=0;i<4;i++)rim(d,i*.611-.237,1.389,.186,.077,GOLD,8);
         d.pop();
     }
     static void box(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        double x=b.x-2.199,y=b.y+.422,z=b.z-1.317;
+        double x=b.x-1.273,y=b.y+.422,z=b.z-1.317;
         d.push(x,y,z);
         d.box(0,.011,0,5.217,2.82,3.106,OXIDE);
         d.box(0,.053,-1.543,4.504,1.956,.252,CLARET);

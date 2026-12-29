@@ -48,7 +48,7 @@ final class ShopTools {
         oval(d,LINEN,0,.604,.219,3.739,.662+thin,3.338-thin*3,9);
         d.pop();
         rod(d,SADDLE,.814,a.x-.826,a.y,a.z,b.x+.826,b.y,b.z);
-        d.push(m.x,m.y-.128,m.z-.537).tip(1.824*sin(c*2)).lean(-PI*.5);
+        d.push(m.x,m.y-.236,m.z-.91).tip(1.824*sin(c*2)).lean(-PI*.5);
         turn(d,9,0xd78237,-3.263,0,-3.261,.718,-2.976,1.201,2.976,1.201,3.265,.718,3.266,0);
         if(k>0){
             for(int s:PAIR)rim(d,2.672*s,1.201,.228,.064,STRAW,9);
@@ -57,16 +57,16 @@ final class ShopTools {
         d.pop();
     }
     private static void thread(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        d.push(a.x,a.y+.808,a.z-.877).lean(-.184);
+        d.push(a.x,a.y+.961,a.z-1.929).lean(-.184);
         turn(d,9,CLARET,-1.25,1.355,2.45,1.355);
         for(double y:new double[]{-1.38,2.423})rim(d,y,1.481,.324,.121,STRAW,9);
         if(k>0)for(int i=0;i<6;i++)rim(d,-.918+i*.574,1.362,.235,.061,GOLD,8);
         d.pop();
-        double sx=a.x+.44,sy=a.y+2.514,sz=a.z-2.146;
-        double x=b.x-.339,y=b.y+1.359,z=b.z-.563;
+        double sx=a.x+.44,sy=a.y+2.737,sz=a.z-3.277;
+        double x=b.x-.339,y=b.y+1.48,z=b.z-1.938;
         double base=(sy+y)*.5-.307-(.5-.5*cos(c))*2.79;
         double mx=(x+sx)*.5;
-        bend(d,CANDLE,.134,sx,sy,sz,(sx+mx)*.5,(sy+base)*.5-.32,sz-.416,
+        bend(d,0xffcf40,.224,sx,sy,sz,(sx+mx)*.5,(sy+base)*.5-.32,sz-.416,
             mx,base,sz-.376,(x+mx)*.5,(y+base)*.5-.27,(z+sz)*.5,x,y,z);
         rod(d,CHROME,.204,x-.86,y-.976,z,x+1.151,y+1.033,z);
         if(k>0){
@@ -74,7 +74,7 @@ final class ShopTools {
         }
     }
     private static void tea(FairPaint d,Vector3f a,Vector3f b,Vector3f m,double c,int k){
-        double x=b.x-2.642,y=b.y-.012,z=b.z-1.552;
+        double x=b.x-2.125,y=b.y-.419,z=b.z-1.776;
         d.push(x,y,z);
         turn(d,9,STEEL_BLUE,-1.877,0,-1.868,1.627,-1.479,2.07,.703,2.675,.733,0);
         rim(d,.706,2.69,.419,.149,CHROME,9);
@@ -95,7 +95,7 @@ final class ShopTools {
         oval(d,STEEL_BLUE,low.x,low.y,low.z,1.087,.891,1.087,7);
     }
     private static void key(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        double x=b.x-.537,y=b.y+.071,z=b.z-1.26;
+        double x=b.x+.324,y=b.y+.071,z=b.z-1.878;
         d.push(x,y,z);
         d.box(0,.014,0,.771,6.354,.793,GOLD);
         d.box(-.651,-2.487,0,1.904,.634,.735,GOLD);
@@ -120,7 +120,7 @@ final class ShopTools {
         }
     }
     private static void carve(FairPaint d,Vector3f a,Vector3f b,double c,int k){
-        double x=b.x-1.981,y=b.y+.413,z=b.z-1.424;
+        double x=b.x-.911,y=b.y+.121,z=b.z-2.181;
         d.push(x,y,z).yaw(-.392);
         d.box(0,.066,0,4.744,.508,1.96,SADDLE);
         for(int j:PAIR){

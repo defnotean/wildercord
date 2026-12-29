@@ -16,6 +16,10 @@ final class FairPaint {
     private boolean preserveFace;
     // Reversing one axis reverses triangle winding. On painted relief,
     // the game's two-sided lighting would darken the reflected half.
+    // Most scenery faces +Z. Hand-held props and faces are modelled
+    // facing -Z, like a player's eyes. Keep that side in the key light.
+    private boolean towardsCamera;
+    void faceLight(boolean toward){towardsCamera=toward;}
     void preserveFaces(){preserveFace=true;}
     private boolean reversed(){return preserveFace && mat.determinant3x3()<0;}
     private int light=LightCoordsUtil.FULL_BRIGHT;
@@ -77,8 +81,8 @@ final class FairPaint {
         corners[2].set(corners[0]).add(up);
         corners[3].set(corners[2]).add(across);
         for(int i=0;i<4;i++)corners[i+4].set(corners[i]).add(along);
-        quad(4,5,7,6,color);
-        quad(0,2,3,1,tone(color,164));
+        quad(4,5,7,6,towardsCamera?tone(color,164):color);
+        quad(0,2,3,1,towardsCamera?color:tone(color,164));
         quad(0,1,5,4,tone(color,132));
         quad(2,6,7,3,brighten(color,38));
         quad(0,4,6,2,tone(color,218));

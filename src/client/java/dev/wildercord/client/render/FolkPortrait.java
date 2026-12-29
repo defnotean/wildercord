@@ -175,7 +175,8 @@ public final class FolkPortrait {
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
                 :resident(citizen,v,citizen.atSill()!=null?citizen.atSill().rig(style):CityDress.rig(job,style),
                 CityDress.height(job,style),CityDress.seconds(job),
-                since,citizen.isTrading(),CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
+                since,citizen.isTrading(),citizen.atSill()!=null?citizen.atSill().palette(citizen.skinTone(),style)
+                    :CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);
             if(WINDOW.get()==citizen){
                 // Look at the listener. No mast, stall or outstretched
                 // paddle in front of the face. Keep the actual outfit.

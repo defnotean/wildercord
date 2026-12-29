@@ -20,12 +20,6 @@ final class ErrandBasket {
     static void pack(FairPaint d,LampHands h,SillFolk f,int c,int k){
         switch(f.job()){
             case DANCER->{
-                for(int j=-3;j<=3;j++){
-                    d.push(j*1.364,.732,-4.117).lean(.244*cos(h.t()*.179+j));
-                    rod(d,GOLD,.182,0,0,0,0,-1.371+abs(j)*.209,0);
-                    d.box(0,-1.344+abs(j)*.208,0,.768,.856,.362,GOLD);
-                    d.pop();
-                }
                 double v=.781*h.speed()*sin(h.stride());
                 for(int s:PAIR)plume(d,CLARET,GOLD,0,2.08,4.172,s*(5.616+v),-4.116+s*v,8.667,3.101,.772*s,k>0);
             }
@@ -37,12 +31,6 @@ final class ErrandBasket {
                 }
                 d.box(-8.921,2.438,1.726,1.023,6.599,1.157,STRAW);
                 d.box(-8.921,1.724,1.726,1.206,1.377,1.379,CLARET);
-                d.box(0,8.871,.158,11.781,1.762,9.013,CLARET);
-                if(k>0){
-                    for(int j=0;j<3;j++)d.box(0,6.917-j*2.024,-3.919,8.91,.943,.383,LINEN);
-                    d.box(0,4.998,-4.175,7.923,5.935,.362,c);
-                    for(int j=0;j<3;j++)d.box(0,6.917-j*2.024,-4.401,7.967,.787,.245,LINEN);
-                }
             }
             case PORTER->{
                 for(int s:PAIR)beam(d,SADDLE,1.359,.763,s*3.933,10.334,-3.989,s*3.295,2.099,-4.297);

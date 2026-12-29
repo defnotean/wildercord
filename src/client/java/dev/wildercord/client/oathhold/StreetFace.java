@@ -1,0 +1,116 @@
+package dev.wildercord.client.oathhold;
+
+import dev.wildercord.folk.Speech.Mouth;
+import dev.wildercord.world.sites.oathhold.SillFolk;
+import static java.lang.Math.*;
+import static dev.wildercord.client.oathhold.FairPaint.*;
+import static dev.wildercord.client.oathhold.CrownWorkshop.PAIR;
+
+/** Face coordinates follow the pivot between the collar and head. The two
+ * eyes close independently. The lip corners carry the expression through
+ * silence and bilabial closures. No speaking motion without a phoneme. */
+record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double anger,double tired,
+                  double aside,double down,double nod,double warmth){
+    private static final int[] SKIN={0xf4b899,0xd28b5f,0xa56243,0x81432d};
+    private static final int[] FLUSH={0xe68168,0xb75d48,0x904437,0x6a3028};
+    private static final int[] LIP={0x852936,0x782831,0x5e1722,0x4c1520};
+    private static final int[] IRIS={0x39202a,0x163747,0x1e4037,0x582c21};
+    static StreetFace working(SillFolk f,int palette,double t){
+        double wave=sin(t*.054+f.id());
+        double busy=f.attention(t);
+        double joy=switch(f.job()){
+            case DANCER,HORSE,BREAD,FISH,LUNCH->.71+.2*wave;
+            case TEA,CLOTH,READER,BLOOMS,CASH->.482+.18*wave;
+            case ROWER,PORTER,INK,MUSIC->.19+.141*wave;
+            case IRON->-.075+.123*wave;
+        };
+        double focus=1-busy;
+        double glance=f.job()==SillFolk.Job.DANCER?.462:.192;
+        double grin=clamp((joy+.161*busy-.587)*2.813,0,1);
+        var lips=grin==0?Mouth.CLOSED:new Mouth((float)(.627*grin),.917F,0,(float)grin,.27F);
+        return new StreetFace(palette&3,palette>>8&3,lips,joy+.161*busy,
+            f.job()==SillFolk.Job.IRON?.091:0,
+            f.job()==SillFolk.Job.IRON?.318*focus:0,
+            f.job()==SillFolk.Job.TEA?.19:0,glance*wave,-.294*focus,0,.35);
+    }
+    int palm(){return SKIN[skin];}
+    int crease(){return FLUSH[skin];}
+    private double lid(int s,int id,double t){
+        int span=67+id*37%58;
+        double n=t+43*id+s*.088;
+        n=n-floor(n/span)*span;
+        double blink=max(0,1-abs(n-2.081)/1.87);
+        if(id%3==2)blink=max(blink,.894*max(0,1-abs(n-7.08)/1.79));
+        return clamp(max(blink*1.38,tired*.526+.24*max(0,joy-.584)),0,1);
+    }
+    void draw(FairPaint d,SillFolk f,double t,int k){
+        boolean old=f.job()==SillFolk.Job.MUSIC || f.job()==SillFolk.Job.TEA || f.job()==SillFolk.Job.INK;
+        boolean glasses=f.job()==SillFolk.Job.MUSIC || f.job()==SillFolk.Job.TEA;
+        boolean soft=switch(f.job()){case CLOTH,READER,CASH,DANCER,BLOOMS->true;default->false;};
+        boolean facesAway=(f.job()==SillFolk.Job.DANCER || f.job()==SillFolk.Job.CLOTH)
+            && joy>.33 && abs(aside)<.31 && sin(t*.061+f.id())>.76;
+        int brow=old?0xefd8b5:f.job()==SillFolk.Job.ROWER || f.job()==SillFolk.Job.HORSE?0xa75a24:
+            f.job()==SillFolk.Job.BREAD?0x8d2915:0x271622;
+        int ink=0x26131d;
+        // The lens sits just in front of the lashes. The bridge is open
+        // around the pupils so that gaze remains legible while working.
+        double spread=glasses?1.995:1.838+.113*(f.id()%4);
+        double angle=.17*anger-.21*worry-.046*joy;
+        for(int s:PAIR){
+            double x=s*spread;
+            double upper=4.214+(f.id()%3)*.071;
+            double close=facesAway?.973:lid(s,f.id(),t);
+            double h=(1-close)*(soft?1.301:1.379);
+            double cx=x+aside*.465-.067*s;
+            if(h>.148){
+                d.box(x,upper-.174*close,-4.282,1.853,h,.287,0xffe4c3);
+                d.box(cx,upper+down*.262-.117*close,-4.482,1.081,h,.304,IRIS[colour]);
+                if(k>0){
+                    d.box(cx-.049*s,upper+down*.276+.038-.165*close,-4.672,.809,h*.841,.165,ink);
+                    if(h>.67)d.box(cx-.254,upper+.293+down*.151,-4.792,.297,.33,.147,0xffefd1);
+                }
+            }
+            if(k>0){
+                double lash=upper+.53-.871*close;
+                d.push(x,lash,-4.781).lean(s*(close>.84?.078:angle*.47));
+                d.box(0,0,0,2.048,soft?.314:.207,.234,ink);
+                if(soft)d.box(s*1.036,.093,.023,.527,.33,.176,ink);
+                d.pop();
+                if(!glasses && h>.89 && k>1){
+                    d.box(s*2.716,3.274+joy*.086,-4.248,.948,.376,.187,FLUSH[skin]);
+                    d.box(s*3.271,3.505+joy*.096,-4.243,.261,.283,.173,FLUSH[skin]);
+                }
+            }
+            double y=(glasses?5.927:5.754)+worry*.426-.26*anger+.112*joy+s*aside*.219;
+            d.push(x,y,-4.455).lean(s*(angle-.079+.033*(f.id()%4))+.144*worry);
+            d.box(0,0,0,2.237,old?.512:.402+f.id()%3*.046,.576,brow);
+            if(k>1)d.box(s*1.164,-.079,.04,.58,.309,.448,brow);
+            d.pop();
+        }
+        // Small stepped nose and cheek planes carry light without changing skin tone.
+        d.box(0,3.516,-4.497,old?1.114:.827,.779,.827,SKIN[skin]);
+        if(k>0)d.box(0,3.151,-4.472,old?1.101:.841,.241,.716,FLUSH[skin]);
+        double smile=joy*.243-.241*worry-.179*anger;
+        double openness=mouth.open();
+        double w=mouth.width()*2.451+.426*max(0,joy);
+        double y=2.194-.12*openness-.081*tired;
+        double z=-4.462-.431*mouth.round();
+        if(openness>.048){
+            double a=openness*1.042;
+            d.box(0,y-a*.367,z,w,a,.37,0x400e20);
+            if(k>0 && mouth.teeth()>.02)
+                d.box(0,y+a*.093,z-.218,.88*w,min(a*.632,.416*mouth.teeth()),.133,0xffedcb);
+            if(k>0 && mouth.tongue()>.08)
+                d.box(0,y-a*.682,z-.212,.651*w,min(a*.38,.413*mouth.tongue()),.14,0xc25a54);
+            if(k>0)d.box(0,y-a-.437,-4.206,1.937,.659,.364,SKIN[skin]);
+        }
+        d.box(0,y+.073,z-.171,w,.218,.205,LIP[skin]);
+        if(openness>.072)d.box(0,y-.943*openness,z-.181,w*.84,.203,.211,LIP[skin]);
+        for(int s:PAIR){
+            double u=smile*(1+s*.20);
+            d.push(s*w*.526,y+u*.46,z-.12).lean(s*u*1.482);
+            d.box(0,0,0,.6,.237,.257,LIP[skin]);
+            d.pop();
+        }
+    }
+}
