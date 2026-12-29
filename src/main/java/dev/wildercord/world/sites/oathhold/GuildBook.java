@@ -55,6 +55,17 @@ public record GuildBook(List<Integer> pages,int light) {
         for(var l:GuildLane.ALL)if((road<0 || l.road()==road) && choice(l)!=0)n++;
         return n;
     }
+    /** Heard everyone, including the last two optional witnesses on
+     * every street. This last stage also rewards the shorter harbour. */
+    public int rank(int road){
+        int n=0;
+        boolean whole=true;
+        for(var l:GuildLane.ALL)if(l.road()==road){
+            if(choice(l)!=0)n++;
+            if(choice(l)==0 || marks(l)!=15)whole=false;
+        }
+        return n==0?0:whole?4:n>=6?3:n>=3?2:1;
+    }
     private GuildBook with(GuildLane l,int add,int lamp){
         var a=new ArrayList<>(pages);
         a.set(l.id(),pages.get(l.id())|add);

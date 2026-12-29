@@ -90,6 +90,7 @@ public record WorkbenchTalk(OathholdCitizen actor) implements FolkTalk.Speaker {
     static GuildBook decide(BenchHand f,int n,GuildBook b){
         if(n==1)return b.hear(f);
         if(n==6 || n==7)return b.sign(f,n-5);
+        if(f.runner() && n>=10 && n<=14)return b.carry(n-10);
         return b;
     }
     public static String call(BenchHand f,double t){
@@ -114,6 +115,42 @@ public record WorkbenchTalk(OathholdCitizen actor) implements FolkTalk.Speaker {
         }
         return "";
     }
+    private static Page lanterns(BenchHand f,int n,int old,GuildBook b){
+        var menu=new ArrayList<FolkTalk.Choice>();
+        if(n==8){
+            var own=GuildLight.at(f.lane().road()+1);
+            for(var light:GuildLight.values()){
+                int level=b.rank(light.ordinal());
+                String word=level==0?"Meet ":b.light()==light.slot()?"With me   ·   ":"";
+                menu.add(ask(word+light.name+" the "+light.shape,20+light.ordinal()));
+            }
+            if(b.light()!=0)menu.add(ask("Let mine rest.",10));
+            menu.add(ask("Something else.",0));
+            String word=b.done(-1)==0?"Sign an order here and "+own.name+" will go with you.":
+                "They share a wick. After one helps you, give them all a minute and a half.";
+            return new Page(Component.literal(word+" A compass will bring your light out, or crouch with empty hands. Follow it to a neighbour."),menu,old);
+        }
+        if(n>=20 && n<=23){
+            var light=GuildLight.at(n-19);
+            int level=b.rank(light.ordinal());
+            String road=GateRoad.values()[light.ordinal()].road;
+            String guide=switch(level){
+                case 0->"Finish an order on "+road+".";
+                case 1->"Sign three orders on "+road+" for a brighter flame.";
+                case 2->"It grows again at six orders on "+road+".";
+                case 3->"Hear four voices and sign every order on "+road+" for a crown.";
+                default->"Every bench on "+road+" gave a little gold for that crown.";
+            };
+            if(level!=0 && b.light()!=light.slot())menu.add(ask("Come with me, "+light.name+".",10+light.slot()));
+            menu.add(ask("Other lanterns.",8));
+            menu.add(ask("Back to work.",0));
+            return new Page(Component.literal(light.story+"  "+guide),menu,old);
+        }
+        var light=GuildLight.at(b.light());
+        String news=light==null?"I'll keep the wick trimmed until you get back.":
+            light.name+" is yours for the road. "+light.help+" for "+light.seconds(b.rank(light.ordinal()))+" seconds.";
+        return new Page(Component.literal(news),old,ask("Other lanterns.",8),ask("Something else.",0));
+    }
     static Page scene(BenchHand f,int n,VisitorBook log,GuildBook b){
         var l=f.lane();
         var o=OpenOrders.get(l);
@@ -122,7 +159,12 @@ public record WorkbenchTalk(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(n==1)return new Page(Component.literal(o.saw(f)+"  "+lead(f,b)),old|1,
             ask(f.runner() && b.ready(l)?"I have an answer.":"About the order.",3),ask("Something else.",0));
         if(n==2)return next(c.answer,old|2);
-        if(n>=3 && choice!=0)return next(o.ending(choice),old|4);
+        if(n>=8 && f.runner())return lanterns(f,n,old,b);
+        if(n>=3 && choice!=0){
+            if(!f.runner())return next(o.ending(choice),old|4);
+            var light=GuildLight.at(l.road()+1);
+            return new Page(Component.literal(o.ending(choice)),old|4,ask("Tell me about "+light.name+".",20+l.road()),ask("Something else.",0));
+        }
         if(n>=3 && f.runner() && b.ready(l)){
             if(n==4 || n==5){
                 String word=n==4?o.first():o.second();
@@ -138,6 +180,7 @@ public record WorkbenchTalk(OathholdCitizen actor) implements FolkTalk.Speaker {
         menu.add(ask((old&1)!=0?"Tell me again.":"What happened here?",1));
         menu.add(ask(c.question,2));
         menu.add(ask(choice!=0?"How did it turn out?":f.runner() && b.ready(l)?"Take my order.":o.title(),3));
+        if(f.runner())menu.add(ask("The guild lanterns.",8));
         boolean met=old!=0 || b.heard(f);
         String greeting=met?c.again:c.hello;
         String news=choice!=0?o.title()+"   ·   We've passed your word along.":o.problem();

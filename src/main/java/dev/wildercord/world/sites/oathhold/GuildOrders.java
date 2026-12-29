@@ -21,16 +21,27 @@ public final class GuildOrders {
             b->b.persistent(GuildBook.SAVE).copyOnDeath().syncWith(GuildBook.WIRE,AttachmentSyncPredicate.targetOnly()));
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();GuildLight.init();}
     public static GuildBook book(Player p){return p==null?GuildBook.EMPTY:p.getAttachedOrElse(Data.ORDERS,GuildBook.EMPTY);}
     static void write(ServerPlayer p,GuildBook old,GuildBook now,GuildLane l){
         if(old==now)return;
         p.setAttached(Data.ORDERS,now);
+        GuildLight.share(p,now);
+        if(l==null)return;
         int xp=now.gained(old,l);
         if(xp>0){
             p.giveExperiencePoints(xp);
             say(p,OpenOrders.get(l).title()+"   ·   "+now.voices(l)+" of 4 voices   ·   +"+xp+" XP");
             FerryKnot.hear(p,SoundEvents.NOTE_BLOCK_BELL.value(),.53F,xp>=65?1.5F:xp>=30?1F:1.206F);
+        }
+        int r=l.road(),tier=now.rank(r);
+        if(tier>old.rank(r)){
+            var light=GuildLight.at(r+1);
+            say(p,(tier==1?"You earned ":tier==4?"A crown for ":"A brighter flame for ")+light.name+
+                " the "+light.shape+"   ·   "+light.help+" ("+light.seconds(tier)+" s)");
+            if(tier==1){
+                say(p,"Hold a compass or crouch empty-handed to ask your light the way. Switch at a runner or use /adventurer orders light");
+            }
         }
     }
     public static String street(GuildLane l){return LittleGuilds.get(l).street();}
@@ -69,6 +80,7 @@ public final class GuildOrders {
         var l=nearest(b,x,z,road);
         say(p,"The little guilds   ·   "+b.done(-1)+" / 48 orders   ·   Clock "+b.done(0)+
             "   Lists "+b.done(1)+"   Abbey "+b.done(2)+"   Harbour "+b.done(3));
+        if(b.done(-1)>0)say(p,"Guild lanterns   ·   /adventurer orders light");
         if(l==null){
             say(p,road<0?"You heard every voice on the four avenues.":"All six neighbours on each street have your answer.");
             return 1;
@@ -87,6 +99,6 @@ public final class GuildOrders {
             int road=i;
             branch.then(literal(roads[i]).executes(c->show(c.getSource().getPlayerOrException(),road)));
         }
-        return branch;
+        return branch.then(GuildLight.command());
     }
 }

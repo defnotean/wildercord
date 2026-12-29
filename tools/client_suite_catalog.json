@@ -1547,6 +1547,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.ArchiveBlinkTest"]
   },
+  "four-lights": {
+    "description": "Call the four guild lights, walk to an unheard witness, survive a fall, fire, darkness and low air, and save the shared wick.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.FourLightsTest"]
+  },
+  "light-on-the-road": {
+    "description": "Recall each lantern on its home street at full detail and record its flight.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.LightOnTheRoadTest"]
+  },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",
     "purpose": "area",

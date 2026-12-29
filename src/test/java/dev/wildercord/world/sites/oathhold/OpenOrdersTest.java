@@ -132,6 +132,38 @@ class OpenOrdersTest {
         assertSame(b,b.carry(5));
     }
 
+    @Test void runnersOfferStoriesBeforeSwitchingLights(){
+        var b=GuildBook.EMPTY;
+        for(int i=0;i<4;i++){
+            var shop=BenchHand.get(i*84+1);
+            var f=shop.neighbour(4);
+            var g=shop.neighbour(5);
+            var log=VisitorBook.EMPTY;
+            assertSame(b,decide(f,11+i,b));
+            assertEquals(8,scene(f,0,log,b).menu().get(3).next());
+            int meet=scene(f,8,log,b).menu().get(i).next();
+            assertEquals(20+i,meet);
+            assertEquals(8,scene(f,meet,log,b).menu().getFirst().next());
+            b=b.hear(shop).hear(shop.neighbour(2)).sign(g,1);
+            assertEquals(meet,scene(g,6,log,b).menu().getFirst().next());
+            assertSame(b,decide(f,meet,b));
+            assertSame(b,decide(shop,10,b));
+            var rested=decide(g,10,b);
+            assertEquals(0,rested.light());
+            int call=scene(f,meet,log,rested).menu().getFirst().next();
+            assertEquals(11+i,call);
+            assertSame(rested,decide(shop,call,rested));
+            var next=decide(f,call,rested);
+            assertEquals(i+1,next.light());
+            assertEquals(b.pages(),next.pages());
+            assertEquals(0,next.gained(b,f.lane()));
+            assertTrue(scene(f,call,log,next).words().getString().contains(GuildLight.at(i+1).name));
+            assertEquals(6,scene(g,8,log,next).menu().size());
+            b=next;
+            save(b);
+        }
+    }
+
     @Test void damagedBookDoesNotOpenOrdersOrAwardLanterns(){
         var data=new ArrayList<>(Collections.nCopies(48,0));
         assertThrows(IllegalArgumentException.class,()->new GuildBook(data,1));

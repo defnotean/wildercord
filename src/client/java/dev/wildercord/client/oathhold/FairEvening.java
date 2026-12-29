@@ -23,6 +23,7 @@ public final class FairEvening {
         PocketPlayer.submit(context,mc,MAT);
         BasketCat.pack(context,mc,MAT);
         ShoulderDragon.submit(context,mc,MAT);
+        LanternFlight.submit(context,mc,MAT);
         LittleHull.submit(context,mc,MAT);
         WatchFleet.submit(context,mc,MAT);
         RaceSilk.submit(context,mc,MAT);

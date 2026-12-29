@@ -225,6 +225,8 @@
       "dev.wildercord.world.sites.BenchShiftTest",
       "dev.wildercord.world.sites.HotDeliveryTest",
       "dev.wildercord.cast.ArchiveBlinkTest",
+      "dev.wildercord.world.sites.FourLightsTest",
+      "dev.wildercord.world.sites.LightOnTheRoadTest",
       "dev.wildercord.world.sites.FerrymanTest",
       "dev.wildercord.aura.world.SlipstreamTest",
       "dev.wildercord.world.sites.FerrymanReelTest",

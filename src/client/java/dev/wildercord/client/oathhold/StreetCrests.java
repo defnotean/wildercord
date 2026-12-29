@@ -1,6 +1,7 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.world.sites.oathhold.GuildLane;
+import dev.wildercord.world.sites.oathhold.GuildOrders;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
@@ -22,6 +23,7 @@ final class StreetCrests {
         double x=abs(eye.x-h.getX()),z=abs(eye.z-h.getZ()),y=h.getY();
         if(min(x,z)>122 || max(x,z)<251 || max(x,z)>944 || abs(eye.y-y)>79)return;
         var world=mc.level;
+        var book=GuildOrders.book(mc.player);
         var hook=Blocks.CHISELED_COPPER.waxed().oxidized();
         var brass=Blocks.CHISELED_COPPER.waxed().unaffected();
         var pin=Blocks.CHISELED_COPPER.waxed().exposed();
@@ -83,6 +85,7 @@ final class StreetCrests {
                     d.preserveFaces();
                     d.push(0,0,0).yaw(yaw);
                     show(d,l,index,t,k,length);
+                    if(hero && book.marks(l)!=0)LanternPets.vow(d,book.marks(l),book.choice(l),t,k);
                     d.pop();
                 });
                 stack.popPose();
