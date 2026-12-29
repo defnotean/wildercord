@@ -66,7 +66,7 @@ public final class CityDressGalleryTest extends BuildingGallery {
             boolean high=person.job()==Archetype.CITY_WATCHMAN || person.job()==Archetype.PRIEST_CLERIC;
             boolean crown=person.job()==Archetype.GUILD_MASTER || person.job()==Archetype.JEWELER_BANKER;
             double height=scale*(high?1.238:crown?1.162:1.089);
-            double range=scale*(high?4.22:crown?4.03:3.773);
+            double range=scale*(person.job()==Archetype.CITY_WATCHMAN?4.70:high?4.22:crown?4.03:3.773);
             waitPose(person,false);
             view(name,x-.484*range,height+.332,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);

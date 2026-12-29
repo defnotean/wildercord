@@ -576,6 +576,53 @@ def artisan(p,v):
     setpose(p,1,hold(3,21,-166,out=25,roll=8,turn=-17))
     inward(p,-1)
 
+def falling_cuffs(p):
+    # A hanging cope is attached below each elbow. Swing it in the
+    # opposite direction from the arm so the lower edge stays down.
+    from folk_motion import matrix,product
+    from math import asin,atan2,degrees
+    def sample(track,t):
+        keys=sorted((float(k),v) for k,v in track.items())
+        for (a,x),(b,y) in zip(keys,keys[1:]):
+            if t<=b:
+                u=max(0,(t-a)/(b-a))
+                return tuple(m+(n-m)*u for m,n in zip(x,y))
+        return keys[-1][1]
+    for s,side in SIDES:
+        upper=p.arms[s]
+        upper.boxes[:]=[q for q in upper.boxes if q['origin'][1]+q['size'][1]*.5>14.1]
+        x=s*X
+        curtain=upper.joint('drape_'+side,x,16.827,.763)
+        # Two folds taper towards the hand and a second seam runs back
+        # to the shoulder. From below the lining is darker than the hem.
+        for k in range(3):
+            x1=x+s*(k-1)*1.34
+            length=7.71+k*.775
+            corner=1.68+.257*k
+            curtain.box(A,x1,16.827-length*.5,corner,1.912,length,4.177,rz=s*(k-1)*5)
+            curtain.box(F,x1,16.7-length*.5,corner-1.97,1.591,length-.84,.423,rz=s*(k-1)*5)
+            curtain.box(G,x1+s*(k-1)*.34,17.237-length,corner,2.029,.612,4.32,rz=s*11)
+            curtain.box(W,x1+s*(k-1)*.34,17.706-length,corner-2.107,1.976,.339,.417,rz=s*11)
+        for name,clip in p.rig.clips.items():
+            if name.endswith('sleep'):
+                clip.rot(curtain,{0:(-7,s*17,-s*5)})
+                continue
+            track=clip.tracks.get('arm_'+side,{}).get('rotation')
+            if not track:continue
+            pose={}
+            for fraction in [j/24 for j in range(25)]:
+                time=fraction*clip.seconds
+                a=sample(track,time)
+                tilt=sample(track,max(0,time-.099))[0]-a[0]
+                local=(2+.23*tilt+2.8*sin((fraction*2+s*.237)*3.14159),0,s*4.86)
+                m=product(list(zip(*matrix(a))),matrix(local))
+                angles=[degrees(t) for t in (atan2(m[2][1],m[2][2]),asin(max(-1,min(1,-m[2][0]))),atan2(m[1][0],m[0][0]))]
+                if pose:
+                    before=list(pose.values())[-1]
+                    angles=[prev+(cur-prev+180)%360-180 for prev,cur in zip(before,angles)]
+                pose[fraction]=angles
+            clip.rot(curtain,pose)
+
 def incense(p,v):
     fold(p,A,1.534)
     h=p.head
@@ -596,12 +643,15 @@ def incense(p,v):
     a.hoop(G,0,17.986,-5.512,1.179,.483,.816,8)
     a.box('ochre',0,17.917,-5.723,1.671,1.463,.538,rz=34)
     setpose(p,1,hold(28,64,-11,out=25,reach=-6))
-    setpose(p,-1,hold(69,64,-2,out=13,reach=-48,turn=-7))
+    setpose(p,-1,hold(65,59,-2,out=11,reach=-58,turn=-7))
+    falling_cuffs(p)
     # A long chain hung outside the sleeve. Taper the waist beneath
     # the embroidered stole so the central key-light catches the bird.
-    pivoted(p.rig.joints['censer'],every,move=(0,-.24,-.41),
+    pivoted(p.rig.joints['censer'],every,move=(-.536,-.24,-.61),
             scale=(.89,1.14,.95),anchor=(-X,Y,-1.71))
-    p.rig.joints['lit_embers'].translate(0,-1.52,-.41)
+    p.rig.joints['lit_embers'].translate(-.536,-1.52,-.61)
+    for j in range(4):
+        p.grip[-1].box(G,-X-.144*j,Y-.197-.89*j,-2.14,.621,.991,.58,rz=-9)
     for s in S:
         p.skirt.box(W,s*.877,8.48,-3.83,1.857,8.771,.787,rz=s*2)
         for j in range(4):
@@ -618,17 +668,17 @@ def gate(p,v):
     a=p.rig.joints['crest']
     a.boxes.clear()
     for j in range(8):
-        x=j*1.38
-        y=36.52+j*1.837-j*j*.419
-        z=1.744-.238*j
+        x=j*1.103
+        y=36.52+j*2.267-j*j*.59
+        z=1.74+.29*j
         a.box(A,x,y,z,2.938-.183*j,2.618-.073*j,3.085-.161*j,rz=38-j*8)
         a.box(F,x+.314,y-.846,z-.812,2.366-.126*j,2.484-.079*j,1.379,rz=34-j*6)
     if v%2:
         for j in range(7):
-            h.box(K,5.431+.332*j+.371*(-1)**j,26.271-j*1.469,-1.21-.661*j,
+            h.box(K,5.294+.167*j+.44*(-1)**j,26.571-j*1.553,-2.93-.725*j,
                   2.741-j*.088,2.66-j*.093,2.629-.08*j,rx=-19,rz=29*(-1)**j)
-        h.box(G,7.42,17.214,-5.391,2.283,1.199,1.991,rz=23)
-        h.box(K,7.41,16.355,-5.101,1.673,1.64,1.41,rz=-26)
+        h.box(G,6.213,16.914,-7.347,2.283,1.199,1.991,rz=23)
+        h.box(K,6.213,16.055,-7.088,1.673,1.64,1.41,rz=-26)
     for s in S:
         a=p.arms[s]
         a.box(D,X*s,22.691,-.309,6.677,2.862,7.343,rz=-s*22)
@@ -647,7 +697,15 @@ def gate(p,v):
     pivoted(a,lambda x,y,z:y>Y+12,scale=(.888,1.047,.931),anchor=(X,Y+15,-1.41))
     a.box(D,X-3.271,Y+15.637,-1.487,2.696,1.354,1.538,rz=-16)
     a.box('silver',X-4.847,Y+15.306,-1.48,1.61,.937,.961,rz=-15)
-    setpose(p,1,hold(12,51,1,out=38,reach=-34,roll=0,turn=-37))
+    # A palm and four folded fingers surrounding the ferrule. This
+    # child is part of the glove, never part of the damaging blade.
+    palm=a.joint('gauntlet_hold',X,Y,-1.36)
+    palm.box(B,X+.39,Y,-.493,3.441,3.354,2.53,rx=-4)
+    for j in range(4):
+        palm.box(B,X+.38,Y-1.221+.823*j,-2.05,2.875,.786,1.164,ry=-8)
+        palm.box('wood',X+.38,Y-1.182+.823*j,-2.652,1.782,.531,.271,ry=-8)
+    palm.box(B,X-1.103,Y+.439,-1.635,1.048,2.293,1.627,rz=12)
+    setpose(p,1,hold(14,56,0,out=43,reach=-34,roll=-3,turn=-43))
     setpose(p,-1,hold(-17,62,5,out=39,reach=43,swing=58))
 
 

@@ -28,13 +28,14 @@ public final class FourStandardsTest extends BuildingGallery {
                 var p=pos((kind.ordinal()-1.5)*17,0,0);
                 knight.snapTo(p.x,p.y,p.z,0,0);
                 knight.setYBodyRot(0);knight.setYHeadRot(0);
+                knight.setOnGround(true);
                 knight.setNoAi(true);
                 knight.setPersistenceRequired();
                 line[kind.ordinal()]=knight;
                 check(level.addFreshEntity(knight),"missing "+kind);
             }
         });
-        view("line",0,2.81,46,0,1.32,0);
+        view("line",0,2.29,46,0,1.32,0);
         for(var kind:OathForm.House.values()){
             String id=kind.name().toLowerCase(Locale.ROOT);
             int k=kind.ordinal();
@@ -50,7 +51,11 @@ public final class FourStandardsTest extends BuildingGallery {
             server(()->{
                 check(knight.isAlive(),"lost "+id);
                 knight.setNoAi(false);
-                var destination=pos(x,0,12);
+            });
+            client.waitTicks(3);
+            server(()->{
+                var destination=pos(x,0,10);
+                check(knight.onGround() && knight.getTarget()==null,"lost footing "+id+" at "+knight.position());
                 feet=knight.position();
                 check(knight.getNavigation().moveTo(destination.x,destination.y,destination.z,.71),"no route "+id);
             });
