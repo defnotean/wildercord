@@ -96,8 +96,16 @@ final class MasterDress {
     /** Change finger pose independently on the assisting hand. The
      * open and closed geometry share one texture and joint origin. */
     float[][] dress(Matrix4f[] pose,float[][] rest){
+        return dress(pose,rest,null);
+    }
+
+    float[][] dress(Matrix4f[] pose,float[][] rest,MasterWalk.@Nullable Step visit){
+        return dress(pose,rest,visit,null);
+    }
+
+    float[][] dress(Matrix4f[] pose,float[][] rest,MasterWalk.@Nullable Step visit,@Nullable MasterDraw draw){
         if(cut==null)return rest;
-        return worn(cut.fit(pose),rest);
+        return worn(cut.fit(pose,visit,draw),rest);
     }
 
     float[][] worn(int hands,float[][] rest){

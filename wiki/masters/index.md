@@ -39,8 +39,8 @@ To meet a Master through a teacher, start at the [school halls]({{ '/world/maste
 1. Reach **Aura Form** or **Heart Circle VIII** (see [Aura]({{ '/progression/aura/' | relative_url }}#form) and [Heart Circles]({{ '/progression/heart-circles/' | relative_url }})).
 2. Play in Survival, on any difficulty except Peaceful, with no duel or spar running.
 3. **Sneak and use** a wandering duelist. It offers to call a Master. Sneak and use it again within 10 seconds.
-4. A Master appears nearby and waits **one minute** for you. Only you can accept it.
-5. Talk to the Master. It warns you the trial is lethal. Talk to it again within **10 seconds** to accept.
+4. Watch for the Master about eight blocks away. Leave a clear path to where you asked. On safe ground the Master walks partway across the yard and greets you. Gale comes in quickly from the side. Stone takes short, heavy steps and nods. If you leave or somebody blocks the way, the Master waits there. The **one minute** invitation is yours alone.
+5. Step close enough to speak. The first conversation warns you that the trial is **lethal**. Speak again within **10 seconds** to accept. Watch the near hand unlock the sword at the hip and the other take its weight. You can call `/master ready` during the draw. This closes admission immediately. Fighting begins once the blade is in guard.
 
 A duelist usually calls the Master of their own method. A teacher of Starlit, Hourglass, Crimson, Tide, Iron, Dune, Echo, Dawn or Venom always calls that school's Master. The other teachers will call your own if you breathe Echo, Dawn or Venom. Leave room for the trial. A nearby Master can prevent another from answering.
 

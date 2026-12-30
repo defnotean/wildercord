@@ -2311,3 +2311,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | bare-braid | passed | 298 | `be529121-5f92-4b73-aaf1-6fa5e9cb32fb` |
 | `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | without-thread | passed | 211 | `c9c01ea8-ea0b-458f-a204-2bf61121d5e4` |
 | `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | wrong-way-moon | passed | 161 | `138ae356-ce36-45c1-ae1f-6a26cef00215` |
+| `7423dd67098e898a12aa32df3116b203a8b87165` | mastery-gallery | passed | 265 | `95894c5d-dc30-4387-802e-5f5d3f36eab7` |
+| `7423dd67098e898a12aa32df3116b203a8b87165` | rusk-reel | passed | 175 | `987540c6-b9be-4929-af7a-92184e00026d` |
+| `7423dd67098e898a12aa32df3116b203a8b87165` | blade-contact | passed | 101 | `d546fb59-af38-4245-a705-8b6afd12555a` |

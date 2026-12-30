@@ -2,6 +2,7 @@ package dev.wildercord.client.auraworld;
 
 import com.google.gson.JsonArray;
 import java.io.IOException;
+import org.jspecify.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -64,6 +65,14 @@ final class MasterFigure {
 
     /** Called exactly once on a fresh absolute frame, before render submission. */
     int fit(Matrix4f[] m) {
+        return fit(m,null);
+    }
+
+    int fit(Matrix4f[] m, MasterWalk.@Nullable Step visit) {
+        return fit(m,visit,null);
+    }
+
+    int fit(Matrix4f[] m, MasterWalk.@Nullable Step visit,@Nullable MasterDraw draw) {
         var h=m[hip];
         var spine=m[torso];
         var ribs=m[chest];
@@ -87,13 +96,25 @@ final class MasterFigure {
         location.add(m[caseBone].transformDirection(0,0,5.183F,new Vector3f()));
         move(m[pommel],new Vector3f(location).sub(m[caseBone].getTranslation(new Vector3f())));
         m[caseBone].setTranslation(location);
+        if(draw!=null){
+            var primary=ribs.transformPosition(-span,shoulder-pelvis-4,0,new Vector3f());
+            var assist=ribs.transformPosition(span,shoulder-pelvis-4,0,new Vector3f());
+            m[sword]=draw.present(m[caseBone],primary,assist,upper+lower-.05f);
+            m[pommel].scale(0);
+        }
 
         int grasp=0;
         for(var side:pair){
             var cap=h.transformPosition(side.side*socket,0,0,new Vector3f());
             var boot=m[side.foot];
             var ankle=boot.getTranslation(new Vector3f());
-            if(!armed){
+            if(draw!=null && visit!=null){
+                draw.place(visit,boot,side.side,open,step);
+                boot.getTranslation(ankle);
+            }else if(!armed && visit!=null){
+                visit.place(boot,side.side,open,step);
+                boot.getTranslation(ankle);
+            }else if(!armed){
                 // A crossed stance can open into a stride without
                 // carrying a standing foot offset into a moving step.
                 var thigh=m[side.leg];
@@ -110,7 +131,7 @@ final class MasterFigure {
             bend(m[side.leg],m[side.shin],cap,ankle,.555F*reach,.445F*reach,
                     h.transformDirection(.25F*side.side,0,-1,new Vector3f()),true);
             m[side.coat].setTranslation(h.transformPosition(side.side*socket,.21F,1.41F,new Vector3f()));
-            if(arm(m,side,armed))grasp|=side.side<0?1:2;
+            if(arm(m,side,armed,draw))grasp|=side.side<0?1:2;
         }
         return grasp;
     }
@@ -119,23 +140,29 @@ final class MasterFigure {
         m.setTranslation(m.getTranslation(new Vector3f()).add(delta));
     }
 
-    private boolean arm(Matrix4f[] m,Side side,boolean armed){
+    private boolean arm(Matrix4f[] m,Side side,boolean armed,@Nullable MasterDraw draw){
         var a=m[side.arm];
         var b=m[side.elbow];
         var hand=m[side.hand];
         var root=m[chest].transformPosition(span*side.side,shoulder-pelvis-4,0,new Vector3f());
-        if(!armed){
+        float reach=draw==null?0:draw.hand(side.side);
+        if(!armed || draw!=null && draw.phase()<.96f){
+            var old=new Vector3f(hand.m30(),hand.m31(),hand.m32());
             a.setTranslation(root);
             b.setTranslation(a.transformPosition(0,-upper,0,new Vector3f()));
-            hand.setTranslation(b.transformPosition(0,1-lower,0,new Vector3f()));
-            return false;
+            var wrist=b.transformPosition(0,1-lower,0,new Vector3f());
+            if(draw!=null)wrist.lerp(old,MasterDraw.ease(draw.phase(),.22f,.96f));
+            hand.setTranslation(wrist);
+            if(!armed && reach==0 || draw!=null && draw.phase()<=.22f && reach==0)return false;
         }
 
         var grip=m[sword];
         var palm=hand.transformPosition(0,-1,0,new Vector3f());
-        var steel=grip.transformPosition(0,0,side.side<0?0:4.47F,new Vector3f());
-        boolean held=side.side<0 || palm.distanceSquared(steel)<.59F;
-        if(held)palm.set(steel);
+        float handle=side.side<0?0:draw==null?4.47f:draw.wrap();
+        var steel=grip.transformPosition(0,0,handle,new Vector3f());
+        boolean held=draw==null?side.side<0 || palm.distanceSquared(steel)<.59F:reach>=.91f;
+        if(draw!=null)palm.lerp(steel,reach);
+        else if(held)palm.set(steel);
         // Protraction gives a little extra reach over an extended
         // shoulder without translating the fixed blade at the other end.
         float extension=palm.distance(root)-upper-lower;

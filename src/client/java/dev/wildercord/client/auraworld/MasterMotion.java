@@ -27,7 +27,7 @@ public final class MasterMotion {
 	public static final RenderStateDataKey<Frame> RIG = RenderStateDataKey.create(() -> "wildercord:master_rig");
 
 	/** The pose to draw, its sword hand, how much of it is there (0 mid-vanish), and the afterimage it left, if any. */
-	public record Frame(MasterRig.Pose pose, boolean left, float alpha, @Nullable Ghost ghost, MasterFlourish.@Nullable Trace trace) {}
+	public record Frame(MasterRig.Pose pose, boolean left, float alpha, @Nullable Ghost ghost, MasterFlourish.@Nullable Trace trace, MasterWalk.@Nullable Step visit, @Nullable MasterDraw draw) {}
 
 	/** An afterimage: the pose it vanished from, where in the world, facing which way, and how much of it is left. */
 	public record Ghost(MasterRig.Pose pose, double x, double y, double z, float bodyRot, float alpha) {}
@@ -124,6 +124,7 @@ public final class MasterMotion {
 	}
 
 	private static final class Track {
+		final MasterWalk visit=new MasterWalk();
 		boolean dashing;
 		long dashStart = Long.MIN_VALUE / 2, dashEnd = Long.MIN_VALUE / 2;
 		MasterRig.@Nullable Pose last, fadeFrom, ghost;
@@ -187,29 +188,34 @@ public final class MasterMotion {
 		var discipline = SchoolGuard.school(state.method);
 		var blade = MasterBlade.ARSENAL.get(state.method);
 		SwordGrip.Ready ready = null;
+		MasterWalk.Step visit=null;
+		float presentation=MasterDraw.phase(master.unclasp(),now,state.method);
+		boolean unhook=presentation<1 && !master.started() && !dash && !master.isDeadOrDying()
+				&& master.attackAnimation()==0 && !master.state(AuraFighter.STAGGER)
+				&& discipline!=null && blade!=null;
 		boolean left = master.getMainArm() == HumanoidArm.LEFT;
+		if(unhook)visit=track.visit.sample(master,state,now,left);
 		var response=master.attackAnimation()!=0 || dash || master.isDeadOrDying()
 			? MasterCrossing.Reaction.NONE
 			: MasterCrossing.motion(master.guardContact(),tick,partial,SchoolCadence.of(state.method)).forRig(left);
-		if (discipline != null && blade != null && state.drawn > .5F) {
+		if (discipline != null && blade != null && (unhook ? presentation>0 : state.drawn > .5F)) {
 			ready = SchoolGuard.stance(rig, loco, state.method, discipline, state.ageInTicks,
 				state.walkAnimationPos, moving, state.guard, state.dash, state.stagger, response);
 			if (state.bow>.001F && master.attackAnimation()==0 && !master.isDeadOrDying())
 				ready=MasterCourtesy.bend(rig,loco,state.method,ready,state.bow);
 			SchoolGuard.wield(rig, loco, blade, ready, 0);
-		} else if (discipline!=null && blade!=null && !master.state(AuraFighter.DRAWN)) {
-			MasterCourtesy.rest(rig,loco,state.method);
-			if (moving>0) {
-				var walk = rig.clip("walk");
-				var next = rig.sample(walk,state.walkAnimationPos/STRIDE*walk.length(),rig.newPose());
-				MasterRig.blend(loco,next,smooth(moving),loco);
-			}
+		} else if (discipline!=null && blade!=null && (unhook || !master.state(AuraFighter.DRAWN))
+				&& !master.isDeadOrDying() && !dash && master.attackAnimation()==0 && !master.state(AuraFighter.STAGGER)) {
+			if(visit==null)visit=track.visit.sample(master,state,now,left);
+			MasterWalk.perform(rig,loco,visit,state.ageInTicks);
+			moving=visit.travel();
 		} else if (moving > 0) {
 			MasterRig.Clip walk = rig.clip("walk");
 			MasterRig.Pose step = rig.sample(walk, state.walkAnimationPos / STRIDE * walk.length(), rig.newPose());
 			MasterRig.blend(loco, step, moving, loco);
 		}
 
+		if(visit==null)track.visit.leave();
 		MasterRig.Pose pose = loco;
 		String key = "loco";
 		float fadeLen = 4;
@@ -341,9 +347,10 @@ public final class MasterMotion {
 		else if (shade != null) SchoolGuard.wield(rig,drawn,blade,shade.hands(),shade.body().rootYaw());
 		else if (ready != null && code == 0 && !dying && track.fadeFrom == null && track.tail == null)
 			SchoolGuard.wield(rig, drawn, blade, ready, 0);
-		boolean out = state.drawn > 0.5F;
+		var draw=unhook?MasterDraw.begin(rig,blade,drawn,visit,state.ageInTicks,presentation):null;
+		boolean out = unhook?presentation>0:state.drawn > 0.5F;
 		drawn.scale(rig.sword, out ? 1 : 0);
-		drawn.scale(rig.sheathHilt, out ? 0 : 1);
+		drawn.scale(rig.sheathHilt, out || unhook ? 0 : 1);
 
 		float veil = ready == null ? .12F : SchoolSteps.defence(
 			dev.wildercord.aura.world.SchoolCadence.of(state.method)).veil();
@@ -358,9 +365,9 @@ public final class MasterMotion {
 		} else {
 			track.ghost = null;
 		}
-		var trace = ready == null || stagger || dying ? null
+		var trace = ready == null || stagger || dying || unhook ? null
 			: MasterFlourish.sample(rig,blade,ready,stroke,master,state,loco,partial);
-		state.setData(RIG, new Frame(drawn, left, alpha, ghost,trace));
+		state.setData(RIG, new Frame(drawn, left, alpha, ghost,trace,visit,draw));
 	}
 
 	private static final float TAU = (float) (Math.PI * 2);

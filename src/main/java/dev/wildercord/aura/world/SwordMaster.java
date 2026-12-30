@@ -79,6 +79,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private BlockPos home;
 	private UUID challenger, waitingFor;
 	private long waitingUntil;
+	private MasterArrival arrival;
 	private long begins, expires, recoverUntil, attackAt, redirectReadyAt, erasedFxAt, dodgeUntil, breathingUntil, approachStarted;
 	private double aura = MastersRules.AURA_MAX;
 	private Vec3 dodgeDirection = Vec3.ZERO;
@@ -142,6 +143,12 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.LONG);
 	private static final EntityDataAccessor<Boolean> IN_TRIAL =
 		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.BOOLEAN);
+	/** Never set for a summon, command trial or part of a gauntlet.
+	 * A late observer joins the same presentation on the server clock. */
+	private static final EntityDataAccessor<Long> UNCLASP =
+		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.LONG);
+	private long latchSound=-1;
+	public long unclasp(){return entityData.get(UNCLASP);}
 	private static final EntityDataAccessor<Long> GUARD_TOUCH =
 		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.LONG);
 	private MasterCrossing.Reply guardReply;
@@ -368,6 +375,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		builder.define(DATA_ATTACK, 0);
 		builder.define(PROBE,0L);
 		builder.define(IN_TRIAL,false);
+		builder.define(UNCLASP,-1L);
 		builder.define(GUARD_TOUCH,MasterCrossing.CLEAR);
 		builder.define(DATA_ATTACK_BEGIN, 0L);
 		builder.define(DATA_ATTACK_AIM_PITCH, 0F);
@@ -700,6 +708,9 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 			} else {
 				master.waitingFor = player.getUUID();
 				master.waitingUntil = level.getGameTime() + MastersRules.WAITING_TICKS;
+				master.setState(DRAWN,false);
+				master.entityData.set(UNCLASP,Long.MAX_VALUE);
+				master.arrival=new MasterArrival(master,player,level.getGameTime());
 				ACTIVE.add(master);
 			}
 			if (!level.addFreshEntity(master)) {
@@ -749,6 +760,14 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	}
 
 	private void prepare(ServerPlayer challenger) {
+		if(arrival!=null){
+			arrival.settle(this);
+			arrival=null;
+			setState(DRAWN,true);
+			long now=level().getGameTime();
+			entityData.set(UNCLASP,now);
+			latchSound=now+Math.round(.23f*MasterApproach.drawTicks(MastersRules.schoolId(school())));
+		}
 		this.challenger = challenger.getUUID();
 		waitingFor = null;
 		waitingUntil = 0;
@@ -770,6 +789,11 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (home == null && waitingFor != null && !waitingFor.equals(player.getUUID())) {
 			refuse(server, "reserved");
 			return InteractionResult.SUCCESS;
+		}
+		if(arrival!=null){
+			if(!server.isAlive() || server.isSpectator() || server.level()!=level()
+					|| server.distanceToSqr(this)>16 || !hasLineOfSight(server))return InteractionResult.PASS;
+			arrival.settle(this);
 		}
 		// A private question does not spend an invitation, enroll the
 		// visitor or interrupt another person's live trial.
@@ -1108,6 +1132,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		}
 		if (home == null) {
 			if (waitingUntil > 0 && now >= waitingUntil) discard();
+			else if(arrival!=null && waitingFor!=null)arrival.visit(this,level,level.getPlayerByUUID(waitingFor),now);
 			return;
 		}
 		// Stepping out of the arena only pauses a fighter (participant() is checked at every hit); leaving the level, dying or
@@ -1143,7 +1168,15 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (!started()) {
 			quiet = 0;
 			getNavigation().stop();
-			if (now < begins) return;
+			long unhook=unclasp();
+			if(latchSound>=0 && now>=latchSound){
+				if(now-latchSound<4)FenceSound.at(level,position().add(0,1,0),FenceSound.Cut.DRAW,false,.47,pace().pitch);
+				latchSound=-1;
+			}
+			// Ready closes admission at once. Honour the weight of the
+			// last part of the draw before beginning a damaging action.
+			if (now < begins || unhook>=0 && now-unhook<MasterApproach.drawTicks(MastersRules.schoolId(school()))) return;
+			if(unhook>=0)entityData.set(UNCLASP,-1L);
 			removeAllEffects(); // Staging buffs cannot be smuggled into the locked encounter.
 			entityData.set(IN_TRIAL,true);
 			partySize = MastersRules.participants(participants.size());
@@ -2465,6 +2498,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		challenger = null;
 		waitingFor = null;
 		waitingUntil = 0;
+		arrival = null;
 		home = null;
 		bar.removeAllPlayers();
 		ACTIVE.remove(this);

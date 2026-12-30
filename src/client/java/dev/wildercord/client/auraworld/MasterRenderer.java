@@ -115,7 +115,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		boolean distant=camera.pos.distanceToSqr(state.x,state.y,state.z)>24*24;
 		boolean blink=!distant && MasterDress.closing(state.method,state.ageInTicks,state.windup);
 		float[][] resting=suit==null ? null : distant ? suit.distant : blink ? suit.blink : suit.figure;
-        float[][] clothes=suit==null ? null : suit.dress(placed,resting);
+        float[][] clothes=suit==null ? null : suit.dress(placed,resting,frame.visit(),frame.draw());
 		float[][] jewels=suit==null ? null : blink ? suit.dim : suit.jewels;
 		Identifier skin = suit!=null ? suit.skin : RIG_SKINS.computeIfAbsent(state.method, method -> Wildercord.id("textures/entity/master_rig/" + (MASTER_SKINS.contains(method) ? method : "base") + ".png"));
 		boolean whole = frame.alpha() >= 0.999F;
@@ -129,7 +129,7 @@ public final class MasterRenderer extends AuraFighterRenderer<SwordMaster, Maste
 		if ((eyes >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(suit==null ? RIG_GLOW : suit.light),
 			(pose, buffer) -> rig.emit(placed, bone -> !blade[bone], mirror < 0, pose, buffer, eyes, overlay, light, dressed, helmet, jewels));
 		AuraBlade.Glow aura = state.getData(AuraBlade.GLOW);
-		if (aura != null && state.drawn > 0.5F) {
+		if (aura != null && state.drawn > 0.5F && (frame.draw()==null || frame.draw().phase()>.55F)) {
 			int edge = AuraFighterRenderer.tint(Math.min(1, aura.strength()) * frame.alpha(), aura.color());
 			if (forged != null) forged.submit(poseStack,collector,placed[rig.sword],1,edge,light,overlay);
 			else if ((edge >>> 24) >= 4) collector.order(1).submitCustomGeometry(poseStack, RenderTypes.eyes(RIG_BLADE),

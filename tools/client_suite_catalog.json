@@ -29,6 +29,14 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.SchoolFormsGalleryTest"]
   },
+  "first-lesson": {
+    "description": "Visit all sixteen masters by asking a teacher. Follow their walk and greeting, check planted feet and reservation, then accept the trial.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": [
+      "dev.wildercord.aura.world.MasterArrivalTest"
+    ]
+  },
   "mastery-gallery": {
     "description": "All sixteen named guards with their forged swords from three angles.",
     "purpose": "area",
