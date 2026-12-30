@@ -129,7 +129,40 @@ def parse(log, first):
     return rows
 
 
-def read(receipts, partial=False):
+PASS_HEADER = re.compile(PREFIX.pattern.replace("ENDURANCE", "MASTER_PASS"))
+PASS_FIELDS = ("school tick pose force blocking guarding armour beforePlate afterPlate afterMagic "
+               "health shield endHealth endShield accepted").split()
+
+
+def contacts(log, rows):
+    """Health actually lost and pre-cap damage are different on a lethal blow."""
+    result = {}
+    for line in log.splitlines():
+        found = PASS_HEADER.fullmatch(line)
+        if not found:
+            continue
+        event = json.loads(found[1], object_pairs_hook=unique_fields)
+        require(set(event) == set(PASS_FIELDS), "Invalid contact fields")
+        i = event["school"]
+        require(integer(i) and i in rows, "Contact from a different shard")
+        require(integer(event["tick"], 0, rows[i]["ticks"]) and integer(event["pose"], -1, 255),
+                "Contact outside this bout")
+        require(all(type(event[k]) is bool for k in ("blocking", "guarding", "accepted")),
+                "Expected boolean contact flags")
+        require(integer(event["armour"]) and number(event["force"]), "Invalid armour or force")
+        for k in ("beforePlate", "afterPlate", "afterMagic"):
+            require(event[k] == -1 or number(event[k]), "Invalid damage stage")
+        for a, b in (("health", "endHealth"), ("shield", "endShield")):
+            require(number(event[a]) and number(event[b], 0, event[a]), "Invalid health change inside a blow")
+        loss = event["health"]-event["endHealth"] + event["shield"]-event["endShield"]
+        require(loss <= .0001 or event["accepted"] and event["afterMagic"] > 0, "Unaccounted damage")
+        school = result.setdefault(i, [])
+        require(not school or event["tick"] >= school[-1]["tick"], "Reversed contact clock")
+        school.append({**event, "school": rows[i]["school"], "lost": round(loss, 4)})
+    return result
+
+
+def read(receipts, partial=False, passes=None):
     launches, records, head = {}, {}, None
     for folder in receipts:
         suite = json.loads((folder/"result.json").read_bytes())["suite"]
@@ -141,6 +174,8 @@ def read(receipts, partial=False):
         head = sha
         launches[suite] = launch
         shard = parse(log, first)
+        if passes is not None:
+            passes.update(contacts(log, shard))
         strategy = "last" if suite.startswith("guard-") else "first"
         require(shard[first].get("strategy", "first") == strategy, "Unexpected strategy in suite")
         require(records.keys().isdisjoint(shard), "Duplicate school results")
@@ -180,7 +215,7 @@ def score(row):
     return result
 
 
-def report(folder, head, launches, records):
+def report(folder, head, launches, records, passes=None):
     rows = [score(r) for r in records]
     folder.mkdir(exist_ok=True, parents=True)
     table(folder/"Endurance.tsv", SUMMARY, rows)
@@ -225,6 +260,28 @@ def report(folder, head, launches, records):
     lines.extend(["", "These are technique beats recorded by the encounter. The health log also covers other "
                   "attacks, hazards and absorption. Repetition counts adjacent equal move declarations.", "",
                   "## Native receipts", "", *[f"- {s} · {i}" for s, i in sorted(launches.items())]])
+    if passes:
+        table(folder/"Endurance-contacts.tsv", PASS_FIELDS+["lost"],
+              (e for i in sorted(passes) for e in passes[i]))
+        section = ["## Incoming blows", "",
+                   "A pass is an attempt at the damage hook. Some are blocked or rejected. "
+                   "Post-armour force includes enchantments before remaining health limits a lethal hit. "
+                   "Loss counts health and absorption actually removed. A pose belongs to the current tick "
+                   "and can differ from the attack that launched a travelling projectile. "
+                   "A missing sample is marked with a dash.", "",
+                   "| School | Passes | Dealt damage | Largest post-armour force | Largest loss | Tick of largest loss |",
+                   "|---|---:|---:|---:|---:|---:|"]
+        for r in rows:
+            hits = passes.get(r["index"], [])
+            losses = [e for e in hits if e["lost"] > 0]
+            peak = max(losses, key=lambda e: e["lost"], default=None)
+            force = max((e["afterMagic"] for e in hits), default=-1)
+            section.append("| " + " | ".join((r["school"].title(), str(len(hits)) if hits else "–",
+                str(len(losses)) if hits else "–", f"{force:.2f}" if force >= 0 else "–",
+                f"{peak['lost']:.2f}" if peak else ("0" if hits else "–"),
+                str(peak["tick"]) if peak else "–")) + " |")
+        at = lines.index("## Native receipts")
+        lines[at:at] = section+[""]
     (folder/"Master-endurance.md").write_text("\n".join(lines)+"\n", encoding="utf-8")
 
 
@@ -234,4 +291,5 @@ if __name__ == "__main__":
     parser.add_argument("receipts", type=Path, nargs="+")
     parser.add_argument("--partial", action="store_true")
     args = parser.parse_args()
-    report(args.output, *read(args.receipts, args.partial))
+    samples = {}
+    report(args.output, *read(args.receipts, args.partial, samples), passes=samples)

@@ -101,13 +101,18 @@ public final class CityDressGalleryTest extends BuildingGallery {
             // the portrait while showing the front of the book and cloak.
             boolean guild=person.job()==Archetype.GUILD_RECEPTIONIST || person.job()==Archetype.GUILD_MASTER;
             boolean smith=person.job()==Archetype.BLACKSMITH;
+            boolean herb=person.job()==Archetype.ALCHEMIST_HERBALIST;
+            boolean tailor=person.job()==Archetype.CLOTHIER_TAILOR;
+            boolean scholar=person.job()==Archetype.SCHOLAR_SCRIBE;
+            boolean cleric=person.job()==Archetype.PRIEST_CLERIC;
+            boolean watch=person.job()==Archetype.CITY_WATCHMAN;
             // Keep the side turn and the distant family frame. The first
             // frame follows the front three-quarter plate for these trades.
-            double rise=(guild || smith)?.21*scale:.332;
+            double rise=watch?.026*scale:cleric?.058*scale:tailor?.077*scale:(guild || smith || herb || scholar)?.21*scale:.332;
             waitPose(person,false);
-            if(guild || smith){
-                double angle=Math.toRadians(smith?18:person.job()==Archetype.GUILD_MASTER?27:21);
-                double d=range*(smith?1.018:.976);
+            if(guild || smith || herb || tailor || scholar || cleric || watch){
+                double angle=Math.toRadians(watch?11:cleric?23:smith?18:herb || scholar?18.5:tailor?21:person.job()==Archetype.GUILD_MASTER?27:21);
+                double d=range*(watch?.893:cleric?.97:smith?1.018:tailor?.945:scholar?1.019:.976);
                 view(name,x-Math.sin(angle)*d,height+rise,Math.cos(angle)*d,x,height,0);
             }else view(name,x-.484*range,height+rise,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);

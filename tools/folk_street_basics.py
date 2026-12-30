@@ -10,7 +10,7 @@ from folk_portraits import (DESK,MASTER,SMITH,HERB,BAKER,TAILOR,SAILOR,SCHOLAR,
 BOOT=(
     (4.31,4.77,2.81,4.579,'deep'),(4.8,5.527,3.616,5.94,'deep'),
     (5.141,5.736,3.919,5.753,'gear'),(4.1,4.533,2.689,4.383,'gear'),
-    (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.224,4.197,'gear'),
+    (4.214,4.733,3.151,4.663,'saddle'),(3.279,3.416,2.261,4.274,'cocoa'),
     (6.03,5.908,3.721,5.993,'gear'),(3.818,4.323,2.547,4.261,'seam'),
     (4.251,4.532,2.796,4.487,'gear'),(7.257,4.347,2.734,4.541,'cream'),
     (6.187,4.397,2.426,4.457,'lap'),(4.394,4.631,2.617,4.433,'asea'),
@@ -57,7 +57,7 @@ def boot(p,f,s,side):
     shoe=p.rig.joints['foot_'+side]
     wide=min(4.011,width*1.192)
     bare=j==SAILOR and f.girl
-    hose=H if j in (SWEEP,HERALD) or bare else 'gear'
+    hose=H if j in (SWEEP,HERALD) or bare else trouser if j==TAILOR else 'gear'
     def r(h,w,z=0):return R(h,w,w*1.144,.195*w,x,z)
     bands(upper,trouser,r(6.473,wide*.887),r(9.411,wide),r(13.724,wide*1.051),
           r(15.174,wide*.911))

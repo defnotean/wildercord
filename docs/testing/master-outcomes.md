@@ -2,6 +2,12 @@
 
 Each trial runs on a private native client with scripted Survival challengers. The local player joins the roster check and observes the scored bouts. Keep the receipts together by revision and suite. The world, characters and attacks run on the integrated server. These checks measure specific inputs and do not estimate human win rates.
 
+## Measuring actual losses in the long duels
+
+`tools/master_endurance.py` takes an output directory and the two full-health receipts for one strategy. Keep early and final-edge timings in different directories. It writes the summary and, when both receipts have damage diagnostics, `Endurance-contacts.tsv`. A contact row is a call to the damage hook. The columns record whether that call was accepted, the force before and after armour and enchantments, and the combined change to health and absorption. A rejected pass can be a genuine shield defence or immunity window. An overkill can have greater post-armour force than the remaining health. Compare the recorded loss before calling something a one-hit kill.
+
+On `3ede9446`, the early response scored no wins, fifteen deaths and one timeout. The final-edge response scored nine wins, five deaths and two timeouts. Across 1,405 calls, no individual pass removed 36 points. The largest combined loss on one pass was 28.07. These trials measure two responses in a single equipment set with one client observing scripted challengers. They leave circling, repeated evasion, healing and other equipment sets to separate tests.
+
 ## Start with the roster
 
 Run `master-bells` on the candidate. In the server log there must be a pair of `BELLS` lines for each case. The local challenger has Form and the visiting player is a simulated Sovereign. The visitor watches, arrives too late to join, signs up then leaves or dies, or withdraws during preparation.

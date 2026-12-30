@@ -40,7 +40,11 @@ public record ReadingArea(int width,int bottom,int above,int below) {
      * than reducing a translated warning to a few characters per row. */
     static ReadingArea fit(int width,int height,int margin,int high,int low,
                            int panelX,int panelY,int subX,int subY){
-        int end=height-max(76,margin); // action bar, held item, hotbar
+        return layout(width,height,max(76,margin),high,low,panelX,panelY,subX,subY);
+    }
+    private static ReadingArea layout(int width,int height,int clearance,int high,int low,
+                                      int panelX,int panelY,int subX,int subY){
+        int end=height-clearance;
         int right=width;
         if(panelY>=0 && panelY<end+3)right=min(right,panelX-3);
         if(subY>=0 && subY<end+3)right=min(right,subX-3);
@@ -64,6 +68,23 @@ public record ReadingArea(int width,int bottom,int above,int below) {
     }
 
     public static ReadingArea available(Minecraft mc,int w,int h,int margin){
+        return available(mc,w,h,margin,76);
+    }
+    static int speechSpace(float life,int armour,boolean riding,int message,int item){
+        int rows=Math.clamp((int)ceil(life/20),1,128);
+        int hud=52+(armour>0?10:0)+(rows-1)*max(3,12-rows);
+        return riding || message>0 || item>0?max(hud,76):hud;
+    }
+    public static ReadingArea captions(Minecraft mc,int w,int h,int margin){
+        int gap=76;
+        if(mc.player!=null && mc.gui.hud instanceof dev.wildercord.client.mixin.HudMessageAccessor hud){
+            var p=mc.player;
+            gap=speechSpace(p.getMaxHealth()+p.getAbsorptionAmount(),p.getArmorValue(),p.isPassenger(),
+                hud.wildercord$messageTime(),hud.wildercord$heldTime());
+        }
+        return available(mc,w,h,margin,gap);
+    }
+    private static ReadingArea available(Minecraft mc,int w,int h,int margin,int gap){
         int high=7,low=7;
         var player=mc.player;
         if(player!=null && mc.level!=null){
@@ -89,6 +110,6 @@ public record ReadingArea(int width,int bottom,int above,int below) {
                 low=high+11;
             }
         }
-        return fit(w,h,margin,high,low,panelLeft,panelTop,subLeft,subTop);
+        return layout(w,h,max(margin,gap),high,low,panelLeft,panelTop,subLeft,subTop);
     }
 }

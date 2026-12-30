@@ -30,6 +30,27 @@ class HouseMixTest {
         assertEquals(0,levels.get(ITEMS));
         assertEquals(20,levels.get(MUSIC));
     }
+    @Test void audibleNeighboursLeaveSpaceInTheRainThenGiveItBack() {
+        var bed=new HouseMix.Rain();
+        assertEquals(0,HouseMix.Rain.weight(0,0));
+        assertEquals(0,HouseMix.Rain.weight(49,1));
+        assertTrue(HouseMix.Rain.weight(36,1)<HouseMix.Rain.weight(16,1));
+        assertTrue(HouseMix.Rain.weight(9,.16F)<HouseMix.Rain.weight(9,.8F));
+        bed.tick(1);
+        assertEquals(.87F,bed.apply("weather.rain",1),1e-6);
+        for(int i=0;i<90;i++)bed.tick(1);
+        assertEquals(.53F,bed.apply("weather.rain",1),1e-6);
+        assertEquals(.053F,bed.apply("weather.rain.above",.1F),1e-6);
+        assertEquals(.74F,bed.apply("entity.lightning_bolt.thunder",.74F));
+        for(int i=0;i<10;i++)bed.tick(0);
+        assertEquals(.53F,bed.apply("weather.rain",1),1e-6);
+        for(int i=0;i<15;i++)bed.tick(0);
+        assertEquals(1,bed.apply("weather.rain",1));
+        bed.tick(1);
+        bed.clear();
+        assertEquals(1,bed.apply("weather.rain",1));
+    }
+
     @Test void combatDoesNotChangeTheOtherControls() {
         assertEquals(COMBAT,HouseMix.channel("yard_cut","yard"));
         assertEquals(MAGIC,HouseMix.channel("matter_ash","matter"));

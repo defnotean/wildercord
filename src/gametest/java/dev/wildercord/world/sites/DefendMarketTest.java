@@ -291,12 +291,19 @@ public final class DefendMarketTest extends BuildingGallery {
             scene(5.76,false);
         });
         until("intercept",78,()->first.guardMove().strike() || first.guardMove()==POST);
+        // Measure the actual interception before the screenshot call
+        // yields ticks. A mobile raider can then drive the guard back.
+        server(()->{
+            var danger=pos(0,0,5.76);
+            var gain=initial.distanceTo(danger)-first.position().distanceTo(danger);
+            System.out.println("DEFEND advanced "+gain+" blocks toward "+danger+" before contact from "+initial);
+            check(gain>.42,"guard never closed");
+        });
         view("crossing",4.3,1.48,3.37,0,1.1,1.84);
         until("moving attacker",155,()->raider.getHealth()<health);
         view("intercept",3.75,1.64,1.63,0,1.03,1.5);
         server(()->{
             check(raider.position().distanceTo(pos(0,0,5.76))>1,"raider never moved");
-            check(first.position().distanceTo(initial)>.42,"guard never closed");
             check(friend.getHealth()==friend.getMaxHealth(),"buyer injured during intercept");
             check(raider.getTarget()==first,"attacker not responding");
             check(Life.history(friend).last(first.getUUID(),RESCUE)!=null,"buyer did not witness the rescue");

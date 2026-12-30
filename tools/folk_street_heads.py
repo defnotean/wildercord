@@ -16,7 +16,7 @@ SHAPES=(
     (6.463,4.439,25.619,-5,1.223,1.812,.277),
     (7.658,5.217,25.133,9,.572,1.981,-.113),
     (7.518,5.457,25.067,6,.916,2.694,.33),
-    (6.317,4.406,25.581,-9,1.235,1.694,.19),
+    (6.517,4.441,25.427,-7,1.181,1.731,.231),
     (7.266,5.118,25.211,-8,1.027,2.29,.342),
     (6.193,4.339,25.344,3,.893,1.824,.149),
     (7.384,5.463,25.178,9,.836,2.487,.291),
@@ -24,7 +24,7 @@ SHAPES=(
     (6.872,4.729,25.379,4,.877,1.726,.241),
     (6.913,4.796,25.294,-5,.951,2.518,.327),
     (6.327,4.287,25.61,13,.847,1.892,.147),
-    (7.061,4.773,25.137,-8,.582,1.824,.146),
+    (7.028,4.824,25.137,-9,.529,1.792,.083),
     (6.626,4.936,25.329,14,.669,1.817,-.163),
     (6.131,4.092,25.604,-14,1.178,1.987,.203),
     (7.031,4.938,25.331,-5,1.092,2.236,.324),
@@ -66,13 +66,28 @@ def portrait(p,f):
     r2=R(26.217,jaw*.527+w*.497,5.56,.782,0,-.418)
     r3=R(27.293,w,6.109,.716,0,-.264)
     r4=R(30.677,w+.251,6.672,.811,0,.008)
-    bands(h,H,r1,r2,r3,north='shell_light')
+    if j in (HERB,TAILOR,SCHOLAR,WATCH):
+        # Keep the exact cheek surface for the sockets, eyelids and
+        # lips. Taper the underside in two stages toward the neck.
+        bottom=R(chin-.068,jaw*.711,3.567,.878,0,-.697)
+        crease=R(chin+.273,jaw*.984,4.794,1.063,0,-.565)
+        r2=R(26.434,jaw*.526+w*.499,5.702,.893,0,-.397)
+        bands(h,H,bottom,crease,r2,r3,north='shell_light')
+    else:
+        bands(h,H,r1,r2,r3,north='shell_light')
     cut(h,H,r3,r4,north='cheeks')
     cut(h,H,r4,R(32.024,w*.925,6.061,1.102,0,.043))
     cut(h,K,R(26.984,w,3.018,.493,0,1.436),R(31.792,w+1.23,4.383,.889,0,1.783),south='curl')
     bevel(h,K,0,30.245,1.498,w+1.063,4.246,4.673,.247)
-    bands(h,K,R(30.763,w+.56,6.97,1.134),R(31.728,w+1.077,7.147,1.418),
-          R(32.916,w-.137,5.848,1.481),north='curl')
+    if j==CLERIC and f.first:
+        # Leave a broad, sunlit forehead below the circlet. The hair
+        # recedes at the temples and fans down behind the ear.
+        bands(h,H,R(30.433,w+.321,6.826,1.081,0,-.033),
+              R(31.635,w-.176,6.587,1.219,0,-.066),
+              R(32.486,w-1.479,4.966,1.277,0,.192))
+    else:
+        bands(h,K,R(30.763,w+.56,6.97,1.134),R(31.728,w+1.077,7.147,1.418),
+              R(32.916,w-.137,5.848,1.481),north='curl')
     for s in S:
         x=s*w*.524
         bevel(h,H,x,27.811,-1.219,1.265,1.854,1.497,.227,rz=-s*13)
@@ -109,7 +124,25 @@ def expression(p,f,w,slope,lid,mouth,rise):
         # The forge portrait has one eye screwed shut beside the raised
         # hammer. Both eye shapes belong to the replaceable eye joint.
         wink=j==SMITH and f.first
-        if close and (not wink or s==1):
+        if j==WATCH and f.first:
+            eyes.box('white',x,y-.033,-3.379,1.443,.511,.149,north='vellum')
+            eyes.box(E,x-.177,y-.021,-3.481,.852,.597,.149,north='shine')
+            eyes.box('hairline',x-.199,y,-3.573,.487,.472,.083)
+            eyes.box('white',x-.004,y+.125,-3.625,.137,.113,.064)
+        elif j==CLERIC and f.first:
+            # A narrow, high glance under a pair of snowy brows.
+            eyes.box('white',x,y-.014,-3.37,1.397,lid*.67,.146,north='vellum')
+            eyes.box(E,x-.12,y+.033,-3.463,1.149,lid,.137,north='shine')
+            eyes.box('hairline',x-.213,y+.149,-3.543,.817,.431,.101)
+            eyes.box('white',x+.036,y+.094,-3.614,.167,.122,.079)
+        elif j==HERB and f.first:
+            # Keep her gaze on the flower to the right in the still.
+            # The animation and speech overlays take over in motion.
+            eyes.box('white',x,y,-3.354,1.394,lid*.882,.137,north='vellum')
+            eyes.box(E,x-.247,y+.086,-3.442,.894,lid*.937,.125,north='shine')
+            eyes.box('hairline',x-.297,y+.121,-3.509,.581,lid*.706,.083)
+            eyes.box('white',x-.121,y+.29,-3.563,.173,.154,.074,north='vellum')
+        elif close and (not wink or s==1):
             for sign in (-1,1):
                 eyes.box(E,x+sign*.323,y-.127,-3.452,.784,.388,.171,rz=-sign*19,north='shine')
                 eyes.box('hairline',x+sign*.328,y-.106,-3.567,.748,.264,.144,rz=-sign*19)
@@ -128,6 +161,12 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if wink:
             high+=.156 if s<0 else -.053
             face.box('chestnut',x,y+high-.089,-3.674,1.961,.504,.213,rz=s*(slope+4))
+        if j==WATCH and f.first:
+            high-=.277
+            thick=.417
+        if j==CLERIC and f.first:
+            high-=.169
+            thick=.711
         face.box(K,x,y+high,-3.504,1.83,thick,.435,rz=s*slope)
         face.box(K,x+s*.878,y+high+slope*.015-.115,-3.452,.482,.297,.347,rz=s*(slope-27))
         p.lids.box(H,x,y+1.291,-2.681,1.984,lid+.461,.234,north='shell_light')
@@ -140,8 +179,16 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if f.senior:
             face.box(H,x+s*.733,y-.563,-3.397,.441,.113,.16,rz=-17*s,north='ear')
     width=.833 if f.stocky or f.senior else .586
-    bevel(face,H,0,27.726,-3.541,width,.641,.849,.174)
-    face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
+    if j==CLERIC and f.first:
+        cut(face,H,R(27.543,.911,.884,.18,0,-3.673),R(28.931,.467,.391,.107,0,-3.263))
+        bevel(face,H,0,27.643,-3.857,1.006,.493,.881,.143)
+        for s in S:
+            bevel(face,H,s*.518,27.573,-3.501,.521,.443,.509,.133)
+    elif j in (HERB,SCHOLAR,TAILOR) and f.first:
+        bevel(face,H,0,27.703,-3.369,.446,.421,.47,.128)
+    else:
+        bevel(face,H,0,27.726,-3.541,width,.641,.849,.174)
+        face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
     m=p.mouth
     if j in (DESK,SMITH,BAKER,HERALD,MARKET) or j==SAILOR and f.v<2:
         h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .984 if j==SAILOR and f.v==1 else .661 if j==SMITH else .523
@@ -151,6 +198,13 @@ def expression(p,f,w,slope,lid,mouth,rise):
         m.box('white',0,27.046 if grin else 27.111,-3.594,mouth*.819,
               .339 if grin else .174,.129,north='vellum')
         if h>.68:m.box('blossom',-.078,26.556,-3.601,mouth*.432,.16,.136)
+    elif j in (HERB,SCHOLAR,TAILOR) and f.first:
+        # Keep the corners in the cheek plane. The lower edge stays under
+        # the moving jaw so a raised chin doesn't reveal a floating smile.
+        m.box('lip',0,26.852,-3.198,mouth*.739,.123,.292)
+        for s in S:
+            m.box('lip',s*.414*mouth,26.946,-3.244,mouth*.334,.128,.216,rz=s*19)
+        return
     else:m.box('lip',0,27.013,-3.421,mouth*.821,.176,.238)
     for s in S:
         m.box('lip',s*.432*mouth,27.049+rise*.342,-3.451,mouth*.313,.171,.192,rz=s*84*rise)
@@ -163,8 +217,8 @@ def eyewear(p,f,w):
         x=s*1.489
         if j==TAILOR:
             for q in S:
-                a.box(G,x,28.459+q*.795,-3.884,2.036,.154,.227)
-                a.box(G,x+q*.976,28.458,-3.883,.166,1.697,.211,rz=s*4)
+                a.box(G,x,28.459+q*.795,-3.884,2.158,.208,.247)
+                a.box(G,x+q*.976,28.458,-3.883,.199,1.797,.243,rz=s*4)
         else:
             a.hoop(G,x,28.389,-3.915,1.104 if j==SCHOLAR else .907,.186,.223,10)
         a.box('white',x+.598,29.101,-4.061,.523,.119,.161,rz=-39)
@@ -254,6 +308,10 @@ def coiffure(p,f,w):
         lock(k,.59,32.285,-2.633,2.453,2.309,3.236,-24,13,16)
         lock(k,-.904,31.456,-3.287,1.897,1.482,2.014,26,11,-12)
         coil(k,3.947,31.736,1.814,1.073,16)
+        # Two swept-back locks cover the hinge underneath the ear.
+        lock(k,4.112,30.244,3.648,1.831,1.417,3.031,-19,-21)
+        lock(k,4.321,28.733,4.181,1.867,1.563,3.718,-28,-27)
+        lock(k,3.239,27.729,3.678,2.144,1.623,2.421,17,12)
         lock(k,-1.974,31.785,-2.817,1.199,1.338,2.621,17)
     elif j==BANKER and f.first:
         for s in S:
@@ -358,7 +416,8 @@ def coiffure(p,f,w):
             for m,(x,y,z,r) in enumerate(((.696,30.973,-3.021,.886),
                     (2.134,30.684,-3.028,.973),(3.281,29.877,-2.471,1.063),
                     (3.943,29.823,-.407,1.276),(4.123,28.011,.919,1.173),
-                    (3.407,27.183,2.316,1.368))):
+                    (3.407,27.183,2.316,1.368),(3.927,26.779,.827,1.147),
+                    (4.113,25.984,2.239,1.077))):
                 coil(k,s*x,y+.181*s,z,r,s*(9+8*m),-s*17)
     elif j in (DESK,HERB,BAKER,TAILOR,SCHOLAR,BANKER,HERALD,MARKET) and f.v!=2:
         for s in S:
@@ -388,14 +447,19 @@ def coiffure(p,f,w):
         # Comb silver hair back over the temple in steps. The high
         # hairline leaves visible space between the brows and the crown.
         for s in S:
-            for i in range(3):
+            for i in range(1 if j==CLERIC and f.first else 0,3):
                 lock(k,s*(w*.361+i*.666),31.527-i*.991,-2.197+i*1.421,
                      2.036,1.736,3.191,s*(-33+6*i),-12*s,23)
             lock(k,s*w*.482,28.245,1.824,1.832,2.319,3.782,-s*16,0,24)
             lock(k,s*3.146,27.823,3.217,2.116,1.943,3.064,-s*28)
         if j==CLERIC:
             for s in S:
-                lock(k,s*3.401,28.587,.064,1.826,3.379,3.517,s*23,-4,-16)
+                if f.first:
+                    lock(k,s*3.643,29.536,.376,1.282,2.877,2.631,s*16,0,11)
+                    lock(k,s*4.038,27.996,1.37,1.417,3.016,2.467,s*15,0,-9)
+                    lock(k,s*3.743,26.033,1.921,1.774,2.671,2.761,s*17,0,-13)
+                else:
+                    lock(k,s*3.401,28.587,.064,1.826,3.379,3.517,s*23,-4,-16)
                 lock(k,s*3.212,26.573,2.964,2.016,2.526,3.186,s*13)
                 lock(k,s*2.491,26.739,3.782,2.654,2.743,2.671,-s*17,6,-13)
         elif j==MASTER:
@@ -437,7 +501,9 @@ def coiffure(p,f,w):
         for s in (S if f.alt else [1]):
             name='braid'+str(1+s)
             if j==WATCH:
-                plait(p,name,(s*3.842,27.336,-.264),(s*6.233,19.773,-4.698),1.073,'gear')
+                # Let the braid pass over the right pauldron. Its tie
+                # should fall beside the tower badge as she looks out.
+                plait(p,name,(s*3.831,27.247,-1.288),(s*7.467,20.088,-3.672),.969,'gear')
             elif j==SAILOR and f.v in (1,3):
                 plait(p,name,(s*3.526,27.429,-1.141),(s*4.143,19.611,-4.754),
                       1.142,'ruby' if f.v==1 else G)
@@ -450,9 +516,9 @@ def whiskers(p,f,w):
     i=f.job
     q=p.head
     if i==TAILOR:
-        cut(q,K,R(25.243,.947,.548,.126,.096,-2.764),
-                R(25.637,1.279,.399,.109,.066,-2.968))
-        q.box(K,.134,25.652,-3.111,.271,.343,.184,rz=-4)
+        cut(q,K,R(25.159,.993,.827,.213,.096,-2.469),
+                R(25.714,1.353,.673,.163,.066,-2.785))
+        q.box(K,.134,25.697,-3.067,.341,.394,.279,rz=-4)
         return
     if f.v==2 and i not in (MASTER,CLERIC,SAILOR,SMITH):
         lock(q,-.174,25.802,-3.252,1.814,.597,1.211,6)
@@ -508,6 +574,22 @@ def winter_beard(p,f,w):
               .843,1.219,end=(.737,.931))
         strip(q,K,(s*2.324,26.788,-4.138),(s*2.944,26.632,-3.978),
               .814,1.014,end=(.428,.657))
+    if not master and f.first:
+        # The two outer fans stop at the hollow below each cheek.
+        # The locks down the middle extend in front of the amice.
+        bands(q,K,R(22.051,2.029,2.357,.594,0,-3.418),
+              R(23.461,4.694,3.941,1.117,0,-2.814),
+              R(25.439,7.017,4.574,1.279,0,-2.243),
+              R(26.341,6.282,4.622,1.148,0,-2.019),north='curl')
+        for n in range(-3,4):
+            x=n*.979
+            y=(21.261,21.888,23.002,23.912)[abs(n)]+(.231 if n>0 else 0)
+            z=-5.138+.158*x*x
+            bands(q,K,R(y,.781,1.141,.189,x*.821,z+.336),
+                  R(y+.629,1.094,1.393,.271,x*.941,z),
+                  R(25.277,1.25,1.462,.344,x*1.037,z+.127),
+                  R(26.312-.036*x*x,1.191,1.288,.313,x*.937,z+.692),north='curl')
+        return
     # A deep, rounded beard in staggered sections. Shorter layers on
     # the sides make the cleric’s chin read in profile below the circlet.
     bands(q,K,R(chin,w*.397,3.016,.719,0,-2.683),

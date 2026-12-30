@@ -55,6 +55,38 @@ public final class HouseMix {
         }
     }
 
+    /** The weather loop issues short spatial sounds. Crossfade the new
+     * drops over several ticks and bridge breaths between speakers.
+     * The loudest audible local voice sets the level once per tick. */
+    static final class Rain {
+        private int hold;
+        private volatile float reduction;
+        void clear() { hold=0; reduction=0; }
+
+        static float weight(double blocksSquared,float voice) {
+            double proximity=Math.clamp((49-blocksSquared)/33,0,1);
+            return (float)proximity*Math.clamp(voice/.65F,0,1);
+        }
+        void tick(float strongest) {
+            float target=.47F*Math.clamp(strongest,0,1);
+            if (target>0 && target>=reduction) {
+                reduction=Math.min(target,reduction+.13F);
+                hold=10;
+            } else if (hold>0) hold--;
+            else reduction=Math.max(target,reduction-.032F);
+        }
+        float apply(String path,float volume) {
+            return switch (path) {
+                case "weather.rain", "weather.rain.above" -> volume*(1-reduction);
+                default -> volume;
+            };
+        }
+    }
+    private static final Rain rain=new Rain();
+    public static float nearby(double blocksSquared,float voice) { return Rain.weight(blocksSquared,voice); }
+    public static void hear(float strongest) { rain.tick(strongest); }
+    public static void leave() { rain.clear(); }
+
     static Levels current = new Levels();
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("wildercord-sound.properties"); }
     static void load() {
@@ -80,7 +112,10 @@ public final class HouseMix {
     }
     public static float gain(SoundInstance sound,float vanilla) {
         var id=sound.getIdentifier();
-        if (vanilla<=0 || !"wildercord".equals(id.getNamespace())) return vanilla;
+        if (vanilla<=0) return vanilla;
+        if ("minecraft".equals(id.getNamespace()) && sound.getSource()==net.minecraft.sounds.SoundSource.WEATHER)
+            return rain.apply(id.getPath(),vanilla);
+        if (!"wildercord".equals(id.getNamespace())) return vanilla;
         String path=id.getPath();
         String part=WildercordSounds.part(path);
         // The same voice can be overheard or addressed to me. Its moving

@@ -28,6 +28,7 @@ final class ProofBook {
             b->b.persistent(Codec.intRange(1,4)).syncWith(ByteBufCodecs.VAR_INT,AttachmentSyncPredicate.all()));
         static final AttachmentType<ProofCircle> TABLE=AttachmentRegistry.create(Wildercord.id("guild_circle"));
         static final AttachmentType<ProofWalk> CARRIER=AttachmentRegistry.create(Wildercord.id("guild_walk"));
+        static final AttachmentType<ProofCall> VISIT=AttachmentRegistry.create(Wildercord.id("guild_visit"));
         static final AttachmentType<GuestTurn> QUOTE=AttachmentRegistry.create(Wildercord.id("guild_copy_turn"));
         static void init(){}
     }
@@ -67,7 +68,11 @@ final class ProofBook {
         return a.isAlive() && !a.isRemoved() && !a.isInvisible() && !a.isBaby() && a.getTarget()==null &&
             a.freeForWork() && Knock.peaceful(a) && Math.abs(a.getY()-a.workplace().getY())<.04;
     }
-    static boolean busy(OathholdCitizen a){return walking(a)!=null || gathered(a)!=null;}
+    static @Nullable ProofCall visiting(OathholdCitizen a){return a.getAttached(Data.VISIT);}
+    static void visit(OathholdCitizen a,@Nullable ProofCall call){
+        if(call==null)a.removeAttached(Data.VISIT);else a.setAttached(Data.VISIT,call);
+    }
+    static boolean busy(OathholdCitizen a){return walking(a)!=null || gathered(a)!=null || visiting(a)!=null;}
     static boolean step(OathholdCitizen a,GuildHand f){
         if(!(a.level() instanceof ServerLevel l))return false;
         long t=l.getGameTime();
@@ -76,6 +81,11 @@ final class ProofBook {
         if(f.duty()==4 || f.duty()==2){
             var road=walking(a);
             if(road!=null)return road.tick(a,t);
+            if(f.duty()==4){
+                var call=visiting(a);
+                if(call!=null)return call.tick(l,a,f,t);
+                if(Math.floorMod(t+f.id(),27)==0 && ProofCall.tryStart(l,a,f,t))return true;
+            }
             if(f.duty()==4 && (point(a)!=0 || Math.floorMod(t+f.id(),9)==0) && ProofWalk.tryStart(l,a,f,t))return true;
         }
         return f.bench() && Math.floorMod(t+f.id(),13)==0 && ProofCircle.tryStart(l,a,f,t);
@@ -85,5 +95,7 @@ final class ProofBook {
         if(table!=null)table.end();
         var road=walking(a);
         if(road!=null)road.end();
+        var call=visiting(a);
+        if(call!=null)call.stop(a);
     }
 }

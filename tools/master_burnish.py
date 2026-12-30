@@ -14,15 +14,15 @@ from regalia_art import rgb
 FINISH = {
     'ember':     '201924 512c32 965049 d7c8c5 442120 a76130 ffbe63 8c2027 db380c ffaf25 ff650a',
     'gale':      '243e4a 3c7570 bbc8c8 f6f7f1 353348 858795 eff4ff 225247 167c55 a4f49a 17df87',
-    'stone':     '352d30 685553 a49082 ebcaab 48231d a95928 f7bf60 5e382d e04206 ffab26 ff760a',
+    'stone':     '3f3034 705253 b4978b f6dbb5 542722 b7602e ffd576 673325 ff5805 ffd441 ff8b1b',
     'rime':      '12274a 20497d 91bbdf effbff 333555 7188b0 d5f4ff 215084 115ddd 99e9ff 399bfb',
-    'thunder':   '6c340b d77909 f4b033 fdf2d0 57251d b76a28 ffd277 342331 f3aa0c fff696 ffab19',
+    'thunder':   '5f2409 d77308 ffc743 fff5d3 57251d b76a28 ffd277 392032 ffb10a fffff2 ffb214',
     'verdant':   '0d2722 195338 70963d b8d35a 422127 b97934 ffea89 215339 c48633 fdea77 ed244e',
     'hollow':    '190f22 3f2346 8d648e d3b1d2 2b1735 84628c f0c7ff 4e215d 9322c9 f2a1ff cc32ed',
     'starlit':   '0e133e 15235a 5b62ac f6ce80 572928 bd7126 ffe7a0 301c32 4342a7 fff2ac ffaa31',
     'hourglass': '452425 855559 ceaa7d ffeacc 4a2722 b7631b ffd46b 6a3433 c1590a ffdf50 ff8b0a',
     'crimson':   '290e1b 541421 983342 e4afa1 280e23 974150 ffba8b 92182b 970d1a ff7048 fb1922',
-    'tide':      '062044 025885 8abdd4 fdf4de 593027 c28237 ffd780 154d94 0b60a8 38d1ff 1794eb',
+    'tide':      '051236 004491 adc8e0 fffff5 442936 b97731 ffd393 183967 175a93 31ccff 1a88ee',
     'iron':      '221820 493c41 958383 e0d4cd 281d2d 886f73 e6d3c0 42323d 623e4a e3c2b9 cfae9a',
     'dune':      '6c361f b45b21 db8540 ffe4a6 5c2b20 bd6928 ffda81 a01e26 ff810a ffd34b ff9525',
     'echo':      '0a1d23 174449 89a9ab c8e2e1 353143 728592 c1eaf5 203441 028779 77fff1 10ddbd',
@@ -71,7 +71,8 @@ def fleck(name,mat,u,y):
         if .56<curl<.84:return 1.31
         if .34<curl<.51:return .72
     elif name=='stone' and mat in (0,1,2):
-        if (y+int(abs(u)*7))%17<2:return .61
+        if (y+int(abs(u)*7))%23<2:return .68
+        if (y-int(u*3))%11==0:return 1.15
     elif name=='rime' and mat in (1,2):
         if abs(u)<.14 or abs((t%3)-1.4)<.46*abs(u):return 1.24
     elif name=='thunder' and mat in (1,8,9):

@@ -1,6 +1,6 @@
 """Check the cut of the clothes against moving hands and carried objects."""
 
-from math import cos, radians
+from math import cos, dist, radians
 from unittest import TestCase
 
 if __package__:
@@ -30,6 +30,32 @@ def gap(at, frame, direction, back, front, corners):
 
 
 class StreetFitTest(TestCase):
+    def test_scholar_lining_hangs_from_each_forearm_and_clears_the_point(self):
+        for name in cuts('scholar'):
+            bones = model(name)
+            for side in ('left', 'right'):
+                cloth, grip = 'drape_' + side, 'grip_' + side
+                self.assertEqual('fore_' + side, bones[cloth]['parent'])
+                edges = tuple(rounded_edges(bones[cloth]))
+                front = min(p[2] for p in edges)
+                for action in ACTIONS:
+                    with self.subTest(name=name, side=side, action=action):
+                        for at in frames(Walk(name, action)):
+                            root = at(cloth)
+                            # The sleeve turns with the arm, then drops under
+                            # gravity. Its attachment stays close to the hand.
+                            self.assertLess(dist(root, at(grip)), 2.9)
+                            self.assertGreater(relative(at(cloth, (0, 1, 0)), root)[1], cos(radians(11)))
+                            self.assertGreater(min(at(cloth, p)[1] for p in edges), 9.5)
+                            if side == 'left':
+                                # Project the nib and the whole straight shaft
+                                # on the lining's local normal. Half diagonal
+                                # of the shaft is .198 before corner rounding.
+                                n = relative(at(cloth, (0, 0, 1)), root)
+                                for tip in ((.273, -3.446, -.913), (.161, -2.977, -.913),
+                                            (-.115, 2.064, -.913)):
+                                    self.assertLess(dot(relative(at(grip, tip), root), n) + .23, front)
+
     def test_keeper_key_has_open_teeth_and_a_planted_ferrule(self):
         for name in cuts('guild_master'):
             joint = model(name)['grip_right']

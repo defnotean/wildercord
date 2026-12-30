@@ -22,6 +22,7 @@
 		"AvatarRendererGearMixin",
 		"BossHealthOverlayAccessor",
 		"ChatLinesAccessor",
+		"HudMessageAccessor",
 		"SubtitleOverlayMixin",
 		"SoundEngineMixin",
 		"ServerStatusPingerMixin",

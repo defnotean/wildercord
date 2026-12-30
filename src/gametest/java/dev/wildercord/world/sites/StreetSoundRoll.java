@@ -26,11 +26,20 @@ public final class StreetSoundRoll implements AutoCloseable {
     }
     public StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client,
                            boolean observation){
+        this(client,observation,false);
+    }
+    public static StreetSoundRoll returnVisit(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
+        return new StreetSoundRoll(client,true,true);
+    }
+    private StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client,
+                            boolean observation,boolean second){
         this.client=client;
         var c=System.getenv("ALSOFT_CONF");
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
-        bench=observation && sound!=null?new BenchRecording(sound):null;
+        bench=observation && sound!=null?new BenchRecording(second?
+            sound.resolveSibling(sound.getFileName()+".return"):sound):null;
+        if(sound!=null && second)System.out.println("SLEEVE next return");
         // Film can start before the first still in a fresh test client.
         if(sound!=null && bench==null)try{
             java.nio.file.Files.createDirectories(Path.of("screenshots"));

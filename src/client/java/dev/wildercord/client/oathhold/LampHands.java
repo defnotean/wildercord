@@ -717,7 +717,8 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof MarketHand g)mouth=g.call(t)*work*(.171+.093*sin(t*.633+g.id()));
         if(f instanceof RingRunner r && r.call(t))mouth=.21+.114*sin(t*.56);
         if(f instanceof RailWatch w && w.speaking(t))mouth=.14+.115*cos(t*.74);
-        if(f instanceof GuildHand)mouth=acting!=null && ProofPulse.move(settlement)==ProofPulse.SAY?acting.mouth().open()*.263:0;
+        if(f instanceof GuildHand)mouth=acting!=null && (ProofPulse.move(settlement)==ProofPulse.SAY ||
+            ProofPulse.move(settlement)==ProofPulse.OFFER)?acting.mouth().open()*.263:0;
         else if(f instanceof BenchWork g)mouth=g.speaking(t)?.139+.097*cos(t*.61+g.id()):0;
         if(f instanceof WardFolk w && w.talking(t))mouth=.096+.091*cos(t*.47+w.id());
         if(f instanceof ButtonFolk g && g.speaking(t))mouth=.148+.102*cos(t*.61);

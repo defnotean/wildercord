@@ -19,6 +19,57 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class ProofSheetTest {
     @BeforeAll static void init(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
+    @Test void listenerHandsAndQuietDecisionsHoldTheFloorUntilTheTurnEnds(){
+        for(long t:new long[]{803, (1L<<40)-65})for(int action=ProofPulse.WAIT;action<=ProofPulse.OFFER;action++){
+            long verse=ProofPulse.cue(t,action,91,2);
+            assertFalse(ProofPulse.engaged(verse,t-.125));
+            assertTrue(ProofPulse.engaged(verse,t));
+            assertTrue(ProofPulse.engaged(verse,t+90.75));
+            assertFalse(ProofPulse.engaged(verse,t+91));
+            assertFalse(ProofPulse.engaged(-1,t));
+            assertEquals(3,ProofPulse.badge(ProofPulse.read(verse,t+91.,3)));
+        }
+    }
+    @Test void walkingDirectionsNameTheCourierOnlyWhenSomeoneElseIsTalking(){
+        for(int yard:new int[]{5,10}){
+            var group=GuildSquare.get(yard);
+            var courier=GuildHand.assigned(group,4);
+            var apprentice=GuildHand.assigned(group,1);
+            String hour=yard==5?"08:05":"09:17";
+            assertTrue(ProofInvite.rendezvous(courier).startsWith("Meet me at "+hour));
+            assertTrue(ProofInvite.rendezvous(apprentice).startsWith("Meet "+courier.name()+" at "+hour));
+        }
+    }
+
+    @Test void aVisitIsPersonalOnlyAfterTheLessonAndCanBeIgnoredWithoutSpendingTheDrawing(){
+        var invited=seat(7);
+        var paper=ProofSheet.agree(5,seat(1),seat(4),seat(5),ProofSheet.FIRST,0).sign(0)
+            .deliver(1,seat(2)).tryOut(2,seat(0),seat(3)).collect(3,seat(4));
+        assertFalse(ProofCall.later(paper,120000+5100));
+        var taught=paper.teach(4);
+        assertFalse(ProofCall.later(taught,96000+11190));
+        assertFalse(ProofCall.later(taught,120000+16100));
+        assertTrue(ProofCall.later(taught,120000+5100));
+        var original=ProofPromise.CODEC.encodeStart(JsonOps.INSTANCE,
+            new ProofPromise(invited,KEPT,1,7,false)).getOrThrow().getAsJsonObject();
+        original.remove("shown");
+        var visitor=ProofPromise.CODEC.parse(JsonOps.INSTANCE,original).getOrThrow();
+        assertTrue(visitor.waitingToShow(invited));
+        assertSame(visitor,visitor.offered(seat(6)));
+        assertFalse(new ProofPromise(invited,MISSED,1,0,false).waitingToShow(invited));
+        var called=restore(ProofPromise.CODEC,visitor.offered(invited));
+        assertTrue(called.shown());
+        assertFalse(called.waitingToShow(invited));
+        assertFalse(called.book());
+        assertSame(called,called.printed(seat(6)));
+        assertTrue(called.printed(invited).book());
+        assertEquals(KEPT,called.printed(invited).state());
+        for(int sign:new int[]{1,-1}){
+            var goal=ProofCall.beside(Vec3.ZERO,new Vec3(7,0,0),sign);
+            assertEquals(1.83,goal.x,.001);
+            assertEquals(sign*.66,goal.z,.001);
+        }
+    }
     private static UUID seat(int i){return new UUID(521,i);}
     private static <T> T restore(Codec<T> c,T item){
         return c.parse(JsonOps.INSTANCE,c.encodeStart(JsonOps.INSTANCE,item).getOrThrow()).getOrThrow();
@@ -77,7 +128,8 @@ final class ProofSheetTest {
                     assertTrue(part.voiced(g),part.key(g)+" "+part.role(g).name()+" "+part.words(g));
                     assertFalse(line.words().isBlank());
                 }
-                if(g.number()==2 || g.number()==157)assertNotNull(line,part.key(g));
+                if(g.number()==2 || g.number()==5 || g.number()==10 || g.number()==157)
+                    assertNotNull(line,part.key(g));
             }
             for(int seat=0;seat<6;seat++){
                 var f=GuildHand.assigned(g,seat);
@@ -86,7 +138,7 @@ final class ProofSheetTest {
         }
         assertEquals(32,titles.size());assertEquals(942,names.size());
         assertEquals(3140,keys.size());assertEquals(640,text.size());
-        assertTrue(cast>=40);
+        assertTrue(cast>=80);
     }
     @Test void aWrongSpeakerCannotAcceptOrPrintForACompanion(){
         var start=GuestTurn.free(705).ask(seat(6),seat(4),30,400);

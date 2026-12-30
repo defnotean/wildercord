@@ -125,6 +125,20 @@ final class ProofHandsTest {
         }
         assertEquals(64,models.size());
     }
+    @Test void theGuestSeesTheClockOrHammerOnTheBackOfTheFold(){
+        var inks=new java.util.HashSet<Long>();
+        for(int yard:new int[]{5,10})for(int style:new int[]{1,2}){
+            var ink=new NaveFaceTest.Count();
+            var paint=new FairPaint(new PoseStack().last(),ink,true);
+            var origin=paint.pos(2,3,4);
+            var courier=GuildHand.assigned(dev.wildercord.world.sites.oathhold.GuildSquare.get(yard),4);
+            var h=at(courier,1,OFFER,style,CONTACT);
+            h.draw(paint,2,15728880);
+            assertEquals(origin,paint.pos(2,3,4));
+            assertTrue(ink.vertices>=240 && ink.vertices<26000);
+            assertTrue(inks.add(ink.point*17L+ink.pigment));
+        }
+    }
     @Test void paintingToolsTabsAndEyesBalancesTheRenderStack(){
         var ink=new NaveFaceTest.Count();
         var paint=new FairPaint(new PoseStack().last(),ink,true);

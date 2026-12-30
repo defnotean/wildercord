@@ -108,6 +108,20 @@ def hand_pose(f,s):
     if f.first and f.job==SMITH:
         if s>0:return (4.84,22.78,-5.83),(1,-.77,.32),(29,30,-35)
         return (-7.892,16.551,-3.638),(-1,-.15,.371),(1,3,-12)
+    if f.first and f.job==HERB:
+        # The mortar sits across the forearm. Present the bloom high
+        # enough to study, with the elbow out of the hanging spray.
+        if s>0:return (-.817,18.292,-6.214),(1.346,-1.058,.551),(-2,1,-1)
+        return (-10.72,28.489,-4.731),(-.836,-1.722,.213),(6,-6,-8)
+    if f.first and f.job==TAILOR:
+        if s>0:return (4.996,16.986,-3.263),(1.212,.013,-.271),(17,-19,-25)
+        return (-6.322,23.766,-4.526),(-.767,-1.764,.418),(3,-13,31)
+    if f.first and f.job==SCHOLAR:
+        if s>0:return (5.694,17.471,-7.129),(1,-.674,.137),(-2,2,1)
+        return (-6.411,21.618,-6.239),(-.833,-1.358,.326),(-4,-6,12)
+    if f.first and f.job==CLERIC:
+        if s>0:return (6.088,20.256,-5.343),(1,-.679,.611),(-9,-18,-9)
+        return (-10.583,26.628,-4.763),(-1,-.937,.382),(3,-12,-4)
     # The illustrated keeper wears a belt seal. His three colleagues
     # carry the full scroll in front of the mantle, past the elbow.
     if s<0 and f.job==MASTER and not f.first:
@@ -127,6 +141,18 @@ def offsets(f):
             torso,head,stance=(0,-7,0),(13,17,-1),(10.671,17,1.33,-1)
         elif f.job==SMITH:
             torso,head,stance=(0,1,-2),(12,13,-4),(12.257,18,1.21,1)
+        elif f.job==HERB:
+            torso,head,stance=(1,6,-1),(13,14,-9),(6.26,13,1.071,1)
+        elif f.job==TAILOR:
+            # Heel back beneath the train, light forward foot out.
+            torso,head,stance=(-2,3,-3),(14,15,-5),(10.41,14,3.717,1)
+        elif f.job==WATCH:
+            # Both heels and both grips are shared with the combat draw.
+            head=(11,22,-1)
+        elif f.job==CLERIC:
+            torso,head,stance=(1,-6,-2),(19,18,-3),(7.404,11,3.188,1)
+        elif f.job==SCHOLAR:
+            torso,head,stance=(0,2,-1),(19,14,-5),(6.744,14,1.663,-1)
     if f.job==SAILOR and f.v:
         torso,head,stance=(
             ((1,-6,1),(6,12,4),(6.31,13,1.817,-1)),
@@ -527,7 +553,7 @@ def direct(a,f,s,side,name,aside):
             # Offer the bowl at arm's length, clear of the falling collar.
             x,y,z=palm
             bow=sin(pi*t)**2
-            palm=x+1.547*bow,y+.716*bow,z-1.689*bow
+            palm=x+1.547*bow,y+.716*bow,z-(2.311 if f.first else 1.689)*bow
         if job==SCHOLAR and s==1 and name=='greet':
             x,y,z=palm
             bow=sin(pi*t)**2

@@ -68,13 +68,30 @@ def quill(b,x,y,z,tip='heather'):
 
 
 def phial(b,x,y,z,ink,size):
-    def r(t,q):return R(y+size*t,q*size,q*size,.189*size*q,x,z)
-    bands(b,['gull','mist','silver','silver'],r(-1.211,1.95),r(-1.074,2.447),r(.693,2.398),
-          r(1.232,1.126),r(1.617,1.162))
-    bevel(b,L,x,y+size*1.761,z,1.02*size,.658*size,1.068*size,.212)
-    bevel(b,ink,x,y-.211*size,z,2.391*size,1.471*size,2.47*size,.233)
-    b.box('white',x+.57*size,y+.211*size,z-1.268*size,.256*size,.648*size,.13)
-    b.box('white',x+.346*size,y+.46*size,z-1.281*size,.313*size,.212*size,.116)
+    # An octagonal glass wall, short waxed neck, lip and plug. The
+    # liquid is one inset below the shoulder with a bright meniscus.
+    def r(t,q):return R(y+size*t,q*size,q*size,.29*size*q,x,z)
+    bands(b,['blown','silver','blown','mist','blown','gull'],
+          r(-1.279,1.414),r(-1.069,2.064),r(-.594,2.391),
+          r(.246,2.391),r(.791,1.526),r(.907,1.039),r(1.437,1.011))
+    bands(b,['silver','mist'],r(1.342,1.274),r(1.536,1.442),r(1.678,1.338))
+    cut(b,L,r(1.669,.867),r(2.042,1.067))
+    # The glass is painted on solid, cut faces. Leave a continuous
+    # crescent on the lower edge and smaller broken lights at the rim.
+    bands(b,ink,r(-1.035,1.993),r(-.574,2.452),r(.162,2.458))
+    for s in S:
+        xx=x+s*.738*size
+        strip(b,'mist',(xx,y-.913*size,z-.779*size),
+              (x+s*.915*size,y-.264*size,z-.892*size),.179*size,.302*size)
+        strip(b,'gull',(x+s*.915*size,y-.264*size,z-.892*size),
+              (x+s*.843*size,y+.179*size,z-.949*size),.186*size,.267*size)
+    def streak(mat,u,v,d,w,h):
+        b.box(mat,x+u*size,y+v*size,z-d*size,w*size,h*size,.137*size)
+    streak('white',.441,-.171,1.238,.237,.743)
+    streak('white',.226,.15,1.234,.281,.166)
+    streak('mist',-.142,-.976,1.059,.751,.156)
+    streak('white',.154,1.556,.727,.821,.179)
+    streak(ink,-.212,.21,1.178,.526,.139)
 
 
 def shawl(p,f,ink,edge,dy=0):
@@ -117,16 +134,12 @@ def planted_grip(p,f,s,y,z,strap):
     bevel(a,edge,x-s*.567*r,y+1.345*r,z-.313*r,.951*r,.634*r,.771*r,.28,rz=s*23)
 
 
-def steady(b,x,y,z,r,wide,*,heel=False):
-    # The hand comes under the spine or mortar, then the fingers turn
+def steady(b,x,y,z,r,wide=False):
+    # The hand comes under the spine of the book, then the fingers turn
     # up its outer edge. Draw the second joints in the moving prop frame.
     a=b.joint('cradle',x,y,z)
     offset=1.107 if wide else .93
     bevel(a,'skin',x+offset*r,y-.318*r,z+1.214*r,2.742*r,1.169*r,2.976*r,.25,ry=-21)
-    if heel:
-        strip(a,'skin',(x+.186,y-.196,-.189),
-              (x+1.051*r,y-.231*r,z+1.027*r),1.763*r,1.444*r,
-              end=(2.068*r,1.168*r))
     for i in range(4):
         q=x+(.601*i-.863)*r
         h=(.836,1.173,1.046,.781)[i]*r
@@ -172,7 +185,7 @@ def register(p,f):
     bevel(a,D,x,Y+2.459,-1.724,.789,5.927,1.463,.222)
     for k in range(3):bevel(a,G,x,Y+.36+k*1.834,-1.741,.942,.28,1.591,.19)
     strip(a,'berryred',(x+.491,Y+1.172,-1.421),(x+.426,Y-1.266,-.958),.424,.163)
-    steady(a,x,Y-.387,-2.361,f.palm,False)
+    steady(a,x,Y-.387,-2.361,f.palm)
     quill(p.grip[-1],-x,Y,-1.161)
     pinch(p,f,-1.16)
     shawl(p,f,A,G,.171)
@@ -611,18 +624,6 @@ def forge(p,f):
             iron(2.842*s,.691,1.87,.316,.691,1.271,'marigold',.118,rx=-s*21)
 
 
-def wisteria(b,x,y,z,n,scale=1):
-    b.beam('seaweed',(x,y+.677*scale,z),(x+.516*scale,y-1.092*n*scale,z+.179),.231*scale)
-    for k in range(n):
-        y0=y-.966*k*scale
-        u=x+.184*k*scale
-        for s in S:
-            r=scale*(1.139-k*.099)
-            bevel(b,'heather' if (k+s)%2 else 'frost',u+s*r*.561,y0+.173*s,z-.392*r,
-                  1.113*r,1.293*r,1.228*r,.257,rz=s*36)
-        bevel(b,'frost',u,y0-.431*scale,z-.811*scale,.864*scale,.919*scale,.88*scale,.243,rz=41)
-
-
 def flowering_stem(a,x,y,z,count,scale,*,sweep=0):
     # Distinct bells hang on short pedicels. Keep air between the two
     # sprays so the silhouette reads even in the distance models.
@@ -643,6 +644,46 @@ def flowering_stem(a,x,y,z,count,scale,*,sweep=0):
         bevel(a,'frost',p-.524*r,h-.811*r,z-.882*r,.536*r,.521*r,.336*r,.119,rz=17*side)
 
 
+def mortar(p,f):
+    # The pestle, hand and rounded cup all follow the same solved grip.
+    # The heel of the palm bears the load. Four fingers fan out over
+    # the front of the bowl and the thumb braces it from the near side.
+    x=f.shoulder
+    a=p.grip[1]
+    z=-2.112
+    def rim(h,width):
+        return R(Y+h,width,width*.988,width*.287,x,z)
+    bands(a,['porphyry','tuff','porphyry','tuff','porphyry'],
+          rim(.159,2.881),rim(.429,3.817),rim(.856,4.432),rim(2.716,5.129),
+          rim(3.517,5.36),rim(3.839,5.516))
+    cut(a,'pumice',rim(3.799,5.714),rim(4.159,5.734))
+    cut(a,'gear',rim(4.151,4.836),rim(4.241,4.915))
+    for n in range(12):
+        t=radians(n*30)
+        bevel(a,'pumice' if n in (1,5,6,7,9,10) else 'porphyry',
+              x+2.613*cos(t),Y+4.268,z+2.586*sin(t),
+              1.483,.464,.676,.167,ry=-30*n-90)
+    strip(a,'claypestle',(x-.242,Y+3.868,z+.231),(x-2.327,Y+7.166,z+.817),
+          1.27,1.138,end=(.943,.988))
+    bevel(a,'porphyry',x-2.303,Y+7.093,z+.862,1.348,.537,1.332,.201,rx=9,rz=31)
+    bevel(a,'claypestle',x-2.524,Y+7.52,z+.926,1.406,.711,1.391,.217,rx=9,rz=31)
+    b=a.joint('cradle',x,Y,z)
+    strip(b,'skin',(x+.096,Y+.086,-.087),(x+.478,Y-.112,z-1.689),1.797,1.442,
+          end=(2.279,1.183))
+    bevel(b,'skin',x+.319,Y-.073,z-1.542,2.956,1.265,1.988,.317,ry=-11)
+    for i in range(4):
+        u=(i-1.5)*.565
+        h=(1.016,1.398,1.279,.989)[i]
+        strip(b,'skin',(x+u+.374,Y-.195,z-1.964),
+              (x+u,Y+.373,z-2.206),.636,.734)
+        strip(b,'skin',(x+u,Y+.247,z-2.173),
+              (x+u-.436,Y+h,z-2.312+.179*u*u),.581,.672,end=(.493,.471))
+    strip(b,'skin',(x+1.382,Y+.151,z-1.421),(x+1.91,Y+1.723,z-1.739),
+          .971,.929,end=(.733,.757))
+    strip(b,'skin',(x+1.896,Y+1.611,z-1.747),(x+1.267,Y+2.024,z-2.02),
+          .741,.756,end=(.647,.702))
+
+
 def herbalist(p,f):
     shawl(p,f,A,'shamrock',.889)
     for s in S:
@@ -656,6 +697,15 @@ def herbalist(p,f):
         for k in range(3):
             bevel(p.arms[s],'shamrock',x+s*(k-1)*.846,21.613+(k-1)*.221,
                   -2.521,.399,.393,.236,.179,rz=s*38)
+        # Woven border curls around the edge of the detached sleeve.
+        ribbon=p.arms[s]
+        strip(ribbon,'chamomile',(x+s*2.221,20.697,-1.632),(x-s*.816,21.382,-2.447),
+              .369,.464)
+        for k in range(3):
+            bevel(ribbon,'chamomile',x+s*(1.57-k*.84),20.995+k*.162,-2.439,
+                  .347,.534,.395,.086,rz=31*s)
+        strip(p.trim,'yarrow',(s*2.215,24.137,-2.816),(s*.286,21.097,-4.692),
+              .887,.882,end=(.646,.664))
         strip(p.trim,G,(s*1.613,24.159,-2.353),(s*.618,21.132,-3.836),.286,.286)
         bevel(p.trim,G,s*.592,21.686,-3.941,.742,.746,.643,.227,rz=s*39)
     for s in S:
@@ -682,20 +732,33 @@ def herbalist(p,f):
     panel(a,F,(3.516,7.821,-4.682,6.381),(.612,15.227,-2.463,5.312),d=.867,fall=-.519)
     strip(a,A,(.298,9.491,-4.965),(6.547,6.237,-5.043),.484,.512)
     for n in range(2):
-        wisteria(p.pack,7.876+n*1.127,13.797-n*.374,-3.134+n*1.021,4+n,.869)
+        u=7.51+n*.733
+        h=13.826-.46*n
+        d=-3.324-n*.389
+        strip(p.pack,'seaweed',(5.993,15.353,-2.534),(u,h,d),.336,.316)
+        flowering_stem(p.pack,u,h,d,5-n,.984-n*.079,sweep=1.934+n*1.108)
     for s in S:
-        leaf(p.pack,6.815,.661*s+11.422,-3.685,.948,4.069,172+s*17,'shamrock','seaweed')
-    for n,ink in enumerate(('shamrock','frost')):
+        for j in range(3):
+            u=6.137+.243*j+.583*s
+            z=-3.874-j*.284
+            high=13.937-j*1.312
+            strip(p.pack,'yarrow',(6.351,14.436,-3.312),(u,high,z),.217,.269)
+            leaf(p.pack,u,high-1.454,z,1.147-.103*j,3.812-.36*j,174+s*(25-4*j),
+                 'chamomile','yarrow')
+    strip(p.pack,G,(5.666,13.324,-4.007),(7.517,12.656,-4.151),.484,.544)
+    for k in range(4):
+        if k<3:
+            leaf(p.pack,-6.973-.864*k,15.417+.316*k,-3.336,1.312,
+                 4.226-k*.338,6+14*k,'chervil','yarrow')
+        bevel(p.pack,'chamomile',-5.717-.773*k,14.117+.192*k,-3.521,
+              .92,.847,.906,.236,rz=21*k)
+    strip(p.pack,'chamomile',(-5.277,13.179,-3.594),(-8.067,13.803,-3.321),.49,.485)
+    for n,ink in enumerate(('chervil','lilac')):
         x=2.767-n*2.614
         strip(p.trim,D,(x,14.926,-3.089),(x,12.76+n*.367,-4.858),.574,.651)
         # Hot white edges pick the bottles out of the darker overskirt.
         y,z,r=11.261+n*.641,-5.247,1.021-n*.117
         phial(a,x,y,z,ink,r)
-        for s in S:
-            strip(a,'mist',(x+.947*s*r,y-1.046*r,z-.848*r),(x+.968*s*r,y+.672*r,z-.836*r),
-                  .213*r,.307*r)
-        bevel(a,'gull',x,y-.979*r,z-1.194*r,1.907*r,.228*r,.221*r,.136)
-        bevel(a,'white',x,y+1.412*r,z-.511*r,1.319*r,.183*r,.337*r,.196)
     a=p.head
     # Bound cloth turns from the brow over a soft crown into a
     # three-fold tail and a light sprig at the ear.
@@ -733,39 +796,23 @@ def herbalist(p,f):
               d=2.726,fall=-.477)
         bevel(a,'shamrock',x,26.196+n*1.411,2.349+n*.837,2.037,.682,2.798,.198,rz=-21)
     sprig=a.joint('sprig',4.471,30.047,-2.677)
-    sprig.path('seaweed',[(4.811,29.824,-3.006),(7.648,26.921,-3.56),
-                           (9.722,24.817,-4.141),(10.922,20.817,-4.931)],.213,.243)
+    sprig.path('seaweed',[(4.811,29.824,-3.006),(7.911,26.921,-3.56),
+                           (10.196,24.817,-4.141),(11.668,20.817,-4.931)],.213,.243)
     for n in range(5):
         u=radians(72*n)
-        bevel(sprig,'heather' if n%2 else 'frost',4.832+1.022*cos(u),29.743+1.003*sin(u),
-              -3.981,1.095,1.637,1.342,.254,rz=72*n-90)
+        bevel(sprig,'lilac' if n%2 else 'frost',4.832+.893*cos(u),29.743+.92*sin(u),
+              -3.981,.964,1.416,1.161,.253,rz=72*n-90)
     bevel(sprig,'marigold',4.833,29.734,-4.531,.819,.816,.578,.227)
     # A long spray follows the outside edge of the scarf. Splay it
     # away from the shoulder as the chin tilts toward the lifted hand.
-    flowering_stem(sprig,7.701,27.347,-3.781,3,.912,sweep=3.861)
-    leaf(sprig,8.845,25.639,-4.021,.781,2.053,-68)
-    leaf(sprig,10.074,23.921,-4.741,.84,2.074,-118)
+    flowering_stem(sprig,7.966,27.347,-3.781,3,.912,sweep=4.157)
+    leaf(sprig,9.213,25.639,-4.021,.781,2.053,-68)
+    leaf(sprig,10.584,23.921,-4.741,.84,2.074,-118)
     for n in range(3):
-        leaf(sprig,10.726,22.413,-4.871,.732,3.316,151+n*19)
+        leaf(sprig,11.421,22.413,-4.871,.732,3.316,151+n*19)
     p.motion.append(('sprig',(6.721,4.147,5.277),.33))
-    # The wide bowl sits out on the fingers. Rotate the pestle toward
-    # its back lip, leaving the front open for the sprig to come down.
+    mortar(p,f)
     x=f.shoulder
-    a=p.grip[1]
-    z=-2.112
-    bands(a,['iron','links','links'],R(Y+.36,3.419,3.533,.776,x,z+.034),
-          R(Y+1.016,4.316,4.261,.932,x,z+.014),R(Y+3.376,5.136,5.071,1.161,x,z),
-          R(Y+3.879,5.437,5.161,1.137,x,z))
-    bevel(a,'links',x,Y+3.811,z,5.861,.752,5.286,.207)
-    bevel(a,'gear',x,Y+4.206,z,4.781,.119,4.033,.222)
-    for n in range(10):
-        t=radians(n*36)
-        bevel(a,'links' if n%2 else 'mallet',x+2.662*cos(t),Y+4.137,z+2.379*sin(t),
-              1.918,.681,.727,.195,ry=-36*n-90)
-    steady(a,x-.211,Y+.208,z-2.143,f.palm,True,heel=True)
-    strip(a,'links',(x-.768,Y+3.997,z+.681),(x-1.918,Y+7.114,z+1.547),
-          1.079,1.053,end=(.871,.924))
-    bevel(a,'iron',x-1.996,Y+7.208,z+1.573,1.264,1.019,1.339,.208,rx=14,rz=22)
     b=p.grip[-1]
     pinch(p,f,-.985)
     stem=[(-x-.467,Y-1.469,-.981),(-x+.972,Y+3.984,-1.044),

@@ -4,7 +4,7 @@ package dev.wildercord.world.sites.oathhold;
  * id and other private events never travel on this channel. */
 public final class ProofPulse {
     private ProofPulse(){}
-    public static final int WAIT=1,SAY=2,LISTEN=3,DRAW=4,MAKE=5,TEACH=6,CARRY=7,GIVE=8,TAKE=9;
+    public static final int WAIT=1,SAY=2,LISTEN=3,DRAW=4,MAKE=5,TEACH=6,CARRY=7,GIVE=8,TAKE=9,OFFER=10;
     public static final int SPAN=91,CONTACT=45;
     public static final double HEIGHT=1.233,REACH=ProofStreet.REACH;
     private static final long MASK=(1L<<40)-1;
@@ -22,6 +22,11 @@ public final class ProofPulse {
         int tag=saved>0?saved:proposal>0?proposal+4:0;
         return (int)(cue&15) | tag<<4 | (int)(age*4)<<7 | length<<20;
     }
+    /** Hold the floor for the whole party, including pauses and the
+     * hand-off. A saved tab alone must never silence a later shift. */
+    public static boolean engaged(long cue,double time){
+        return move(read(cue,time,0))!=0;
+    }
     public static int move(int p){return p&15;}
     public static int badge(int p){int tag=p>>>4&7;return tag>4?0:tag;}
     public static int design(int p){
@@ -38,7 +43,7 @@ public final class ProofPulse {
         return switch(move(p)){
             case GIVE->age(p)<CONTACT;
             case TAKE->age(p)>=CONTACT;
-            case CARRY,DRAW,TEACH->true;
+            case CARRY,DRAW,TEACH,OFFER->true;
             default->false;
         };
     }

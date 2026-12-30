@@ -4,6 +4,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.client.SpeakingPace;
 import dev.wildercord.client.ReadingArea;
 import dev.wildercord.content.WildercordSounds;
+import dev.wildercord.client.HouseMix;
 import dev.wildercord.folk.Speech;
 import dev.wildercord.folk.Utterance;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -49,7 +50,7 @@ public final class StreetVoices {
     }
     static boolean listening(){return !voices.isEmpty();}
     public static String remark(){return InPassing.current();}
-    private static void clear(){InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
+    private static void clear(){HouseMix.leave();InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
     private static void receive(Minecraft mc,Utterance cue){
         if(mc.level==null || mc.player==null)return;
         var old=voices.get(cue.id());
@@ -79,13 +80,25 @@ public final class StreetVoices {
     }
     private static void tick(Minecraft mc){
         InPassing.tick(mc);
-        if(voices.isEmpty())return;
         if(mc.level==null || mc.player==null){clear();return;}
+        if(voices.isEmpty()){HouseMix.hear(0);return;}
         voices.values().removeIf(turn->{
             if(turn.advance(mc))return false;
             turn.cancel();
             return true;
         });
+        if(mc.isPaused())return;
+        float strongest=0;
+        float voiceLevel=mc.options.getSoundSourceVolume(SoundSource.VOICE);
+        if(voiceLevel>0 && mc.options.getFinalSoundSourceVolume(SoundSource.VOICE)>0){
+            for(var turn:voices.values()){
+                if(turn.muffled || !turn.channel || turn.sound==null ||
+                    !mc.getSoundManager().isActive(turn.sound))continue;
+                strongest=Math.max(strongest,HouseMix.nearby(mc.player.distanceToSqr(turn.actor),
+                    voiceLevel*turn.sound.getVolume()));
+            }
+        }
+        HouseMix.hear(strongest);
     }
     private static final class Voice extends AbstractTickableSoundInstance {
         final Turn turn;
@@ -124,7 +137,7 @@ public final class StreetVoices {
                 default->.982F;
             };
             var me=Minecraft.getInstance().player;
-            volume*=dev.wildercord.client.HouseMix.speech(turn.cue.volume()==Utterance.PRIVATE
+            volume*=HouseMix.speech(turn.cue.volume()==Utterance.PRIVATE
                 || me!=null && turn.cue.reacts(me.getId()));
             if(turn.muffled)volume*=turn.through;
         }
@@ -167,7 +180,7 @@ public final class StreetVoices {
             // remark or a crowded combat HUD can occupy the same space.
             if(voices.size()!=1 || !InPassing.current().isEmpty())return false;
             int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
-            var room=ReadingArea.available(mc,w,h,InPassing.margin(mc)).forVoice(w);
+            var room=ReadingArea.captions(mc,w,h,InPassing.margin(mc)).forVoice(w);
             return InPassing.fit(room,h,mc.font.width(line.words()),SpeakingPace.textScale(),true).width()>=76;
         }
         void cancel(){

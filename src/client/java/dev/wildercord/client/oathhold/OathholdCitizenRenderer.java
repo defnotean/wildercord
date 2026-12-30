@@ -3,6 +3,7 @@ package dev.wildercord.client.oathhold;
 import dev.wildercord.Wildercord;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.world.sites.oathhold.BenchWork;
+import dev.wildercord.world.sites.oathhold.ProofPulse;
 import dev.wildercord.world.sites.oathhold.BenchVoices;
 import dev.wildercord.world.sites.oathhold.AuctionVoice;
 import dev.wildercord.world.sites.oathhold.LastBasket;
@@ -59,11 +60,29 @@ public class OathholdCitizenRenderer
 		state.archetype = entity.archetype().ordinal();
 		state.skinTone = entity.skinTone();
 		state.waveTick = entity.waveTick();
+        remark(entity,state,partial);
+        // An aimed-at mob gets a name on the same line as street speech.
+        // Keep its name available between lines.
+        if(hasRemark(state))state.nameTag=null;
+    }
+
+    public static boolean hasRemark(OathholdCitizenRenderState state){
+        var line=state.getData(REMARK);
+        return line!=null && line.opacity()>=.09F;
+    }
+
+    private static boolean occupied(OathholdCitizen person,double now){
+        return StreetVoices.current(person.getId())!=null ||
+            person.guildHand()!=null && ProofPulse.engaged(person.chorusTime(),now);
+    }
+
+    private void remark(OathholdCitizen entity,OathholdCitizenRenderState state,float partial){
 
         if(entity.outing()!=0 || entity.isSleeping() || state.isInvisible || state.distanceToCameraSq>121 || Minecraft.getInstance().gui.hud.isHidden())return;
+        double now=entity.level().getGameTime()+(double)partial;
+        if(occupied(entity,now))return;
         var customer=entity.atSill();
         if(customer!=null){
-            if(StreetVoices.current(entity.getId())!=null)return;
             double t=entity.level().getGameTime()+(double)partial;
             float w=(float)customer.call(t);
             if(w<=.06 || !inEarshot(entity) || !customer.together(entity,t))return;
@@ -402,7 +421,7 @@ public class OathholdCitizenRenderer
             var near=entity.getBoundingBox().inflate(r,1,r);
             if(entity.level().getEntitiesOfClass(OathholdCitizen.class,near,p->p!=entity && p.lighting()
                     && p.isAlive() && !p.isInvisible() && entity.distanceToSqr(p)<=r*r
-                    && BenchVoices.partners(f,p.procession())).isEmpty())return;
+                    && BenchVoices.partners(f,p.procession()) && !occupied(p,now)).isEmpty())return;
             float w=words.alpha();
             float alpha=w*Math.clamp((11-(float)Math.sqrt(state.distanceToCameraSq))*.48F,0,1);
             state.setData(REMARK,new Voice(Component.literal(words.words()),2.52F+(1-w)*.109F,alpha));

@@ -101,7 +101,12 @@ class GuildCounterTest(TestCase):
             bowl = model(name)['grip_right']
             # The dark inset immediately inside the rim marks the true
             # opening. Its depth follows the bowl's seat on the palm.
-            opening = center_of(bowl, bowl['cubes'][4])
+            openings = [center_of(bowl, c) for c in bowl['cubes']
+                        if c['size'][0] > 4 and c['size'][2] > 4 and c['size'][1] < .15]
+            self.assertEqual(len(openings), 1)
+            opening = openings[0]
+            self.assertTrue(4.1 < opening[1] < 4.3)
+            self.assertLess(abs(opening[0]), .05)
             with self.subTest(name=name):
                 for step in range(33):
                     at = clip.at(.486+.242*step/32)

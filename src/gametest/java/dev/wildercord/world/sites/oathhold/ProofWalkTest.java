@@ -2,6 +2,8 @@ package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.client.ConversationScreen;
 import dev.wildercord.client.oathhold.StreetVoices;
+import dev.wildercord.client.oathhold.OathholdCitizenRenderState;
+import dev.wildercord.client.oathhold.OathholdCitizenRenderer;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.LifeHistory.Event;
@@ -122,7 +124,7 @@ public class ProofWalkTest extends CrewWalkTest {
     private void hear(Line line){
         var g=place();
         boolean voiced=line.voiced(g);
-        if(quiet() || rain())check(voiced,"missing workshop recording "+line.key(g)+" "+line.role(g).name());
+        check(voiced,"missing workshop recording "+line.key(g)+" "+line.role(g).name());
         client.waitFor(mc->{
             if(!(mc.level.getEntity(cast[line.seat]) instanceof OathholdCitizen a))return false;
             if(!voiced)return StreetVoices.remark().equals(line.words(g));
@@ -131,20 +133,25 @@ public class ProofWalkTest extends CrewWalkTest {
         },45);
         System.out.println("BENCH "+(voiced?"voice ":"caption ")+line.key(g)+" "+line.role(g).name());
     }
-    /** Follow the first four turns at pedestrian height. Only the two
-     * squares with complete recordings use a sound roll. The screenshot
-     * clock and audio byte offsets come from the same test client. */
+    /** Follow the first four turns without waiting for the first voice
+     * to finish buffering. The wave and frame timestamps share the same
+     * client clock on both accompanied routes and both autonomous ones. */
     private void listenToOpening(){
-        if(!quiet() && !rain()){
-            hear(Line.FOUND);picture(tag("heard"));
-            until("listen",1020,()->gathered(pupil())!=null && gathered(pupil()).ready());
-            return;
-        }
         var parts=new Line[]{Line.FOUND,Line.PURPOSE,Line.STAKE,Line.QUESTION};
         var expected=new java.util.LinkedHashSet<String>();
         for(var part:parts)expected.add(part.key(place()));
         var heard=new java.util.LinkedHashSet<String>();
         var submitted=new java.util.LinkedHashSet<String>();
+        float[] showers={1};
+        net.minecraft.client.resources.sounds.SimpleSoundInstance drops=rain()?
+            new net.minecraft.client.resources.sounds.SimpleSoundInstance(net.minecraft.sounds.SoundEvents.WEATHER_RAIN,
+                net.minecraft.sounds.SoundSource.WEATHER,.2F,1,net.minecraft.util.RandomSource.create(924),BlockPos.ZERO):null;
+        if(drops!=null)client.runOnClient(mc->{
+            drops.getOrResolve(mc.getSoundManager());
+            showers[0]=drops.getVolume();
+        });
+        var seated=new java.util.HashSet<Integer>();
+        var talking=new java.util.HashSet<Integer>();
         try(var roll=new dev.wildercord.world.sites.StreetSoundRoll(client,true)){
             boolean ready=false;
             for(int i=0;i<=1020;i++){
@@ -158,6 +165,14 @@ public class ProofWalkTest extends CrewWalkTest {
                     String tag="silence";
                     for(int seat:new int[]{4,1,5}){
                         if(!(mc.level.getEntity(cast[seat]) instanceof OathholdCitizen citizen))continue;
+                        if(frame%7==2){
+                            int action=move(read(citizen,citizen.level().getGameTime()));
+                            if(action==SAY || action==LISTEN){
+                                var view=(OathholdCitizenRenderState)mc.getEntityRenderDispatcher().extractEntity(citizen,0F);
+                                check(!OathholdCitizenRenderer.hasRemark(view),"second line during workshop turn "+seat);
+                                (action==SAY?talking:seated).add(seat);
+                            }
+                        }
                         var state=StreetVoices.status(citizen.getId());
                         if(state==null || !expected.contains(state.key()))continue;
                         for(var part:parts)if(part.key(place()).equals(state.key())){
@@ -166,6 +181,7 @@ public class ProofWalkTest extends CrewWalkTest {
                         }
                         if(heard.add(state.key()))System.out.println("BENCH turn "+state.key()+" speaker="+citizen.getUUID());
                         if(state.submitted())submitted.add(state.key());
+                        if(drops!=null && state.playing())showers[0]=Math.min(showers[0],drops.getVolume());
                         tag=state.key()+"@"+state.ms()+"ms-"+(state.playing()?"playing":"pending");
                     }
                     if(roll.enabled())roll.render(mc,"bench_"+frame,tag);
@@ -176,10 +192,19 @@ public class ProofWalkTest extends CrewWalkTest {
                 client.waitTicks(1);
             }
             check(ready,"no opening for a visitor "+heard);
+            check(seated.size()==3 && talking.size()==3,"missing listening or speaking turns "+seated+" "+talking);
             check(java.util.List.copyOf(heard).equals(java.util.List.copyOf(expected)),"missing turn or wrong order "+heard);
             if(roll.enabled())check(submitted.equals(expected),"recordings not submitted "+submitted);
+            if(drops!=null){
+                System.out.println("BENCH rain during speech "+showers[0]);
+                check(showers[0]>0,"lost rain");
+                rainDuring=showers[0];
+                rainfall=drops;
+            }
         }
     }
+    private net.minecraft.client.resources.sounds.SimpleSoundInstance rainfall;
+    private float rainDuring;
     private void actor(int seat,String shot){
         var f=role(seat);
         meet(f.name(),tag(shot),a->a.guildHand()==f,f.clerk());
@@ -250,13 +275,22 @@ public class ProofWalkTest extends CrewWalkTest {
         server(this::start);
         if(rain())world.getServer().runCommand("weather rain 900");
         // Stand on the open side of the triangle for the entire exchange.
-        if(quiet() || rain())look(-.21,-17.77,0,-13.44);else bench(-1);
+        look(-3.47,-14.47,0,-13.37);
         shift(0,false);
-        until("north",1500,()->gathered(pupil())!=null
-                && (quiet() || rain() || gathered(pupil()).line()==1));
+        until("north",1500,()->gathered(pupil())!=null);
         listenToOpening();
         if(!quiet())joinIn();
         work(SIGNED);
+        if(rainfall!=null){
+            client.waitTicks(32);
+            client.runOnClient(mc->{
+                float rest=rainfall.getVolume();
+                System.out.println("BENCH rain recovered "+rest+" after "+rainDuring);
+                if(mc.options.getFinalSoundSourceVolume(net.minecraft.sounds.SoundSource.VOICE)>.2 &&
+                        dev.wildercord.client.HouseMix.speech(false)>.4)
+                    check(rainDuring<rest*.96F && rainDuring>=rest*.52F,"rain masked speech or fell silent");
+            });
+        }
     }
     private void meeting(){
         server(()->{
@@ -345,6 +379,77 @@ public class ProofWalkTest extends CrewWalkTest {
         server(()->check(guest(sweep()).state()==ProofPromise.AGAIN &&
             Life.history(sweep()).last(visitor,Event.APOLOGY)!=null,"forgotten apology"));
     }
+    private void reunion(){
+        long day=world.getServer().computeOnServer(s->sheet(sweep()).due());
+        time(Math.toIntExact((day+2)*ProofStreet.DAY+3170));
+        server(()->{
+            var p=user();
+            Knock.frequency(p,Knock.NEVER);
+            p.setGameMode(GameType.SURVIVAL);
+            var at=road.at(-.21,-7.42);
+            p.teleportTo(level,at.x,at.y+.005,at.z,Set.of(),90,6,false);
+        });
+        client.waitTicks(64);
+        server(()->{
+            check(visiting(sweep())==null && !guest(sweep()).shown(),"unsolicited visit during quiet hours");
+            check(user().onGround() && Knock.peaceful(user()),"returning visitor not on street "+trace());
+            Knock.frequency(user(),Knock.NEIGHBOURS);
+        });
+        until("recognition",810,()->visiting(sweep())!=null);
+        var initial=world.getServer().computeOnServer(s->sweep().position());
+        server(()->{
+            var p=user();
+            float yaw=(float)Math.toDegrees(Math.atan2(p.getX()-initial.x,initial.z-p.getZ()));
+            p.teleportTo(level,p.getX(),p.getY(),p.getZ(),Set.of(),yaw,9,false);
+        });
+        var word=ProofCall.key(role(4),repair());
+        boolean[] greeted={false},spoken={false};
+        try(var roll=dev.wildercord.world.sites.StreetSoundRoll.returnVisit(client)){
+            boolean approached=false,photographed=false;
+            for(int i=1;i<426;i++){
+                if(roll.enabled())roll.throttle();
+                if(!approached && world.getServer().computeOnServer(s->guest(sweep()).shown())){
+                    approached=true;
+                    server(()->arrived(initial));
+                }
+                int frame=i;
+                client.runOnClient(mc->{
+                    String note="silence";
+                    if(mc.level.getEntity(cast[4]) instanceof OathholdCitizen courier){
+                        var state=StreetVoices.status(courier.getId());
+                        if(state!=null && state.key().equals(word)){
+                            note=state.key()+"@"+state.ms()+"ms-"+(state.playing()?"playing":"pending");
+                            spoken[0]|=state.submitted();
+                            greeted[0]|=state.ms()>520 && move(read(courier,mc.level.getGameTime()))==OFFER;
+                        }
+                    }
+                    if(roll.enabled())roll.render(mc,"bench_"+frame,note);
+                });
+                if(greeted[0] && !photographed){
+                    check(count()==-1,"visit captured input");
+                    picture(tag("reunion"));photographed=true;
+                }
+                if(world.getServer().computeOnServer(s->visiting(sweep())==null))break;
+                client.waitTicks(1);
+            }
+            check(approached && photographed,"missing reunion "+word);
+            if(roll.enabled())check(spoken[0],"voice not submitted "+word);
+        }
+        until("gave space",230,()->visiting(sweep())==null);
+        server(()->check(guest(sweep()).shown() && !guest(sweep()).book()
+            && Knock.space(user()).companion().equals(dev.wildercord.folk.LifeHistory.NONE),
+            "declining the visit cost the copy or held the visitor"));
+    }
+    private void arrived(net.minecraft.world.phys.Vec3 initial){
+        var courier=sweep();
+        double gain=user().distanceToSqr(initial)-user().distanceToSqr(courier);
+        check(gain>1 && courier.distanceTo(user())<=2.9 && initial.distanceTo(courier.position())>.42,
+            "offered the copy from across the square "+trace());
+        check(courier.hasLineOfSight(user()) && point(courier)==0 && visiting(courier)!=null
+            && !guest(courier).book(),"unearned or remote copy "+trace());
+        check(!FolkTalk.inConversation(user()),"courier forced a decision");
+        System.out.println("BENCH reunion "+initial+" to "+courier.position()+" "+guest(courier));
+    }
     private void copy(boolean plain){
         actor(4,plain?"print":"diary");
         check(count()==2,"no souvenir");
@@ -387,7 +492,7 @@ public class ProofWalkTest extends CrewWalkTest {
             bench(-1);
             shift(world.getServer().computeOnServer(s->sheet(sweep()).due()),false);
             work(TAUGHT);
-            if(promise()){copy(false);copy(true);}
+            if(promise()){reunion();copy(false);copy(true);}
             server(()->{
                 check(Life.history(pupil()).last(cast[4],Event.FIRST_SUCCESS)!=null
                     && Life.history(member(5)).last(cast[1],Event.TRAINED)!=null,"no lesson");

@@ -3245,6 +3245,551 @@
           "end": 12.3
         }
       ]
+    },
+    "petra": {
+      "scene": "proof",
+      "name": "Petra Mira Oakenshield",
+      "pronounce": "PEH-truh MEE-ruh OH-ken-sheeld",
+      "direction": "A woman sweeping up outside a clockmaker's shop finds a bell amongst the waste. Concern first, then she is quite taken with the scheme, finding the idea of dressing both feet with tiny bells wonderfully impractical.",
+      "voice": "voice_vc_e73ffe29789c_1c8ee30720334697882054fd2a22fcfb",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 24.3 s reading.",
+      "source": "8032c8c6c4e37d0849bc4b0b2bec76297a0c373b8e9df5a893f5f35bc99a1799",
+      "takes": [
+        {
+          "key": "5_found",
+          "cue": "calls to the apprentice",
+          "text": "Did you mean to leave this tiny bell in the gutter?",
+          "start": 0.3,
+          "end": 4.3
+        },
+        {
+          "key": "5_leave",
+          "cue": "checks the hour",
+          "text": "I'll run this over after muster. Will you still be awake?",
+          "start": 5,
+          "end": 9.2
+        },
+        {
+          "key": "5_give",
+          "cue": "urgent little warning",
+          "text": "Here. Read the bit at the bottom before you ring anything.",
+          "start": 9.9,
+          "end": 14.2
+        },
+        {
+          "key": "5_back",
+          "cue": "consoles a tired friend",
+          "text": "Well, you did spend all night getting it ready.",
+          "start": 14.9,
+          "end": 18.2
+        },
+        {
+          "key": "5_finish",
+          "cue": "bewildered laughter",
+          "text": "One for each foot? Who's going to get up to turn them off?",
+          "start": 18.9,
+          "end": 23.6
+        }
+      ]
+    },
+    "ophelia": {
+      "scene": "proof",
+      "name": "Ophelia Quinn Mariner",
+      "pronounce": "oh-FEEL-ee-uh KWIN MAIR-ih-ner",
+      "direction": "A young woman making an alarm clock talks to a friend. She's still laughing about last night. Think out loud, getting quieter as you come closer to the solution. The last sentence is a small private triumph.",
+      "voice": "voice_vc_e73ffe29789c_4f7a3d20a1a742b4aae1f89bed235134",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 27.6 s reading.",
+      "source": "43ed8e81c1a28730cc9219a2eba9b75eee18c8d8f6cce94fcecb0f8a8150a6bf",
+      "takes": [
+        {
+          "key": "5_purpose",
+          "cue": "still startled",
+          "text": "I tried it under my pillow. Nearly went through the roof.",
+          "start": 0.4,
+          "end": 4.5
+        },
+        {
+          "key": "5_question",
+          "cue": "asks for a second opinion",
+          "text": "Can a clock wake one person in a room full of sleepers?",
+          "start": 5.1,
+          "end": 9.3
+        },
+        {
+          "key": "5_plan_a",
+          "cue": "experiments with felt",
+          "text": "A felt cap might make it sound like a beetle.",
+          "start": 9.9,
+          "end": 13.4
+        },
+        {
+          "key": "5_plan_b",
+          "cue": "follows an idea",
+          "text": "A thread on the hammer. I'd feel that through the sheet.",
+          "start": 14,
+          "end": 18.1
+        },
+        {
+          "key": "5_show_a",
+          "cue": "invites closer inspection",
+          "text": "There's the sound. Put your head down beside it.",
+          "start": 18.7,
+          "end": 22.1
+        },
+        {
+          "key": "5_show_b",
+          "cue": "the private bell",
+          "text": "Feel the cloth? There's your bell. Nobody else heard it.",
+          "start": 22.7,
+          "end": 26.7
+        }
+      ]
+    },
+    "ivor": {
+      "scene": "proof",
+      "name": "Ivor Redcloak",
+      "pronounce": "EYE-vor RED-klohk",
+      "direction": "A tired watchman comes off the night shift and explains his trouble. Quietly amused at his own expense, then on the verge of sleep.",
+      "voice": "voice_vc_e73ffe29789c_f59b58560ad2497db420f806df3387ad",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 11.3 s reading.",
+      "source": "053ff2cf24491da50290c97874ad07c4a66c95ca8db4c2ddaee265a8af0be7e9",
+      "takes": [
+        {
+          "key": "5_stake",
+          "cue": "tired complaint",
+          "text": "Half my shift sleeps in daylight. We miss the muster if nobody wakes us.",
+          "start": 0.4,
+          "end": 5.9
+        },
+        {
+          "key": "5_last",
+          "cue": "a drowsy joke",
+          "text": "I'll need another one for the foot of the bed.",
+          "start": 6.5,
+          "end": 10.4
+        }
+      ]
+    },
+    "stormclerk": {
+      "scene": "proof",
+      "name": "Cassian Stormharbor",
+      "pronounce": "KASS-ee-uhn STORM-har-ber",
+      "direction": "A man on the early shift at the watch desk. He has set a little alarm clock ringing under his counter. Whisper the question about the bell as if someone is asleep in the room. Let the last admission come out sheepishly.",
+      "voice": "voice_vc_e73ffe29789c_0c9cd9a620734561a814854840aff267",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 14.1 s reading.",
+      "source": "a3af3c70d9b8ee4b25975e051e472dc8b3b44b079ea646dc0629ebea38716d7d",
+      "takes": [
+        {
+          "key": "5_request",
+          "cue": "at the watch office",
+          "text": "We've got a clock here for the night watch.",
+          "start": 0.3,
+          "end": 3.5,
+          "script": "[man, Cassian, same voice throughout] We've got a clock here for the night watch."
+        },
+        {
+          "key": "5_keep",
+          "cue": "under the counter",
+          "text": "Too late. Can you hear that? I've got it under the counter.",
+          "start": 4.2,
+          "end": 9,
+          "script": "[man, Cassian, same voice throughout] Too late. Can you hear that? I've got it under the counter."
+        },
+        {
+          "key": "5_collect",
+          "cue": "a small confession",
+          "text": "The diagram's dry. Guess who slept through half the experiment.",
+          "start": 9.7,
+          "end": 13.4,
+          "script": "[man, Cassian, same voice throughout] The diagram's dry. Guess who slept through half the experiment."
+        }
+      ]
+    },
+    "cloak": {
+      "scene": "proof",
+      "name": "Cassian Redcloak",
+      "pronounce": "KASS-ee-uhn RED-klohk",
+      "direction": "A man with an infant asleep at home, wary of any new gadget that might break the silence. Under his breath, dryly affectionate, sharing a warning.",
+      "voice": "voice_vc_e73ffe29789c_026475c661634aaa8773a5d45acf64ac",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 1 responses retained from a dry 4.8 s reading.",
+      "source": "62039c0fc1baf98f18fcf260d711e2ba7a1571b8e10ca0a9f5cc230398aba585",
+      "takes": [
+        {
+          "key": "5_doubt",
+          "cue": "the cost of breaking the silence",
+          "text": "They'll bring it straight back if it wakes the baby.",
+          "start": 0.4,
+          "end": 3.9,
+          "out": 2.96
+        }
+      ]
+    },
+    "nadia": {
+      "scene": "proof",
+      "name": "Nadia Aeliana Rosenwald",
+      "pronounce": "NAH-dee-uh ay-lee-AH-nuh ROH-zen-wald",
+      "direction": "A woman who has made clocks most of her life demonstrates a tiny alarm at arm's length. Honest concentration gives way to a wry smile at the beetle, then warm approval of the little mechanism.",
+      "voice": "voice_vc_e73ffe29789c_4c8645d5b65640bc83a3511341765bfb",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 16.6 s reading.",
+      "source": "096a3653526d42fd862fd5686e67eaa1701efd47dfd0c980b630bf5297b28ea4",
+      "takes": [
+        {
+          "key": "5_test",
+          "cue": "prepares the cloth",
+          "text": "Lay it on the folded cloth there. Pretend you're asleep.",
+          "start": 0.3,
+          "end": 4.8,
+          "script": "[woman, Nadia, same voice throughout] Lay it on the folded cloth there. Pretend you're asleep."
+        },
+        {
+          "key": "5_result_a",
+          "cue": "amused admiration",
+          "text": "A very civilised beetle. You have to be quite close to hear it.",
+          "start": 5.5,
+          "end": 10.9,
+          "script": "[woman, Nadia, same voice throughout] A very civilised beetle. You have to be quite close to hear it."
+        },
+        {
+          "key": "5_result_b",
+          "cue": "delighted by the mechanism",
+          "text": "The sheet twitched. I felt it before the hammer fell.",
+          "start": 11.6,
+          "end": 15.9,
+          "script": "[woman, Nadia, same voice throughout] The sheet twitched. I felt it before the hammer fell."
+        }
+      ]
+    },
+    "matthias": {
+      "scene": "proof",
+      "name": "Matthias Greymantle",
+      "pronounce": "muh-THY-uhs GRAY-man-tuhl",
+      "direction": "An older man sweeping up a shop after a long day offers to help with a trial of a door knocker. Allow little waits where he works out what's being asked of him. 'Knuckles' is his joke, he wants to see if it lands.",
+      "voice": "voice_vc_e73ffe29789c_619e9819111440c78fd9b91424ba8d1f",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 23.9 s reading.",
+      "source": "c239d14bf4ac27e67d61001298fbabf1eaf9b6486d524c7fca80baf2876b7036",
+      "takes": [
+        {
+          "key": "10_found",
+          "cue": "teasing complaint",
+          "text": "Your hammer head's in my dustpan again.",
+          "start": 0.3,
+          "end": 3.1
+        },
+        {
+          "key": "10_leave",
+          "cue": "offers help",
+          "text": "I'll take the sketch over tomorrow. Will somebody sit inside and listen?",
+          "start": 3.8,
+          "end": 8.1
+        },
+        {
+          "key": "10_give",
+          "cue": "feigns seriousness",
+          "text": "I'm on testing duty. Which side of a door do you want me on?",
+          "start": 8.8,
+          "end": 13.8
+        },
+        {
+          "key": "10_back",
+          "cue": "his little joke",
+          "text": "Outside, then. I'll bring the knuckles.",
+          "start": 14.5,
+          "end": 17.4
+        },
+        {
+          "key": "10_finish",
+          "cue": "asks to swap places",
+          "text": "I'll be inside this time. I want a turn at guessing who it is.",
+          "start": 18.1,
+          "end": 23.2
+        }
+      ]
+    },
+    "dorian": {
+      "scene": "proof",
+      "name": "Dorian Barleycorn",
+      "pronounce": "DOR-ee-uhn BAR-lee-korn",
+      "direction": "A young man working on a door knocker for a clinic. Always thinks better with a friend there. Give each idea a moment to take shape, then show your friend how to listen for a pair of gentle taps. Delight in the result.",
+      "voice": "voice_vc_e73ffe29789c_f32f2d29eff14e5c8b89372b43c5bc34",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 27.1 s reading.",
+      "source": "0b91689128e67f2bbf5cbfe106107d0b62ffeb0b9e78c0da3aeeff1fb0022d24",
+      "takes": [
+        {
+          "key": "10_purpose",
+          "cue": "soothes a worry",
+          "text": "That's the little one. I want a door knock you can hear from bed.",
+          "start": 0.3,
+          "end": 5.1,
+          "script": "[man, Dorian, same voice throughout] That's the little one. I want a door knock you can hear from bed."
+        },
+        {
+          "key": "10_question",
+          "cue": "asks for ideas",
+          "text": "What could tell them they've found it?",
+          "start": 5.8,
+          "end": 8.6,
+          "script": "[man, Dorian, same voice throughout] What could tell them they've found it?"
+        },
+        {
+          "key": "10_plan_a",
+          "cue": "considers a hinge",
+          "text": "Two taps. I'll leave a little play in the hinge.",
+          "start": 9.3,
+          "end": 12.9,
+          "script": "[man, Dorian, same voice throughout] Two taps. I'll leave a little play in the hinge."
+        },
+        {
+          "key": "10_plan_b",
+          "cue": "sees a different way",
+          "text": "A rod through the door, with the hammer on the inside.",
+          "start": 13.6,
+          "end": 17.7,
+          "script": "[man, Dorian, same voice throughout] A rod through the door, with the hammer on the inside."
+        },
+        {
+          "key": "10_show_a",
+          "cue": "listens for the reply",
+          "text": "Pull once and wait. It answers itself.",
+          "start": 18.4,
+          "end": 21.1,
+          "script": "[man, Dorian, same voice throughout] Pull once and wait. It answers itself."
+        },
+        {
+          "key": "10_show_b",
+          "cue": "guides a friend around",
+          "text": "Put your ear here. Now step round the front and try it.",
+          "start": 21.8,
+          "end": 26.4,
+          "script": "[man, Dorian, same voice throughout] Put your ear here. Now step round the front and try it."
+        }
+      ]
+    },
+    "casjulian": {
+      "scene": "proof",
+      "name": "Cassian Julian Oakhaven",
+      "pronounce": "KASS-ee-uhn JOO-lee-uhn OHK-hay-vuhn",
+      "direction": "A male worker at a clinic. Let a little strain creep in when he mentions the night shift. On the last line, a quiet sense of mischief, as if he can already hear the boots coming.",
+      "voice": "voice_vc_e73ffe29789c_071072efda974f688383f7943de60c75",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 9.7 s reading.",
+      "source": "29f4f4a81322e8ca954c49890ac794d810117a641aefd94ce679596533225734",
+      "takes": [
+        {
+          "key": "10_stake",
+          "cue": "a recurring problem",
+          "text": "We get six callers a night asking which door's the clinic.",
+          "start": 0.4,
+          "end": 4.5
+        },
+        {
+          "key": "10_last",
+          "cue": "a practical joke",
+          "text": "I'll test it on the next caller with wet boots.",
+          "start": 5.1,
+          "end": 8.8
+        }
+      ]
+    },
+    "evander": {
+      "scene": "proof",
+      "name": "Evander Meadowbrook",
+      "pronounce": "ee-VAN-der MEH-doh-brook",
+      "direction": "A man receiving an unusual order at his counter. Interested and conspiratorial about testing a door knocker. Answer 'Outside' quickly and enjoy the moment of choosing someone. A friend has a job to do.",
+      "voice": "voice_vc_e73ffe29789c_fc31b6b44b834637a25a355e3dfd4259",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 14.7 s reading.",
+      "source": "6e0c6d926ddbfa8bc299cc6acb6997e98c3d4a4d635d76761dbe8fd12ba322a6",
+      "takes": [
+        {
+          "key": "10_request",
+          "cue": "takes delivery",
+          "text": "Here's a door knocker meant for a sleeping household.",
+          "start": 0.3,
+          "end": 3.6,
+          "script": "[man, Evander, same voice throughout] Here's a door knocker meant for a sleeping household."
+        },
+        {
+          "key": "10_keep",
+          "cue": "assigns the post",
+          "text": "Outside. I know just the person to take the quiet side.",
+          "start": 4.3,
+          "end": 8.6,
+          "script": "[man, Evander, same voice throughout] Outside. I know just the person to take the quiet side."
+        },
+        {
+          "key": "10_collect",
+          "cue": "rewards a volunteer",
+          "text": "We tried it with the door shut. Here's the drawing, and here's your job.",
+          "start": 9.3,
+          "end": 14,
+          "script": "[man, Evander, same voice throughout] We tried it with the door shut. Here's the drawing, and here's your job."
+        }
+      ]
+    },
+    "stormnadia": {
+      "scene": "proof",
+      "name": "Nadia Stormharbor",
+      "pronounce": "NAH-dee-uh STORM-har-ber",
+      "direction": "A woman who has lost sleep to callers at the clinic. She leans close to share a very sincere complaint, then a smile comes through.",
+      "voice": "voice_vc_e73ffe29789c_cec03529178e49eab2c89fc009c514e7",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 1 responses retained from a dry 5.1 s reading.",
+      "source": "e8d2238818aeb92d24d765f38c0204df4bec7b7f4a9d5ce45e36438ba3cff727",
+      "takes": [
+        {
+          "key": "10_doubt",
+          "cue": "quiet complaint",
+          "text": "I'd pay for one that didn't wake the whole row.",
+          "start": 0.3,
+          "end": 4.4,
+          "in": 1.35
+        }
+      ]
+    },
+    "alaric": {
+      "scene": "proof",
+      "name": "Alaric Dewdrop",
+      "pronounce": "AL-uh-rick DEW-drop",
+      "direction": "An old male craftsman testing the sound through a board, explaining exactly what to listen for. He enjoys the courtesy of a gentle tap. On the last line, a slight sense of wonder at a vibration.",
+      "voice": "voice_vc_e73ffe29789c_c440cd0f7abb4add902f3ce17d045e5a",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 16.6 s reading.",
+      "source": "2604b8e23ec042fbbe466f13eff25a22c88f329cfb1133bea77064ef89049a40",
+      "takes": [
+        {
+          "key": "10_test",
+          "cue": "directs the test",
+          "text": "First we hang it on a board. Listen from the other side.",
+          "start": 0.4,
+          "end": 5.2
+        },
+        {
+          "key": "10_result_a",
+          "cue": "a kind sound",
+          "text": "One pull, two little taps. Sounds like somebody asking nicely.",
+          "start": 5.8,
+          "end": 9.9
+        },
+        {
+          "key": "10_result_b",
+          "cue": "a discovery by touch",
+          "text": "Hardly a sound out front. I felt the board ring under my thumb.",
+          "start": 10.5,
+          "end": 15.7
+        }
+      ]
+    },
+    "petrahome": {
+      "scene": "proof",
+      "name": "Petra Mira Oakenshield",
+      "pronounce": "PEH-truh MEE-ruh OH-ken-sheeld",
+      "direction": "A friend from the other side of the workshop. Share a memory with unhurried warmth, then make the offer as an afterthought. The next time they meet she's delighted, a little self-conscious about having saved the drawing.",
+      "voice": "voice_vc_e73ffe29789c_1c8ee30720334697882054fd2a22fcfb",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 9.6 s reading.",
+      "source": "d290a01a5b0c6f5d1e92a53ba551a5365e651e89860a91516e4b2c32655eb96a",
+      "takes": [
+        {
+          "key": "5_walk",
+          "cue": "quietly pleased",
+          "text": "I remember our walk. Would you like a copy for your travels?",
+          "start": 0.25,
+          "end": 4.3
+        },
+        {
+          "key": "5_backagain",
+          "cue": "surprised, then relieved",
+          "text": "You came back. I saved a copy of the finished drawing for you.",
+          "start": 4.97,
+          "end": 9.11
+        }
+      ]
+    },
+    "matthiashome": {
+      "scene": "proof",
+      "name": "Matthias Greymantle",
+      "pronounce": "muh-THY-uhs GRAY-man-tuhl",
+      "direction": "After a morning working outdoors he sees a friend coming down the street. A small question at the end of the first greeting. At the second reunion his breath catches in surprise, then he admits to keeping the drawing.",
+      "voice": "voice_vc_e73ffe29789c_619e9819111440c78fd9b91424ba8d1f",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 12.6 s reading.",
+      "source": "18f0f7dff932fa0a4188ec9e9f8c9383d83385ffb160b2fd2f0886cb1bc01292",
+      "takes": [
+        {
+          "key": "10_walk",
+          "cue": "quietly pleased",
+          "text": "I remember our walk. Would you like a copy for your travels?",
+          "start": 0.4,
+          "end": 5.7
+        },
+        {
+          "key": "10_backagain",
+          "cue": "surprised, then relieved",
+          "text": "You came back. I saved a copy of the finished drawing for you.",
+          "start": 6.3,
+          "end": 11.7
+        }
+      ]
+    },
+    "hearthhome": {
+      "scene": "proof",
+      "name": "Jocelyn Hearthstone",
+      "pronounce": "JOSS-uh-lin HARTH-stohn",
+      "direction": "A familiar traveller is standing on the far side of the bench. Keep the invitation light with a broad smile. At the second reunion, a little relief escapes before she says what she brought.",
+      "voice": "voice_vc_e73ffe29789c_b1d25ff16d5b45899d0e888bcc267357",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 10 s reading.",
+      "source": "3698b5c7e250df5ef7286c92f3413df159c1d80706347683283990905bbf2866",
+      "takes": [
+        {
+          "key": "157_walk",
+          "cue": "quietly pleased",
+          "text": "I remember our walk. Would you like a copy for your travels?",
+          "start": 0.35,
+          "end": 4.26
+        },
+        {
+          "key": "157_backagain",
+          "cue": "surprised, then relieved",
+          "text": "You came back. I saved a copy of the finished drawing for you.",
+          "start": 5.01,
+          "end": 9.55
+        }
+      ]
+    },
+    "oakhome": {
+      "scene": "proof",
+      "name": "Jocelyn Oakenshield",
+      "pronounce": "JOSS-uh-lin OH-ken-sheeld",
+      "direction": "She's just spotted a friend in a busy street. The question is genuine, with a warm upward lift. At the next meeting she drops the tease and allows a surprised pause before offering the drawing.",
+      "voice": "voice_vc_e73ffe29789c_fa9516ccc6e04cfa9ef185309f861801",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 10 s reading.",
+      "source": "141bdf0cc495b2d9202ddcf46a336d9411295ce9b06f7d76e08eedcc66048469",
+      "takes": [
+        {
+          "key": "2_walk",
+          "cue": "quietly pleased",
+          "text": "I remember our walk. Would you like a copy for your travels?",
+          "start": 0.35,
+          "end": 4.26
+        },
+        {
+          "key": "2_backagain",
+          "cue": "surprised, then relieved",
+          "text": "You came back. I saved a copy of the finished drawing for you.",
+          "start": 5.01,
+          "end": 9.55
+        }
+      ]
     }
   }
 }

@@ -50,9 +50,12 @@ final class ProofInvite {
         int mins=360+ProofStreet.morning(g)*60/1000;
         return String.format(Locale.ROOT,"%02d:%02d",mins/60,mins%60);
     }
-    private static String rendezvous(GuildHand f){
-        return "Meet "+f.peer(4).name()+" at "+time(f.square())+
-            " on the north side of the display, four paces west of centre. Stay close until we reach the south desk.";
+    static String rendezvous(GuildHand f){
+        boolean together=f.duty()==4;
+        String companion=together?"me":f.peer(4).name();
+        return "Meet "+companion+" at "+time(f.square())+
+            " on the north side of the display, four paces west of centre. "+
+            (together?"Walk with me to the south desk.":"Stay together all the way to the south desk.");
     }
     private static Page waitForRoom(){return next("We've got our hands full. Give us a little time.",0);}
     private static Page options(ProofStory story,String words){
@@ -132,6 +135,7 @@ final class ProofInvite {
             var printed=ProofCopy.bind(invite,page,p.getUUID(),p.getInventory());
             if(printed==invite)return next("I couldn't find a blank book and quill. I'll keep your pages safe.",0);
             note(a,printed);
+            Life.remember(a,p,LifeHistory.Event.SHARED,page.subject());
             Life.remember(p,a,LifeHistory.Event.GIFT,page.subject());
             return next("There you are. The very last page is my favourite.",0);
         }
@@ -144,8 +148,8 @@ final class ProofInvite {
                 "Today's our walk.":day+1==invite.appointment()?"We go tomorrow.":"We go the day after tomorrow.";
             return next(dateWord+" "+rendezvous(f),0);
         }
-        if(book)return new Page(Component.literal(invite.state()==MENDED?
-            "You came back. I saved a copy of the finished drawing for you.":"I remember our walk. Would you like a copy for your travels?"),
+        if(book)return new Page(Component.literal(invite.shown()?
+            "I kept the pages dry for you. Shall we bind them now?":ProofCall.line(invite.state()==MENDED)),
             0,ask("What do you need?",PRINT),ask("Another time.",LEAVE));
         if(invite.book())return next("I kept a copy too. Think of our walk when you turn the last page.",0);
         if(late || invite.state()==CLOSED)return next("I kept stopping to look round. I thought I heard your boots.",0);

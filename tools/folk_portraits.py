@@ -39,6 +39,15 @@ MEASUREMENTS=(
 )
 DYES={
     **WOOL,
+    'porphyry':'342739 5c505a 86737a a18b8b d7b8a7',
+    'pumice':'4e4147 67545b 987f86 c7ada6 f4e2d7',
+    'tuff':'2c2131 51434e 6d5c69 887681 b6a5a3',
+    'chamomile':'77431c a8781d d09f31 f7d25f ffe9a2',
+    'yarrow':'402b22 64501b 9d8229 d2b644 f6d76e',
+    'chervil':'122326 27442a 537039 93aa51 d6d25c',
+    'lilac':'41243c 74376c aa55aa da80d7 f9c9fe',
+    'blown':'556679 888398 c0b8bc e6dcc9 fffad9',
+    'claypestle':'523539 89564f bc8474 e5ad91 ffdcc1',
     'river_ink':'15142e 28244b 34375c 48547d 7679a0',
     'umber_curl':'361725 75302a ae4c30 d9764a ffb67b',
     'deep':'111126 1c1c35 292b4a 3c426a 596491',

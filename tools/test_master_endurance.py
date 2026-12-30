@@ -158,6 +158,27 @@ class Endurance(unittest.TestCase):
                     self.assertEqual([r["ripostes"] for r in data], ["1"]*16)
                     self.assertEqual([r["strategy"] for r in data], ["last"]*16)
 
+    def test_damage_receipts_separate_a_lethal_hit_from_its_uncapped_force(self):
+        event = dict(zip(report.PASS_FIELDS, (0, 45, 7, 28, False, False, 20, 29, 22, 21,
+                                              6.5, 1.5, 0, 0, True)))
+        def contact(**override):
+            return line(0).split("ENDURANCE")[0]+"MASTER_PASS "+json.dumps({**event, **override})
+        rows = {0: example()}
+        blocked = contact(tick=15, accepted=False, blocking=True, beforePlate=-1,
+                          afterPlate=-1, afterMagic=-1, endHealth=6.5, endShield=1.5)
+        passes = report.contacts(blocked+"\n"+contact(), rows)
+        self.assertEqual([e["lost"] for e in passes[0]], [0, 8])
+        with TemporaryDirectory() as temp:
+            target = Path(temp)
+            report.report(target, "contact sample", {}, [rows[0]], passes)
+            self.assertIn("| 2 | 1 | 21.00 | 8.00 | 45 |",
+                          (target/"Master-endurance.md").read_text(encoding="utf-8"))
+        for changes in (dict(school=1), dict(tick=2161), dict(accepted=False), dict(guarding=1),
+                        dict(force=float("nan")), dict(endHealth=7), dict(afterMagic=-1)):
+            with self.subTest(**changes), self.assertRaises(ValueError):
+                report.contacts(contact(**changes), rows)
+        self.assertFalse(report.contacts(line(0), rows))
+
     def test_shard_and_tables(self):
         raw="\n".join(line(i) for i in range(8))
         rows=report.parse(raw,0)

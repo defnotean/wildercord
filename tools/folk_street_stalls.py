@@ -352,16 +352,16 @@ def tailor(p,f):
         a=p.trim
         x=s*2.723
         top=(s*2.317,24.661,-1.296)
-        bottom=13.732 if s==1 else 15.191
-        strip(a,'marigold',(s*2.537,21.983,-3.264),top,1.022,.556)
-        strip(a,'marigold',(x,bottom,-3.794),(s*2.543,22.089,-3.301),1.012,.462)
-        for n in range(14 if s==1 else 11):
+        bottom=12.638 if s==1 else 14.783
+        strip(a,'marigold',(s*2.537,21.983,-3.264),top,1.061,.576)
+        strip(a,'marigold',(x,bottom,-3.794),(s*2.543,22.089,-3.301),1.042,.523)
+        for n in range(16 if s==1 else 12):
             a.box(B,x-s*(n*.014+.056),bottom+.26+n*.621,-4.067+n*.033,
                   .677 if n%2==0 else .382,.107,.167)
     b=p.pack
     # Narrow cylindrical quiver. The three bolts fan outward above
     # the rim and have separate pale cloth edges and hollow cores.
-    bucket=-8.837
+    bucket=-9.04
     bands(b,'indigo',R(2.16,3.791,3.736,.793,bucket,.446),
           R(3.414,4.147,3.987,.838,bucket,.477),
           R(9.827,4.781,4.382,1.058,bucket+.117,.518))
@@ -369,7 +369,7 @@ def tailor(p,f):
         bevel(b,G,x0,h,.481,w,.673,w*.926,.219)
     brass(b,bucket+.157,6.113,-1.641,1.062,.317)
     star(b,bucket+.163,6.127,-1.864,1.464,13)
-    for k,(key,angle,span) in enumerate(((A,4,7.923),('plum',15,6.529),('indigo',26,4.653))):
+    for k,(key,angle,span) in enumerate(((A,9,8.276),('plum',16,7.241),('indigo',24,5.386))):
         x=bucket+1.217-1.187*k
         z=.933 if k!=1 else -.348
         pivot=(x,8.626,z)
@@ -391,19 +391,22 @@ def tailor(p,f):
     # Pin cushion attached to the working wrist above the thumb.
     b=p.fore[1]
     bevel(b,'berryred',x+1.229,16.338,-1.073,2.374,2.214,2.581,.243,rz=8)
-    bevel(b,'heather',x+1.483,16.314,-1.861,2.013,2.168,2.222,.334,rz=11)
+    bevel(b,'berryred',x+1.483,16.314,-1.893,2.063,2.218,2.287,.339,rz=11)
     for n in range(4):
         y=15.476+.566*n
         dx=1.683+.447*(-1)**n
         start=(x+dx,y,-2.487)
-        top=(x+dx+.177+(.579 if n%2==0 else -.419),y+.324*n-.314,-3.467)
-        strip(b,'silver',start,top,.161,.147)
+        top=(x+dx+.177+(.911 if n%2==0 else -.567),y+.417*n-.418,-3.971)
+        strip(b,'silver',start,top,.184,.193)
         bevel(b,('ruby',G,'pique','heather')[n],*top,.512,.503,.517,.231)
     b=p.grip[-1]
     # Pivot, two finger loops and the opposing scissor edges. Each
     # blade slides along its own plane while the outer faces pass.
     bevel(b,'links',-x,Y+2.419,-1.113,1.146,1.228,1.297,.221)
     bevel(b,'skin',-x-.194,Y+.141,-.744,1.631,2.337,1.884,.222,rz=13)
+    for n in range(3):
+        bevel(b,'skin',-x-.341+n*.038,Y+.761-n*.604,-1.941,1.689-.141*n,
+              .654,.817-.041*n,.204,rz=11)
     bevel(b,U,-x,Y-.821,-.711,2.521,1.127,2.241,.244,rz=11)
     for s in S:
         blade=b.joint('snip'+str(1+s),-x,Y+2.437,-1.099)
@@ -412,7 +415,7 @@ def tailor(p,f):
         bevel(blade,'skin',-x+s*.761,Y+.233,z-.368,.997,.957,.668,.237,rz=s*22)
         strip(blade,D,(-x+s*.723,Y+.819,z),(-x,Y+2.472,z),.532,.488)
         strip(blade,'shears',(-x,Y+2.328,z),(-x-s*1.419,Y+5.914,z),
-              1.161,.511,end=(1.487,.511))
+              1.247,.523,end=(1.568,.514))
         strip(blade,'shears',(-x-s*1.423,Y+5.824,z),(-x-s*1.785,Y+9.473,z),
               1.487,.511,end=(.114,.156))
         strip(blade,'pique',(-x-s*.746,Y+5.811,z-.264),(-x-s*1.779,Y+9.441,z-.089),
@@ -442,8 +445,8 @@ def scholar(p,f):
             panel(a,G,(-3.693,low+2.334,-5.097,4.493),(-1.821,16.129,-2.833,2.757),d=.641)
             panel(a,A,(x,low+1.341,-5.636,.431),(-3.66,low+2.671,-5.385,3.651),d=.412)
             panel(a,A,(-3.66,low+2.669,-5.389,3.673),(-1.795,16.193,-3.167,2.063),d=.421)
-            star(a,x+.326,low+4.047,-5.47,1.036,-9)
-            brass(a,x+.326,low+4.047,-5.576,.619,.247)
+            star(a,x+.326,low+4.047,-5.941,1.231,-9)
+            brass(a,x+.326,low+4.047,-6.067,.647,.248)
     b=p.cape
     panel(b,F,(0,6.147,5.021,17.997),(0,24.316,1.781,7.046),d=2.829)
     for s in S:
@@ -451,19 +454,26 @@ def scholar(p,f):
         panel(b,G,(s*9.911,6.692,-.137,.423),(s*4.032,23.868,-1.572,.361),d=.441)
         strip(b,G,(s*4.747,7.914,-.214),(s*10.187,6.557,-.173),.384,.493)
     for s,side in SIDES:
-        # The cloth falls from the elbow with a visible ivory lining.
-        # It can move independently of the books or the writing hand.
+        # Anchor the cloth at the turned forearm, just beyond the elbow.
+        # The lining drops lower under the books. Keep it close to the
+        # quill wrist so the gold braid follows as the scholar writes.
         x=s*f.shoulder
-        outer=p.arms[s].joint('drape_'+side,x,18.617,.071)
-        low_cuff=12.461 if s>0 else 13.283
-        tuck=.616 if s>0 else 0
+        outer=p.fore[s].joint('drape_'+side,x,16.376,.061)
+        low_cuff=10.491 if s>0 else 11.613
+        tuck=.751 if s>0 else .853
         bands(outer,U,R(low_cuff,4.243,4.197,1.021,x,.373+tuck),
               R(low_cuff+1.304,4.787,4.382,.917,x+s*.133,.317+tuck),
-              R(19.035,3.371,3.467,.867,x,.013+tuck))
+              R(16.796,3.371,3.467,.867,x,.013+tuck))
         panel(outer,A,(x+s*1.372,low_cuff-.616,.703+tuck,3.536),
-              (x+s*.819,19.341,.053+tuck,2.041),d=4.396,fall=-.35*s)
+              (x+s*.819,16.767,.053+tuck,2.041),d=4.396,fall=-.35*s)
         strip(outer,G,(x+s*.263,low_cuff-.143,-1.531+tuck),(x+s*3.051,low_cuff-.889,-1.506+tuck),.396,.481)
-        strip(outer,G,(x+s*.189,low_cuff-.113,-1.543+tuck),(x+s*.193,18.823,-2.117+tuck),.387,.453)
+        strip(outer,G,(x+s*.189,low_cuff-.113,-1.543+tuck),(x+s*.193,16.477,-2.117+tuck),.387,.453)
+        if s<0:
+            bands(p.fore[s],['pique','wash','pique'],
+                  R(14.037,2.641,2.611,.554,x,-.147),
+                  R(14.686,3.572,3.781,.864,x,-.127),
+                  R(15.281,3.92,3.776,.891,x,-.101),
+                  R(16.889,3.562,3.446,.857,x,.104))
         strip(p.fore[s],U,(x,14.746,-.024),(x,18.247,0),2.337,2.739,
               end=(3.144,3.311))
     shawl(p,f,A,G)
@@ -500,6 +510,11 @@ def scholar(p,f):
     b.hoop(G,3.631,9.919,-4.757,2.121,.377,.547,n=13)
     b.box('marigold',3.631,9.921,-4.829,5.116,.367,.737,rz=-13)
     b.box(G,3.633,9.913,-4.712,.348,5.263,.661,rz=-9)
+    # A second, foreshortened hoop and the hanging meridian stay attached
+    # to the same pivot as the armillary over the moving skirt.
+    b.hoop('marigold',3.631,9.919,-4.731,2.212,.167,.227,n=16)
+    b.box('bellmetal',3.678,9.921,-4.341,4.481,.273,.521,rz=21)
+    bevel(b,G,3.617,7.334,-4.721,.517,.671,.571,.128,rz=7)
     bevel(b,'marigold',3.628,9.923,-4.757,1.178,1.121,1.188,.263,rz=19)
     b.translate(0,0,-1.734)
     p.motion.append(('armillary',(3.13,8.443,3.996),.32))
@@ -510,7 +525,7 @@ def scholar(p,f):
     for k,ink in enumerate((A,'indigo','berryred')):
         h=Y+1.337+k*1.794
         u=x+.182+.376*(k%2)
-        v=7-k*5
+        v=10-k*7
         # The bindings wrap one side of each volume. The short
         # ivory edges face the writing hand under the reader's chin.
         pivot=(u,h,-.584)
@@ -526,6 +541,7 @@ def scholar(p,f):
         b.box(G,u+dx,h,dz-.584,.618,.733,.207,ry=v,rz=45)
         if k==2:
             b.hoop(G,u+dx,h,dz-.567,.472,.119,.231,8)
+            star(b,u+dx,h,dz-.691,.657,11)
             bevel(b,'marigold',u+2.746,h,-3.094,.267,1.863,.261,.141,ry=v,pivot=pivot)
     steady(b,x,Y+.196,-3.332,f.palm,True)
     quill(p.grip[-1],-x,Y,-1.153,'cream')

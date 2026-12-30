@@ -22,7 +22,12 @@ ASSETS = HERE.parent / "src/main/resources/assets/wildercord"
 BOOK = HERE / "performers.json"
 SCORE = ASSETS / "performances.json"
 PRONOUNCE = {"knot's": "N AA T S", "burn's": "B ER N Z", "bluecap": "B L UW K AE P",
-             "towel's": "T AW AH L Z", "knocker": "N AA K ER",
+             "towel's": "T AW AH L Z", "knocker": "N AA K ER", "nail's": "N EY L Z",
+             "diagram's": "D AY AH G R AE M Z", "flattest": "F L AE T AH S T",
+             "handle's": "HH AE N D AH L Z", "laundress": "L AO N D R AH S",
+             "needle's": "N IY D AH L Z", "owl's": "AW L Z", "rinsed": "R IH N S T",
+             "shelf's": "SH EH L F S", "sweepings": "S W IY P IH NG Z",
+             "thumbprint": "TH AH M P R IH N T",
              "dustpan": "D AH S T P AE N", "civilised": "S IH V AH L AY Z D",
              "toast's": "T OW S T S", "loaf's": "L OW F S",
              "unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
@@ -155,11 +160,24 @@ def cut(actor, path, person):
         print(f"{key:20} {start/100:.2f}..{end/100:.2f}  {peak*gain:.3f}")
 
 
+def spoken_words(text):
+    # A typographical apostrophe is part of one spoken contraction. A
+    # detached final 's' otherwise aligns to the name of the letter.
+    return re.findall("[a-z]+(?:'[a-z]+)?", text.lower().replace("’", "'"))
+
+
+def require_dictionary(dec, lines):
+    missing = sorted({w for text in lines for w in spoken_words(text)
+                      if w not in PRONOUNCE and not dec.lookup_word(w)})
+    if missing:
+        raise ValueError("Missing pronunciations for " + ", ".join(missing))
+
+
 def align(dec, file, take):
     import numpy as np
     raw = read(file, 16000)
     wave = np.clip(np.rint(raw*32767), -32767, 32767).astype("<i2").tobytes()
-    words = re.findall("[a-z]+(?:'[a-z]+)?", take["text"].lower())
+    words = spoken_words(take["text"])
     for word in words:
         if not dec.lookup_word(word):
             dec.add_word(word, PRONOUNCE[word], True)
@@ -201,6 +219,9 @@ def align(dec, file, take):
 
 def build():
     from pocketsphinx import Decoder
+    # Find every missing pronunciation before decoding hundreds of takes.
+    require_dictionary(Decoder(loglevel="ERROR", samprate=16000, lm=None),
+                       (take["text"] for _, _, take, _ in tracks()))
     book = script()
     out = {"language": book["language"], "source": book["source"], "clock": FRAMES, "lines": {}}
     for key, person, take, stem in tracks():

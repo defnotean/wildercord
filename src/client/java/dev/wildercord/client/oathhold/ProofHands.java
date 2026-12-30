@@ -18,7 +18,7 @@ final class ProofHands {
             case DRAW,MAKE,TEACH->.58+.4*weight(p);
             case CARRY->.17;
             case GIVE,TAKE->.26+.56*reach(p);
-            case SAY->.22+.17*weight(p);
+            case SAY,OFFER->.22+.17*weight(p);
             default->.168;
         };
     }
@@ -28,7 +28,7 @@ final class ProofHands {
             case DRAW->k*(.187+.026*sin(age(p)*.271));
             case MAKE,TEACH->.095*reach(p);
             case GIVE,TAKE->.103*reach(p);
-            case SAY->-.067*k;
+            case SAY,OFFER->-.067*k;
             case LISTEN->k*(.036+.033*cos(age(p)*.169+f.id()));
             default->.017*k;
         };
@@ -59,7 +59,7 @@ final class ProofHands {
     }
     private static boolean custom(int p){
         return switch(move(p)){
-            case CARRY,DRAW,MAKE,TEACH,GIVE,TAKE->true;
+            case CARRY,DRAW,MAKE,TEACH,GIVE,TAKE,OFFER->true;
             default->false;
         };
     }
@@ -78,6 +78,12 @@ final class ProofHands {
             x*=1-.119*k;
             y+=(height-.34-y)*k;
             z-=1.121*k;
+        }else if(move(p)==OFFER){
+            // Lift the copy at the invitation, over the open palms.
+            double u=weight(p);
+            x=side*(2.96+.209*u);
+            y+=.83+.651*u;
+            z+=.482-u*1.126;
         }else if(move(p)==CARRY){
             x=side*2.96;
             y+=.83+.26*h.speed()*abs(cos(h.stride()));
@@ -110,6 +116,38 @@ final class ProofHands {
         if(badge(p)>2)d.box(0,.597,-.157,.983,.411,.27,BRASS);
         d.pop();
     }
+    /** Face the pattern towards the guest. The working notes on the
+     * other side still face the courier when they lower their hands. */
+    private static void printFace(FairPaint d,GuildHand f,int p,int lod){
+        int thread=dye(p);
+        d.box(0,-.161,0,.227,.091,2.88,thread);
+        d.box(.97,-.17,-.67,1.25,.095,.115,INK);
+        d.box(.84,-.17,-.22,1.00,.095,.145,INK);
+        d.box(.71,-.17,.13,.75,.095,.12,thread);
+        d.box(.47,-.21,.83,.552,.179,.566,0xad252c);
+        if(lod>1)d.box(.521,-.322,.774,.241,.061,.21,BRASS);
+        switch(f.craft()){
+            case WATCH->{
+                for(int i=0;i<8;i++){
+                    double a=i*PI/4,b=(i+1)*PI/4;
+                    d.line(-1+.757*cos(a),-.19,.76*sin(a),
+                        -1+.757*cos(b),-.19,.76*sin(b),.137,INK);
+                }
+                d.line(-1,-.229,0,-1.27,-.229,-.44,.121,thread);
+                d.line(-1,-.229,0,-.39,-.229,.17,.149,thread);
+            }
+            case DROP->{
+                d.line(-1.58,-.207,.89,-.675,-.207,-.97,.233,INK);
+                d.line(-1.46,-.201,-.91,-.354,-.201,-.348,.449,thread);
+                d.box(-1.54,-.204,-.05,.33,.156,.28,BRASS);
+            }
+            default->{
+                d.box(-.986,-.177,0,1.312,.09,1.462,INK);
+                d.box(-.986,-.23,0,.915,.056,1.055,thread);
+                d.line(-1.32,-.283,.41,-.678,-.283,-.429,.181,BRASS);
+            }
+        }
+    }
     static void draw(FairPaint d,LampHands h,GuildHand f,Vector3f high,Vector3f low,Vector3f mid,int side,int lod){
         int p=h.settlement();
         if(!custom(p)){
@@ -138,6 +176,7 @@ final class ProofHands {
         double open=writing?1:0;
         d.push(sheet.x,sheet.y,sheet.z).tip(writing?.312:1.24+.333*reach(p));
         d.box(0,0,0,5.957,.254,2.942+open,PAPER);
+        if(move(p)==OFFER)printFace(d,f,p,lod);
         d.box(0,.152,0,.499,.193,3.001+open,dye(p));
         d.box(-1.641,.166,.43,1.662,.11,.16,INK);
         d.box(-1.686,.183,-.002,1.596,.114,.14,dye(p));

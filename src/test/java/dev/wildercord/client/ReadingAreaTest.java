@@ -4,6 +4,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ReadingAreaTest {
+    @Test void leaveRoomForTheActualHotbarAndEveryExtraRow(){
+        assertEquals(52,ReadingArea.speechSpace(20,0,false,0,0));
+        assertEquals(62,ReadingArea.speechSpace(20,8,false,0,0));
+        assertEquals(72,ReadingArea.speechSpace(21,8,false,0,0));
+        assertEquals(76,ReadingArea.speechSpace(20,0,true,0,0));
+        assertEquals(76,ReadingArea.speechSpace(20,0,false,1,0));
+        assertEquals(76,ReadingArea.speechSpace(20,0,false,0,1));
+        assertTrue(ReadingArea.speechSpace(80,8,false,2,0)>76);
+    }
     @Test void panelOrSubtitlesConsumeOnlyThePixelsTheyUse(){
         var vacant=ReadingArea.fit(320,240,52,7,7,0,-1,-1,-1);
         assertEquals(164,vacant.bottom());

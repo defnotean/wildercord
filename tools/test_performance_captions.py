@@ -9,6 +9,19 @@ import performance as voice
 
 
 class PerformanceCaptions(unittest.TestCase):
+    def test_one_word_per_contraction_and_all_missing_terms_reported_together(self):
+        class Lexicon:
+            @staticmethod
+            def lookup_word(word):
+                return "known" if word in {"i've", "seen", "his"} else None
+
+        words = "I’ve seen his nail’s thumbprint."
+        self.assertEqual(voice.spoken_words(words),
+                         ["i've", "seen", "his", "nail's", "thumbprint"])
+        voice.require_dictionary(Lexicon(), [words])
+        with self.assertRaisesRegex(ValueError, "braid, plait, spool$"):
+            voice.require_dictionary(Lexicon(), [words, "Spool, plait?", "Braid! Spool."])
+
     def test_new_cut_updates_the_caption_block_only(self):
         spoken = "subtitles.wildercord.voice_"
         sample = {"first": "Café", spoken+"lost": "old", "last": "Violet"}

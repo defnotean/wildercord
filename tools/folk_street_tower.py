@@ -337,6 +337,12 @@ def plume(p):
 
 
 def rays(h):
+    # Copper disc within the sunburst. The raised rim catches at an
+    # oblique angle while the interior remains in the shadow of the hair.
+    for n in range(8):
+        t=radians((n-3.5)*22.5)
+        strip(h,'willow',(-4.683*cos(t),30.34-4.683*sin(t),4.654),
+              (4.683*cos(t),30.34+4.683*sin(t),4.654),1.862,.577)
     h.hoop('marigold',0,30.34,3.981,4.894,1.617,1.731,n=16)
     h.hoop(G,0,30.34,3.381,5.267,.617,1.091,n=16)
     for i in range(-5,6):
@@ -346,8 +352,16 @@ def rays(h):
         strip(h,'marigold',(e*4.431,30.346+d*4.431,3.641),
               (e*v,30.346+d*v,3.641),.596,.78,end=(.69,.71))
         strip(h,G,(e*5.441,30.346+d*5.441,3.211),(e*v,30.346+d*v,3.211),.316,.331)
-    bevel(h,G,0,31.514,.31,9.674,1.248,8.724,.253,rz=-6)
-    bevel(h,U,0,31.314,.288,9.779,.621,8.939,.247,rz=-6)
+    # Follow the skull from the bridge above the brows down behind the ear.
+    for s in S:
+        for n in range(7):
+            for hue,y,z,thickness,depth in ((G,30.427,.061,.758,.763),
+                                             ('marigold',30.697,.096,.321,.792),
+                                             (U,29.966,.117,.287,.633)):
+                def at(i):
+                    t=radians(i*18)
+                    return s*(4.427+z)*sin(t),y+1.237*cos(t),.346-(4.137+z)*cos(t)
+                strip(h,hue,at(n),at(n+1),thickness,depth)
 
 
 def blessing(p,f):
@@ -370,17 +384,18 @@ def blessing(p,f):
         w=(n-1.5)*.618
         v=(1.352,1.633,1.554,1.086)[n]
         a=(x-1.421,Y+.073,-.337+w)
-        knuckle=(x-1.268-v*.731,Y+.743,-.416+w*1.136)
-        tip=(x-1.487-v*.883,Y+.492+v,-.593+w*1.242)
+        knuckle=(x-1.361-v*.831,Y+.631,-.623+w*1.137)
+        tip=(x-1.612-v*.919,Y+.612+v,-.868+w*1.278)
         strip(b,'skin',a,knuckle,.673,.633,end=(.598,.578))
         strip(b,'skin',knuckle,tip,.616,.591,end=(.463,.454))
-    strip(b,'skin',(x+.664,Y-.194,-.656),(x+.541,Y+.976,-1.362),.837,.931)
+    strip(b,'skin',(x+.664,Y-.194,-.733),(x+.541,Y+.976,-1.362),.836,.949)
     strip(b,'skin',(x+.541,Y+.976,-1.362),(x-.094,Y+1.423,-1.611),.711,.813)
 
 
 def vessel(p,x):
     a=p.grip[-1]
-    a.hoop(B,x,Y,-1.434,1.206,.398,.436,n=9)
+    a.hoop('gear',x+.147,Y-.281,-1.434,.907,.247,.333,n=11)
+    a.hoop(G,x+.147,Y-.281,-1.561,.906,.116,.16,n=11)
     b=a.joint('censer',x,Y-1.197,-1.434)
     stem=Y-1.597
     strip(b,L,(x,stem+.673,-1.434),(x,stem-1.396,-1.434),.417,.461)
@@ -397,6 +412,8 @@ def vessel(p,x):
           ring(10.637,3.714),ring(9.461,3.871),ring(9.043,4.274),
           ring(8.679,3.671),ring(8.114,3.183),ring(7.091,1.681))
     bevel(b,G,x,stem-6.896,-1.434,1.333,.663,1.377,.159)
+    for h,r in ((8.174,1.578),(10.778,1.828),(12.153,1.084)):
+        cut(b,'marigold',ring(h+.123,r*2+.172),ring(h-.139,r*2+.211))
     e=b.joint('lit_embers',x,stem-10,-1.434)
     for j in range(10):
         t=radians(36*j)
@@ -470,7 +487,7 @@ def cleric(p,f):
         # cuff turns back under gravity from a separate pin at the elbow.
         # Sweep the lower hem of the offering sleeve back so the vessel
         # can swing across the body, including the release of a blessing.
-        tuck=.458 if s<0 else 0
+        tuck=.692 if s<0 else 0
         cut(cuff,'wash',R(10.088,4.614,3.984,1.124,x+s*.283,.674+tuck),
             R(19.613,3.83,4.033,.958,x,.046))
         for n in S:
@@ -479,9 +496,9 @@ def cleric(p,f):
             bevel(cuff,G,x+n*1.971,10.316,.536+tuck,1.664,.437,4.412,.117,rz=7*n)
         bevel(cuff,U,x,10.432,.514+tuck,5.023,.721,4.476,.186)
         # Dark linen inside the sleeve and open bands on the cuff.
-        panel(cuff,'gear',(x,11.148,-1.414+tuck,2.741),(x,18.513,-1.941,2.216),d=.557)
+        panel(cuff,'gear',(x,11.148,-1.414+tuck,2.741),(x,18.513,-1.941+tuck*.393,2.216),d=.557)
         panel(cuff,'wash',(x+s*.288,11.43,-1.737+tuck,1.393),
-              (x+s*.167,16.758,-1.919,1.113),d=.474)
+              (x+s*.167,16.758,-1.919+tuck*.394,1.113),d=.474)
         wrist=p.fore[s]
         bevel(wrist,A,x,15.973,-.214,4.197,2.693,4.636,.194,rz=s*6)
         bevel(wrist,G,x,15.576,-.217,4.321,.513,4.712,.219,rz=s*6)
@@ -508,23 +525,32 @@ def halberd(a,x):
     for n in range(5):
         a.box('silver' if n>2 else 'links',x,Y+19.432+n*.874,-1.41,
               1.742-n*.335,1.126,1.497-n*.272)
-    a.box('gear',x+.312,Y+15.394,-1.417,6.243,1.843,1.219)
+    a.box('gear',x+.291,Y+15.394,-1.417,5.553,1.843,1.219)
     a.box('iron',x+1.722,Y+15.367,-1.406,2.913,2.363,1.274)
     # The belly of the axe narrows at the haft, bows out at the bit
     # and hooks back at the heel. Keep the diamond tip on the reverse.
     for side in S:
-        a.box('links',x+2.751,Y+15.347+side*1.152,-1.399,2.166,1.568,1.19,rz=side*27)
-        a.box('mist',x+3.827,Y+15.347+side*1.616,-1.403,1.647,3.923,.967,rz=side*6)
-        a.box('silver',x+4.702,Y+15.347+side*1.574,-1.412,.722,3.384,.483,rz=side*6)
-        a.box('silver',x+4.263,Y+15.347+side*3.466,-1.41,.788,1.039,.542,rz=side*19)
+        # Use the same rotated solids in both renderers and in OathSteel.
+        # Leave a real notch between the inner heel and the socket.
+        a.box('iron',x+2.746,Y+15.347+side*1.344,-1.399,2.327,1.426,1.153,rz=side*31)
+        a.box('mist',x+3.866,Y+15.347+side*1.517,-1.416,1.733,3.438,.981,rz=side*3)
+        a.box('silver',x+4.891,Y+15.347+side*1.391,-1.408,.741,2.936,.537,rz=side*4)
+        reach=1.153 if side<0 else .904
+        a.box('mist',x+3.546,Y+15.347+side*(2.627+.793*reach),-1.414,
+              1.211,1.849*reach,.835,rz=side*14)
+        a.box('silver',x+4.236,Y+15.347+side*(2.655+.849*reach),-1.407,
+              .757,2.147*reach,.542,rz=side*31)
+        a.box('silver',x+3.318,Y+15.347+side*(2.652+2.013*reach),-1.41,
+              .561,1.474*reach,.421,rz=side*29)
         a.box('gear',x-.149,Y+15.292,-1.416+side*.818,.876,.878,.36,rz=45)
         a.box('silver',x-.149,Y+15.292,-1.416+side*1.014,.447,.449,.123,rz=45)
-    a.box('iron',x-3.057,Y+15.484,-1.425,2.049,1.205,1.052,rz=-11)
-    a.box('silver',x-4.318,Y+15.707,-1.431,1.076,.699,.65,rz=-11)
-    a.box('silver',x-5.014,Y+15.846,-1.425,.691,.342,.303,rz=-11)
+    a.box('iron',x-2.426,Y+15.463,-1.425,1.722,1.316,1.051)
+    a.box('mist',x-3.171,Y+15.463,-1.408,1.342,1.317,.798,rz=45)
+    a.box('silver',x-3.69,Y+15.468,-1.419,.986,.995,.361,rz=45)
     # A pair of cloth tails under the lower socket. No damage from these.
     for s in S:
-        a.box(F,x+.973*s,Y+8.818,-1.431,1.108,4.673,.691,rz=s*11)
+        a.box(F,x+.953*s,Y+9.089,-1.434,.756,4.288,1.134,rz=s*9)
+    a.box(F,x,Y+8.806,-2.064,.691,4.607,.701,rz=-3)
     a.box(F,x,Y+11.316,-1.398,1.903,1.188,1.887)
 
 

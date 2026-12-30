@@ -2,7 +2,7 @@
 
 Every blade is forged by lofting cross sections along its spine and setting
 separate ferrules, gems and quillons. The Master uses these faces directly.
-The dropped weapon and players use a voxel casting of the same solid. Neither
+Held and dropped weapons use the same faces with a voxel fallback. Neither
 mesh is produced from the small inventory sprite.
 """
 import json
@@ -83,10 +83,11 @@ class Forge:
             self.points.append(p)
         return self.lookup[p]
 
-    def loft(self, path, section=RIDGE, materials=CHISEL, z=0, curve=False):
+    def loft(self, path, section=RIDGE, materials=CHISEL, z=0, curve=False, shear=0):
         """Rows are (height, centre, half-width, half-depth[, depth offset]).
         Straight stations let teeth overlap the preceding cut. For quillons
         the profile is normal to the smoothed tangent of the chosen path.
+        A fixed shear instead cuts diagonal shoulders across a straight blank.
         """
         assert len(section)==len(materials)+1
         ring = section+[(u,-v) for u,v in section[-2:0:-1]]
@@ -97,7 +98,7 @@ class Forge:
         for i,(y,x,w,d,*offset) in enumerate(path):
             zz = z+(offset[0] if offset else 0)
             assert w>0 and d>0
-            a,b = 1,0
+            a,b = 1,shear
             if curve:
                 y0,x0 = path[-2 if closed and i==0 else max(i-1,0)][:2]
                 y1,x1 = path[1 if closed and i==len(path)-1 else min(i+1,len(path)-1)][:2]
@@ -249,28 +250,45 @@ def gale(f):
 
 
 def stone(f):
-    # Notched stone plates close onto an incandescent split core.
-    f.sword([(3.5,0,3.66,1.33),(10,.16,3.79,1.31),(30,-.11,3.13,1.23),
-             (41,0,2.68,1),(45,.11,.03,.05)],[BEVEL,DARK,RUNE,HOT,RUNE,DARK,BEVEL])
+    # The two banks of basalt meet along a fault. Alternate the plate
+    # heights and the direction of the fractures on the two faces.
+    f.sword([(3.5,0,3.17,1.33),(6.02,0,3.893,1.344),(10,.16,3.79,1.31),(30,-.11,3.13,1.23),
+             (41,0,2.68,1),(45,.11,.03,.05)],[BEVEL,DARK,RUNE,HOT,RUNE,DARK,EDGE])
     for s in (-1,1):
         for k in range(5):
-            y = 5.02+k*7.19+(.48 if s==1 else 0)
+            y = 5.02+k*7.19+(.78 if s==1 else 0)
             w = 1.96-.122*k
             x = s*(w+.52)
             f.loft([(y,x-.76*s,.39,.72),(y+1.34,x,w,1.49),(y+5.9,x,w+.19,1.6),
-                    (y+7.71,x-.43*s,w*.78,1.39)],RIDGE,[BEVEL,DARK,FACE,EDGE])
+                    (y+7.71,x-.43*s,w*.78,1.39)], RIDGE,
+                   [BEVEL,DARK,FACE,EDGE] if s>0 else [EDGE,FACE,DARK,BEVEL],
+                   shear=-s*(.57 if k%2 else -.41))
+    # Both bevels meet the crown instead of leaving a square notch
+    # between the last slab and the capstone.
+    f.loft([(38.45,-.32,2.336,1.254),(41.873,.035,2.613,1.267),
+            (45,.11,.037,.046)],GROOVE,[EDGE,BEVEL,DARK,HOT,RUNE,FACE,BEVEL],shear=.294)
     f.stop = len(f.faces)
-    f.pair([(0,3.74,1.31,1.65),(3.9,3.2,1.11,1.22),(5.82,3.58,.93,1.02),
+    f.pair([(0,3.74,1.31,1.65),(2.114,4.144,1.582,1.67),(3.9,3.2,1.11,1.22),(5.82,3.58,.93,1.02),
             (6.62,4.08,1.15,1.01),(7.04,4.34,.28,.31)])
     for s in (-1,1):
         f.barb(s*4,3.33,s*2.22,.64,1.22)
         f.barb(s*6,3.55,s*7.13,2.42,.78)
         f.barb(s*5.81,3.63,s*5.51,5.81,.92)
-        for sign in (-1,1):
-            for y,w in [(12,4.33),(25.9,3.84),(33.19,3.62)]:
-                f.trim([(.35*s,y+1.6,.24,.22),(1.69*s,y-.18,.23,.19),
-                        (1.5*s,y-.81,.23,.2),(s*w,y-2.24,.03,.03)],
-                       [DARK,DARK,FACE,DARK],sign*1.51)
+    for sign in (-1,1):
+        # Thin gold at the ends, a white-hot vein nearer the core.
+        f.trim([(0,4.8,.22,.23),(.32,12,.32,.41),(-.18,18.2,.28,.39),
+                (.1,25.47,.36,.37),(-.21,28.6,.21,.29),(.33,36,.24,.32),
+                (.07,41.19,.09,.1),(.12,42.57,.02,.025)],
+               [RUNE,HOT,HOT,RUNE],sign*1.04)
+        for side,y,dy,w in [(-1,12.2,3.4,3.93),(1,18.35,2.4,3.92),
+                            (-1,25.5,-2.8,3.67),(1,25.5,-3.6,3.46),
+                            (-1,32.1,2.6,3.37),(1,36.1,4,3.12)]:
+            f.loft([(y,.08,.26,.26,1.2*sign),
+                    (y+dy*.36,1.33*side,.353,.36,1.445*sign),
+                    (y+dy*.57,1.53*side,.241,.329,1.471*sign),
+                    (y+dy*.83,2.29*side,.226,.322,1.432*sign),
+                    (y+dy,(w-.321)*side,.03,.03,.46*sign)],
+                   RIDGE,[DARK,RUNE,HOT,GOLD],curve=True)
 
 
 def rime(f):
@@ -291,22 +309,27 @@ def rime(f):
 
 
 def thunder(f):
-    # Each return steps beyond the rear edge, leaving a fork of light.
-    f.sword([(3.9,0,2.46,1),(7,.12,2.61,.98),
-             (10.4,-.81,3.33,1.16),(9.74,1.32,2.79,1.23),
-             (12.82,-.38,2.29,.98),(19.32,1.46,2.05,.88),
-             (21.17,2.51,3.02,1.12),(20.31,-1.17,3.85,1.28),
-             (23.56,.49,2.19,.93),(30.62,2.62,1.79,.86),
-             (32.57,3.23,2.43,.98),(31.59,-.12,2.57,1.09),(34,.67,1.86,.97),
-             (44,3.33,.03,.05)],[EDGE,BEVEL,FACE,HOT,RUNE,FACE,EDGE])
-    for x,y,w in [(.01,13,4.41),(.53,23,4.95),(1.35,33.19,3.74)]:
-        f.barb(x,y,-w+.18,y-4.41,1.07,[EDGE,BEVEL,FACE,GOLD],swell=.37)
+    # Strike three diagonal shoulders. The upper edge of each station
+    # leads on the right and trails on the left. Each point falls below
+    # the root of its own tooth without twisting the underlying steel.
+    colors = [EDGE,BEVEL,FACE,HOT,RUNE,FACE,EDGE]
+    f.loft([(3.69,0,1.93,1.04),(7.4,.11,2.59,1.08),
+            (10.03,.29,2.08,1.02),(12.658,.93,2.77,1.09),
+            (11.752,-.59,1.12,.86),(19.4,1.66,1.69,.93),
+            (22.62,1.83,2.34,1.06),(20.31,-1.72,2.97,1.14),
+            (23.15,-.99,1.99,1),(31.31,1.65,1.58,.92),
+            (34.137,2.06,2.08,.98),(32.396,-.67,2.72,1.01),
+            (35.56,-.08,1.88,.94),(44,2.69,.035,.04)],
+           GROOVE,colors,shear=.686)
     f.stop = len(f.faces)
-    f.pair([(0,3.61,.96,1.05),(3.02,3.51,.81,.87),(4.51,3.82,1.06,1.01),
-            (5.71,4.8,1.41,1.18),(5.11,6.98,.03,.06)])
+    f.pair([(0,3.96,1.06,1.23),(2.43,4.15,.86,.91),(3.64,4.74,1.01,1.08),
+            (4.62,5.78,1.26,1.21),(4.95,7.02,.71,.86),(4.88,8.86,.03,.06)])
     for s in (-1,1):
-        f.barb(5.41*s,4.54,7.03*s,1.83,1.39)
+        f.trim([(3.33*s,4.67,.67,.79),(4.82*s,4.27,1.56,1.29),
+                (6.14*s,3.65,.87,.95),(7.31*s,2.04,.025,.028)])
         f.barb(3.91*s,3.82,3.08*s,1.36,.78)
+        f.trim([(0,8.75,.047,.06),(.1,6.17,.93,.56),
+                (0,4.78,.42,.38)],[METAL,GOLD,HOT,GOLD],s*1.23)
 
 
 def verdant(f):
@@ -435,28 +458,69 @@ def crimson(f):
 
 
 def tide(f):
-    f.sword([(3.96,0,3.66,1.29),(6.18,-.81,3.21,1.17),(8.13,-1.29,2.74,1),
-             (10,-1.04,2.73,1.12),(12,-.17,2.85,1.1),(15,1.41,2.95,1.24),
-             (18,1.96,2.52,1.11),(20,1.84,2.61,1.08),(23,1.13,2.46,1.03),
-             (26,.89,2.71,1.15),(29,1.61,2.91,1.28),(32,2.39,2.68,1.13),
-             (35,2.34,2.23,1.11),(39,1.14,1.79,.9),(41.9,.86,1.25,.74),(44.6,.34,.04,.07)],
-            [EDGE,BEVEL,FACE,HOT,FACE,BEVEL,EDGE])
-    # The whitecap rolls toward the hollow side of a wave. Each face on
-    # the crest is also a physical edge, right through the curling lip.
-    for x,y,b in [(-1.11,7.61,1.09),(.61,17.22,1.07),(1.13,27.31,.95),(1.52,35.53,.76)]:
-        path=[(x+b*u,y+b*v,b*w,d) for u,v,w,d in [
-            (2.21,1.1,.56,.71),(1.93,3.21,1.27,1.14),(.83,4.83,1.76,1.36),
-            (-.94,5.41,1.85,1.41),(-2.46,5.11,1.61,1.25),(-3.78,4.31,1.21,1.09),
-            (-4.69,3.11,.91,.88),(-4.83,1.91,.47,.61),(-4.39,.82,.055,.054)]]
-        f.trim(path,[EDGE,EDGE,BEVEL,EDGE])
-        f.barb(x-1.8*b,y+4.34*b,x-2.94*b,y+2.21*b,.91*b,[BEVEL,EDGE,BEVEL,EDGE])
+    # The blue back of the blade is one continuous swell. Broad water
+    # gathers at the shoulder. Only the inner side breaks into foam.
+    f.sword([(3.843,0,3.274,1.214),(5.32,-.762,3.651,1.363),
+             (7.34,-1.148,3.379,1.163),(9.71,-1.174,2.624,1.11),
+             (12.103,-.761,2.617,1.023),(14.663,.104,2.711,1.229),
+             (18.08,1.578,2.891,1.21),(21.92,2.513,2.674,1.098),
+             (24.051,2.788,2.446,.981),(25.521,2.561,2.232,1.043),
+             (28.845,2.233,2.302,1.161),(32.12,2.117,2.214,1.259),
+             (34.774,2.197,1.867,1.042),(36.87,1.667,1.643,.983),
+             (39.042,.946,1.354,.876),(41.362,.691,.331,.417)],
+            [HOT,RUNE,FACE,DARK,FACE,RUNE,BEVEL])
+    # One swept arrow at the crown. Both trailing points return toward
+    # the hollow in the wave instead of repeating the lower whitecaps.
+    f.loft([(36.94,1.097,.568,.519),(39.2,.448,1.537,1.021),
+            (40.613,.83,2.348,1.091),(42.492,1.179,1.653,.868),
+            (44.6,.221,.029,.044)], RIDGE,[BEVEL,EDGE,BEVEL,EDGE],shear=.43)
+    f.trim([(.413,43.91,.071,.098),(.427,42.321,.701,.641),
+            (-.112,40.811,1.036,.88),(-1.484,39.356,.977,.942),
+            (-2.49,37.46,.067,.089)],[EDGE,EDGE,BEVEL,EDGE])
+    f.trim([(1.849,41.128,.823,.791),(3.139,40.191,.917,.828),
+            (4.091,38.908,.636,.673),(4.376,37.154,.042,.051)],
+           [BEVEL,EDGE,EDGE,BEVEL])
+    f.trim([(1.67,40.843,.821,.78),(1.437,38.924,.691,.761),
+            (1.704,37.432,.492,.537),(3.095,35.64,.029,.061)],
+           [FACE,BEVEL,EDGE,EDGE])
+    # The low breaker rises from the base. The two higher ones open
+    # to the left, then curve back into the fuller, each with two lips.
+    for x,y,b in [(-1.277,6.418,.814),(.462,15.788,1.111),(1.516,25.972,1.033)]:
+        def crest(rows,colors):
+            f.trim([(x+b*u,y+b*v,b*w,d) for u,v,w,d in rows],colors)
+        crest([(2.793,-.423,.147,.273),(1.944,3.418,1.201,1.064),
+               (1.781,5.293,1.561,1.219),(.791,6.928,1.78,1.358),
+               (-.784,7.636,1.698,1.335),(-2.588,7.614,1.642,1.379),
+               (-4.153,6.681,1.411,1.237),(-5.138,5.408,.996,1.116),
+               (-5.417,4.162,.717,.812),(-5.124,3.018,.461,.612),
+               (-4.548,2.387,.043,.06)],[BEVEL,EDGE,EDGE,BEVEL])
+        crest([(1.778,2.042,.107,.152),(.967,5.317,.971,1.008),
+               (-.233,6.621,1.214,1.244),(-1.799,6.747,1.111,1.321),
+               (-3.174,5.914,.932,1.203),(-3.872,4.511,.638,.862),
+               (-3.426,3.211,.047,.05)],[FACE,BEVEL,EDGE,HOT])
+        crest([(.812,4.96,.237,.289),(-.58,5.961,.855,.958),
+               (-1.817,5.639,.87,.914),(-2.214,4.976,.617,.687),
+               (-2.44,3.371,.047,.061)],[RUNE,BEVEL,EDGE,EDGE])
+        if y<20:
+            crest([(1.123,4.478,.037,.05),(3.439,6.581,.674,.717),
+                   (4.769,6.821,.947,.856),(5.314,5.877,.03,.04)],
+                  [EDGE,EDGE,BEVEL,HOT])
+        for side in (-1,1):
+            f.trim([(x+b*u,y+b*v,b*w,d) for u,v,w,d in [
+                (1.911,2.17,.051,.083),(1.143,5.64,.294,.341),
+                (-.262,6.992,.247,.277),(-1.876,7.012,.251,.303),
+                (-3.427,6.236,.052,.114)]],
+                [RUNE,BEVEL,EDGE,BEVEL],side*1.168)
     f.stop = len(f.faces)
-    f.pair([(0,3.54,.83,.98),(2.62,3.6,.81,.84),(3.51,4.27,.99,.91),
-            (4.66,5.17,1.14,1.13),(5.71,5,1.14,1),(6.91,3.78,.79,.8),
-            (7.08,2.26,.55,.57),(6.14,1.11,.04,.06)])
+    f.pair([(0,3.514,.896,1.016),(2.683,3.837,1.119,.946),
+            (3.917,4.617,1.271,1.169),(5.227,4.691,1.262,1.168),
+            (6.564,3.904,1.076,1.147),(6.998,2.609,.783,.834),
+            (6.848,1.693,.529,.654),(6.103,.849,.044,.061)])
     for s in (-1,1):
-        f.barb(s*4.78,4.96,s*3.12,6.91,.91,[EDGE,METAL,BEVEL,EDGE])
-        f.barb(s*4.56,4.28,s*6.23,2.86,.87)
+        f.trim([(s*3.416,3.266,.433,.532),(s*4.456,4.536,.892,.965),
+                (s*4.318,5.846,.864,.917),(s*3.614,6.327,.347,.411),
+                (s*2.878,6.448,.029,.04)],[GOLD,EDGE,BEVEL,EDGE])
+        f.barb(s*4.656,4.031,s*5.863,2.099,.886)
 
 
 def iron(f):

@@ -133,7 +133,7 @@ final class InPassing {
         return new Caption(rows<1?0:width,max(1,rows),step,area,scale,spoken);
     }
     static Caption area(Minecraft mc,GuiGraphicsExtractor g,int length,boolean spoken){
-        var area=ReadingArea.available(mc,g.guiWidth(),g.guiHeight(),margin(mc));
+        var area=ReadingArea.captions(mc,g.guiWidth(),g.guiHeight(),margin(mc));
         return fit(spoken?area.forVoice(g.guiWidth()):area,g.guiHeight(),length,SpeakingPace.textScale(),spoken);
     }
     /** Top edge of the actual caption, or -1 if a voice takes this turn. */

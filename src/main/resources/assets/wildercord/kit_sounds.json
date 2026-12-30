@@ -4296,7 +4296,76 @@
     "voice_pella_work": {
       "part": "voice"
     },
+    "voice_proof_10_back": {
+      "part": "voice"
+    },
+    "voice_proof_10_backagain": {
+      "part": "voice"
+    },
+    "voice_proof_10_collect": {
+      "part": "voice"
+    },
+    "voice_proof_10_doubt": {
+      "part": "voice"
+    },
+    "voice_proof_10_finish": {
+      "part": "voice"
+    },
+    "voice_proof_10_found": {
+      "part": "voice"
+    },
+    "voice_proof_10_give": {
+      "part": "voice"
+    },
+    "voice_proof_10_keep": {
+      "part": "voice"
+    },
+    "voice_proof_10_last": {
+      "part": "voice"
+    },
+    "voice_proof_10_leave": {
+      "part": "voice"
+    },
+    "voice_proof_10_plan_a": {
+      "part": "voice"
+    },
+    "voice_proof_10_plan_b": {
+      "part": "voice"
+    },
+    "voice_proof_10_purpose": {
+      "part": "voice"
+    },
+    "voice_proof_10_question": {
+      "part": "voice"
+    },
+    "voice_proof_10_request": {
+      "part": "voice"
+    },
+    "voice_proof_10_result_a": {
+      "part": "voice"
+    },
+    "voice_proof_10_result_b": {
+      "part": "voice"
+    },
+    "voice_proof_10_show_a": {
+      "part": "voice"
+    },
+    "voice_proof_10_show_b": {
+      "part": "voice"
+    },
+    "voice_proof_10_stake": {
+      "part": "voice"
+    },
+    "voice_proof_10_test": {
+      "part": "voice"
+    },
+    "voice_proof_10_walk": {
+      "part": "voice"
+    },
     "voice_proof_157_back": {
+      "part": "voice"
+    },
+    "voice_proof_157_backagain": {
       "part": "voice"
     },
     "voice_proof_157_collect": {
@@ -4356,7 +4425,13 @@
     "voice_proof_157_test": {
       "part": "voice"
     },
+    "voice_proof_157_walk": {
+      "part": "voice"
+    },
     "voice_proof_2_back": {
+      "part": "voice"
+    },
+    "voice_proof_2_backagain": {
       "part": "voice"
     },
     "voice_proof_2_collect": {
@@ -4414,6 +4489,75 @@
       "part": "voice"
     },
     "voice_proof_2_test": {
+      "part": "voice"
+    },
+    "voice_proof_2_walk": {
+      "part": "voice"
+    },
+    "voice_proof_5_back": {
+      "part": "voice"
+    },
+    "voice_proof_5_backagain": {
+      "part": "voice"
+    },
+    "voice_proof_5_collect": {
+      "part": "voice"
+    },
+    "voice_proof_5_doubt": {
+      "part": "voice"
+    },
+    "voice_proof_5_finish": {
+      "part": "voice"
+    },
+    "voice_proof_5_found": {
+      "part": "voice"
+    },
+    "voice_proof_5_give": {
+      "part": "voice"
+    },
+    "voice_proof_5_keep": {
+      "part": "voice"
+    },
+    "voice_proof_5_last": {
+      "part": "voice"
+    },
+    "voice_proof_5_leave": {
+      "part": "voice"
+    },
+    "voice_proof_5_plan_a": {
+      "part": "voice"
+    },
+    "voice_proof_5_plan_b": {
+      "part": "voice"
+    },
+    "voice_proof_5_purpose": {
+      "part": "voice"
+    },
+    "voice_proof_5_question": {
+      "part": "voice"
+    },
+    "voice_proof_5_request": {
+      "part": "voice"
+    },
+    "voice_proof_5_result_a": {
+      "part": "voice"
+    },
+    "voice_proof_5_result_b": {
+      "part": "voice"
+    },
+    "voice_proof_5_show_a": {
+      "part": "voice"
+    },
+    "voice_proof_5_show_b": {
+      "part": "voice"
+    },
+    "voice_proof_5_stake": {
+      "part": "voice"
+    },
+    "voice_proof_5_test": {
+      "part": "voice"
+    },
+    "voice_proof_5_walk": {
       "part": "voice"
     },
     "voice_slate_back": {
