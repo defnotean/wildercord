@@ -1,12 +1,38 @@
 package dev.wildercord.aura.world;
 
+import dev.wildercord.aura.world.PracticeVoice.Part;
+import static dev.wildercord.aura.world.PracticeVoice.say;
 import static dev.wildercord.aura.world.ExchangeRead.*;
 
 /** A short, interruptible conversation on the marks. An offer is not
  * consent. The requested opening transfers only after the reply. */
-record PracticeTalk(SectMember first,SectMember second,long start,String offer,String response,
-                    String close,boolean agreed,boolean coaching){
-    static final int LINE=64;
+record PracticeTalk(SectMember first,SectMember second,long start,Part offer,Part response,
+                    Part closing,boolean agreed,boolean coaching){
+    static String declineCue(Student s){
+        if(s.hurt()>24)return "hurt";
+        return s.trust() < -24?"wary":"tired";
+    }
+    static String invite(Student s){
+        return s.sense()>64?"ask":s.nerve()>60?"bold":"guard";
+    }
+    static String answer(Student s){
+        if(!accepts(s))return declineCue(s);
+        return s.pride()>62?"dare":s.trust()>42 && s.practice()>0?"friend":"yes";
+    }
+    static String cue(Turn turn,boolean led,int phase){
+        return switch(turn){
+            case PRESS->phase==0?(led?"press":"forward"):phase==1?"space":"step";
+            case COUNTER->phase==0?(led?"counter":"hand"):phase==1?"elbow":"tuck";
+            // A pupil asked about a knee answers that question. On a
+            // rising counter the winner points out a gap instead.
+            case RISE->phase==0?(led?"rise":"low"):phase==1?(led?"stand":"thumb"):"bend";
+            case LET_PASS->phase==0?(led?"pass":"light"):phase==1?"turn":"belt";
+            case FALSE_RETURN->phase==0?(led?"false":"sleeve"):phase==1?"chase":"heel";
+            case WRIST->phase==0?(led?"wrist":"notice"):phase==1?"thumb":"cover";
+            case RESET->phase==0?"stop":"rest";
+            case UNDECIDED->throw new IllegalArgumentException("No settled exchange");
+        };
+    }
     static PracticeTalk ask(SectMember a,SectMember b,long now,Student one,Student two){
         if(!accepts(one) && accepts(two))return ask(b,a,now,two,one);
         String question=one.sense()>64?"Slow opening? If either hand goes up, we stop.":
@@ -15,7 +41,8 @@ record PracticeTalk(SectMember first,SectMember second,long start,String offer,S
         boolean yes=accepts(one) && accepts(two);
         String reply=!yes?decline(two):two.pride()>62?"All right. See if you can get past me.":
             two.trust()>42 && two.practice()>0?"Yes. Same rules as last time.":"Yes. I'll keep the point off you.";
-        return new PracticeTalk(a,b,now,question,reply,"",yes,false);
+        return new PracticeTalk(a,b,now,say(a,invite(one),question),say(b,answer(two),reply),
+            new Part("",null,0),yes,false);
     }
 
     static PracticeTalk review(SectMember winner,SectMember pupil,long now,Turn turn,boolean led){
@@ -56,11 +83,23 @@ record PracticeTalk(SectMember first,SectMember second,long start,String offer,S
                 default->throw new IllegalStateException();
             };
         }
-        return new PracticeTalk(winner,pupil,now,prompt,answer,reply,again,true);
+        boolean out=turn!=Turn.RESET && !accepts(learner);
+        String middle=out?declineCue(learner):cue(turn,led,1);
+        String last=out?"respect":!again?declineCue(tutor):cue(turn,led,2);
+        return new PracticeTalk(winner,pupil,now,say(winner,cue(turn,led,0),prompt),
+            say(pupil,middle,answer),say(winner,last,reply),again,true);
     }
-    long end(){return start+(close.isEmpty()?2:3)*LINE;}
-    int phase(long now){return Math.clamp((now-start)/LINE,0,2);}
+    int last(){return closing.ticks()>0?2:1;}
+    boolean heard(int fromFirst,int fromSecond){return fromFirst==(last()==2?5:1) && fromSecond==2;}
+    long end(){return until(last());}
+    int phase(long now){
+        if(now<until(0))return 0;
+        return now<until(1) || last()==1?1:2;
+    }
+    long until(int phase){
+        return start+offer.ticks()+(phase>0?response.ticks():0)+(phase>1?closing.ticks():0);
+    }
     SectMember speaker(int phase){return phase==1?second:first;}
     SectMember other(SectMember who){return who==first?second:first;}
-    String line(int phase){return phase==0?offer:phase==1?response:close;}
+    Part line(int phase){return phase==0?offer:phase==1?response:closing;}
 }

@@ -41,6 +41,35 @@ class PerformanceCaptions(unittest.TestCase):
             self.assertEqual(raw, path.read_bytes())
             self.assertEqual([p for p in Path(folder).rglob("*") if p.is_file()], [path])
 
+    def test_reply_pauses_leave_soft_attacks_edges_and_breaths_intact(self):
+        import numpy as np
+        hop = 220
+
+        def hold(value, count):
+            return np.full(count * hop, value, dtype=np.float32)
+
+        air, word = hold(.0003, 60), hold(.12, 8)
+        breath = hold(-.002, 5)
+        shorter = hold(.0003, 25)
+        raw = np.concatenate((air, word, air, breath, shorter, word, air, word, air))
+        saved = raw.copy()
+        self.assertIs(voice.reply_spacing(raw, hop, None), raw)
+        out = voice.reply_spacing(raw, hop, 230)
+        np.testing.assert_array_equal(raw, saved)
+        self.assertEqual(out.dtype, raw.dtype)
+        self.assertEqual(len(out), len(raw) - 2 * (60 - 23) * hop)
+        np.testing.assert_array_equal(out[:68 * hop], saved[:68 * hop])
+        np.testing.assert_array_equal(out[-68 * hop:], saved[-68 * hop:])
+        np.testing.assert_array_equal(out[91 * hop:129 * hop], saved[128 * hop:166 * hop])
+        self.assertEqual(out[79 * hop - 1], 0)
+        self.assertEqual(out[79 * hop], 0)
+        self.assertIs(voice.reply_spacing(out, hop, 230), out)
+
+    def test_bad_edit_decisions_do_not_change_a_take_silently(self):
+        for ms in (True, "300", 213, 225, 200, 920, 300.0):
+            with self.subTest(value=ms), self.assertRaisesRegex(ValueError, "pause"):
+                voice.reply_spacing(None, 240, ms)
+
     def test_committed_score_with_subtitles(self):
         voice.check()
 

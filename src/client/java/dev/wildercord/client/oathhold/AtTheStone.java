@@ -5,7 +5,9 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.aura.world.MastersRules;
 import dev.wildercord.aura.world.SectCast;
 import dev.wildercord.aura.world.SectMember;
+import dev.wildercord.aura.world.SectSparring;
 import dev.wildercord.client.trials.BedrockGeoRig;
+import dev.wildercord.client.auraworld.PracticeSteel;
 import dev.wildercord.folk.Speech;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,18 +29,22 @@ public final class AtTheStone {
     private AtTheStone(){}
     private static final RenderStateDataKey<Turn> KEY=RenderStateDataKey.create(()->"wildercord:west_court");
     private static final Identifier PIXEL=Wildercord.id("textures/entity/aura/haze.png");
-    private record Turn(int seat,int wrist,float ticks,boolean bare,@Nullable SpeakingPose actor){}
+    private record Turn(int school,int seat,int wrist,float ticks,boolean bare,@Nullable SpeakingPose actor,
+                        PracticeSteel.@Nullable Hand steel){}
     public static void capture(SectMember m,LivingEntityRenderState v){
-        if(v.distanceToCameraSq>22*22 || m.school()!=MastersRules.EMBER || m.matchStart()!=0 || m.isSleeping()
-            || m.person().rank!=m.rank() || m.person()!=SectCast.INNER && m.person()!=SectCast.WANDERER
-                && m.person()!=SectCast.INSTRUCTOR)return;
+        if(v.distanceToCameraSq>22*22 || m.matchStart()!=0 || m.isSleeping() || m.person().rank!=m.rank())return;
+        if(!SectSparring.onPlatform(m.seat()) && (m.school()!=MastersRules.EMBER ||
+                m.person()!=SectCast.WANDERER && m.person()!=SectCast.INSTRUCTOR))return;
         var pose=StreetVoices.pose(m,v.bodyRot,m.seat());
+        boolean paused=m.betweenPasses() && SectSparring.onPlatform(m.seat());
+        if(paused && pose==null)pose=PracticeGesture.waitForPartner(m.seat(),v.ageInTicks);
         if(pose==null && m.wrist()==0)return;
         boolean bare=switch(m.duty()){
             case SPEAK,APOLOGIZE,SCOLD,WATCH,VIGIL,WAIT,LISTEN,SOCIAL,BOW->true;
             default->false;
         };
-        v.setData(KEY,new Turn(m.seat(),m.wrist(),v.ageInTicks,bare,pose));
+        v.setData(KEY,new Turn(m.school(),m.seat(),m.wrist(),v.ageInTicks,bare,pose,
+            paused?new PracticeSteel.Hand(m.school(),m.practice(0),false):null));
     }
     private record Body(BedrockGeoRig rig,String base,float age,String action,float seconds,float weight){
         Matrix4f joint(String name,Map<String,Quaternionf> links){
@@ -83,6 +89,11 @@ public final class AtTheStone {
         links.put("head",new Quaternionf(spine).conjugate().mul(target));
         if(!free)return links;
         links.put("body",new Quaternionf(body.angle("root")).conjugate().mul(spine));
+        if(shot.steel!=null){
+            for(int side:CrownWorkshop.PAIR)
+                dev.wildercord.aura.world.FencerFit.reach(links,spine,side,PracticeGesture.aim(pose,shot.seat,side));
+            return links;
+        }
         if(shot.seat==13 && (shot.wrist!=0 || pose.action()==SpeakingPose.Action.COVER)){
             double quiet=.54+.086*sin(shot.ticks*.078);
             double pull=pose.action()==SpeakingPose.Action.COVER?pose.cue():quiet-.13*pose.response();
@@ -157,9 +168,11 @@ public final class AtTheStone {
         var bones=solve(body,role,bare,shot);
         var head=body.joint("head",bones);
         var wrist=body.joint("grip_right",bones);
+        if(shot.steel!=null && bare)
+            PracticeSteel.present(shot.steel,wrist,PracticeGesture.show(role),stack,collector,light,overlay);
         var face=role.face(shot.seat==13?0:shot.seat==16?1:2);
         boolean cover=role.action()==SpeakingPose.Action.COVER;
-        boolean hand=shot.seat==13 && bare;
+        boolean hand=shot.steel==null && shot.school==MastersRules.EMBER && shot.seat==13 && bare;
         double quiet=.54+.086*sin(shot.ticks*.078);
         double pull=hand && (cover || shot.wrist!=0)?
             quiet+((cover?role.cue():quiet-.13*role.response())-quiet)*role.mix():0;
@@ -169,7 +182,10 @@ public final class AtTheStone {
         collector.order(1).submitCustomGeometry(stack,RenderTypes.entityCutoutCull(PIXEL),(pose,ink)->{
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
-            face.pupil(at(d,head),shot.seat,shot.ticks,detail);d.pop();
+            if(SectSparring.onPlatform(shot.seat) && !(shot.seat==13 && shot.school==MastersRules.EMBER))
+                face.court(at(d,head),shot.school,shot.seat,shot.ticks,detail);
+            else face.pupil(at(d,head),shot.seat,shot.ticks,detail);
+            d.pop();
             if(shot.wrist==2 || hand){
                 double bend=cover?.22+role.cue()*.34:role.cue()*1.52;
                 cloth(at(d,wrist).scale(.62,.86,.63),shot.wrist==2,hand,pull,bend,hand && detail==2);

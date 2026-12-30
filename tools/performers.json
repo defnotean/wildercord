@@ -4968,6 +4968,1016 @@
         }
       ],
       "source": "fb5d3e820b17c5f2540d57b67c9f5478491ec6077923bdc51d4b645018b5ca78"
+    },
+    "yard_gale_12": {
+      "name": "Gale intermediate disciple",
+      "pronounce": "Gail intermediate disciple",
+      "direction": "Counts steps when nervous. The laugh is usually at his own expense. Explains by showing first and then speaking.",
+      "voice": "voice_vc_e73ffe29789c_d72a1a9766cd4cfbb2d84be63f7a9a83",
+      "language": "en_us",
+      "recording": "Sound stock performance. 36 original English lines, dry, 147.9 seconds. No private names or recorded player audio in the take.",
+      "source": "97d9e1bd5c642315ef42f81579fb14de8e8c71e906c394da3f2c3af01a3312c5",
+      "takes": [
+        {
+          "key": "ask",
+          "cue": "slightly out of breath, hopeful",
+          "text": "One slow pass? Palm up means stop.",
+          "start": 0.5,
+          "end": 4.1,
+          "in": 0.22,
+          "script": "[man, same solo performer, slightly out of breath, hopeful] One slow pass? Palm up means stop.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bold",
+          "cue": "teasing a friend",
+          "text": "Race me to the outside? Just once.",
+          "start": 5.1,
+          "end": 8.4,
+          "script": "[man, same solo performer, teasing a friend] Race me to the outside? Just once.",
+          "pause_ms": 240
+        },
+        {
+          "key": "guard",
+          "cue": "a little shy",
+          "text": "Can I try that guard against you?",
+          "start": 9.4,
+          "end": 12.8,
+          "script": "[man, same solo performer, a little shy] Can I try that guard against you?",
+          "pause_ms": 310
+        },
+        {
+          "key": "yes",
+          "cue": "relieved",
+          "text": "All right. I'll pull the cut.",
+          "start": 13.8,
+          "end": 16.5,
+          "script": "[man, same solo performer, relieved] All right. I'll pull the cut.",
+          "pause_ms": 310
+        },
+        {
+          "key": "friend",
+          "cue": "with an easy smile",
+          "text": "Same rules as last time? I'm in.",
+          "start": 17.5,
+          "end": 20.8,
+          "script": "[man, same solo performer, with an easy smile] Same rules as last time? I'm in.",
+          "pause_ms": 310
+        },
+        {
+          "key": "dare",
+          "cue": "suddenly competitive",
+          "text": "Sure. Try my left this time.",
+          "start": 21.8,
+          "end": 24.6,
+          "script": "[man, same solo performer, suddenly competitive] Sure. Try my left this time.",
+          "pause_ms": 260
+        },
+        {
+          "key": "hurt",
+          "cue": "quietly, with a little wince",
+          "text": "It still hurts to turn my arm. I'll watch.",
+          "start": 25.6,
+          "end": 29.2,
+          "script": "[man, same solo performer, quietly, with a little wince] It still hurts to turn my arm. I'll watch.",
+          "pause_ms": 420
+        },
+        {
+          "key": "wary",
+          "cue": "firm after an uneasy pause",
+          "text": "I don't trust your stop. No.",
+          "start": 30.2,
+          "end": 33.6,
+          "script": "[man, same solo performer, firm after an uneasy pause] I don't trust your stop. No.",
+          "pause_ms": 540
+        },
+        {
+          "key": "tired",
+          "cue": "a tired laugh",
+          "text": "Can't keep my point up. Give me a minute.",
+          "start": 34.6,
+          "end": 37.7,
+          "script": "[man, same solo performer, a tired laugh] Can't keep my point up. Give me a minute.",
+          "pause_ms": 440
+        },
+        {
+          "key": "respect",
+          "cue": "lower, reassuring",
+          "text": "Of course. I'll put it down.",
+          "start": 38.7,
+          "end": 41.4,
+          "script": "[man, same solo performer, lower, reassuring] Of course. I'll put it down.",
+          "pause_ms": 310
+        },
+        {
+          "key": "stop",
+          "cue": "out of breath, coming to a stop",
+          "text": "That's enough. I can barely feel my fingers.",
+          "start": 42.4,
+          "end": 45.4,
+          "script": "[man, same solo performer, out of breath, coming to a stop] That's enough. I can barely feel my fingers.",
+          "pause_ms": 420
+        },
+        {
+          "key": "rest",
+          "cue": "breathing out in relief",
+          "text": "Good. Let's sit down.",
+          "start": 46.4,
+          "end": 48.8,
+          "script": "[man, same solo performer, breathing out in relief] Good. Let's sit down.",
+          "pause_ms": 480
+        },
+        {
+          "key": "press",
+          "cue": "pointing out the open lane",
+          "text": "I walked you right back. See the gap there?",
+          "start": 49.8,
+          "end": 53.2,
+          "script": "[man, same solo performer, pointing out the open lane] I walked you right back. See the gap there?",
+          "pause_ms": 260
+        },
+        {
+          "key": "forward",
+          "cue": "pleasantly surprised",
+          "text": "Your front foot went right past me.",
+          "start": 54.2,
+          "end": 57.3,
+          "script": "[man, same solo performer, pleasantly surprised] Your front foot went right past me.",
+          "pause_ms": 310
+        },
+        {
+          "key": "counter",
+          "cue": "gently correcting",
+          "text": "That elbow told me you were coming back.",
+          "start": 58.3,
+          "end": 61.2,
+          "script": "[man, same solo performer, gently correcting] That elbow told me you were coming back.",
+          "pause_ms": 270
+        },
+        {
+          "key": "hand",
+          "cue": "a little proud",
+          "text": "I waited for your other hand to move.",
+          "start": 62.2,
+          "end": 65.3,
+          "script": "[man, same solo performer, a little proud] I waited for your other hand to move.",
+          "pause_ms": 310
+        },
+        {
+          "key": "rise",
+          "cue": "a sudden drop in volume, concerned",
+          "text": "You got low. How's that knee?",
+          "start": 66.3,
+          "end": 69.3,
+          "script": "[man, same solo performer, a sudden drop in volume, concerned] You got low. How's that knee?",
+          "pause_ms": 420
+        },
+        {
+          "key": "low",
+          "cue": "excited, demonstrating the lift",
+          "text": "See how my legs took your sword up with me?",
+          "start": 70.3,
+          "end": 73.6,
+          "script": "[man, same solo performer, excited, demonstrating the lift] See how my legs took your sword up with me?",
+          "pause_ms": 270
+        },
+        {
+          "key": "pass",
+          "cue": "laughing a little",
+          "text": "You followed me round in a circle.",
+          "start": 74.6,
+          "end": 77.7,
+          "script": "[man, same solo performer, laughing a little] You followed me round in a circle.",
+          "pause_ms": 310
+        },
+        {
+          "key": "light",
+          "cue": "a curious question",
+          "text": "Did you feel the weight come off?",
+          "start": 78.7,
+          "end": 81.5,
+          "script": "[man, same solo performer, a curious question] Did you feel the weight come off?",
+          "pause_ms": 310
+        },
+        {
+          "key": "false",
+          "cue": "smiling, pleased with himself",
+          "text": "Almost fell for it. Almost.",
+          "start": 82.5,
+          "end": 85.3,
+          "script": "[man, same solo performer, smiling, pleased with himself] Almost fell for it. Almost.",
+          "pause_ms": 310
+        },
+        {
+          "key": "sleeve",
+          "cue": "playful, gesturing at his arm",
+          "text": "All that work to catch my sleeve!",
+          "start": 86.3,
+          "end": 89.6,
+          "script": "[man, same solo performer, playful, gesturing at his arm] All that work to catch my sleeve!",
+          "pause_ms": 310
+        },
+        {
+          "key": "wrist",
+          "cue": "as if pointing",
+          "text": "Look. Right under your wrist.",
+          "start": 90.6,
+          "end": 93.5,
+          "script": "[man, same solo performer, as if pointing] Look. Right under your wrist.",
+          "pause_ms": 310
+        },
+        {
+          "key": "notice",
+          "cue": "softly, staying close",
+          "text": "A thumb could fit in that gap. See?",
+          "start": 94.5,
+          "end": 97.5,
+          "script": "[man, same solo performer, softly, staying close] A thumb could fit in that gap. See?",
+          "pause_ms": 310
+        },
+        {
+          "key": "space",
+          "cue": "amused at his own feet",
+          "text": "Feet got away from me. Can I go first?",
+          "start": 98.5,
+          "end": 102,
+          "script": "[man, same solo performer, amused at his own feet] Feet got away from me. Can I go first?",
+          "pause_ms": 310
+        },
+        {
+          "key": "elbow",
+          "cue": "acknowledging the mistake",
+          "text": "Gave it away again. Can I open?",
+          "start": 103,
+          "end": 106.3,
+          "script": "[man, same solo performer, acknowledging the mistake] Gave it away again. Can I open?",
+          "pause_ms": 310
+        },
+        {
+          "key": "stand",
+          "cue": "recovering his breath",
+          "text": "I'm fine. Let me try from the top?",
+          "start": 107.3,
+          "end": 110.5,
+          "script": "[man, same solo performer, recovering his breath] I'm fine. Let me try from the top?",
+          "pause_ms": 310
+        },
+        {
+          "key": "turn",
+          "cue": "slightly baffled, then determined",
+          "text": "I felt you go. Give me the lead?",
+          "start": 111.5,
+          "end": 114.8,
+          "script": "[man, same solo performer, slightly baffled, then determined] I felt you go. Give me the lead?",
+          "pause_ms": 310
+        },
+        {
+          "key": "chase",
+          "cue": "sheepish",
+          "text": "I blinked. Let me start this one?",
+          "start": 115.8,
+          "end": 118.8,
+          "script": "[man, same solo performer, sheepish] I blinked. Let me start this one?",
+          "pause_ms": 310
+        },
+        {
+          "key": "thumb",
+          "cue": "examining his grip",
+          "text": "Oh. Right there. Let me open?",
+          "start": 119.8,
+          "end": 122.9,
+          "script": "[man, same solo performer, examining his grip] Oh. Right there. Let me open?",
+          "pause_ms": 310
+        },
+        {
+          "key": "step",
+          "cue": "encouraging",
+          "text": "Go on. Step across before you give ground.",
+          "start": 123.9,
+          "end": 127.1,
+          "script": "[man, same solo performer, encouraging] Go on. Step across before you give ground.",
+          "pause_ms": 310
+        },
+        {
+          "key": "tuck",
+          "cue": "counting the steps",
+          "text": "Yes. Elbow in, then turn.",
+          "start": 128.1,
+          "end": 130.9,
+          "script": "[man, same solo performer, counting the steps] Yes. Elbow in, then turn.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bend",
+          "cue": "gently",
+          "text": "Go ahead. Leave a bend in that wrist.",
+          "start": 131.9,
+          "end": 135,
+          "script": "[man, same solo performer, gently] Go ahead. Leave a bend in that wrist.",
+          "pause_ms": 310
+        },
+        {
+          "key": "belt",
+          "cue": "an invitation",
+          "text": "Sure. Watch my belt this time.",
+          "start": 136,
+          "end": 138.9,
+          "script": "[man, same solo performer, an invitation] Sure. Watch my belt this time.",
+          "pause_ms": 310
+        },
+        {
+          "key": "heel",
+          "cue": "quiet emphasis",
+          "text": "Go on. Wait for the heel.",
+          "start": 139.9,
+          "end": 142.6,
+          "script": "[man, same solo performer, quiet emphasis] Go on. Wait for the heel.",
+          "pause_ms": 310
+        },
+        {
+          "key": "cover",
+          "cue": "friendly, precise",
+          "text": "Yes. Keep that thumb behind the guard.",
+          "start": 143.6,
+          "end": 146.9,
+          "script": "[man, same solo performer, friendly, precise] Yes. Keep that thumb behind the guard.",
+          "pause_ms": 310
+        }
+      ]
+    },
+    "yard_gale_14": {
+      "name": "Gale bell ringer",
+      "pronounce": "Gail bell ringer",
+      "direction": "Feels her grandfather's count in the bell rope. Hears feet and breathing, names rhythms, gives her partner a moment to find his balance.",
+      "voice": "voice_vc_e73ffe29789c_9f0c4bc618f246bcb4eace0cf36216d8",
+      "language": "en_us",
+      "recording": "Sound stock performance. 36 original English lines, dry, 150.5 seconds. No private names or recorded player audio in the take.",
+      "source": "41611a081dc94fcb1e488ac2e636736865b810c9fe0743fa28011c73b4b8f7f2",
+      "takes": [
+        {
+          "key": "ask",
+          "cue": "gently keeping time on two fingers",
+          "text": "Can we do one in slow time? Open hand to stop.",
+          "start": 0.5,
+          "end": 4.3,
+          "in": 0.22,
+          "script": "[woman, same solo performer, gently keeping time on two fingers] Can we do one in slow time? Open hand to stop.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bold",
+          "cue": "playfully challenging a friend",
+          "text": "Can you keep up with the bell ringer today?",
+          "start": 5.3,
+          "end": 8.6,
+          "script": "[woman, same solo performer, playfully challenging a friend] Can you keep up with the bell ringer today?",
+          "pause_ms": 240
+        },
+        {
+          "key": "guard",
+          "cue": "indicating a position",
+          "text": "Will you go through my guard with me? Just once.",
+          "start": 9.6,
+          "end": 13,
+          "script": "[woman, same solo performer, indicating a position] Will you go through my guard with me? Just once.",
+          "pause_ms": 310
+        },
+        {
+          "key": "yes",
+          "cue": "an answering nod",
+          "text": "Yes. Either of us can call a stop.",
+          "start": 14,
+          "end": 16.9,
+          "script": "[woman, same solo performer, an answering nod] Yes. Either of us can call a stop.",
+          "pause_ms": 310
+        },
+        {
+          "key": "friend",
+          "cue": "with a grin, remembering",
+          "text": "Like our last round? I'd love to.",
+          "start": 17.9,
+          "end": 21,
+          "script": "[woman, same solo performer, with a grin, remembering] Like our last round? I'd love to.",
+          "pause_ms": 310
+        },
+        {
+          "key": "dare",
+          "cue": "friendly mischief",
+          "text": "Yes. Listen for my feet.",
+          "start": 22,
+          "end": 24.7,
+          "script": "[woman, same solo performer, friendly mischief] Yes. Listen for my feet.",
+          "pause_ms": 260
+        },
+        {
+          "key": "hurt",
+          "cue": "a little embarrassed",
+          "text": "I strained something. Let me count you in instead.",
+          "start": 25.7,
+          "end": 29.1,
+          "script": "[woman, same solo performer, a little embarrassed] I strained something. Let me count you in instead.",
+          "pause_ms": 420
+        },
+        {
+          "key": "wary",
+          "cue": "very steady, setting a boundary",
+          "text": "No. I'd rather practise on my own.",
+          "start": 30.1,
+          "end": 33.4,
+          "script": "[woman, same solo performer, very steady, setting a boundary] No. I'd rather practise on my own.",
+          "pause_ms": 540
+        },
+        {
+          "key": "tired",
+          "cue": "exhaling through a smile",
+          "text": "Phew. I need a moment to get my breath.",
+          "start": 34.4,
+          "end": 37.6,
+          "script": "[woman, same solo performer, exhaling through a smile] Phew. I need a moment to get my breath.",
+          "pause_ms": 440
+        },
+        {
+          "key": "respect",
+          "cue": "kindly",
+          "text": "All right. I'll stand down.",
+          "start": 38.6,
+          "end": 41.3,
+          "script": "[woman, same solo performer, kindly] All right. I'll stand down.",
+          "pause_ms": 310
+        },
+        {
+          "key": "stop",
+          "cue": "breathing hard, decisive",
+          "text": "Enough for now. We're both losing the beat.",
+          "start": 42.3,
+          "end": 45.5,
+          "script": "[woman, same solo performer, breathing hard, decisive] Enough for now. We're both losing the beat.",
+          "pause_ms": 420
+        },
+        {
+          "key": "rest",
+          "cue": "wry, conceding",
+          "text": "You can hear it too? Let's sit.",
+          "start": 46.5,
+          "end": 49.4,
+          "script": "[woman, same solo performer, wry, conceding] You can hear it too? Let's sit.",
+          "pause_ms": 480
+        },
+        {
+          "key": "press",
+          "cue": "rhythmic and fond",
+          "text": "Back, back, back. There's room on the side.",
+          "start": 50.4,
+          "end": 53.7,
+          "script": "[woman, same solo performer, rhythmic and fond] Back, back, back. There's room on the side.",
+          "pause_ms": 260
+        },
+        {
+          "key": "forward",
+          "cue": "light surprise",
+          "text": "Did you mean to go that far?",
+          "start": 54.7,
+          "end": 57.6,
+          "script": "[woman, same solo performer, light surprise] Did you mean to go that far?",
+          "pause_ms": 310
+        },
+        {
+          "key": "counter",
+          "cue": "with a small laugh",
+          "text": "Your elbow kept time for me there.",
+          "start": 58.6,
+          "end": 61.7,
+          "script": "[woman, same solo performer, with a small laugh] Your elbow kept time for me there.",
+          "pause_ms": 270
+        },
+        {
+          "key": "hand",
+          "cue": "demonstrating a quiet count",
+          "text": "One hand, then the other. That's my cue.",
+          "start": 62.7,
+          "end": 65.8,
+          "script": "[woman, same solo performer, demonstrating a quiet count] One hand, then the other. That's my cue.",
+          "pause_ms": 310
+        },
+        {
+          "key": "rise",
+          "cue": "a sharp intake of breath, then gentle",
+          "text": "Are you all right down there? Take your time.",
+          "start": 66.8,
+          "end": 70.1,
+          "script": "[woman, same solo performer, a sharp intake of breath, then gentle] Are you all right down there? Take your time.",
+          "pause_ms": 420
+        },
+        {
+          "key": "low",
+          "cue": "delighted with the discovery",
+          "text": "I stood up and your blade went with me!",
+          "start": 71.1,
+          "end": 74.4,
+          "script": "[woman, same solo performer, delighted with the discovery] I stood up and your blade went with me!",
+          "pause_ms": 270
+        },
+        {
+          "key": "pass",
+          "cue": "tracing an arc in the air",
+          "text": "I turned and you turned the whole way with me.",
+          "start": 75.4,
+          "end": 78.7,
+          "script": "[woman, same solo performer, tracing an arc in the air] I turned and you turned the whole way with me.",
+          "pause_ms": 310
+        },
+        {
+          "key": "light",
+          "cue": "questioning, softly",
+          "text": "Feel when the weight leaves the blade?",
+          "start": 79.7,
+          "end": 82.8,
+          "script": "[woman, same solo performer, questioning, softly] Feel when the weight leaves the blade?",
+          "pause_ms": 310
+        },
+        {
+          "key": "false",
+          "cue": "trying to hide amusement",
+          "text": "I counted an extra beat. It worked.",
+          "start": 83.8,
+          "end": 86.7,
+          "script": "[woman, same solo performer, trying to hide amusement] I counted an extra beat. It worked.",
+          "pause_ms": 310
+        },
+        {
+          "key": "sleeve",
+          "cue": "teasing",
+          "text": "You took the bait. That was all cloth.",
+          "start": 87.7,
+          "end": 90.7,
+          "script": "[woman, same solo performer, teasing] You took the bait. That was all cloth.",
+          "pause_ms": 310
+        },
+        {
+          "key": "wrist",
+          "cue": "pointing precisely",
+          "text": "Here. A window under the wrist.",
+          "start": 91.7,
+          "end": 94.6,
+          "script": "[woman, same solo performer, pointing precisely] Here. A window under the wrist.",
+          "pause_ms": 310
+        },
+        {
+          "key": "notice",
+          "cue": "leaning in, quieter",
+          "text": "Can you see through the gap by your hand?",
+          "start": 95.6,
+          "end": 98.8,
+          "script": "[woman, same solo performer, leaning in, quieter] Can you see through the gap by your hand?",
+          "pause_ms": 310
+        },
+        {
+          "key": "space",
+          "cue": "thoughtful, then eager",
+          "text": "I missed the side step. Can I start us off?",
+          "start": 99.8,
+          "end": 103.1,
+          "script": "[woman, same solo performer, thoughtful, then eager] I missed the side step. Can I start us off?",
+          "pause_ms": 310
+        },
+        {
+          "key": "elbow",
+          "cue": "surprised at herself",
+          "text": "You knew when I'd move. Give me the lead?",
+          "start": 104.1,
+          "end": 107.4,
+          "script": "[woman, same solo performer, surprised at herself] You knew when I'd move. Give me the lead?",
+          "pause_ms": 310
+        },
+        {
+          "key": "stand",
+          "cue": "getting her breath back",
+          "text": "I'm all right. Could I take the first step?",
+          "start": 108.4,
+          "end": 111.7,
+          "script": "[woman, same solo performer, getting her breath back] I'm all right. Could I take the first step?",
+          "pause_ms": 310
+        },
+        {
+          "key": "turn",
+          "cue": "on a rueful breath",
+          "text": "I lost you on the turn. My lead this time?",
+          "start": 112.7,
+          "end": 116,
+          "script": "[woman, same solo performer, on a rueful breath] I lost you on the turn. My lead this time?",
+          "pause_ms": 310
+        },
+        {
+          "key": "chase",
+          "cue": "smiling at her mistake",
+          "text": "A beat out. Mind if I count us in?",
+          "start": 117,
+          "end": 120.2,
+          "script": "[woman, same solo performer, smiling at her mistake] A beat out. Mind if I count us in?",
+          "pause_ms": 310
+        },
+        {
+          "key": "thumb",
+          "cue": "readjusting her grip",
+          "text": "I can feel it now. Can I start?",
+          "start": 121.2,
+          "end": 124.3,
+          "script": "[woman, same solo performer, readjusting her grip] I can feel it now. Can I start?",
+          "pause_ms": 310
+        },
+        {
+          "key": "step",
+          "cue": "setting the rhythm",
+          "text": "Yes. Across on one, back on two.",
+          "start": 125.3,
+          "end": 128.5,
+          "script": "[woman, same solo performer, setting the rhythm] Yes. Across on one, back on two.",
+          "pause_ms": 310
+        },
+        {
+          "key": "tuck",
+          "cue": "demonstrating the move",
+          "text": "Of course. Keep your elbow tucked in.",
+          "start": 129.5,
+          "end": 132.7,
+          "script": "[woman, same solo performer, demonstrating the move] Of course. Keep your elbow tucked in.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bend",
+          "cue": "encouraging, easier now",
+          "text": "Yes. Let your wrist bend a little.",
+          "start": 133.7,
+          "end": 136.8,
+          "script": "[woman, same solo performer, encouraging, easier now] Yes. Let your wrist bend a little.",
+          "pause_ms": 310
+        },
+        {
+          "key": "belt",
+          "cue": "patting her waist",
+          "text": "Start when you're ready. Follow my belt.",
+          "start": 137.8,
+          "end": 141.1,
+          "script": "[woman, same solo performer, patting her waist] Start when you're ready. Follow my belt.",
+          "pause_ms": 310
+        },
+        {
+          "key": "heel",
+          "cue": "quietly, a little secret",
+          "text": "Yes. Watch for my heel to lift.",
+          "start": 142.1,
+          "end": 145.2,
+          "script": "[woman, same solo performer, quietly, a little secret] Yes. Watch for my heel to lift.",
+          "pause_ms": 310
+        },
+        {
+          "key": "cover",
+          "cue": "gently instructive",
+          "text": "Go ahead. Thumb inside the guard, like this.",
+          "start": 146.2,
+          "end": 149.5,
+          "script": "[woman, same solo performer, gently instructive] Go ahead. Thumb inside the guard, like this.",
+          "pause_ms": 310
+        }
+      ]
+    },
+    "yard_gale_15": {
+      "name": "Gale sentinel",
+      "pronounce": "Gail sentinel",
+      "direction": "A former gate guard who counts the last person home. Notices escape routes, eases off at a sign of discomfort and waits before giving advice.",
+      "voice": "voice_vc_e73ffe29789c_f3253b37ef864f388b8ee11bfd3e68a7",
+      "language": "en_us",
+      "recording": "Sound stock performance. 36 original English lines, dry, 148.3 seconds. No private names or recorded player audio in the take.",
+      "source": "ae92582eb9e631717a9ed4bb933887fb01d9d67827c6f14b953890848e2df89f",
+      "takes": [
+        {
+          "key": "ask",
+          "cue": "checking first, unhurried",
+          "text": "One at a walk? Show me your palm to stop.",
+          "start": 0.5,
+          "end": 4,
+          "in": 0.22,
+          "script": "[man, same solo performer, checking first, unhurried] One at a walk? Show me your palm to stop.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bold",
+          "cue": "a quiet challenge",
+          "text": "Try to get past me?",
+          "start": 5,
+          "end": 7.9,
+          "script": "[man, same solo performer, a quiet challenge] Will you try to get past me?",
+          "pause_ms": 240,
+          "in": 6.16
+        },
+        {
+          "key": "guard",
+          "cue": "thoughtful, lowering his voice",
+          "text": "I've been working on my guard. Test it?",
+          "start": 8.9,
+          "end": 12.2,
+          "script": "[man, same solo performer, thoughtful, lowering his voice] I've been working on my guard. Test it?",
+          "pause_ms": 310
+        },
+        {
+          "key": "yes",
+          "cue": "clear and calm",
+          "text": "Yes. I'll leave you room.",
+          "start": 13.2,
+          "end": 15.8,
+          "script": "[man, same solo performer, clear and calm] Yes. I'll leave you room.",
+          "pause_ms": 310
+        },
+        {
+          "key": "friend",
+          "cue": "warm recognition",
+          "text": "Yes. We both know where to stop.",
+          "start": 16.8,
+          "end": 19.9,
+          "script": "[man, same solo performer, warm recognition] Yes. We both know where to stop.",
+          "pause_ms": 310
+        },
+        {
+          "key": "dare",
+          "cue": "smiling at the challenge",
+          "text": "All right. See if I move.",
+          "start": 20.9,
+          "end": 23.6,
+          "script": "[man, same solo performer, smiling at the challenge] All right. See if I move.",
+          "pause_ms": 260
+        },
+        {
+          "key": "hurt",
+          "cue": "hiding discomfort",
+          "text": "No practice for me. The arm needs rest.",
+          "start": 24.6,
+          "end": 27.8,
+          "script": "[man, same solo performer, hiding discomfort] No practice for me. The arm needs rest.",
+          "pause_ms": 420
+        },
+        {
+          "key": "wary",
+          "cue": "restrained but firm",
+          "text": "No. I need to trust the person opposite.",
+          "start": 28.8,
+          "end": 31.9,
+          "script": "[man, same solo performer, restrained but firm] No. I need to trust the person opposite.",
+          "pause_ms": 540
+        },
+        {
+          "key": "tired",
+          "cue": "weary, apologetic",
+          "text": "Another time. I need to sit down.",
+          "start": 32.9,
+          "end": 35.9,
+          "script": "[man, same solo performer, weary, apologetic] Another time. I need to sit down.",
+          "pause_ms": 440
+        },
+        {
+          "key": "respect",
+          "cue": "an immediate answer",
+          "text": "Of course. We stop here.",
+          "start": 36.9,
+          "end": 39.3,
+          "script": "[man, same solo performer, an immediate answer] Of course. We stop here.",
+          "pause_ms": 310
+        },
+        {
+          "key": "stop",
+          "cue": "alert, then a long breath out",
+          "text": "Hold there. I need a break.",
+          "start": 40.3,
+          "end": 43.3,
+          "script": "[man, same solo performer, alert, then a long breath out] Hold there. I need a break.",
+          "pause_ms": 420
+        },
+        {
+          "key": "rest",
+          "cue": "relieved",
+          "text": "Me too. Let's take a seat.",
+          "start": 44.3,
+          "end": 47,
+          "script": "[man, same solo performer, relieved] Me too. Let's take a seat.",
+          "pause_ms": 480
+        },
+        {
+          "key": "press",
+          "cue": "explaining slowly",
+          "text": "You went straight back. I left one side open.",
+          "start": 48,
+          "end": 51.4,
+          "script": "[man, same solo performer, explaining slowly] You went straight back. I left one side open.",
+          "pause_ms": 260
+        },
+        {
+          "key": "forward",
+          "cue": "indicating the ground",
+          "text": "Your foot went past the line of your guard.",
+          "start": 52.4,
+          "end": 55.6,
+          "script": "[man, same solo performer, indicating the ground] Your foot went past the line of your guard.",
+          "pause_ms": 310
+        },
+        {
+          "key": "counter",
+          "cue": "matter of fact",
+          "text": "Your elbow told me when to turn.",
+          "start": 56.6,
+          "end": 59.7,
+          "script": "[man, same solo performer, matter of fact] Your elbow told me when to turn.",
+          "pause_ms": 270
+        },
+        {
+          "key": "hand",
+          "cue": "demonstrating his grip",
+          "text": "I let the second hand show me the way in.",
+          "start": 60.7,
+          "end": 63.9,
+          "script": "[man, same solo performer, demonstrating his grip] I let the second hand show me the way in.",
+          "pause_ms": 310
+        },
+        {
+          "key": "rise",
+          "cue": "worried, bending to check",
+          "text": "Are you steady? Do you need a hand?",
+          "start": 64.9,
+          "end": 68.2,
+          "script": "[man, same solo performer, worried, bending to check] Are you steady? Do you need a hand?",
+          "pause_ms": 420
+        },
+        {
+          "key": "low",
+          "cue": "quiet satisfaction",
+          "text": "I found room under your guard on the way up.",
+          "start": 69.2,
+          "end": 72.5,
+          "script": "[man, same solo performer, quiet satisfaction] I found room under your guard on the way up.",
+          "pause_ms": 270
+        },
+        {
+          "key": "pass",
+          "cue": "a little smile",
+          "text": "You followed my shoulder all the way round.",
+          "start": 73.5,
+          "end": 76.6,
+          "script": "[man, same solo performer, a little smile] You followed my shoulder all the way round.",
+          "pause_ms": 310
+        },
+        {
+          "key": "light",
+          "cue": "curious",
+          "text": "Did you notice when the pressure went?",
+          "start": 77.6,
+          "end": 80.6,
+          "script": "[man, same solo performer, curious] Did you notice when the pressure went?",
+          "pause_ms": 310
+        },
+        {
+          "key": "false",
+          "cue": "faintly pleased",
+          "text": "I left that first one alone.",
+          "start": 81.6,
+          "end": 84.5,
+          "script": "[man, same solo performer, faintly pleased] I left that first one alone.",
+          "pause_ms": 310
+        },
+        {
+          "key": "sleeve",
+          "cue": "mild amusement",
+          "text": "I gave you my sleeve and you went after it.",
+          "start": 85.5,
+          "end": 88.7,
+          "script": "[man, same solo performer, mild amusement] I gave you my sleeve and you went after it.",
+          "pause_ms": 310
+        },
+        {
+          "key": "wrist",
+          "cue": "pointing, precise",
+          "text": "Your wrist. There's a way through here.",
+          "start": 89.7,
+          "end": 92.6,
+          "script": "[man, same solo performer, pointing, precise] Your wrist. There's a way through here.",
+          "pause_ms": 310
+        },
+        {
+          "key": "notice",
+          "cue": "lower, leaning close",
+          "text": "See the opening by the guard?",
+          "start": 93.6,
+          "end": 96.6,
+          "script": "[man, same solo performer, lower, leaning close] See the opening by the guard?",
+          "pause_ms": 310
+        },
+        {
+          "key": "space",
+          "cue": "recognising the gap",
+          "text": "I needed a way out. Can I lead?",
+          "start": 97.6,
+          "end": 100.8,
+          "script": "[man, same solo performer, recognising the gap] I needed a way out. Can I lead?",
+          "pause_ms": 310
+        },
+        {
+          "key": "elbow",
+          "cue": "resigned, then ready",
+          "text": "Could I take the first step?",
+          "start": 101.8,
+          "end": 104.9,
+          "script": "[man, same solo performer, resigned, then ready] You read me. Could I take the first step?",
+          "pause_ms": 310,
+          "in": 103.13
+        },
+        {
+          "key": "stand",
+          "cue": "finding his feet",
+          "text": "I'm steady. Let me start the next one?",
+          "start": 105.9,
+          "end": 109.3,
+          "script": "[man, same solo performer, finding his feet] I'm steady. Let me start the next one?",
+          "pause_ms": 310
+        },
+        {
+          "key": "turn",
+          "cue": "puzzled, warming to the lesson",
+          "text": "I felt it go. Shall I lead this time?",
+          "start": 110.3,
+          "end": 113.6,
+          "script": "[man, same solo performer, puzzled, warming to the lesson] I felt it go. Shall I lead this time?",
+          "pause_ms": 310
+        },
+        {
+          "key": "chase",
+          "cue": "with a little laugh",
+          "text": "I moved too soon. Will you let me open?",
+          "start": 114.6,
+          "end": 117.8,
+          "script": "[man, same solo performer, with a little laugh] I moved too soon. Will you let me open?",
+          "pause_ms": 310
+        },
+        {
+          "key": "thumb",
+          "cue": "thinking aloud",
+          "text": "That's where it was. Give me the first move?",
+          "start": 118.8,
+          "end": 122,
+          "script": "[man, same solo performer, thinking aloud] That's where it was. Give me the first move?",
+          "pause_ms": 310
+        },
+        {
+          "key": "step",
+          "cue": "patient instruction",
+          "text": "You lead. Find the way across before you retreat.",
+          "start": 123,
+          "end": 126.4,
+          "script": "[man, same solo performer, patient instruction] You lead. Find the way across before you retreat.",
+          "pause_ms": 310
+        },
+        {
+          "key": "tuck",
+          "cue": "deliberate",
+          "text": "Yes. Keep your elbow close to your side.",
+          "start": 127.4,
+          "end": 130.6,
+          "script": "[man, same solo performer, deliberate] Yes. Keep your elbow close to your side.",
+          "pause_ms": 310
+        },
+        {
+          "key": "bend",
+          "cue": "reassuring",
+          "text": "All right. Try a softer wrist.",
+          "start": 131.6,
+          "end": 134.7,
+          "script": "[man, same solo performer, reassuring] All right. Try a softer wrist.",
+          "pause_ms": 310
+        },
+        {
+          "key": "belt",
+          "cue": "placing his hand on his sash",
+          "text": "Yes. Follow the belt when I move.",
+          "start": 135.7,
+          "end": 138.9,
+          "script": "[man, same solo performer, placing his hand on his sash] Yes. Follow the belt when I move.",
+          "pause_ms": 310
+        },
+        {
+          "key": "heel",
+          "cue": "a quiet hint",
+          "text": "Go ahead. My heel will tell you when.",
+          "start": 139.9,
+          "end": 143,
+          "script": "[man, same solo performer, a quiet hint] Go ahead. My heel will tell you when.",
+          "pause_ms": 310
+        },
+        {
+          "key": "cover",
+          "cue": "low, taking care",
+          "text": "Yes. Keep the thumb safe behind the guard.",
+          "start": 144,
+          "end": 147.3,
+          "script": "[man, same solo performer, low, taking care] Yes. Keep the thumb safe behind the guard.",
+          "pause_ms": 310
+        }
+      ]
     }
   }
 }

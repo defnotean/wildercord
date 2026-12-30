@@ -125,8 +125,26 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
         paint(d,t,detail,seat,instructor,false,inner,false,0x2c202c,eyes,skinTone,flush,instructor);
         if(inner || instructor || seat==9)d.pop();
     }
+    /** The hand-built upper court heads share their eye plane at Y 28.45
+     * and a head pivot at 25.19. The jaw narrows before it reaches the lip. */
+    void court(FairPaint d,int school,int seat,double t,int detail){
+        var ink=PracticeInk.on(school,seat);
+        boolean soft=seat==13 || seat==14;
+        double pitch=switch(seat){
+            case 12->.821;case 13->.733;case 14->.713;default->.692;
+        };
+        double height=seat==15?.657:seat==12?.749:.716;
+        d.push(0,3.26-height*(4.214+(seat%3)*.071),-.144).scale(pitch,height,.735);
+        paint(d,t,detail,seat,false,false,soft,false,ink.brow(),ink.eye(),ink.skin(),ink.blush(),false,ink.lip());
+        d.pop();
+    }
+
     private void paint(FairPaint d,double t,int k,int id,boolean old,boolean glasses,boolean soft,
                        boolean facesAway,int brow,int iris,int tone,int blush,boolean beard){
+        paint(d,t,k,id,old,glasses,soft,facesAway,brow,iris,tone,blush,beard,LIP[skin]);
+    }
+    private void paint(FairPaint d,double t,int k,int id,boolean old,boolean glasses,boolean soft,
+                       boolean facesAway,int brow,int iris,int tone,int blush,boolean beard,int lip){
         int ink=0x26131d;
         // The lens sits just in front of the lashes. The bridge is open
         // around the pupils so that gaze remains legible while working.
@@ -197,12 +215,12 @@ record StreetFace(int skin,int colour,Mouth mouth,double joy,double worry,double
                 d.box(0,y-a*.682,z-.212,.651*w,min(a*.38,.413*mouth.tongue()),.14,0xc25a54);
             if(k>0)d.box(0,y-a-.437,-4.206,1.937,.659,.364,tone);
         }
-        d.box(0,y+.073,z-.171,w,.218,.205,LIP[skin]);
-        if(openness>.072)d.box(0,y-.943*openness,z-.181,w*.84,.203,.211,LIP[skin]);
+        d.box(0,y+.073,z-.171,w,.218,.205,lip);
+        if(openness>.072)d.box(0,y-.943*openness,z-.181,w*.84,.203,.211,lip);
         for(int s:PAIR){
             double u=smile*(1+s*.20);
             d.push(s*w*.526,y+u*.46,z-.12).lean(s*u*1.482);
-            d.box(0,0,0,.6,.237,.257,LIP[skin]);
+            d.box(0,0,0,.6,.237,.257,lip);
             d.pop();
         }
     }

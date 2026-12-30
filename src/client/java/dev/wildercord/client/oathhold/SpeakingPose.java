@@ -19,6 +19,7 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
         return n<at?smooth((n-from)/(at-from)):1-smooth((n-at)/(to-at));
     }
     static SpeakingPose frame(Speech.Line line,int ms,boolean mine,double h,double v,int seed){
+        if(line.key().startsWith("yard_"))return PracticeGesture.speak(line,ms,mine,h,v,seed);
         int len=line.duration();
         double t=clamp(ms/(double)len,0,1);
         double mix=smooth((ms+21.)/242)*smooth((len-ms)/266.);

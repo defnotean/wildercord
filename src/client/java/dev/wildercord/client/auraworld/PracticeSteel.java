@@ -33,13 +33,40 @@ public final class PracticeSteel {
         return blade.contact(wrist);
     }
 
+    private static MasterBlade trainer(Hand hand){
+        int id=Math.floorMod(hand.school,MastersRules.SCHOOLS);
+        int grade=hand.stroke.grade();
+        var blade=ARMORY[id][grade];
+        if(blade==null)ARMORY[id][grade]=blade=MasterBlade.bake(SwordMesh.practice(id,grade));
+        return blade;
+    }
+
+    /** While speaking the right hand has the hilt. Tip out to the open
+     * side, away from the partner. Keep the grade and hand offset of the
+     * same weapon and avoid the moving-cut accents during a demonstration. */
+    public static Matrix4f lowered(Matrix4f grip,int seat,float show){
+        float raise=Mth.clamp(show,0,1);
+        return new Matrix4f().translation(grip.m30(),grip.m31(),grip.m32())
+            .rotateY(-.694F-.094F*(seat-12)-.15F*raise)
+            .rotateX(-.517F+.46F*raise)
+            .rotateZ((seat%7-3)*.113F-.37F*raise)
+            .scale(1,1+((seat*3)%7-3)*.039F,1+(seat%5-2)*.012F);
+    }
+    public static void present(Hand hand,Matrix4f wrist,float show,PoseStack stack,
+                               SubmitNodeCollector collector,int light,int overlay){
+        var blade=trainer(hand);
+        var grip=blade.contact(lowered(wrist,hand.stroke.form().pupil().ordinal(),show));
+        blade.submit(stack,collector,grip,0,-1,light,overlay);
+        int alpha=(int)(255*(.11F+.69F*hand.stroke.force()));
+        blade.submit(stack,collector,grip,1,(alpha<<24)|0xffffff,light,overlay);
+    }
+
     public static void draw(Hand hand,BedrockGeoRig model,PoseStack poses,SubmitNodeCollector collector,
                             String idle,float clock,String clip,float seconds,float weight,
                             float age,double distance,int light,int overlay){
         var s=hand.stroke;
         int id=Math.floorMod(hand.school,MastersRules.SCHOOLS);
-        var blade=ARMORY[id][s.grade()];
-        if(blade==null)ARMORY[id][s.grade()]=blade=MasterBlade.bake(SwordMesh.practice(id,s.grade()));
+        var blade=trainer(hand);
         var tip=grip(model,blade,hand,idle,clock,clip,seconds,weight);
         blade.submit(poses,collector,tip,0,-1,light,overlay);
         if(distance>30*30)return;

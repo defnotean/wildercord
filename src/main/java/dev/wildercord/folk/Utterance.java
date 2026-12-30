@@ -81,6 +81,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             && dev.wildercord.content.SacredPigQuest.look(actor)==dev.wildercord.content.SacredPigQuest.PRIEST)
             return line.key().startsWith("pella/");
         if(actor instanceof dev.wildercord.aura.world.SectMember member){
+            if(dev.wildercord.aura.world.PracticeVoice.belongs(member.school(),member.seat(),line.key()))return true;
             if(!dev.wildercord.aura.world.MastersRules.schoolId(member.school()).equals("ember"))return false;
             return switch(member.person()){
                 case INNER -> line.key().startsWith("cuff/");
@@ -135,6 +136,11 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
     public static void stopStreet(LivingEntity actor){
         var take=actor.getAttached(Data.CURRENT);
         if(take!=null && take.line.volume()==STREET)stop(actor);
+    }
+    /** A dismissed lesson can yield to a private reply on the same tick. */
+    public static void stopIf(LivingEntity actor,String key){
+        var take=actor.getAttached(Data.CURRENT);
+        if(take!=null && take.line.key().equals(key) && take.line.volume()==QUIET)stop(actor);
     }
     public static void stop(LivingEntity actor){
         if(!(actor.level() instanceof ServerLevel level))return;

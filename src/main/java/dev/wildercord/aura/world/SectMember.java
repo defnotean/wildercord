@@ -127,6 +127,12 @@ public final class SectMember extends PathfinderMob {
     private static final EntityDataAccessor<Long> PRACTICE=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> HANDS=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Byte> CORRECTION=SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.BYTE);
+    // This transient flag keeps both blades in hand between a spoken turn
+    // and its answer. It never restores a cancelled lesson on reload.
+    private static final EntityDataAccessor<Boolean> BETWEEN_PASSES=
+        SynchedEntityData.defineId(SectMember.class,EntityDataSerializers.BOOLEAN);
+    public boolean betweenPasses(){return entityData.get(BETWEEN_PASSES);}
+    void betweenPasses(boolean active){entityData.set(BETWEEN_PASSES,active);}
     CourtCoach coach=new CourtCoach();
     public int coaching(){return entityData.get(CORRECTION);}
     void coaching(int motion){if(coaching()!=motion)entityData.set(CORRECTION,(byte)motion);}
@@ -350,6 +356,7 @@ public final class SectMember extends PathfinderMob {
         builder.define(INLAY,BlockPos.ZERO);
         builder.define(HANDS,0L);
         builder.define(CORRECTION,(byte)0);
+        builder.define(BETWEEN_PASSES,false);
     }
 
     public SectRole rank(){return SectRole.get(entityData.get(RANK));}

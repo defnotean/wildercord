@@ -31,7 +31,8 @@ public final class SectRenderer extends MobRenderer<SectMember,HumanoidRenderSta
         super.extractRenderState(member,view,partial);
         long left=member.speechEnd()-member.level().getGameTime();
         var mc=Minecraft.getInstance();
-        if(left<=0 || view.isInvisible || view.distanceToCameraSq>225 || member.isSleeping()
+        if(left<=0 || dev.wildercord.client.oathhold.StreetVoices.captioning(member.getId())
+                || view.isInvisible || view.distanceToCameraSq>225 || member.isSleeping()
                 || mc.gui.hud.isHidden() || mc.gui.screen() instanceof ConversationScreen)return;
         float t=Math.min(1,(left-partial)/8);
         float alpha=t*Math.clamp((15-(float)Math.sqrt(view.distanceToCameraSq))*.38F,0,1);

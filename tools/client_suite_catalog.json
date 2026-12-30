@@ -1753,6 +1753,14 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.DoorstepPlayTest"]
   },
+  "yard-voices": {
+    "description": "Hear Gale's bell ringer and sentinel agree on a practice pass, discuss the result and switch initiative in the rematch.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": [
+      "dev.wildercord.world.sites.masters.RingerLessonTest"
+    ]
+  },
   "partner-practice": {
     "description": "Follow a paired school lesson across uneven mats, including an obstructed bind.",
     "purpose": "area",

@@ -5088,6 +5088,330 @@
     "voice_willow_start": {
       "part": "voice"
     },
+    "voice_yard_gale_12_ask": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_belt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_bend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_bold": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_chase": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_counter": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_cover": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_dare": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_elbow": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_false": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_forward": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_friend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_guard": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_hand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_heel": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_hurt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_light": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_low": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_notice": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_pass": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_press": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_respect": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_rest": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_rise": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_sleeve": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_space": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_stand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_step": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_stop": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_thumb": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_tired": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_tuck": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_turn": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_wary": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_wrist": {
+      "part": "voice"
+    },
+    "voice_yard_gale_12_yes": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_ask": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_belt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_bend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_bold": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_chase": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_counter": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_cover": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_dare": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_elbow": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_false": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_forward": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_friend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_guard": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_hand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_heel": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_hurt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_light": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_low": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_notice": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_pass": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_press": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_respect": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_rest": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_rise": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_sleeve": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_space": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_stand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_step": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_stop": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_thumb": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_tired": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_tuck": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_turn": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_wary": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_wrist": {
+      "part": "voice"
+    },
+    "voice_yard_gale_14_yes": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_ask": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_belt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_bend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_bold": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_chase": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_counter": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_cover": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_dare": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_elbow": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_false": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_forward": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_friend": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_guard": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_hand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_heel": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_hurt": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_light": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_low": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_notice": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_pass": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_press": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_respect": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_rest": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_rise": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_sleeve": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_space": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_stand": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_step": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_stop": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_thumb": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_tired": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_tuck": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_turn": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_wary": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_wrist": {
+      "part": "voice"
+    },
+    "voice_yard_gale_15_yes": {
+      "part": "voice"
+    },
     "void_anchor_clank": {
       "part": "void"
     },

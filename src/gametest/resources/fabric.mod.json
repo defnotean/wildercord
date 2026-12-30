@@ -259,6 +259,7 @@
       "dev.wildercord.world.sites.WorkingHandsTest",
       "dev.wildercord.world.sites.masters.SectOutingPlayTest",
       "dev.wildercord.world.sites.oathhold.DoorstepPlayTest",
+      "dev.wildercord.world.sites.masters.RingerLessonTest",
       "dev.wildercord.world.sites.masters.PartnerPracticeTest",
       "dev.wildercord.world.sites.masters.PracticeTempoTest",
       "dev.wildercord.folk.WalkAcrossTest",

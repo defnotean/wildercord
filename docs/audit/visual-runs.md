@@ -2323,3 +2323,7 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `bebb6cd6190219af3f47165794d0a44dfab046d1` | parade-walk | passed | 126 | `d8813a64-8292-45aa-a4f4-ac1cdd512d32` |
 | `bebb6cd6190219af3f47165794d0a44dfab046d1` | canal-walk | passed | 153 | `21a6be37-c218-4028-a3cf-ccdae6b71448` |
 | `bebb6cd6190219af3f47165794d0a44dfab046d1` | partner-practice | passed | 61 | `6c53db81-1ded-4558-8c19-0e4fe42f4f25` |
+| `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | mastery-gallery | passed | 199 | `ae094acc-93eb-4dd2-a3d6-a306ba181b79` |
+| `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | blade-contact | passed | 92 | `8daa63d0-1e8e-4df4-ace9-20afb2be7191` |
+| `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | rusk-reel | passed | 164 | `cfacee38-97e8-4b45-ab46-3780c3a152ef` |
+| `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | bench-day | passed | 1306 | `0f4e46f6-499a-4b28-9480-02928495652d` |

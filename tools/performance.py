@@ -110,6 +110,38 @@ def read(path, rate):
     return np.frombuffer(raw.stdout, dtype="<f4")
 
 
+def reply_spacing(wave, window, pause_ms):
+    """Shorten dead air inside a response before phonetic alignment.
+
+    The cut list is optional per take. Retain the edges of a pause, including
+    soft speech, breaths and attacks. Clip only the quiet middle. Older scenes
+    without an edit decision retain their original sample clock and file hash.
+    """
+    if pause_ms is None:
+        return wave
+    if not (isinstance(pause_ms, int) and 220 <= pause_ms <= 900 and pause_ms % 10 == 0):
+        raise ValueError("Invalid pause in milliseconds")
+    import numpy as np
+    keep = pause_ms // 10
+    quiet = np.max(np.abs(wave.reshape(-1, window)), axis=1) < .0018
+    changes = np.flatnonzero(np.diff(np.r_[False, quiet, False]))
+    pieces = []
+    begin = 0
+    for left, right in changes.reshape(-1, 2):
+        if left == 0 or right == len(quiet) or right-left <= keep+4:
+            continue
+        edge = (left + keep//2) * window
+        tail = (right - (keep - keep//2)) * window
+        # 10 ms fades into silence on each side of this splice. No overlap
+        # with either syllable, even for the shortest permitted pause.
+        first = wave[begin:edge].copy()
+        first[-window:] *= np.linspace(1, 0, window)
+        pieces.append(first)
+        pieces.append(wave[tail:tail+window] * np.linspace(0, 1, window, dtype=wave.dtype))
+        begin = tail + window
+    return np.concatenate([*pieces, wave[begin:]]) if pieces else wave
+
+
 def cut(actor, path, person):
     """Keep breaths and the actor's dynamics. Use one gain per performance."""
     import numpy as np
@@ -151,6 +183,7 @@ def cut(actor, path, person):
             raise ValueError(f"Silent recording on {key}")
         start, end = max(lo, lo + active[0] - 8), min(hi, lo + active[-1] + 13)
         wave = signal[start*window:end*window] * gain
+        wave = reply_spacing(wave, window, take.get("pause_ms"))
         wave[:window] *= np.linspace(0, 1, window)
         wave[-window:] *= np.linspace(1, 0, window)
         file = ASSETS / "sounds/voice" / script()["language"] / (key + ".ogg")

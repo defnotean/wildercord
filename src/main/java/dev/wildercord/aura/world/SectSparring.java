@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.folk.Life;
+import dev.wildercord.folk.Utterance;
 import dev.wildercord.folk.LifeHistory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,7 @@ public final class SectSparring {
     private AABB entered;
     private long stepped=Long.MIN_VALUE,agreement=Long.MIN_VALUE,restUntil;
     private PracticeTalk talk;
-    private int said=-1,leadNext=-1;
+    private int said=-1,spoken,leadNext=-1;
     private long sampleAt=Long.MIN_VALUE;
     private FencingGround floor=FencingGround.FLAT;
     private BlockPos sampled;
@@ -97,6 +98,8 @@ public final class SectSparring {
     private void meet(SectMember m,PracticeTalk scene,long now){
         talk=scene;
         said=-1;
+        spoken=0;
+        m.betweenPasses(true);
         m.getNavigation().stop();
         listen(m,now);
     }
@@ -107,8 +110,15 @@ public final class SectSparring {
         boolean speaking=m==talk.speaker(phase);
         m.attend(speaking?SectDuty.SOCIAL:SectDuty.LISTEN);
         if(speaking && said!=phase){
+            var part=talk.line(phase);
+            long until=talk.until(phase)-part.tail();
+            // Both residents must have been present from the beginning of
+            // the line. A late tick cannot grant an unheard rematch.
+            if(now>talk.until(phase)-part.ticks()+1)return;
             said=phase;
-            m.tell(Component.literal(talk.line(phase)),talk.start()+(phase+1)*PracticeTalk.LINE-4);
+            spoken|=1<<phase;
+            if(part.key()!=null)Utterance.begin(m,talk.other(m),null,part.key(),Utterance.QUIET);
+            m.tell(Component.literal(part.words()),until);
         }
     }
     private boolean conversation(SectMember m,ServerLevel level,long now){
@@ -125,8 +135,7 @@ public final class SectSparring {
         var scene=talk;
         // If a chunk was paused while a reply was due, there was no
         // agreement. Neither student can spend the other's unheard turn.
-        boolean heard=scene.first().sparring().said==(scene.close().isEmpty()?0:2)
-            && scene.second().sparring().said==1;
+        boolean heard=scene.heard(scene.first().sparring().spoken,scene.second().sparring().spoken);
         stopTalking(m,scene,now,heard);
         n.sparring().stopTalking(n,scene,now,heard);
         return false;
@@ -134,7 +143,12 @@ public final class SectSparring {
     private void stopTalking(SectMember m,PracticeTalk scene,long now,boolean heard){
         if(talk!=scene)return;
         talk=null;
-        if(said>=0 && m.speechEnd()<=scene.end())m.quiet();
+        m.betweenPasses(false);
+        if(said>=0){
+            var part=scene.line(said);
+            if(part.key()!=null)Utterance.stopIf(m,part.key());
+            if(m.speechEnd()==scene.until(said)-part.tail())m.quiet();
+        }
         if(heard && scene.agreed()){
             agreement=Math.floorDiv(m.level().getOverworldClockTime(),24000);
             next=now+5;
@@ -167,6 +181,11 @@ public final class SectSparring {
         var a=ExchangeRead.profile(m,n);
         var b=ExchangeRead.profile(n,m);
         if(day!=agreement || day!=n.sparring().agreement || !ExchangeRead.accepts(a) || !ExchangeRead.accepts(b)){
+            if(!ExchangeRead.accepts(a) && !ExchangeRead.accepts(b)){
+                next=restUntil=now+260;
+                n.sparring().next=n.sparring().restUntil=next;
+                return;
+            }
             var ask=PracticeTalk.ask(m,n,now,a,b);
             meet(m,ask,now);
             n.sparring().meet(n,ask,now);
