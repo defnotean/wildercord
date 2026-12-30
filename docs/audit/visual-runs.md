@@ -2327,3 +2327,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | blade-contact | passed | 92 | `8daa63d0-1e8e-4df4-ace9-20afb2be7191` |
 | `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | rusk-reel | passed | 164 | `cfacee38-97e8-4b45-ab46-3780c3a152ef` |
 | `c870cb5ac5fd6e58c5eaad4775878e8b4db9994f` | bench-day | passed | 1306 | `0f4e46f6-499a-4b28-9480-02928495652d` |
+| `433b93c131e72e18bcda9b53b1fbf538f19a01eb` | yard-voices | passed | 198 | `b535f3d4-1b21-4520-9674-3301908b5a2e` |
+| `433b93c131e72e18bcda9b53b1fbf538f19a01eb` | partner-practice | passed | 66 | `04ceaa11-4f64-40b2-a341-8e5c838fe576` |
+| `433b93c131e72e18bcda9b53b1fbf538f19a01eb` | school-sparring | passed | 116 | `106187dd-7675-468e-b3ae-6fbc4552e9ea` |

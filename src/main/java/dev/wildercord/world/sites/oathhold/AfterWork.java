@@ -32,6 +32,7 @@ final class AfterWork extends Goal {
     final CounterQueue queue=new CounterQueue();
     private @Nullable Task leftEarly;
     private CivicRoads.@Nullable Home home;
+    private @Nullable NightRound lamp;
     private CityHours.@Nullable Rhythm clock;
     private BlockPos base;
     private boolean needsAddress;
@@ -54,7 +55,9 @@ final class AfterWork extends Goal {
     @Nullable LandingMeal table;
     long seatedSince;
     private long marketDate=Long.MIN_VALUE;
+    private long checkSeat;
     private MarketHours.@Nullable Later later;
+    boolean tookReadingBreak(){return (spent&ReadingBreak.OUT)!=0;}
     boolean marketMoney(){return mealTokens>1;}
     boolean buy(boolean loaf){
         if(!marketMoney())return false;
@@ -113,6 +116,7 @@ final class AfterWork extends Goal {
     void assign(CivicRoads.@Nullable Home h){
         if(h==null || h.lease())return;
         home=h;
+        lamp=h.role.equals("watchman")?NightRound.forPost(h):null;
         base=h.origin(actor.workplace());
         needsAddress=false;
     }
@@ -124,6 +128,9 @@ final class AfterWork extends Goal {
     RoutePause pause(){return pause;}
     Task goal(){return plan;}
     boolean hasPlans(){return home!=null;}
+    String roundWords(){
+        return lamp==null?"I'll finish here and come back.":lamp.words(road==NightRound.ROAD && wait>=7,actor.level().isRaining());
+    }
     private void schedule(){
         if(clock!=null || home==null)return;
         clock=CityHours.make(home,actor.getUUID(),Life.trait(actor,PATIENCE),Life.trait(actor,DISCIPLINE),
@@ -138,7 +145,8 @@ final class AfterWork extends Goal {
             var h=CivicRoads.find(CivicRoads.x(address),CivicRoads.y(address),CivicRoads.z(address),actor.archetype());
             if(h!=null)assign(h);
         }else needsAddress=true;
-        road=clamp(in.getIntOr("Outward",0),0,5);
+        int path=in.getIntOr("Outward",0);
+        road=path==NightRound.ROAD && lamp!=null?path:path<1 || path>5?0:path;
         marketDate=in.getLongOr("MarketDate",Long.MIN_VALUE);
         if(road==0 && home!=null && in.getBooleanOr("BackFromMarket",false))
             market=MarketWalk.returning(this,base);
@@ -146,7 +154,7 @@ final class AfterWork extends Goal {
         dated=in.getLongOr("LocalDate",Long.MIN_VALUE);
         leftEarly=Task.finished(in.getStringOr("FinishedBreak",""));
         meals=in.getIntOr("MealsToday",0)&7;
-        spent=in.getIntOr("OnAccount",0)&7;
+        spent=in.getIntOr("OnAccount",0)&15;
         mealTokens=clamp(in.getIntOr("SupperMoney",3),0,7);
         lastTick=in.getLongOr("LastAwake",0L);
         hunger=clamp(in.getIntOr("Appetite",19),0,100);
@@ -259,7 +267,7 @@ final class AfterWork extends Goal {
             hunger=clamp(hunger,22,58);fatigue=clamp(fatigue,12,53);
             mealTokens=max(mealTokens,2);
         }
-        dated=date;meals=spent=working=0;leftEarly=null;
+        dated=date;meals=spent=working=0;leftEarly=null;checkSeat=0;
         visited=null;
     }
 
@@ -331,9 +339,27 @@ final class AfterWork extends Goal {
                 case 3->RELIEF;
                 default->BEAT;
             };
+            if(lamp!=null)next=lamp.duty(clock,sky,next);
         }
         if(next!=plan){
             queue.clear();plan=next;wait=0;
+            if(next==RECOVER)checkSeat=now+ReadingBreak.after(clock.salt(sky),Life.trait(actor,PATIENCE));
+        }
+        // An ordinary break may already follow a market trip. A second
+        // short walk must never spend or reopen the day's market slot.
+        if(next==RECOVER && road==0 && !onBank && market==null && relief==null && later==null
+                && clock.commute().personal() && (spent&ReadingBreak.OUT)==0 && now>=checkSeat
+                && !rain && !hurt && !appointment(sky) && actor.level() instanceof ServerLevel){
+            int salt=clock.salt(sky);
+            checkSeat=now+451+floorMod(salt,293);
+            int room=ReadingBreak.room(clock,sky,hunger,fatigue,meals,spent,leftEarly);
+            if(room>0 && MarketWalk.available(this)){
+                var chair=ReadingBreak.find(this,base,room,salt);
+                if(chair!=null){
+                    market=MarketWalk.start(this,base,chair,room);
+                    if(market!=null)spent|=ReadingBreak.OUT;
+                }
+            }
         }
         if(later!=null && (later.remaining(now,sky,next)==0 || marketDate!=clock.date(sky)
                 || relief!=null || rain || hurt || appointment(sky)))later=null;
@@ -395,6 +421,7 @@ final class AfterWork extends Goal {
             case BREAKFAST,DINNER,SHOP->3;
             case MAKE,READ,STROLL,BEAT->4;
             case VISIT,RELIEF->5;
+            case LANTERN->lamp!=null?NightRound.ROAD:0;
             default->0;
         };
     }
@@ -404,6 +431,7 @@ final class AfterWork extends Goal {
             case 2->home.wash;
             case 3->home.dinner;
             case 4->home.leisure;
+            case NightRound.ROAD->lamp.path;
             default->home.visit;
         };
     }
@@ -437,7 +465,7 @@ final class AfterWork extends Goal {
         if(market!=null && actor.level() instanceof ServerLevel level){
             queue.clear();resting=false;
             if(!market.move(level,urgent,now)){
-                if(market.completed()){
+                if(market.completed() && !market.betweenErrands()){
                     later=null;
                     if(plan==SHOP || plan==STROLL)leftEarly=plan;
                     else if(plan==READ || plan==MAKE)leftEarly=STROLL;
@@ -508,7 +536,7 @@ final class AfterWork extends Goal {
                         leaving=false;
                         PostNews.announce(actor,PostNews.LEFT,null);
                     }
-                    signal(back?LEAVE:road==1?GO_HOME:LEAVE);
+                    signal(road==NightRound.ROAD?LANTERN:road==1 && !back?GO_HOME:LEAVE);
                     resting=false;wait=0;
                     return;
                 }
@@ -558,6 +586,10 @@ final class AfterWork extends Goal {
             }
             case BREAKFAST,DINNER->eat(now);
             case VISIT,RELIEF->visit(now);
+            case LANTERN->{
+                signal(LANTERN);
+                if(lamp!=null)lamp.inspect(feet,wait,clock.seed());
+            }
             case RECOVER,SHELTER,DRESS->{
                 resting=true;signal(plan);
                 if(wait%151==0)fatigue=max(0,fatigue-5);

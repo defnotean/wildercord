@@ -80,6 +80,12 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
             case TALK->{move="talk";seconds%=2.35F;}
             case RELIEF,WATCH->{move="attend";seconds%=3.2F;}
             case DRESS,RECOVER,SHELTER->{move="consider";seconds%=5.21F;mix*=.624F;}
+            case LANTERN->{
+                move="guide";prop=LIGHT;
+                // Keep the lamp alive on the spot without letting the
+                // feet walk. On the road, the swing follows the stride.
+                seconds=v.walkAnimationPos*.16F+.017F*t;
+            }
             case GO_HOME->{
                 if(!actor.level().isBrightOutside() && (actor.style()&3)!=0){
                     move="guide";prop=LIGHT;seconds=v.walkAnimationPos*.16F;

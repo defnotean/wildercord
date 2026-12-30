@@ -13,7 +13,7 @@ public final class CityHours {
     public enum Task {
         DUTY, LEAVE, WASH, BREAKFAST, GO_HOME, SLEEP, DRESS, DINNER, SHOP,
         READ, MAKE, STROLL, VISIT, SUPPER, RECOVER, SHELTER, BEAT, WATCH, TALK,
-        FIGHT, GUARD, SHOUT, FALL_BACK, BREATHE, COVER, QUESTION, INSPECT, RELIEF;
+        FIGHT, GUARD, SHOUT, FALL_BACK, BREATHE, COVER, QUESTION, INSPECT, RELIEF, LANTERN;
         public static Task read(long action){
             int k=(int)(action&63);
             return k<ALL.length?ALL[k]:DUTY;

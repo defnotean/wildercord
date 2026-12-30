@@ -93,6 +93,14 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
         return kind==COMPANY && target.equals(host.getUUID()) && host.day().door()!=null &&
             host.day().door().receiving(visitor);
     }
+    /** A seat has an approach as well as a stair. A reader coming the
+     * other way may be outside the visitor's initial social search. */
+    static boolean claimed(OathholdCitizen guest,MarketPath.Spot place,OathholdCitizen host){
+        var near=new net.minecraft.world.phys.AABB(place.stop()).inflate(36,3,36);
+        return !guest.level().getEntitiesOfClass(OathholdCitizen.class,near,
+            other->other!=guest && other.isAlive() && other.day().market!=null
+                && other.day().market.claims(place,host)).isEmpty();
+    }
     record Offer(@Nullable MarketStop stop,boolean busy){}
     static Offer choose(AfterWork day,BlockPos base,int room){
         var p=day.actor;
@@ -151,7 +159,7 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
             for(var place:places){
                 if(attempts>=3 || tried>=2 && checked<prospects.size())break;
                 if(place.stop().equals(p.workplace()) || host!=p && !visible(p,place,host))continue;
-                if(inEarshot.stream().anyMatch(other->other.day().market!=null &&
+                if(place.seated()?claimed(p,place,host):inEarshot.stream().anyMatch(other->other.day().market!=null &&
                         other.day().market.claims(place,host))){
                     busy=true;continue;
                 }

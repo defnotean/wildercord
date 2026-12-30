@@ -1753,6 +1753,18 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.DoorstepPlayTest"]
   },
+  "reading-break": {
+    "description": "Follow a sweeper through a long gap between jobs, share a real bench and a chapter, and check the walk back after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ReadingBreakGameTest"]
+  },
+  "shutter-round": {
+    "description": "Follow the night watch from the south post to the Marigold stalls on foot, check a temporary closure and reload halfway home.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ShutterRoundTest"]
+  },
   "yard-voices": {
     "description": "Hear Gale's bell ringer and sentinel agree on a practice pass, discuss the result and switch initiative in the rematch.",
     "purpose": "area",

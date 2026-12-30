@@ -1,0 +1,191 @@
+package dev.wildercord.world.sites.oathhold;
+
+import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Life;
+import java.util.Set;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.GameType;
+import dev.wildercord.world.sites.CrewWalkTest;
+import java.util.HashSet;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.phys.Vec3;
+import static dev.wildercord.folk.LifeHistory.Event.SHARED;
+import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.STREET_SWEEPER;
+import static dev.wildercord.world.sites.oathhold.CityHours.Task.*;
+
+/** Revisit the sweeper's own square at Marigold during an unusually long
+ * day off. Supply the calendar and a reproducible resident, never a path,
+ * conversation, book or seat. Leave the clock running through the walk. */
+public final class ReadingBreakGameTest extends CrewWalkTest {
+    private OathholdCitizen reader;
+    private UUID id,guest;
+    private int when;
+    private final HashSet<BlockPos> passed=new HashSet<>();
+    private double moved;
+    private Vec3 prior;
+    @Override protected int distance(){return 6;}
+    @Override protected int fieldOfView(){return 61;}
+    @Override protected int delay(boolean first){return first?36:7;}
+
+    private void afternoon(){
+        var post=CivicRoads.find(-35,1,631,STREET_SWEEPER);
+        check(post!=null,"no assigned home");
+        for(int i=0;i<96;i++){
+            id=new UUID(491,i);
+            var clock=CityHours.make(post,id,49,60,51,false,false);
+            when=clock.dawn()+clock.weekDay()*24000+13050;
+            if(!clock.night() && clock.plan(when,false,false,21,13,0)==RECOVER &&
+                ReadingBreak.room(clock,when,21,13,0,0,null)>952 &&
+                clock.tea()+Math.floorMod(clock.salt(when)>>>5,697)-348+1546<13050 &&
+                clock.phase(when)+1690<clock.wakeful()-672-clock.commute().settle())return;
+        }
+        throw new AssertionError("No long afternoon");
+    }
+    private void spawn(){
+        OathholdLaw.registerCityNow(level,0,169,0);
+        var post=BlockPos.containing(pos(-35,1,631));
+        reader=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
+        reader.setUUID(id);
+        reader.configure(STREET_SWEEPER,-35,1,631,post,6);
+        reader.snapTo(post.getX()+.5,post.getY(),post.getZ()+.5,0,0);
+        reader.finalizeSpawn(level,level.getCurrentDifficultyAt(post),EntitySpawnReason.STRUCTURE,null);
+        check(level.addFreshEntity(reader),"missing sweeper");
+        prior=reader.position();
+        guest=user().getUUID();
+    }
+    private String report(){
+        var d=reader.day();var walk=d.market;
+        return reader.position()+" "+d.goal()+" "+reader.activity()+" step "+d.feet.index()+
+            " road "+d.road()+" hour "+level.getOverworldClockTime()+" breaks "+d.tookReadingBreak()+
+            " distance "+moved+" "+(walk==null?"-":walk.venue()+" held "+walk.held()+" back "+walk.headingHome());
+    }
+    private void until(int limit,String why,BooleanSupplier condition){
+        for(int n=0;n<limit;n+=2){
+            if(world.getServer().computeOnServer(s->{
+                var p=reader.position();
+                check(prior.distanceToSqr(p)<2.56,"skipped paving "+report());
+                moved+=p.distanceTo(prior);prior=p;
+                passed.add(reader.blockPosition());
+                return condition.getAsBoolean();
+            }))return;
+            client.waitTicks(2);
+        }
+        server(()->check(condition.getAsBoolean(),why+" "+report()));
+    }
+
+    private String page(){
+        return client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).getNarrationMessage().getString());
+    }
+    private void acrossTheBook(){
+        server(()->{
+            var p=user();
+            var chair=reader.day().market.venue().place();
+            var front=chair.toward();
+            var right=front.getClockWise();
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().setSelectedSlot(8);
+            check(p.getMainHandItem().isEmpty(),"need an empty hand");
+            var eye=chair.here().add(front.getStepX()*2.9+right.getStepX()*1.08,-.5,
+                front.getStepZ()*2.9+right.getStepZ()*1.08);
+            var body=p.getBoundingBox().move(eye.subtract(p.position()));
+            check(level.noCollision(p,body) && !level.noCollision(p,body.move(0,-.15,0)),"blocked seat "+eye);
+            var look=reader.position().add(0,.74,0).subtract(eye.add(0,p.getEyeHeight(),0));
+            float yaw=(float)Math.toDegrees(Math.atan2(-look.x,look.z));
+            float pitch=(float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
+            p.teleportTo(level,eye.x,eye.y,eye.z,Set.of(),yaw,pitch,false);
+            check(p.hasLineOfSight(reader),"hidden reader");
+            p.setShiftKeyDown(true);
+            try{reader.mobInteract(p,InteractionHand.MAIN_HAND);}
+            finally{p.setShiftKeyDown(false);}
+            check(FolkTalk.listening(p,reader),"ignored while seated");
+        });
+        client.waitForScreen(ConversationScreen.class);
+        waitForSpeech(8);
+        picture("page_greeting");
+    }
+    @Override protected void record(){
+        place("spare_page",-64,599,-19,650,c->{
+            OathholdTerrain.prepareChunk(c);
+            OathholdFortifications.build(c);
+            OathholdInnerCore.build(c);
+            OathholdOuterLandmarks.build(c);
+            OathholdOuterWards.build(c);
+            OathholdSectorPiece.homes(c);
+        });
+        afternoon();
+        time(when);
+        view("before",-40,2.61,627,-35,2,631);
+        loaded(-35,0,631);
+        server(this::spawn);
+        try{
+            world.getServer().runCommand("gamerule advance_time true");
+            until(445,"no departure",()->reader.day().market!=null && reader.day().feet.index()>=1);
+            server(()->{
+                var walk=reader.day().market;
+                check(walk.betweenErrands() && reader.day().goal()==RECOVER && walk.venue().place().seated(),report());
+                check(!walk.join(user(),1),"joined while walking");
+                System.out.println("SPARE PAGE left "+report());
+            });
+            picture("page_heading_out");
+            until(390,"no quiet seat",()->reader.day().market!=null && reader.day().market.held()>=27);
+            var place=world.getServer().computeOnServer(s->reader.day().market.venue().place());
+            var chair=place.here();
+            var dir=place.toward();
+            var right=dir.getClockWise();
+            view("page",chair.x+dir.getStepX()*2.65+right.getStepX()*1.18,2.45,
+                chair.z+dir.getStepZ()*2.65+right.getStepZ()*1.18,chair.x,2.29,chair.z);
+            server(()->{
+                var m=reader.day().market;
+                check(reader.position().distanceToSqr(chair)<.12 && !StreetSeat.vacant(user(),place.seat(),dir),report());
+                check(LaneTrip.act(reader.walkAbout())==LaneTrip.Act.READ,report());
+                check(!m.join(user(),1),"spectator read the marked page");
+                System.out.println("SPARE PAGE sat "+report());
+            });
+            acrossTheBook();
+            pick(0);
+            picture("page_question");
+            pick(0);
+            check(page().contains("shoes"),page());
+            picture("page_response");
+            server(()->{
+                var m=reader.day().market;
+                check(m!=null && !m.join(user(),2),"stale reading response "+report());
+                var entry=Life.history(reader).last(guest,SHARED);
+                check(entry!=null,"no page memory");
+                System.out.println("SPARE PAGE read "+entry.subject());
+            });
+            leave();
+            server(()->prior=reader.position());
+            until(950,"did not return",()->reader.day().market==null && PostNews.atPost(reader));
+            server(()->{
+                check(moved>4 && passed.size()>=3 && reader.walkAbout()==0 && reader.day().tookReadingBreak(),report());
+                System.out.println("SPARE PAGE returned "+report());
+            });
+            view("back",-40,2.61,627,-35,2,631);
+        }finally{world.getServer().runCommand("gamerule advance_time false");}
+    }
+    @Override protected void afterClose(TestWorldSave save){
+        try(var reopen=save.open()){
+            world=reopen;
+            reopen.getServer().waitFor(s->s.overworld().getEntity(id)!=null,365);
+            client.waitTicks(25);
+            reopen.getServer().runOnServer(s->{
+                level=s.overworld();
+                reader=(OathholdCitizen)level.getEntity(id);
+                check(reader!=null && reader.day().tookReadingBreak(),"lost today's break");
+                check(reader.day().market==null && Life.history(reader).last(guest,SHARED)!=null,
+                    "forgot company or reopened same slot "+report());
+                System.out.println("SPARE PAGE reloaded "+report());
+            });
+            meet("sweeper","page_memory",m->id.equals(m.getUUID()),true);
+            check(page().contains("note in the margin") && page().contains("shoes"),page());
+            System.out.println("SPARE PAGE recognised "+page());
+            leave();
+        }
+    }
+}

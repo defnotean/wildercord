@@ -23,6 +23,7 @@ final class MarketWalk {
     private final BlockPos origin;
     private final @Nullable MarketStop stop;
     private final long begun,deadline,untilSky;
+    private final boolean betweenErrands;
     private CivicRoads.@Nullable Walk route;
     private boolean returning,reverse=true,seenLeaving,ready,served;
     private boolean fresh,invited;
@@ -37,6 +38,7 @@ final class MarketWalk {
         this.day=day;
         this.origin=origin;
         this.stop=stop;
+        betweenErrands=stop!=null && stop.kind()==BENCH && day.goal()==RECOVER;
         p=day.actor;
         begun=p.level().getGameTime();
         int walk=stop==null?0:CivicCommute.walk(stop.path(),0,day.hours().pace());
@@ -234,7 +236,9 @@ final class MarketWalk {
     }
     boolean move(ServerLevel level,boolean urgent,long now){
         if(returning)return back(level,now);
-        if(urgent || !secure() || day.relief!=null || !MarketHours.canStay(day.goal(),desk!=null || page!=null) ||
+        boolean time=betweenErrands?day.goal()==RECOVER && day.hunger()<72 && day.fatigue()<79:
+            MarketHours.canStay(day.goal(),desk!=null || page!=null);
+        if(urgent || !secure() || day.relief!=null || !time ||
                 now<begun || now>=deadline || level.getOverworldClockTime()>=untilSky ||
                 level.isRaining()){
             turnHome();return true;
@@ -297,6 +301,7 @@ final class MarketWalk {
 
     boolean atStop(){return !returning && leaving==0 && held>=18 && absent==0;}
     boolean completed(){return held>=18;}
+    boolean betweenErrands(){return betweenErrands;}
     int held(){return held;}
     @Nullable MarketStop venue(){return stop;}
     boolean headingHome(){return returning;}
@@ -304,7 +309,8 @@ final class MarketWalk {
         return begun*319+(!atStop()?1:together==null?2:3);
     }
     boolean willing(ServerPlayer player){
-        return atStop() && together==null && day.question==null && p.level() instanceof ServerLevel l &&
+        return !player.isSpectator() && player.isAlive() && p.isAlive() && player.level()==p.level()
+            && atStop() && together==null && day.question==null && p.level() instanceof ServerLevel l &&
             (stop.kind()!=BREAD || fresh && day.supper!=null && day.supper.state()<=LastHeel.LOOK) &&
             secure() && p.distanceToSqr(player)<=25 && player.hasLineOfSight(p) &&
             l.getGameTime()<deadline && l.getOverworldClockTime()<untilSky &&

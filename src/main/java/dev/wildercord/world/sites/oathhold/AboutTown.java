@@ -58,6 +58,7 @@ public final class AboutTown implements FolkTalk.Speaker {
             case RECOVER,SHELTER->me.level().isRaining()?"I'm waiting for a gap in the rain. You can wait here too.":
                 "I've promised myself a little time off my feet.";
             case STROLL,READ,MAKE,SHOP->"I've a few minutes to myself. It's surprising how much you miss when you're working.";
+            case LANTERN->day.roundWords();
             case BEAT,WATCH,INSPECT->"I'm on a round. Walk beside me if you want to talk.";
             default->{
                 var hours=day.hours();
