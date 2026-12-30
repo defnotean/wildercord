@@ -76,7 +76,7 @@ LOOK={
     'hourglass':(.304,.316,.021,.093,.352),
     'crimson':(.311,.338,.142,.098,.351),
     'dune':(.364,.397,.082,.105,.414),
-    'echo':(.494,.501,.015,.098,.609),
+    'echo':(.473,.469,.064,.071,.534),
 }
 
 
@@ -180,8 +180,8 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
             h.box('seam',x+s*.373,y-.219,nose-.058,.231,.077,.071,rz=s*18)
             h.box('paper',x+s*.334,y-.311,nose-.079,.263,.081,.102,rz=s*8)
         if p.school=='dawn':
-            h.box('raven',x+s*.171,y+.037,nose-.132,.463,.112,.104,rz=-s*19)
-            h.box('raven',x-s*.181,y+.042,nose-.132,.425,.111,.104,rz=s*14)
+            strip(h,'raven',(x-s*.019,y+.052,nose-.137),(x+s*.428,y-.058,nose-.088),.093,.118,end=(.051,.092))
+            strip(h,'raven',(x-s*.027,y+.052,nose-.139),(x-s*.388,y-.034,nose-.103),.094,.119,end=(.043,.081))
             p.eyes(*h.boxes[-2:])
             h.box('raven',x,y-.09,nose-.129,.862,.096,.114,rz=-s*9)
             p.lids(h.boxes[-1])
@@ -190,7 +190,7 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
         if blush:
             h.box('blossom',x+s*.171,y-.336,nose-.069,.274,.088,.056,rz=s*9)
         if not covered:
-            outer=.436 if smile<0 else .564
+            outer=.407 if p.school=='echo' else .436 if smile<0 else .564
             strip(h,'lip',(x*.197,.726+mouth,nose-.038),
                   (s*outer,.734+mouth+smile*.0093,nose+.031),
                   .068,.106,end=(.042,.073))

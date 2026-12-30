@@ -2314,3 +2314,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `7423dd67098e898a12aa32df3116b203a8b87165` | mastery-gallery | passed | 265 | `95894c5d-dc30-4387-802e-5f5d3f36eab7` |
 | `7423dd67098e898a12aa32df3116b203a8b87165` | rusk-reel | passed | 175 | `987540c6-b9be-4929-af7a-92184e00026d` |
 | `7423dd67098e898a12aa32df3116b203a8b87165` | blade-contact | passed | 101 | `d546fb59-af38-4245-a705-8b6afd12555a` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | first-lesson | passed | 292 | `487be63a-881c-4edc-be1f-99f63cc0aee8` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | master-bells | passed | 41 | `db2581a3-cdc9-4c71-9e3e-3152c5e9f988` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | master-parry | passed | 40 | `6ff3e349-519c-4aca-9f18-f6f12b92954a` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | satchel-gallery | passed | 168 | `a5f44356-0997-4c9d-9468-7609e8c83332` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | household | passed | 52 | `3908d2ab-816d-469d-8f0a-39d915835138` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | lockside-walk | passed | 127 | `aa21b3c1-176b-4711-8ad5-684282260548` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | parade-walk | passed | 126 | `d8813a64-8292-45aa-a4f4-ac1cdd512d32` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | canal-walk | passed | 153 | `21a6be37-c218-4028-a3cf-ccdae6b71448` |
+| `bebb6cd6190219af3f47165794d0a44dfab046d1` | partner-practice | passed | 61 | `6c53db81-1ded-4558-8c19-0e4fe42f4f25` |

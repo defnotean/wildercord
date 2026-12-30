@@ -358,10 +358,15 @@ final class RuskCoat {
     // seated, and unrolls in the wake as the paws start to paddle.
     // The last white tuft points back down towards the shoulder. Sample
     // the bend halfway between adjoining directions, even during a shake.
-    private static final double[] ARC={-1.51,-1.59,-1.56,-1.2,-.88,-.37,-.03,.42,.89,1.44,2.01,2.49};
-    private static final double[] WIDTH={.122,.158,.18,.194,.206,.208,.213,.218,.222,.207,.18,.122,.023};
+    private static final double PITCH=.078;
+    private static final double[] ARC={
+        -1.46,-1.538,-1.55,-1.47,-1.281,-1.072,-.839,-.558,-.287,
+        .013,.284,.573,.883,1.194,1.527,1.876,2.226,2.594};
+    private static final double[] WIDTH={
+        .122,.147,.167,.18,.192,.201,.208,.21,.211,
+        .213,.215,.219,.222,.218,.21,.191,.158,.103,.019};
     private static double angle(int i,double t,double lift,double joy){
-        return (ARC[i]+PI*.5)*lift+(.044+.153*joy)*sin(.367*t-.474*i);
+        return (ARC[i]+PI*.5)*lift+(.044+.153*joy)*sin(.367*t-.316*i);
     }
     void tail(double t,double sit,double joy,boolean swim,double shake){
         double lift=swim?.071:1;
@@ -373,33 +378,34 @@ final class RuskCoat {
         for(int i=0;i<ARC.length;i++){
             double next=i+1==ARC.length?a:angle(i+1,t,lift,joy);
             double mid=(a+next)*.5;
-            int outer=i<5?COAT:i==5?LINEN:i<8?CREAM:BLAZE;
-            int inside=i<5?COAT:i<7?MID:i==7?0x574156:i==8?0xa47775:i==9?LINEN:CREAM;
+            int outer=i<8?COAT:i==8?LINEN:i<12?CREAM:BLAZE;
+            int inside=i<8?COAT:i<10?MID:i<12?0x574156:i<13?0xa47775:i<15?LINEN:CREAM;
             // The points are part of the skin. Ease the root of each
             // lock outwards only, so the inner bend remains continuous
             // when he rolls the tail back or straightens it to swim.
             double lock=switch(i){
-                case 3->.021;
-                case 5->.036;
-                case 6->.018;
-                case 8->.043;
-                case 9->.026;
-                case 10->.054;
-                case 11->.019;
+                case 5->.021;
+                case 8->.024;
+                case 10->.019;
+                case 12->.027;
+                case 13->.018;
+                case 15->.042;
+                case 16->.022;
+                case 17->.013;
                 default->0;
             };
             if(lock>0){
-                double at=(i==5 || i==9)?.33:.655;
+                double at=(i==8 || i==13)?.382:.612;
                 double tilt=prior+(mid-prior)*at;
                 double width=WIDTH[i]+(WIDTH[i+1]-WIDTH[i])*at;
                 double r=lock*(.37+.63*lift);
-                double u=x-.115*at*sin(a)+.5*r*cos(tilt);
-                double v=y+.115*at*cos(a)+.5*r*sin(tilt);
-                int crest=i==5?COAT:i==8?CREAM:i>=9?WHITE:outer;
+                double u=x-PITCH*at*sin(a)+.5*r*cos(tilt);
+                double v=y+PITCH*at*cos(a)+.5*r*sin(tilt);
+                int crest=i==8?COAT:i==12?CREAM:i>=13?WHITE:outer;
                 fur.dye(crest).bend(u,v,width+r,.883*width+.25*r,tilt,inside);
             }
-            x-=.115*sin(a);
-            y+=.115*cos(a);
+            x-=PITCH*sin(a);
+            y+=PITCH*cos(a);
             double width=WIDTH[i+1];
             fur.dye(outer).bend(x,y,width,.9*width,mid,inside);
             prior=mid;

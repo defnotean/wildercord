@@ -118,18 +118,18 @@ def armour(p):
               R(-2.607,2.944,2.873,.659),R(-.417,3.064,3.104,.711),R(.77,2.317,2.661,.491))
         cut(a,'skin',R(-3.627,1.839,.816,.28,-.091*s,-.977),
             R(-1.927,2.333,1.62,.42,.063*s,-.964))
-        # The arm already flares out at rest. Counter its lean so
-        # the four close-fitting plates form one sweeping shoulder.
+        # Lift the last plate off the elbow. A hand span of warm
+        # skin separates the cracked shoulder from the cuff.
         for i in range(4):
-            d=4.288-i*.209
-            w=3.292-i*.151
-            x=(.972-i*.331)*s
-            y=-2.177+i*1.176
-            a0=-s*(38-i*1.91)
+            d=4.209-i*.17
+            w=3.318-i*.159
+            x=(1.153-i*.365)*s
+            y=-1.218+i*.899
+            a0=-s*(31-i*1.711)
             plate='cliff' if s>0 else 'mantle'
-            bevel(a,'rock',x,y,0,w,1.827,d,corner=.174,rz=a0,
+            bevel(a,'rock',x,y,0,w,1.582,d,corner=.174,rz=a0,
                   north='fault'+str(i),south=plate if i==2 else 'rock')
-            pad(a,'slate','iron_edge',x+s*.234,y+.306,0,w+.067,d+.076,.758,a0)
+            pad(a,'slate','iron_edge',x+s*.234,y+.306,0,w+.067,d+.076,.581,a0)
             if i in (1,2):
                 # Branches meet the fault in the lower plate.
                 path=[(-1.393,.731),(-.437,.256),(-.517,.59),(.297,.076),
@@ -142,11 +142,11 @@ def armour(p):
                 if i==1:
                     a.path('sun',[(x+u*s,y+v,z-.178) for u,v in path[2:5]],.097,.122)
         cut(f,'skin',R(-m.reach+.541,1.692,1.889,.477),R(.463,2.228,2.431,.521))
-        cut(f,'rock',R(-4.329,2.107,2.057,.391),R(-.311,3.096,3.024,.64))
+        cut(f,'rock',R(-4.329,2.107,2.057,.391),R(-.804,3.078,3.044,.64))
         for j in range(3):
             width=2.504+j*.338
-            pad(f,'rock','iron_edge',.038*s,-3.643+j*1.18,0,width,width+.241,.918,-s*(4+j*4))
-        f.box('slate',0,-2.144,-1.611,.872,3.099,.61,rz=s*4)
+            pad(f,'rock','iron_edge',.038*s,-3.727+j*1.077,0,width,width+.241,.901,-s*(4+j*4))
+        f.box('slate',0,-2.478,-1.611,.872,2.573,.61,rz=s*4)
         f.path('strata',[(-s*.426,-2.87,-1.951),(s*.213,-2.407,-2),
                           (s*.111,-1.638,-2.031),(s*.56,-1.289,-2.074)],.226,.173)
         hand(p,b,s,'rock','skin',curve=.54)
