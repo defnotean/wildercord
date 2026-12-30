@@ -2296,3 +2296,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `a74681427c730c29633d982f4ce6736fc34fc7bd` | treasury-gallery | passed | 178 | `65abce0c-a9c9-4445-b40b-2c5d4467d4c4` |
 | `a74681427c730c29633d982f4ce6736fc34fc7bd` | copper-wall | passed | 182 | `d294b48a-09b1-4254-b33a-db5d9bfbe7b6` |
 | `a74681427c730c29633d982f4ce6736fc34fc7bd` | echo-walk | passed | 169 | `621e0c5d-3d4f-4393-aac9-f94c1f321c39` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | four-feet | passed | 196 | `2bc3c7c0-0b50-406d-a513-c290b620d9f3` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | gentle-turn | passed | 102 | `acf9b44d-9408-4b51-b223-4c0fb407d7ff` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | head-down | failed | 59 | `fe330884-5f67-4df7-baaa-f333e00cd781` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | under-silk | passed | 184 | `95f3425f-1820-47fd-979f-8fc40a93edd7` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | small-steps | passed | 81 | `72f9dd24-cbbe-4fde-bf01-1e8080e35cb2` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | rusk-reel | passed | 159 | `1bd93764-c700-4666-8b60-bf10562bee0e` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | mastery-gallery | passed | 132 | `36f32fa4-8035-4214-b404-ea1d030d031f` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | blade-rest | passed | 58 | `fac34105-1dad-4c88-88ad-40bedb6355c9` |
+| `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | copper-steps | passed | 169 | `37498aaa-8ed2-42e4-8da9-fd32acde6f22` |

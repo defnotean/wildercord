@@ -33,7 +33,8 @@ final class MasqueStep extends Goal {
         }
         var foot=Vec3.atBottomCenterOf(actor.workplace());
         var step=slot.step(actor.level().getGameTime());
-        var next=foot.add(step.x(),0,step.z());
+        var stage=actor.day().stage();
+        var next=stage.danceSpot(foot,foot.add(step.x(),0,step.z()));
         var gap=next.subtract(actor.position());
         double distance=gap.horizontalDistance();
         if(distance>7.82 || abs(gap.y)>.471){
@@ -45,8 +46,7 @@ final class MasqueStep extends Goal {
         actor.setXxa(0);
         actor.setZza(0);
         double f=min(1,(slot.choir()?.083:.182)/max(.001,distance));
-        actor.move(MoverType.SELF,new Vec3(gap.x*f,0,gap.z*f));
-        var stage=actor.day().stage();
+        actor.move(MoverType.SELF,DanceFloor.step(actor,new Vec3(gap.x*f,0,gap.z*f)));
         float yaw=stage.bearing(step.yaw());
         actor.setYRot(yaw);
         actor.setYBodyRot(yaw);

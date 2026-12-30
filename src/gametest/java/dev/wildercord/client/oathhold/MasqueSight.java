@@ -10,6 +10,29 @@ import org.joml.Vector3f;
  * in a head-on portrait. Use the same crowned mask and grip as submit. */
 public final class MasqueSight {
     private MasqueSight(){}
+    /** Read the actual joint pose between two clock samples on the
+     * same render thread. A listener should never inherit the jaw. */
+    public static int checkFace(Minecraft mc,int id){
+        if(!(mc.level.getEntity(id) instanceof OathholdCitizen who))return 0;
+        var line=StreetVoices.current(id);
+        if(line==null || line.actor.getId()!=id && !line.cue.reacts(id))return 0;
+        int from=line.ms();
+        var pose=MasquePose.measure(who,.5F).speaking();
+        int to=line.ms();
+        if(pose==null || from<0 || from>to || to-from>9 || line!=StreetVoices.current(id))return 0;
+        var mouth=pose.mouth();
+        if(line.actor!=who){
+            if(!dev.wildercord.folk.Speech.Mouth.CLOSED.equals(mouth))
+                throw new AssertionError("listener mouthing "+line.line.key()+" "+mouth);
+            return 2;
+        }
+        for(int ms=from;ms<=to;ms++){
+            if(!line.line.mouth(ms).equals(mouth))continue;
+            return 1 | (mouth.open()>.18?4:0) | (mouth.teeth()>.72?8:0) | (mouth.round()>.57?16:0)
+                | (mouth.open()==0?32:0);
+        }
+        throw new AssertionError("voice clock "+line.line.key()+" "+from+".."+to+" mouth "+mouth);
+    }
     public static double read(Minecraft mc,int id){
         if(!(mc.level.getEntity(id) instanceof OathholdCitizen actor)
             || actor.mask()==null || mc.player==null)throw new AssertionError("no dancer");

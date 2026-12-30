@@ -17,6 +17,7 @@ import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
 import dev.wildercord.world.sites.oathhold.DancersBow;
+import dev.wildercord.world.sites.oathhold.CuffStep;
 import dev.wildercord.world.sites.oathhold.CopperSwing;
 import dev.wildercord.world.sites.oathhold.Mummer;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
@@ -54,7 +55,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     }
     public static MasquePose read(LivingEntityRenderState v){return v.getData(KEY);}
     static boolean articulated(Mummer role){
-        return role.side()==-1 && role.place()>=4 && role.place()<=8 || role==Mummer.of(0,4);
+        return role.side()==-1 && role.place()>=2 && role.place()<=8 || role==Mummer.of(0,4);
     }
     static MasquePose measure(OathholdCitizen who,float f){
         float size=CityDress.height(who.archetype(),who.style());
@@ -73,6 +74,8 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
         var acting=pair?StreetVoices.pose(who,y,role.id()):null;
         var voice=acting==null?null:StreetVoices.current(who.getId());
         double load=voice==null?0:weight(role,voice.line.key(),acting.cue());
+        if(voice!=null && voice.actor!=who && (role==DancersBow.REMI || CuffStep.dancers(role)))
+            load=acting.response()*(role==DancersBow.REMI?-.094:role.place()==3?.166:-.121);
         // A dancer stopping to answer the player is no longer keeping
         // pace with the other feet. Let the last heel settle gradually.
         return at(role,t,y,size,who.poleState(),glance,acting,load,stride,unveiled);
@@ -86,6 +89,12 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     // Nash lifts the adjacent rib so the silk takes the weight off
     // Tyne's hand. On the following day she tries the reverse.
     static double weight(Mummer role,String line,double cue){
+        if(CuffStep.dancers(role) || role==DancersBow.REMI)return cue*switch(line){
+            case "kavi/cuff","kavi/edge","elva/wrist","elva/sleeve"->.86;
+            case "elva/last","elva/away","remi/steady"->-.58;
+            case "kavi/test","remi/more","elva/wind","elva/turn","remi/seat"->.57;
+            default->0.;
+        };
         double share=switch(line){
             case "tyne/weight","nash/pincers"->1.;
             case "tyne/ferry","nash/wrap"->.57;
@@ -143,7 +152,8 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     }
     private double bend(){return part==DancersBow.REMI?DancersBow.bow(braid,time):0;}
     private double reach(int side){
-        return part==DancersBow.REMI && side<0?DancersBow.reach(braid,time):0;
+        if(side>=0)return 0;
+        return CuffStep.dancers(part)?CuffStep.reach(braid,time):part==DancersBow.REMI?DancersBow.reach(braid,time):0;
     }
     Vector3f palm(int sign){
         double y=20.4+bob+lift;
@@ -151,7 +161,11 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
         double raise=sign*1.98;
         var point=new Vector3f((float)(POLE_X+raise*lead),(float)(y+raise),(float)(-5.106+raise*pitch));
         double r=reach(sign);
-        if(r>0){
+        if(r>0 && CuffStep.dancers(part)){
+            var hand=CuffStep.hand(part).scale(16./size);
+            point.lerp(new Vector3f((float)hand.x,(float)hand.y,(float)hand.z),(float)r);
+            point.x-=(float)(2.224*sin(PI*r));
+        }else if(r>0){
             point.lerp(new Vector3f((float)DancersBow.x(),(float)DancersBow.y(braid),(float)DancersBow.z(braid)),(float)r);
             point.z-=(float)(1.127*sin(PI*r));
         }
@@ -179,7 +193,10 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     }
     Map<String,Quaternionf> joints(){
         double q=Mummer.phase(time);
-        var body=new Quaternionf().rotationYXZ((float)shoulders(),(float)angle,(float)sway);
+        // Follow the fingers with the near shoulder. A shorter dancer
+        // has to lean farther over the rail to meet the other palm.
+        double lean=CuffStep.dancers(part)?reach(-1)*(.157+max(0,1-size)*.862):0;
+        var body=new Quaternionf().rotationYXZ((float)shoulders(),(float)(angle-lean),(float)sway);
         var all=new HashMap<String,Quaternionf>(18);
         all.put("body",body);
         float turn=(float)sin(q*4+.47*part.place());
@@ -255,7 +272,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
                 d.push(y*lead,grip()+y,fore()+y*pitch);
                 HarbourCoins.draw(d,braid,time,fine);
                 d.pop();
-            }else if(braid!=0)binding(d,fine);
+            }else if(part==Mummer.of(-1,5) && braid!=0)binding(d,fine);
             ring(d,h-.847,fine);
             d.pop();
         }else{
@@ -292,7 +309,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
                 new StreetFace(palette&3,palette>>>8&3,Speech.Mouth.CLOSED,tyne?.062:.29,tyne?.18:.04,0,.022,
                     clamp(-glance/83.+.111*cos(time*.054+part.id()),-.85,.85),-.19,0,.37);
             d.faceLight(true);
-            if(part.choir() || part.place()>=7)face.byLantern(d,part.id(),palette,time,fine?2:1);
+            if(part.choir() || part.place()>=7 || CuffStep.dancers(part))face.byLantern(d,part.id(),palette,time,fine?2:1);
             else face.atLamp(d,tyne,time,fine?2:1);
             d.faceLight(false);
             if(!tyne)fingerTone=face.palm();
@@ -316,6 +333,13 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
             }
             return;
         }
+        if(CuffStep.finder(part)){
+            d.push(-4.069,4.352,-3.199).yaw(.276).lean(.127);
+            rod(d,0xc78a46,.126,.731,-.131,.192,1.272,-.397,1.462);
+            MoonPin.dove(d,fine);
+            d.pop();
+        }
+        if(CuffStep.dancers(part) && (braid==2 || braid==3))MoonPin.braid(d,braid==3,time,stride,fine);
         int colour=part.side()<0?DARK_RED:PEACOCK,thread=part.side()<0?CORAL:JADE;
         // The headband pivots beside the temple. Sweep the mask out past
         // spectacles and high cheekbones on the way to the raised position.
@@ -355,6 +379,32 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
         }
         d.pop();d.pop();d.pop();
         if(close)for(int s:SIDE)fingers(d,s,fingerTone,fine);
+        if(CuffStep.dancers(part) && (CuffStep.holding(braid) || braid==1))scale(d,fine);
+        if(CuffStep.finder(part) && fine){
+            var hand=wrist(1);
+            d.push(hand.x*size/16.,hand.y*size/16.,hand.z*size/16.).scale(size/16.)
+                .yaw(-.184).lean(.14);
+            d.push(1.172,-.743,-1.226).scale(.598);
+            MoonPin.dove(d,true);
+            d.pop();d.pop();
+        }
+    }
+    Vector3f gold(){
+        boolean carry=CuffStep.holding(braid);
+        var pos=palm(carry?-1:1).add(carry?-1.23F:1.574F,carry?.031F:-.542F,-.977F).mul(size/16);
+        if(carry){
+            var target=CuffStep.scale(part);
+            pos.lerp(new Vector3f((float)target.x,(float)target.y,(float)target.z),(float)reach(-1));
+        }
+        return pos;
+    }
+    private void scale(FairPaint d,boolean fine){
+        var p=gold();
+        double t=reach(-1);
+        d.push(p.x,p.y,p.z).scale(size/16.).yaw(braid==1?-.451:.344).lean(-.31+.162*cos(.204*time))
+            .tip(1.046*t).scale(1.014-.103*t);
+        MoonPin.stamp(d,fine,cos(.231*time));
+        d.pop();
     }
     private void fingers(FairPaint d,int side,int tone,boolean fine){
         var p=palm(side);

@@ -50,7 +50,7 @@ public final class StreetVoices {
     }
     static boolean listening(){return !voices.isEmpty();}
     public static String remark(){return InPassing.current();}
-    private static void clear(){HouseMix.leave();InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
+    private static void clear(){captionTop=captionActor=spokenActor=-1;HouseMix.leave();InPassing.clear();voices.values().forEach(Turn::cancel);voices.clear();}
     private static void receive(Minecraft mc,Utterance cue){
         if(mc.level==null || mc.player==null)return;
         var old=voices.get(cue.id());
@@ -257,7 +257,12 @@ public final class StreetVoices {
         return new State(v.line.key(),v.ms(),id,v.sound!=null,
             v.sound!=null && Minecraft.getInstance().getSoundManager().isActive(v.sound),v.channel,v.resumedAt);
     }
-    private static int captionTop=-1,captionActor=-1;
+    private static int captionTop=-1,captionActor=-1,spokenActor=-1;
+    /** The voice that actually won HUD space on the last painted frame.
+     * Text asides have their own lifetime and remain available via remark(). */
+    public static @Nullable State spokenCaption(){
+        return spokenActor>0?status(spokenActor):null;
+    }
     // WalkingTalk is immediately after this layer. Reserve only the
     // pixels this frame actually used, leaving urgent speech in place.
     public static ReadingArea walkingArea(Minecraft mc,int width,int height){
@@ -290,7 +295,7 @@ public final class StreetVoices {
     }
     private static void caption(GuiGraphicsExtractor g,DeltaTracker delta){
         int shown=captionActor;
-        captionTop=captionActor=-1;
+        captionTop=captionActor=spokenActor=-1;
         if(voices.isEmpty() && InPassing.current().isEmpty())return;
         Minecraft mc=Minecraft.getInstance();
         if(mc.player==null || mc.gui.screen()!=null || mc.gui.overlay()!=null || mc.gui.hud.isHidden())return;
@@ -316,7 +321,7 @@ public final class StreetVoices {
         int first=area.first(lines.size(),near.ms(),near.line.duration());
         int end=min(lines.size(),first+area.rows());
         captionTop=area.paint(mc,g,lines.subList(first,end),near.muffled?0xFF998989:0xFF78D6B7,0);
-        captionActor=near.actor.getId();
+        spokenActor=captionActor=near.actor.getId();
         // Only the caption actually shown to this listener. Other
         // audible voices, blocked rooms and late pages are not copied.
         if(near.reading.completed(area.wrap(),first,end,lines.size()))

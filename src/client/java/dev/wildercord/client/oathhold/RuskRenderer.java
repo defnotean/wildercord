@@ -153,7 +153,7 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
         double bend=fore*min(.177,sqrt(max(.004,.321*.321-.25*reach*reach)));
         double kneeY=top+dy*.478-dz/reach*bend;
         double kneeZ=z0+dz*.478+dy/reach*bend;
-        double width=fore<0?.23:.157;
+        double width=fore<0?.23:.168;
         double length=hypot(kneeY-top,kneeZ-z0);
         d.push(x,top,z0).tip(atan2(z0-kneeZ,top-kneeY));
         coat.leg(length,width,fore<0?.287:.19,fore<0?0x352641:COAT,false);

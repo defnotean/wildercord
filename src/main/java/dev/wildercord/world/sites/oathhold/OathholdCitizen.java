@@ -354,6 +354,10 @@ public class OathholdCitizen extends WanderingTrader {
         if(CopperSwing.player(company))
             entityData.set(MASK,(entityData.get(MASK)&RAISED)|company.id()|(CopperSwing.pack(tie,first)<<6));
     }
+    void showScale(int mark){
+        if(CuffStep.dancers(company))
+            entityData.set(MASK,(entityData.get(MASK)&RAISED)|company.id()|(mark<<6));
+    }
     void masqueWrap(int braid){
         if(company!=null)entityData.set(MASK,(entityData.get(MASK)&RAISED)|(company.id()&63)|((braid&3)<<6));
     }

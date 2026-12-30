@@ -3663,6 +3663,78 @@
     "voice_dio_yoursteps": {
       "part": "voice"
     },
+    "voice_elva_away": {
+      "part": "voice"
+    },
+    "voice_elva_blue": {
+      "part": "voice"
+    },
+    "voice_elva_braid": {
+      "part": "voice"
+    },
+    "voice_elva_breakfast": {
+      "part": "voice"
+    },
+    "voice_elva_due": {
+      "part": "voice"
+    },
+    "voice_elva_dye": {
+      "part": "voice"
+    },
+    "voice_elva_four": {
+      "part": "voice"
+    },
+    "voice_elva_gold": {
+      "part": "voice"
+    },
+    "voice_elva_hair": {
+      "part": "voice"
+    },
+    "voice_elva_how": {
+      "part": "voice"
+    },
+    "voice_elva_last": {
+      "part": "voice"
+    },
+    "voice_elva_let": {
+      "part": "voice"
+    },
+    "voice_elva_mine": {
+      "part": "voice"
+    },
+    "voice_elva_moon": {
+      "part": "voice"
+    },
+    "voice_elva_only": {
+      "part": "voice"
+    },
+    "voice_elva_peace": {
+      "part": "voice"
+    },
+    "voice_elva_pool": {
+      "part": "voice"
+    },
+    "voice_elva_ready": {
+      "part": "voice"
+    },
+    "voice_elva_sleeve": {
+      "part": "voice"
+    },
+    "voice_elva_turn": {
+      "part": "voice"
+    },
+    "voice_elva_wall": {
+      "part": "voice"
+    },
+    "voice_elva_where": {
+      "part": "voice"
+    },
+    "voice_elva_wind": {
+      "part": "voice"
+    },
+    "voice_elva_wrist": {
+      "part": "voice"
+    },
     "voice_esme_alone": {
       "part": "voice"
     },
@@ -4153,6 +4225,51 @@
       "part": "voice"
     },
     "voice_june_wait": {
+      "part": "voice"
+    },
+    "voice_kavi_bandage": {
+      "part": "voice"
+    },
+    "voice_kavi_bird": {
+      "part": "voice"
+    },
+    "voice_kavi_books": {
+      "part": "voice"
+    },
+    "voice_kavi_cuff": {
+      "part": "voice"
+    },
+    "voice_kavi_dance": {
+      "part": "voice"
+    },
+    "voice_kavi_edge": {
+      "part": "voice"
+    },
+    "voice_kavi_find": {
+      "part": "voice"
+    },
+    "voice_kavi_loose": {
+      "part": "voice"
+    },
+    "voice_kavi_row": {
+      "part": "voice"
+    },
+    "voice_kavi_safe": {
+      "part": "voice"
+    },
+    "voice_kavi_shine": {
+      "part": "voice"
+    },
+    "voice_kavi_test": {
+      "part": "voice"
+    },
+    "voice_kavi_tow": {
+      "part": "voice"
+    },
+    "voice_kavi_wait": {
+      "part": "voice"
+    },
+    "voice_kavi_white": {
       "part": "voice"
     },
     "voice_landing_apology": {
@@ -4743,6 +4860,9 @@
     "voice_remi_far": {
       "part": "voice"
     },
+    "voice_remi_father": {
+      "part": "voice"
+    },
     "voice_remi_fault": {
       "part": "voice"
     },
@@ -4758,6 +4878,9 @@
     "voice_remi_lesson": {
       "part": "voice"
     },
+    "voice_remi_more": {
+      "part": "voice"
+    },
     "voice_remi_nose": {
       "part": "voice"
     },
@@ -4770,10 +4893,25 @@
     "voice_remi_pass": {
       "part": "voice"
     },
+    "voice_remi_private": {
+      "part": "voice"
+    },
     "voice_remi_quiet": {
       "part": "voice"
     },
+    "voice_remi_round": {
+      "part": "voice"
+    },
+    "voice_remi_seat": {
+      "part": "voice"
+    },
+    "voice_remi_steady": {
+      "part": "voice"
+    },
     "voice_remi_still": {
+      "part": "voice"
+    },
+    "voice_remi_supper": {
       "part": "voice"
     },
     "voice_remi_wait": {

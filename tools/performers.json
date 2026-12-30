@@ -4563,6 +4563,411 @@
           "end": 89.3
         }
       ]
+    },
+    "kavi": {
+      "name": "Kavi Purl",
+      "pronounce": "KAH vee Purl",
+      "direction": "Marigold’s bookkeeper counts the stitches in a cuff from her wedding coat. Always knows who paid for what. Surprises herself by missing her noisiest customer.",
+      "voice": "voice_vc_e73ffe29789c_b7d78589a6cd444283b0f385cf072b4a",
+      "language": "en_us",
+      "recording": "Sound stock performance. 15 original English lines, dry, 75.3 seconds. No private names or recorded player audio in the take. Second reading. The first changes speakers.",
+      "takes": [
+        {
+          "key": "cuff",
+          "cue": "mildly puzzled, calling sideways",
+          "text": "Look what's caught in my cuff. Did you lose a gold scale?",
+          "start": 0.5,
+          "end": 4.9,
+          "in": 0.22,
+          "script": "[woman, same solo performer, mildly puzzled, calling sideways] Look what's caught in my cuff. Did you lose a gold scale?"
+        },
+        {
+          "key": "edge",
+          "cue": "looking closer, surprise",
+          "text": "There, on the edge. How did you know?",
+          "start": 5.9,
+          "end": 9.1,
+          "script": "[woman, same solo performer, looking closer, surprise] There, on the edge. How did you know?"
+        },
+        {
+          "key": "row",
+          "cue": "wry and a little skeptical",
+          "text": "I thought you two were always fighting.",
+          "start": 10.1,
+          "end": 13.5,
+          "script": "[woman, same solo performer, wry and a little skeptical] I thought you two were always fighting."
+        },
+        {
+          "key": "safe",
+          "cue": "offering reassurance",
+          "text": "Here. Close your hand. I've got the pole.",
+          "start": 14.5,
+          "end": 18.2,
+          "script": "[woman, same solo performer, offering reassurance] Here. Close your hand. I've got the pole."
+        },
+        {
+          "key": "find",
+          "cue": "playful curiosity",
+          "text": "Go on, then. Where did you put it?",
+          "start": 19.2,
+          "end": 22.8,
+          "script": "[woman, same solo performer, playful curiosity] Go on, then. Where did you put it?"
+        },
+        {
+          "key": "test",
+          "cue": "admiring, practical",
+          "text": "Give it a turn. Let's see if it holds.",
+          "start": 23.8,
+          "end": 27.2,
+          "script": "[woman, same solo performer, admiring, practical] Give it a turn. Let's see if it holds."
+        },
+        {
+          "key": "shine",
+          "cue": "a soft smile",
+          "text": "I can see it all the way from here.",
+          "start": 28.2,
+          "end": 31.3,
+          "script": "[woman, same solo performer, a soft smile] I can see it all the way from here."
+        },
+        {
+          "key": "books",
+          "cue": "teasing, intimate confidence",
+          "text": "He saved his loudest boots for the days I had to do the books.",
+          "start": 32.3,
+          "end": 37.6,
+          "script": "[woman, same solo performer, teasing, intimate confidence] He saved his loudest boots for the days I had to do the books."
+        },
+        {
+          "key": "dance",
+          "cue": "a fond admission, linger over question",
+          "text": "Said it was the only way to get a dance out of me. He was right.",
+          "start": 38.6,
+          "end": 43.3,
+          "script": "[woman, same solo performer, a fond admission, linger over question] Said it was the only way to get a dance out of me. He was right."
+        },
+        {
+          "key": "wait",
+          "cue": "kind, firm boundary",
+          "text": "It's hers. You should ask her what she wants.",
+          "start": 44.3,
+          "end": 48,
+          "script": "[woman, same solo performer, kind, firm boundary] It's hers. You should ask her what she wants."
+        },
+        {
+          "key": "bird",
+          "cue": "proud, draw attention to a small detail",
+          "text": "See the little bird behind that ear? My wife did every stitch.",
+          "start": 49,
+          "end": 53.7,
+          "script": "[woman, same solo performer, proud, draw attention to a small detail] See the little bird behind that ear? My wife did every stitch."
+        },
+        {
+          "key": "bandage",
+          "cue": "takes a breath, recalls a difficult evening",
+          "text": "The night the water rose, she cut the sleeves off her wedding coat to wrap my hands.",
+          "start": 54.7,
+          "end": 60.5,
+          "script": "[woman, same solo performer, takes a breath, recalls a difficult evening] The night the water rose, she cut the sleeves off her wedding coat to wrap my hands."
+        },
+        {
+          "key": "white",
+          "cue": "close but audible",
+          "text": "We saved the good part for the dance. That bit of white there.",
+          "start": 61.5,
+          "end": 65.6,
+          "script": "[woman, same solo performer, close but audible] We saved the good part for the dance. That bit of white there."
+        },
+        {
+          "key": "tow",
+          "cue": "voice drops in amused warning",
+          "text": "Touch it and my wife will have your fingers.",
+          "start": 66.6,
+          "end": 70.1,
+          "script": "[woman, same solo performer, voice drops in amused warning] Touch it and my wife will have your fingers."
+        },
+        {
+          "key": "loose",
+          "cue": "reconsiders, practical",
+          "text": "Oh. Keep still. I'll unpick the end.",
+          "start": 71.1,
+          "end": 74.3,
+          "script": "[woman, same solo performer, reconsiders, practical] Oh. Keep still. I'll unpick the end."
+        }
+      ],
+      "source": "49a4191cd182bbf6a6fc256bf379abaee5f9f54c75fde3a7adf786b904a4dc46"
+    },
+    "elva": {
+      "name": "Elva Gorse",
+      "pronounce": "ELL va Gorse",
+      "direction": "The third pole is hers now. A quick, bright challenge when uneasy. The private question that follows is often much gentler. She is more used to telling stories about her dad than hearing new ones.",
+      "voice": "voice_vc_e73ffe29789c_4197c6a933a24f788b23ebc3b3a10d92",
+      "language": "en_us",
+      "recording": "Sound stock performance. 24 original English lines, dry, 122.5 seconds. No private names or recorded player audio in the take.",
+      "takes": [
+        {
+          "key": "moon",
+          "cue": "urgent question, smaller voice at the end",
+          "text": "Is there a little cut in it? Like half a moon?",
+          "start": 0.5,
+          "end": 4.5,
+          "in": 0.22,
+          "script": "[urgent question, smaller voice at the end] Is there a little cut in it? Like half a moon?"
+        },
+        {
+          "key": "last",
+          "cue": "quietly surprised, holding her breath",
+          "text": "Dad marked his last one. I thought we'd lost it.",
+          "start": 5.5,
+          "end": 9.5,
+          "script": "[quietly surprised, holding her breath] Dad marked his last one. I thought we'd lost it."
+        },
+        {
+          "key": "how",
+          "cue": "suddenly suspicious",
+          "text": "How would you know?",
+          "start": 10.5,
+          "end": 13,
+          "script": "[suddenly suspicious] How would you know?"
+        },
+        {
+          "key": "breakfast",
+          "cue": "a soft laugh giving way to a memory",
+          "text": "He'd say that at breakfast. One more turn.",
+          "start": 14,
+          "end": 18.2,
+          "script": "[a soft laugh giving way to a memory] He'd say that at breakfast. One more turn."
+        },
+        {
+          "key": "let",
+          "cue": "a dry smile, guarding a treasure",
+          "text": "You can look. Just let me hold it.",
+          "start": 19.2,
+          "end": 22.9,
+          "script": "[a dry smile, guarding a treasure] You can look. Just let me hold it."
+        },
+        {
+          "key": "where",
+          "cue": "tentative, first time asking this",
+          "text": "I could pin it on my sleeve. I want to take him dancing with me. What do you think?",
+          "start": 23.9,
+          "end": 29.3,
+          "script": "[tentative, first time asking this] I could pin it on my sleeve. I want to take him dancing with me. What do you think?"
+        },
+        {
+          "key": "braid",
+          "cue": "tries the idea on for size, delighted",
+          "text": "Up in my hair? He used to do my braids for me.",
+          "start": 30.3,
+          "end": 34.4,
+          "script": "[tries the idea on for size, delighted] Up in my hair? He used to do my braids for me."
+        },
+        {
+          "key": "wrist",
+          "cue": "relieved, full of plans",
+          "text": "Here by my wrist. I'll see it every time I lift the pole.",
+          "start": 35.4,
+          "end": 39.4,
+          "script": "[relieved, full of plans] Here by my wrist. I'll see it every time I lift the pole."
+        },
+        {
+          "key": "pool",
+          "cue": "surprised, making a pact",
+          "text": "Blue wool? Just one piece, then. Tomorrow before noon. I'll wait for you.",
+          "start": 40.4,
+          "end": 45.3,
+          "script": "[surprised, making a pact] Blue wool? Just one piece, then. Tomorrow before noon. I'll wait for you."
+        },
+        {
+          "key": "due",
+          "cue": "gentle reminder",
+          "text": "One piece of blue wool, before noon. It's for the little moon.",
+          "start": 46.3,
+          "end": 50.5,
+          "script": "[gentle reminder] One piece of blue wool, before noon. It's for the little moon."
+        },
+        {
+          "key": "dye",
+          "cue": "warm gratitude",
+          "text": "That's the blue! Give me time to pull a few threads. You'll see.",
+          "start": 51.5,
+          "end": 56.1,
+          "script": "[warm gratitude] That's the blue! Give me time to pull a few threads. You'll see."
+        },
+        {
+          "key": "wind",
+          "cue": "laughing through the words",
+          "text": "Your ribbon keeps tickling my ear. See how it flies?",
+          "start": 57.1,
+          "end": 61.1,
+          "script": "[laughing through the words] Your ribbon keeps tickling my ear. See how it flies?"
+        },
+        {
+          "key": "ready",
+          "cue": "upbeat",
+          "text": "I know just how I'll do it. Come and see me on my next turn.",
+          "start": 62.1,
+          "end": 66.3,
+          "script": "[upbeat] I know just how I'll do it. Come and see me on my next turn."
+        },
+        {
+          "key": "away",
+          "cue": "contained disappointment",
+          "text": "I waited until noon. I wish you'd told me you couldn't come.",
+          "start": 67.3,
+          "end": 71.4,
+          "script": "[contained disappointment] I waited until noon. I wish you'd told me you couldn't come."
+        },
+        {
+          "key": "peace",
+          "cue": "pause, then tentative warmth",
+          "text": "Thank you for saying that. Stay a minute. Look what I did instead.",
+          "start": 72.4,
+          "end": 77.2,
+          "script": "[pause, then tentative warmth] Thank you for saying that. Stay a minute. Look what I did instead."
+        },
+        {
+          "key": "turn",
+          "cue": "challenges a friend, smiling",
+          "text": "One more turn?",
+          "start": 78.2,
+          "end": 80.8,
+          "script": "[challenges a friend, smiling] One more turn?"
+        },
+        {
+          "key": "sleeve",
+          "cue": "pleased with her work",
+          "text": "Watch my sleeve. See the little flash when I lift my hand?",
+          "start": 81.8,
+          "end": 85.8,
+          "script": "[pleased with her work] Watch my sleeve. See the little flash when I lift my hand?"
+        },
+        {
+          "key": "hair",
+          "cue": "happily showing off",
+          "text": "In my braid. It rings against my ear when I turn.",
+          "start": 86.8,
+          "end": 90.7,
+          "script": "[happily showing off] In my braid. It rings against my ear when I turn."
+        },
+        {
+          "key": "blue",
+          "cue": "proud, a little shy",
+          "text": "On a blue ribbon. Like a moon in a night sky.",
+          "start": 91.7,
+          "end": 95.3,
+          "script": "[proud, a little shy] On a blue ribbon. Like a moon in a night sky."
+        },
+        {
+          "key": "gold",
+          "cue": "shared joke",
+          "text": "The scales catch in my hair. I can get all the way home before I notice.",
+          "start": 96.3,
+          "end": 100.9,
+          "script": "[shared joke] The scales catch in my hair. I can get all the way home before I notice."
+        },
+        {
+          "key": "wall",
+          "cue": "matter of fact, growing proud at the end",
+          "text": "There's a row of them by the stove. One for every year Dad danced, and three for me.",
+          "start": 101.9,
+          "end": 107.5,
+          "script": "[matter of fact, growing proud at the end] There's a row of them by the stove. One for every year Dad danced, and three for me."
+        },
+        {
+          "key": "four",
+          "cue": "lean in, relish the news",
+          "text": "Count them next time. I got a fourth last week.",
+          "start": 108.5,
+          "end": 112.3,
+          "script": "[lean in, relish the news] Count them next time. I got a fourth last week."
+        },
+        {
+          "key": "mine",
+          "cue": "friendly but definite boundary",
+          "text": "I've got something in mind. Give me a little time.",
+          "start": 113.3,
+          "end": 116.9,
+          "script": "[friendly but definite boundary] I've got something in mind. Give me a little time."
+        },
+        {
+          "key": "only",
+          "cue": "gently refusing, pays attention to the gift",
+          "text": "Keep that. Just plain blue wool, please.",
+          "start": 117.9,
+          "end": 121.5,
+          "script": "[gently refusing, pays attention to the gift] Keep that. Just plain blue wool, please."
+        }
+      ],
+      "source": "981abfce17a2892e602cada4f1a09cddab864223b4f94f5cfe4851b989fbc681"
+    },
+    "remi_moon": {
+      "name": "Remi Pick",
+      "pronounce": "REH mee Pick",
+      "direction": "A dancer who tells a joke before he will admit that an older friend helped him. Someone remembers the joke quite differently. The thought makes him brave enough to ask for one more turn.",
+      "voice": "voice_vc_e73ffe29789c_1991c593580b4498bd48c787eb8fb68c",
+      "language": "en_us",
+      "recording": "Sound stock performance. 7 original English lines, dry, 36.8 seconds. No private names or recorded player audio in the take.",
+      "scene": "remi",
+      "takes": [
+        {
+          "key": "round",
+          "cue": "calls across to the next dancer, recognizes a keepsake",
+          "text": "Wait a moment. Is the moon the wrong way round?",
+          "start": 0.5,
+          "end": 4.8,
+          "in": 0.22,
+          "script": "[calls across to the next dancer, recognizes a keepsake] Wait a moment. Is the moon the wrong way round?"
+        },
+        {
+          "key": "steady",
+          "cue": "awkward honesty, voice softens",
+          "text": "I cut it. Your dad held my hand steady.",
+          "start": 5.8,
+          "end": 9.8,
+          "script": "[awkward honesty, voice softens] I cut it. Your dad held my hand steady."
+        },
+        {
+          "key": "more",
+          "cue": "wry, then tender",
+          "text": "We were. I wanted to sit down. He wanted one more turn.",
+          "start": 10.8,
+          "end": 16,
+          "script": "[wry, then tender] We were. I wanted to sit down. He wanted one more turn."
+        },
+        {
+          "key": "father",
+          "cue": "a quiet astonished smile",
+          "text": "Would you look at that. He's dancing again.",
+          "start": 17,
+          "end": 20.7,
+          "script": "[a quiet astonished smile] Would you look at that. He's dancing again."
+        },
+        {
+          "key": "seat",
+          "cue": "mock indignation, laughs a little",
+          "text": "One. And then I'm sitting down.",
+          "start": 21.7,
+          "end": 25.3,
+          "script": "[mock indignation, laughs a little] One. And then I'm sitting down."
+        },
+        {
+          "key": "private",
+          "cue": "speaking quietly to a visitor, shy confession",
+          "text": "I could never get the hang of that turn. He'd stay until I did.",
+          "start": 26.3,
+          "end": 31,
+          "script": "[speaking quietly to a visitor, shy confession] I could never get the hang of that turn. He'd stay until I did."
+        },
+        {
+          "key": "supper",
+          "cue": "tells a secret as if it were a joke",
+          "text": "Once, he stayed so late we missed supper.",
+          "start": 32,
+          "end": 35.8,
+          "script": "[tells a secret as if it were a joke] Once, he stayed so late we missed supper."
+        }
+      ],
+      "source": "fb5d3e820b17c5f2540d57b67c9f5478491ec6077923bdc51d4b645018b5ca78"
     }
   }
 }

@@ -137,7 +137,7 @@ class RuskCoatTest {
             for(int tick=0;tick<=104;tick+=4){
                 var p=pose(act,7,tick);
                 assertEquals(0,p.vertices%4);
-                assertTrue(p.vertices>3000 && p.vertices<12000,act+" at "+tick);
+                assertTrue(p.vertices>3000 && p.vertices<12000,act+" at "+tick+" vertices "+p.vertices);
                 assertTrue(p.top<2 && p.bottom>-.29,act+" at "+tick+" bottom "+p.bottom);
             }
         }

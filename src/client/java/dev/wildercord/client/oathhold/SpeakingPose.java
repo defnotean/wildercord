@@ -274,6 +274,85 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
             case "pebble/turn","esme/walk","valo/close"->{a=Action.POINT;joy=.571;tilt=-.081;}
             case "pebble/book","slate/name","hua/shoe","valo/knew","esme/later"->{a=Action.COUNT;joy=.39;tilt=-.124;aside-=.44*cue;}
             case "cuff/recovery","valo/ask","esme/fish"->{a=Action.SHOW;joy=.61;lean=.121;tilt=.113;}
+            // Marigold. Kavi checks the stitches first, then watches the
+            // person who recognised them. Her laugh stops short at the flood.
+            case "kavi/cuff","kavi/edge","kavi/loose","elva/moon","remi/round"->{
+                a=Action.SHOW;
+                cue=arc(t,.042,.336,.704);
+                down-=.711*cue;aside+=key.startsWith("kavi/")?.344*cue:-.249*cue;
+                tilt=-.117;lean=.113;worry=.236+.346*cue;
+                joy=.16+.161*response;nod=.634*nod-.658*response;
+            }
+            case "kavi/row","elva/how"->{
+                a=Action.FOLD;
+                anger=key.endsWith("how")?.37*cue:.046;
+                tilt=-.143;worry=.312+.399*cue;aside+=.29*cue;
+                lean=-.137;nod=-.61*cue;joy=.014;
+            }
+            case "kavi/tow","kavi/wait","elva/only"->{
+                a=Action.HUSH;
+                tilt=.061;anger=.169+.23*cue;joy=key.endsWith("tow")?.581*response:.04;
+                nod=.391*sin(12*t)*cue;aside-=.47*cue;lean=-.086;
+            }
+            case "kavi/safe","kavi/bandage","elva/let","remi/steady","elva/last"->{
+                a=Action.COVER;
+                boolean secret=key.equals("remi/steady"),lost=key.equals("elva/last");
+                cue=arc(t,0,secret?.278:.429,.994);
+                worry=.27+(lost?.636:.458)*cue;
+                tired=.14+.313*cue;joy=.073-.102*cue+(secret?.203:.091)*response;
+                aside+=(secret?-.776:.287)*cue;down-=.786*cue;
+                tilt=secret?.04:-.054;lean=.084;nod=.512*cue-.347*response;
+            }
+            case "kavi/find","kavi/test","elva/where","elva/pool","elva/due","elva/ready","elva/mine"->{
+                a=Action.HAND;
+                boolean ask=key.equals("elva/where");
+                worry=ask?.531-.327*response:.108;
+                joy=ask?.081+.284*response:.412+.229*response;
+                down-=(ask?.544:.262)*cue;lean=.074;tilt=.098;
+                nod=.751*nod-.261*response;
+            }
+            case "elva/away"->{
+                a=Action.FOLD;
+                cue=arc(t,.022,.566,.982);worry=.512+.21*response;joy=-.163;
+                tired=.384;anger=.16+.424*cue;lean=-.154;
+                aside-=.688*cue;down-=.363*response;tilt=-.091;nod*=.363;
+            }
+            case "elva/peace","remi/father","elva/breakfast","elva/braid","remi/private"->{
+                a=Action.THANK;
+                double ease=smooth((t-.159)/.697);
+                joy=.07+.69*ease;worry=.617-.523*ease;down-=.651*(1-ease);
+                cue=arc(t,.09,.582,.883);tilt=.106;lean=.061;nod=.703*cue;
+            }
+            case "elva/sleeve","elva/wrist","elva/blue","elva/hair","kavi/white","kavi/bird","elva/gold"->{
+                a=Action.SHOW;
+                boolean cuff=key.equals("elva/sleeve") || key.equals("elva/wrist");
+                cue=arc(t,.052,.484,.872);joy=.426+.354*response;
+                tilt=(cuff?.113:-.194)*cue;down-=cuff?.67*cue:-.225*cue;
+                aside+=(key.startsWith("kavi/")?-.586:.626)*cue;nod*=.549;
+            }
+            case "elva/dye","kavi/shine","elva/turn","elva/four","remi/again","remi/back","remi/cold"->{
+                a=Action.GREET;
+                cue=arc(t,.01,.262,.767);joy=.592+.357*cue;tilt=.147;
+                down+=.338*response;nod=-.61*cue+.658*response;lean=.083;
+            }
+            case "kavi/books","kavi/dance","remi/more","remi/seat","remi/supper","elva/wind",
+                 "remi/paid","remi/lesson","remi/after","remi/heel","remi/fault"->{
+                a=Action.LAUGH;
+                boolean weary=key.equals("remi/seat");
+                tired=weary?.638:.102;joy=(weary?.248:.432)+.397*response;
+                tilt=-.123;nod=.4*nod+sin(ms*.016)*response*.518;
+                down+=.302*cue;lean=weary?-.142:-.071;
+            }
+            case "remi/hand","remi/wait","remi/pass","remi/late","remi/still","remi/far","remi/quiet"->{
+                a=Action.HUSH;
+                joy=.139+.258*response;worry=.268-.129*response;lean=-.069;
+                tilt=-.108;down-=.71*cue;nod*=.47;
+            }
+            case "remi/nose","remi/offer"->{
+                a=Action.REACH;
+                joy=.71+.161*cue;down-=.802*cue;tilt=.156;lean=.121;nod=.46*cue;
+            }
+            case "elva/wall"->{a=Action.COUNT;aside+=.59*cue;joy=.417;tilt=-.054;nod=.251*cue;}
             default->a=Action.LEAN;
         }
         if(!mine){
@@ -283,6 +362,25 @@ record SpeakingPose(Speech.Mouth mouth,Action action,double mix,double cue,doubl
             aside=-h/97.+.16*cue;down=v/81.-(concerned?.631:.136)*response;
             nod=arc(t,.595,.784,.907)-.36*arc(t,.763,.895,1);
             lean=concerned?.13:.061;tilt=seed%2==0?.114:-.082;
+            if(key.startsWith("elva/") || key.startsWith("kavi/") || key.startsWith("remi/")){
+                // These are the original festival positions, not appearances.
+                boolean third=seed==5;
+                double heard=third?arc(t,.202,.541,.766):seed==4?
+                    arc(t,.348,.675,.877):arc(t,.521,.779,.974);
+                nod=heard*(third?.43:.846);
+                if(key.equals("remi/steady")){
+                    worry=seed==4?.192+.659*heard:.121+.458*heard;
+                    down-=seed==4?.316*heard:.093*heard;
+                    joy=.07+.289*response;
+                }else if(key.equals("elva/last") && third){
+                    worry=.417+.359*heard;aside+=.526*heard;down-=.417*heard;
+                }else if(key.equals("elva/turn") && third){
+                    joy=.122+.646*heard;tired=.571;nod-=.423*response;
+                }else if(key.equals("kavi/test") || key.equals("kavi/cuff")){
+                    down-=.472*heard;tilt*=1.47;
+                }
+                response=heard;
+            }
             a=concerned?Action.LISTEN:Action.WAIT;
         }
         return new SpeakingPose(mine?line.mouth(ms):Speech.Mouth.CLOSED,a,mix,cue,response,joy,worry,anger,

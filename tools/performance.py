@@ -32,7 +32,7 @@ PRONOUNCE = {"windowsill": "W IH N D OW S IH L",
              "dustpan": "D AH S T P AE N", "civilised": "S IH V AH L AY Z D",
              "toast's": "T OW S T S", "loaf's": "L OW F S",
              "unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
-             "flyspeck": "F L AY S P EH K", "kea": "K IY AH", "gorse": "G AO R S"}
+             "flyspeck": "F L AY S P EH K", "kea": "K IY AH", "gorse": "G AO R S", "tickling": "T IH K AH L IH NG"}
 FRAMES = 100
 
 

@@ -33,8 +33,15 @@ public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(!actor.willing(p) || !SeventhPane.valid(p))
             return new Page(Component.literal("Walk with me for a moment. I must get back in step."),0);
         var talk=actor.day().stage();
+        if(TheLittleMoon.cast(role()) && (n>=TheLittleMoon.SEE || n<=1 && role()!=DancersBow.REMI)){
+            var answer=n==0?talk.moon().visit(p,menu(0,h,RunningSilk.page(p)),h.find(key())>0)
+                :talk.moon().answer(p,n);
+            Utterance.privateLine(actor,p,MoonLine.recording(role(),answer));
+            return answer;
+        }
         if(role()==DancersBow.REMI && (n==0 || n>=DogAtTheDance.WHY)){
             var answer=n==0?talk.dog().visit(p,menu(n,h,RunningSilk.page(p))):talk.dog().reply(p,n);
+            if(n==0)answer=talk.moon().visit(p,answer,h.find(key())>0);
             Utterance.privateLine(actor,p,RemiLine.recording(answer));
             return answer;
         }
@@ -64,7 +71,8 @@ public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         }
         if(n==4)return next("At half health, a monster's hit can wake a dragon. Red gives you two gold hearts and fire resistance. Blue gives you healing and speed. You'll keep the one you touch first, after you finish all three.",1);
         return new Page(Component.literal(known?line.later():line.hello()),0,
-            ask(line.ask(),1),ask("The thirteenth pocket?",2),
+            ask(f==TheLittleMoon.KAVI?"What’s the story behind the cloth?":line.ask(),1),
+            ask("The thirteenth pocket?",2),
             ask(dragon(bits)!=0?"Tell me about my dragon.":f.choir()?"Is there a place for me?":
                 invited(bits,f.side())?"Which way next?":"Let me join the dance.",3));
     }

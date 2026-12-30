@@ -22,7 +22,10 @@ public final class BenchDayTest extends BenchViewTest {
     private final List<Number> frameMs=new ArrayList<>(),heapMb=new ArrayList<>(),rx=new ArrayList<>(),tx=new ArrayList<>();
     private final Map<String,Integer> calls=new TreeMap<>();
     private String line;
-    private int lines,sequence;
+    private int lines,sequence,reads,spokenFrames,playingFrames;
+    private final Map<String,Integer> distinct=new TreeMap<>();
+    private final Set<Integer> speakers=new HashSet<>();
+    private StreetVoices.State prior;
     private long start;
 
     private static long heap(){return Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory();}
@@ -97,6 +100,18 @@ public final class BenchDayTest extends BenchViewTest {
             frameMs.add(mc.getFrameTimeNs());
             rx.add(wire.getAverageReceivedPackets());tx.add(wire.getAverageSentPackets());
             heapMb.add(heap());
+            // Retain the original aside count so earlier benches remain
+            // comparable. A fully voiced line never enters that queue.
+            var cue=StreetVoices.spokenCaption();
+            if(cue!=null){
+                spokenFrames++;
+                if(cue.playing())playingFrames++;
+                if(prior==null || prior.id()!=cue.id() || !prior.key().equals(cue.key()) || prior.ms()>cue.ms()+140){
+                    System.out.println("SEAT speech "+(mc.level.getGameTime()-start)+" "+cue);
+                    speakers.add(cue.id());distinct.merge(cue.key(),1,Integer::sum);reads++;
+                }
+            }
+            prior=cue;
             var text=StreetVoices.remark();
             if(!Objects.equals(line,text)){
                 if(text!=null && !text.isEmpty()){
@@ -155,6 +170,8 @@ public final class BenchDayTest extends BenchViewTest {
                 summary(frameMs,1e6),summary(tickMs,1e6),summary(rx,1),summary(tx,1),summary(people,1),
                 summary(heapMb,1048576),calls,channels,seen.size(),
                 walked.values().stream().filter(d->d>2).count(),nearest,observations,lines,sequence));
+            System.out.println("SEAT voices visible="+reads+" distinct="+distinct.size()+" speakers="+speakers.size()+
+                " frames="+spokenFrames+" active="+playingFrames+" lines="+distinct);
             frame("after");
             check(seen.size()>=3 && observations>800,"no street");
         }finally{

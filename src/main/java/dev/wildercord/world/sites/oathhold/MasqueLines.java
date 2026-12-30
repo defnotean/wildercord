@@ -51,6 +51,11 @@ record MasqueLines(String first,String second,String third,String last) {
         {"ada/quick","dio/steps","ada/shoes","dio/bed"}
     };
     @Nullable String key(int beat){
+        if(this==MARIGOLD[1])return beat==1?MoonLine.TOW.sound():beat==3?MoonLine.LOOSE.sound():null;
+        if(this==MARIGOLD[2]){
+            var words=MoonRound.line(0,false,beat);
+            return words==null?null:words.sound();
+        }
         int row=this==NAIL?0:this==TRIAL?1:this==SWEET?2:this==COPPERS?3:
             this==HARBOUR?4:this==STEPS?5:-1;
         return row<0?null:VOICES[row][beat];
@@ -63,13 +68,10 @@ record MasqueLines(String first,String second,String third,String last) {
             "What about the horns?",
             "Would you see if the sleeves are my size?"),
         new MasqueLines("Kavi, does that bird behind her ear come off?",
-            "Try it and my wife will have your fingers.",
+            MoonLine.TOW.words,
             "It's caught on a tooth. I was going to set it free.",
-            "Oh. Hold still. I'll unpick the end."),
-        new MasqueLines("I found a scale in the cuff. Do you want it, Elva?",
-            "Is there a little cut in it? Like half a moon?",
-            "Yes. How did you know?",
-            "My father marked his last one. I thought we'd lost it."),
+            MoonLine.LOOSE.words),
+        new MasqueLines(MoonLine.CUFF.words,MoonLine.MOON.words,MoonLine.EDGE.words,MoonLine.LAST.words),
         new MasqueLines("Why did you bring sausages to a dance?",
             "In case I trip.",
             "Is that dog still following you?",

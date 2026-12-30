@@ -90,6 +90,17 @@ At **The First Strike**, look for the apprentice in the red kerchief. Listen for
 
 Use `/adventurer gifts visits off` for a quiet afternoon. Choose `rare`, `normal` or `often` to allow visits again. These settings also affect approaches elsewhere. The workshop stories at Minute Hand, The First Strike, Engine House and Wintering Ground have recorded voices. Other squares use captions.
 
+### A little moon under the dragon
+
+In the morning, stand a few steps back from the second and third poles of **Marigold**, the red dragon at the Exchange. **Kavi Purl** wears round spectacles and a little white bird. Watch her lower hand when she crosses over to **Elva Gorse**. If **Remi Pick** is close enough to hear them, let him get a word in about the cut in the gold.
+
+* Once Elva has the scale, speak to her empty-handed. You can suggest a sleeve or a braid, promise a blue ribbon or leave her to decide for herself.
+* If you make the promise, bring **one plain blue wool** to Elva before noon the following day. You can give it straight away. Named keepsakes stay in your bag. Leave her time to unravel the wool.
+* Come back on another morning and watch the dancers turn. Look just above Elva’s earring or at the cuff on her higher hand. If you missed the meeting, listen to her answer before asking to see what she made.
+* Ask Kavi about the cloth or the sound of boots. If Remi shared his part of the story, ask him who taught him the turn.
+
+The scale belongs to Elva. Other visitors can see it. The promise and the apology belong to the visitor who actually spoke up. The troupe can also finish the work without a visitor.
+
 ### Four feet and a bow
 
 Look for **Remi Pick** at the fourth pole under the red dragon by the Exchange. Try the morning. Talk to Remi on your own to hear why one missed step cost a sausage.

@@ -34,7 +34,9 @@ public final class MasqueTalk {
     static final int ASK=20,TRY=25;
     public static boolean voice(OathholdCitizen citizen,String key){return voice(citizen.mask(),key);}
     static boolean voice(@Nullable Mummer role,String key){
-        return role==DancersBow.REMI && key.startsWith("remi/") || role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/")
+        return role==TheLittleMoon.KAVI && key.startsWith("kavi/")
+            || role==TheLittleMoon.ELVA && key.startsWith("elva/")
+            || role==DancersBow.REMI && key.startsWith("remi/") || role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/")
             || role==DIO && key.startsWith("dio/") || role==ADA && key.startsWith("ada/")
             || role==RivetNote.LINN && key.startsWith("linn/");
     }
@@ -44,7 +46,27 @@ public final class MasqueTalk {
         if(greeting==null)greeting=new DogAtTheDance(actor);
         return greeting;
     }
-    boolean paired(){return live!=null;}
+    private @Nullable TheLittleMoon memento;
+    private @Nullable MoonRound moonRound;
+    TheLittleMoon moon(){
+        if(memento==null)memento=new TheLittleMoon(actor);
+        return memento;
+    }
+    @Nullable MoonRound turn(){return moonRound;}
+    void enter(MoonRound round){
+        moonRound=round;
+        look=actor.getYRot();
+    }
+    void leave(MoonRound round,long now,boolean completed){
+        if(moonRound!=round)return;
+        moonRound=null;
+        if(CuffStep.dancers(actor.company))actor.showScale(moon().resting());
+        quiet=round.resume(now,completed,actor.getUUID());
+    }
+    boolean paired(){return live!=null || moonRound!=null;}
+    boolean ready(long now){
+        return !paired() && now>=quiet && working() && actor.freeForWork() && !Utterance.speaking(actor);
+    }
     private @Nullable FerryGrip grip;
     private int heard;
     private @Nullable TwoCoppers pair;
@@ -59,7 +81,7 @@ public final class MasqueTalk {
     @Nullable FerryGrip grip(){return grip;}
     @Nullable MasqueLines lines(){return live==null?null:live.lines;}
     int beat(){return live==null?0:live.beat;}
-    boolean conversing(){return live!=null && !live.paused || greeting!=null && greeting.posing();}
+    boolean conversing(){return moonRound!=null && moonRound.speaking() || live!=null && !live.paused || greeting!=null && greeting.posing();}
     private static final class Turn {
         final UUID left,right;
         final MasqueLines lines;
@@ -72,6 +94,7 @@ public final class MasqueTalk {
         }
     }
     void load(ValueInput in){
+        if(TheLittleMoon.cast(actor.company))moon().load(in);
         previous=in.getLongOr("LastRefrain",Long.MIN_VALUE);
         quiet=in.getLongOr("BetweenVerses",0);
         if(actor.company==TYNE)in.read("FerryGrip",FerryGrip.CODEC).filter(FerryGrip::valid).ifPresent(this::wrap);
@@ -80,6 +103,7 @@ public final class MasqueTalk {
         if(actor.company==NASH)heard=clamp(in.getIntOr("SawFerryGrip",0),0,2);
     }
     void save(ValueOutput out){
+        if(memento!=null)memento.save(out);
         if(previous!=Long.MIN_VALUE)out.putLong("LastRefrain",previous);
         if(quiet>actor.level().getGameTime())out.putLong("BetweenVerses",quiet);
         if(grip!=null && actor.company==TYNE)out.store("FerryGrip",FerryGrip.CODEC,grip);
@@ -111,7 +135,7 @@ public final class MasqueTalk {
         double r=start?(choir?6.46:4.45):6.94;
         return abs(rise)<=1.18 && distance<=r*r;
     }
-    private boolean together(OathholdCitizen right,boolean start){
+    boolean together(OathholdCitizen right,boolean start){
         var a=actor.company;
         var b=right.company;
         if(a==null || b==null || a.side()!=b.side() || a.place()+1!=b.place()
@@ -134,6 +158,14 @@ public final class MasqueTalk {
         var role=actor.company;
         long now=level.getGameTime();
         if(tapping>=0 && (now>tapping+27 || now<tapping-7))stopKnock();
+        if(role==TheLittleMoon.ELVA)moon().settle();
+        if(moonRound!=null){moonRound.advance(level,actor,now);return;}
+        if(role==TheLittleMoon.KAVI && live==null)return;
+        if(role==TheLittleMoon.ELVA && live==null){
+            MoonRound.seek(level,actor,now);
+            var current=moon().scale();
+            if(moonRound!=null || current==null || !current.shown())return;
+        }
         if(live!=null){
             if(live.left.equals(actor.getUUID()))advance(level,now,live);
             else if(now-live.checked>3 || now<live.checked)end(now,live,false);
@@ -156,7 +188,12 @@ public final class MasqueTalk {
         // query per opportunity, never a scan of offscreen residents.
         for(var c:level.getEntitiesOfClass(OathholdCitizen.class,actor.getBoundingBox().inflate(19,2,19),
                 p->p!=actor && p.company!=null)){
-            if(c.day().stage().live!=null)return;
+            if(c.day().stage().paired())return;
+            // Let the two owners start their story before putting
+            // either of them into another neighbour's conversation.
+            if(neighbour==TheLittleMoon.KAVI && c.company==TheLittleMoon.ELVA
+                    && c.day().stage().moon().scale()==null && c.day().stage().ready(now)
+                    && actor.tickCount<590)return;
             if(c.company==neighbour && c.freeForWork() && c.day().stage().quiet<=now
                     && (neighbour!=DancersBow.REMI || !c.day().stage().dog().busy() && !Utterance.speaking(c))
                     && together(c,true))right=c;
@@ -257,7 +294,7 @@ public final class MasqueTalk {
         Life.remember(actor,right,SHARED,"keeping the ferry nail in the pole");
         Life.remember(right,actor,CONFIDENCE,"six people on the old ferry rope");
     }
-    private void aim(OathholdCitizen target){
+    void aim(OathholdCitizen target){
         look=(float)toDegrees(atan2(actor.getX()-target.getX(),target.getZ()-actor.getZ()));
     }
     static float partner(float dance,float target){
@@ -265,13 +302,21 @@ public final class MasqueTalk {
         // side cannot answer a neighbour directly behind their back.
         return target+19F*(float)sin(toRadians(dance-target));
     }
+    Vec3 danceSpot(Vec3 foot,Vec3 target){
+        return moonRound!=null && moonRound.meeting(actor.company)?CuffStep.stop(foot,actor.company):target;
+    }
     float bearing(float dance){
-        float goal=live==null || actor.company.choir()?dance:partner(dance,look);
+        if(moonRound!=null){
+            var directed=moonRound.turn(actor,actor.level().getGameTime());
+            if(!Float.isNaN(directed))return directed;
+        }
+        float goal=!paired() || actor.company.choir()?dance:partner(dance,look);
         float current=actor.getYRot();
         return current+clamp(.318F*Mth.wrapDegrees(goal-current),-11F,11F);
     }
     float glance(float yaw){
-        float turn=live==null?0:clamp(Mth.wrapDegrees(look-yaw),-48,48);
+        if(moonRound!=null && moonRound.spinning())return yaw;
+        float turn=!paired()?0:clamp(Mth.wrapDegrees(look-yaw),-48,48);
         return Mth.rotLerp(.24F,actor.getYHeadRot(),yaw+turn);
     }
     private void hush(OathholdCitizen right,Turn turn){
@@ -296,14 +341,15 @@ public final class MasqueTalk {
     private boolean ringing(){return live!=null && live.lines==COPPERS && live.started;}
     private boolean snagged(){return live!=null && live.lines==NAIL && live.started;}
     long context(){
-        if(actor.company==DancersBow.REMI)return dog().context();
+        if(actor.company==DancersBow.REMI)return dog().context()*2+(moon().lesson()?1:0);
+        if(actor.company==TheLittleMoon.KAVI || actor.company==TheLittleMoon.ELVA)return moon().context();
         if(actor.company==DIO)return pair!=null?10+pair.tie()+(pair.played()?4:0):ringing()?9:0;
         if(actor.company==ADA)return copperHeard>0?copperHeard:ringing()?4:0;
         if(actor.company==NASH)return heard>0?heard:snagged()?3:0;
         return grip!=null?2+grip.braid()+(grip.tried()?4:0):snagged()?1:0;
     }
     Page invite(Page greeting){
-        if(context()==0)return greeting;
+        if(context()==0 || TheLittleMoon.cast(actor.company))return greeting;
         var choices=new ArrayList<>(greeting.menu());
         String words=actor.company==NASH?"How’s Tyne’s hand?":grip!=null && grip.braid()!=BARE?
             "How did the grip turn out?":"Can I ask about your glove?";

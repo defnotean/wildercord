@@ -2087,6 +2087,36 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.HeadDownTest"]
   },
+  "blue-thread": {
+    "description": "Hear three dancers remember the half moon. Bring blue wool, protect a named heirloom and meet them three days later.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BlueThreadTest"]
+  },
+  "bare-braid": {
+    "description": "Break a promise to Elva, see what she made instead and apologise after reopening.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.BareBraidTest"]
+  },
+  "without-thread": {
+    "description": "Let Elva choose for herself. Nobody owes a visitor who merely overheard the story.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WithoutThreadTest"]
+  },
+  "wrong-way-moon": {
+    "description": "The two-person telling. Keep the confession private when Remi was absent and suggest a braid.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.WrongWayMoonTest"]
+  },
+  "third-pole": {
+    "description": "Step into the three-way conversation, help Elva choose her sleeve, listen to the end and return.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.AtTheThirdPoleTest"]
+  },
   "two-coppers": {
     "description": "Hear Dio and Ada under the dragon, choose the harbour latch and return after reloading the street.",
     "purpose": "area",

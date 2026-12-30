@@ -38,7 +38,7 @@ final class RuskCoat {
             // and two loose tufts on each cheek.
             fur.start(COAT,s*.212,-.076,-.031,.046,.062)
                 .to(s*.243,.077,-.094,.183,.237)
-                .end(s*.214,.293,-.126,.148,.199);
+                .to(s*.214,.293,-.126,.148,.199);
             fur.start(MID,s*.239,.052,.118,.145,.2)
                 .to(s*.32,.123,.091,.096,.153)
                 .end(s*.392,.104,.046,.014,.022);
@@ -48,6 +48,17 @@ final class RuskCoat {
             fur.start(CINNAMON,s*.216,-.034,.209,.051,.063)
                 .to(s*.214,.004,.232,.139,.124)
                 .end(s*.189,.061,.221,.075,.062);
+            // Short guard hairs fan out just below the eye. The dark
+            // hooks leave a clear ledge above the pale side of the jaw.
+            fur.start(VELVET,s*.398,.058,.122,.018,.029)
+                .dye(COAT).to(s*.285,.095,.149,.136,.151)
+                .dye(MID).to(s*.251,.149,.161,.108,.124);
+            // Roots terminate inside the head, omit their buried end faces.
+            fur.start(MID,s*.39,.154,.064,.026,.064)
+                .to(s*.26,.177,.031,.114,.211);
+            fur.start(0xc86b3c,s*.245,-.017,.266,.018,.029)
+                .dye(0xffac57).to(s*.211,.027,.29,.099,.05)
+                .dye(CINNAMON).end(s*.191,.068,.26,.075,.062);
             ear(s,t,joy);
             eye(s,blink,joy);
         }
@@ -70,7 +81,8 @@ final class RuskCoat {
             .to(0,.071,.442,.099,.09)
             .dye(NOSE).to(0,.103,.433,.116,.108)
             .dye(HAIR).end(0,.122,.422,.086,.091);
-        d.box(-.019,.111,.487,.041,.013,.009,0x806176);
+        d.box(-.021,.108,.487,.034,.012,.009,0x99788a);
+        d.box(-.037,.096,.486,.012,.013,.009,0x69556f);
         d.box(0,.029,.458,.011,.059,.013,NOSE);
 
         double pant=carrying || blanket?0:step(joy,.17,.41)*(.731+.269*sin(.39*t));
@@ -91,9 +103,9 @@ final class RuskCoat {
         }
         for(int s:BOTH){
             rod(d,NOSE,.01,0,.003,.454,s*.038,-.01,.457);
-            rod(d,NOSE,.01,s*.038,-.01,.457,s*.081,-.005,.45);
-            rod(d,NOSE,.01,s*.081,-.005,.45,s*.102,.012,.435);
-            d.box(s*.103,.019,.435,.011,.021,.012,NOSE);
+            rod(d,NOSE,.01,s*.038,-.01,.457,s*.073,-.005,.45);
+            rod(d,NOSE,.01,s*.073,-.005,.45,s*.092,.009,.437);
+            d.box(s*.092,.015,.437,.012,.016+.01*joy,.014,NOSE);
         }
         if(blanket){
             // The torn corner of the lost passenger's blanket.
@@ -123,6 +135,8 @@ final class RuskCoat {
             .dye(0xba5961).end(s*.002,y-.056,.067,.017,.029);
         fur.start(0xef886e,s*.01,.046,.135,.076,.023)
             .end(s*.018,.161,.105,.031,.014);
+        fur.start(0x9b4e51,-s*.052,.034,.132,.063,.039)
+            .dye(0xee886c).end(-s*.026,.156,.114,.014,.016);
         fur.start(MID,-s*.033,-.011,.135,.193,.092)
             .end(-s*.053,.087,.138,.074,.046);
         d.pop();
@@ -133,28 +147,30 @@ final class RuskCoat {
         fur.start(COAT,0,-.059,-.027,.086,.102)
             .to(0,.021,-.013,.161,.099)
             .end(0,.085,-.047,.136,.121);
-        d.push(-s*.018,.12+.023*joy,-.012).lean(s*(.116-.178*joy));
-        fur.start(CINNAMON,0,-.021,.004,.061,.046)
-            .to(-s*.002,.006,.005,.087,.055)
-            .dye(BUTTER).end(s*.008,.024,-.007,.046,.038);
+        double lift=s<0?.118:.137;
+        d.push(-s*.025,lift+.022*joy,-.014).lean(s*(.39-.173*joy));
+        fur.start(0xcb6331,-s*.012,-.023,.005,.056,.056)
+            .dye(0xf4a343).to(0,.003,.006,s<0?.104:.075,.056)
+            .dye(0xffc156).end(s*.008,.026,-.003,.043,.04);
+        d.box(-s*.019,.009,.03,.027,.019,.011,0xffda78);
         d.pop();
         double open=1-blink;
         if(open>.035){
             d.push(0,0,0).scale(1,open,1);
             fur.start(NOSE,0,-.057,.012,.091,.046)
                 .to(0,-.026,.011,.134,.061)
-                .to(0,.037,.011,.126,.064)
+                .to(0,.043,.011,.121,.07)
                 .end(-s*.008,.074,.014,.059,.033);
             fur.start(WHITE,0,-.049,.042,.068,.016)
                 .to(0,-.029,.043,.101,.013)
                 .end(0,.032,.042,.099,.013);
-            fur.start(0x923916,-s*.014,-.048,.054,.051,.015)
-                .to(-s*.014,-.023,.054,.092,.016)
-                .dye(0x4e1818).end(-s*.012,.047,.055,.08,.019);
-            d.box(-s*.016,.014,.071,.061,.073,.017,0x130b17);
-            d.box(-s*.022,-.031,.069,.028,.013,.01,0xe18539);
-            d.box(-.015,.031,.082,.03,.032,.012,WHITE);
-            d.box(.021,-.018,.081,.012,.013,.011,0xffd483);
+            fur.start(0xae5113,-s*.012,-.045,.054,.047,.015)
+                .to(-s*.012,-.03,.054,.086,.016)
+                .dye(0x5b2018).end(-s*.01,.047,.055,.083,.019);
+            d.box(-s*.013,.017,.071,.056,.069,.017,0x150d1c);
+            d.box(-s*.018,-.032,.07,.032,.017,.01,0xf89936);
+            d.box(-.016,.032,.085,.028,.03,.012,WHITE);
+            d.box(.014,-.008,.081,.014,.015,.011,0xffdef2);
             d.pop();
         }
         if(blink>.12){
@@ -245,11 +261,13 @@ final class RuskCoat {
         for(int s:BOTH){
             fur.start(CREAM,s*.164,-.058,.228,.015,.028)
                 .dye(BLAZE).to(s*.131,.019,.225,.106,.104)
-                .end(s*.08,.092,.19,.112,.091);
+                .to(s*.08,.092,.19,.112,.091);
             fur.start(0xf1c799,s*.112,-.134,.259,.013,.018)
                 .dye(CREAM).end(s*.09,.023,.241,.103,.114);
+            fur.start(0xeac4a8,s*.144,-.098,.224,.021,.046)
+                .dye(BLAZE).to(s*.121,.024,.242,.099,.094);
             fur.start(MID,s*.25,-.048,.06,.04,.044)
-                .end(s*.163,.158,.017,.117,.181);
+                .to(s*.163,.158,.017,.117,.181);
         }
     }
 
@@ -295,15 +313,23 @@ final class RuskCoat {
             .to(0,-length*.28,0,width*1.18,depth*1.16)
             .end(0,.05,0,width*.88,depth*.83);
         if(coat!=CINNAMON)return;
+        // A pointed dark sock falls across the gold. Leave the bandage
+        // wound around the lower half of the original injured foreleg.
+        fur.start(VELVET,.015,-length*.369,depth*.393,.025,.036)
+            .dye(COAT).to(.008,-length*.172,depth*.361,.096,.062)
+            .to(-.004,.021,0,width*.889,depth*.881);
+        fur.start(0xffb371,-.033,-length*.883,depth*.389,.032,.021)
+            .end(-.038,-length*.337,depth*.416,.052,.032);
         if(wrap){
-            d.push(0,-length*.613,0).lean(-.063);
+            d.push(0,-length*.625,0).lean(-.069);
             fur.start(SEAM,0,-.082,0,.138,.157)
                 .dye(LINEN).to(0,-.053,0,.151,.171)
                 .dye(BLAZE).to(0,-.018,0,.156,.176)
                 .dye(SEAM).to(0,-.006,0,.153,.172)
                 .dye(BLAZE).to(0,.043,0,.161,.178)
                 .dye(LINEN).end(0,.076,0,.159,.176);
-            d.push(0,.04,.007).lean(.236);
+            d.push(0,.018,.006).lean(.239);
+            fur.start(0xc28567,0,-.034,0,.172,.181).end(0,-.019,0,.174,.189);
             fur.start(BLAZE,0,-.014,0,.165,.182).end(0,.019,0,.16,.186);
             d.pop();
             d.pop();
@@ -315,11 +341,16 @@ final class RuskCoat {
             .dye(CINNAMON).to(0,.012,.026,.169,.212)
             .dye(0xffbd83).end(0,.073,.017,.128,.142);
         for(int i=-1;i<2;i++){
-            double x=i*.057,z=i==0?.124:.11;
-            fur.start(0x863f32,x,-.055,z,.047,.061)
-                .dye(0xcf7046).to(x,-.042,z,.051,.076)
-                .dye(0xffbd83).to(x,-.012,z,.059,.091)
-                .dye(0xffcf99).end(x,.046,z-.026,.05,.075);
+            double x=i*.059,z=i==0?.127:.115;
+            fur.start(0x74382b,x,-.055,z,.052,.064)
+                .dye(0xd98958).to(x,-.04,z,.056,.079)
+                .dye(0xffbd83).to(x,-.008,z,.059,.092)
+                .dye(0xffdaaa).end(x,.047,z-.022,.05,.075);
+            if(i!=0){
+                double h=.541*x;
+                d.panel(d.pos(h-.005,-.048,z+.046),d.pos(h+.005,-.048,z+.046),
+                    d.pos(h+.004,.004,z+.054),d.pos(h-.004,.004,z+.054),0x915034);
+            }
         }
     }
 
