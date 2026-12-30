@@ -12,7 +12,9 @@ final class QuayOilskin {
     private QuayOilskin(){}
 
     static String rig(OathholdCitizen wearer,Archetype job,int style){
-        String dry=CityDress.rig(job,style);
+        String dry=CityDress.rig(job,style,wearer.archetype()==job && wearer.style()==style
+            && wearer.chorus()==null && wearer.buttonMaker()==null && wearer.puppets()==null && !wearer.atGames()
+                ?wearer.guildHand():null);
         // Avoid both a sky query for the crowd and a borrowed costume
         // taking the dockhand's rain gear during a performance.
         if(!dry.equals(WATCH_CAP) || wearer.archetype()!=job || wearer.style()!=style

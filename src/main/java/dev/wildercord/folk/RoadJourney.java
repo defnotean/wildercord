@@ -139,7 +139,7 @@ final class RoadJourney {
             tell(m,job,p,job.id+".walk");
             return false;
         }
-        if(at(m,a.stop())){
+        if(r.hosted()?RoadTrail.atCounter(a.stop(),m.blockPosition(),m.getY()):at(m,a.stop())){
             waitHere(m,p);
             return settled(m,p,a);
         }
@@ -158,6 +158,16 @@ final class RoadJourney {
             eat(m,job,p,a,r,driver,now);
             return;
         }
+        // Opening the host's own trade is a real pause even if the
+        // player has moved away from their companion to reach the till.
+        // Leave the pending stage intact until the server closes the menu.
+        if(r.hosted() && (r.stage()==Stage.VISIT || r.stage()==Stage.WAIT)
+                && RoadStops.owner(l,r) instanceof net.minecraft.world.entity.npc.villager.AbstractVillager host
+                && host.getTradingPlayer()==p){
+            waitHere(m,p);
+            if(r.stage()!=Stage.WAIT)set(m,a.with(r.stage(Stage.WAIT,now)));
+            return;
+        }
         if(FolkTalk.listening(p,m) && FolkTalk.inConversation(p)){
             waitHere(m,p);
             return;
@@ -168,11 +178,19 @@ final class RoadJourney {
                 if(onCourse(m,p,job,a,r,driver,now))dock(m,job,p,a,r,now);
             }
             case WAIT -> {
+                if(!at(m,a.stop()) && r.hosted() && now-r.since()<=340 && m.distanceToSqr(p)<32){
+                    move(m,a.stop(),driver,now,false);
+                    return;
+                }
                 waitHere(m,p);
                 if(arrived(l,m,p,a,r))dock(m,job,p,a,r,now);
                 else if(now-r.since()>340)leave(m,job,p,a,r,now);
             }
             case VISIT -> {
+                if(!at(m,a.stop()) && r.hosted() && now-r.since()<WAIT && m.distanceToSqr(p)<32){
+                    move(m,a.stop(),driver,now,false);
+                    return;
+                }
                 waitHere(m,p);
                 if(!settled(m,p,a))return;
                 if(!arrived(l,m,p,a,r)){

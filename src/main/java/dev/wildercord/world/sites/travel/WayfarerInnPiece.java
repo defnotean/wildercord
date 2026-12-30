@@ -117,7 +117,10 @@ public final class WayfarerInnPiece extends TravelPiece {
 		for (int x : new int[]{9, 13}) set(level, bb, b(Blocks.CANDLE).setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true), x, 4, 16);
 		// Dark beams across the ceiling with lanterns under them, and a runner from the door.
 		for (int z : new int[]{9, 12, 15}) fill(level, bb, 5, 5, z, 17, 5, z, beamX);
-		fill(level, bb, 11, 1, 7, 11, 1, 10, b(Blocks.CARPET.pick(DyeColor.RED)));
+		// Keep the first tread flush. A villager standing on carpet before
+		// the back of the head has cleared a two-block doorway hits the lintel.
+		set(level, bb, b(Blocks.WOOL.pick(DyeColor.RED)), 11, 0, 7);
+		fill(level, bb, 11, 1, 8, 11, 1, 10, b(Blocks.CARPET.pick(DyeColor.RED)));
 		fill(level, bb, 10, 1, 14, 12, 1, 14, b(Blocks.CARPET.pick(DyeColor.BROWN)));
 		hangingLantern(level, bb, 8, 4, 12, 0, false);
 		// Tables and benches, barrels along the west wall, beds along the east wall.

@@ -1,7 +1,10 @@
 package dev.wildercord.client.oathhold;
 
 import dev.wildercord.world.sites.oathhold.BenchWork;
+import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.GuildHand;
 import dev.wildercord.world.sites.oathhold.GuildSquare.Trade;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import static dev.wildercord.client.oathhold.Carving.*;
 import static dev.wildercord.client.oathhold.TurnedMetal.*;
@@ -28,10 +31,55 @@ final class GuildTools {
         t-=floor(t);
         return span(t,.061,.648,.703,.818)+.147*span(t,.843,.895,.917,.986);
     }
+    // Petra brings the clock pattern on her round. Keep the broom
+    // for the sweep of the arcade after the other hands have left.
+    private static boolean delivering(BenchWork f,double t){
+        if(!(f instanceof GuildHand g) || !"city_sweeper_satchel_1".equals(CityDress.workshop(g)))return false;
+        double phase=g.local(t);
+        return phase<.635 || phase>=.984;
+    }
+    /** A habit at the bench. Speech, listening and handovers keep
+     * their own targets. Let the eyes lead the hand by a few frames. */
+    static Quaternionf glance(GuildHand g,LampHands pose,Quaternionf head){
+        String coat=CityDress.workshop(g);
+        if(coat==null || g.speaking(pose.t()))return head;
+        double a=tick(g,pose.t()+2),w=pose.work(),off=sin(a*.277);
+        double turn=g.id()%3==1?-1:1;
+        switch(coat){
+            case "city_townsfolk_chime_1" -> {
+                // Bring the brass to one ear and listen to the decay.
+                double listen=w*(.5-.5*cos(a*.5));
+                head.rotateY((float)(turn*(.13+.37*listen))).rotateX((float)(.07+.15*listen))
+                    .rotateZ((float)(turn*(.13-.249*listen)));
+            }
+            case "city_sweeper_satchel_1" -> {
+                // Look up from the dial to the person receiving it.
+                double lift=delivering(g,pose.t())?.5+.5*cos(a*.482):0;
+                head.rotateY((float)(turn*(lift*.223-.164))).rotateX((float)(w*lift*.41))
+                    .rotateZ((float)(-.137+.063*off));
+            }
+            case "city_townsfolk_striker_2" -> {
+                double aim=w*(.5+.5*cos(a*.64));
+                head.rotateY((float)(turn*(aim*.424-.093))).rotateX((float)(.129+.071*aim))
+                    .rotateZ((float)(-.114-.086*aim));
+            }
+            case "city_sweeper_brush_2" -> {
+                double sweep=tidying(g,pose.t(),w);
+                head.rotateY((float)(turn*(.217*off-.239*sweep*sin(a*.719))))
+                    .rotateX((float)(.224*w-.327*sweep)).rotateZ((float)(.14-.083*sweep));
+            }
+        }
+        return head;
+    }
+
     static double bow(BenchWork f,double time,double w){
         if(f.speaking(time))return -.085+.048*sin(time*.433);
         double a=tick(f,time);
+        if(delivering(f,time))return -.037+w*(.054+.087*cos(a*.482));
+        if(brush(f))return -.024+.044*w*cos(a*.358)+tidying(f,time,w)*(.249+.066*cos(.719*a));
         if(f.duty()==4)return w*(.182+.067*cos(a));
+        if(f.duty()==1 && f.craft()==Trade.WATCH)return w*(-.042+.063*sin(a*.5));
+        if(f.duty()==1 && f.craft()==Trade.DROP)return w*(.034+.059*cos(a*.64));
         if(f.duty()!=0)return w*(f.duty()==5?-.021:.082+.044*cos(a));
         return w*switch(f.craft()){
             case DROP,HELM,KEEL -> .279-.387*swing(a);
@@ -45,12 +93,36 @@ final class GuildTools {
         double a=tick(f,time),c=w*cos(a),v=w*sin(a),r=w*.5-.5*c;
         double x=lead?3.648:3.296,y=17.234,z=-6.621;
         switch(f.duty()){
-            case 1,2 -> {x=lead?2.37+v*1.181:3.921;y+=lead?2.477+.578*c:.23;z+=lead?-.537:-.17;}
+            case 1,2 -> {
+                if(f.duty()==1 && f.craft()==Trade.WATCH){
+                    double listen=w*(.5-.5*cos(a*.5));
+                    x=lead?2.884+.579*v:6.166-.927*listen;
+                    y+=lead?2.419+.418*c:2.831+2.376*listen;
+                    z+=lead?1.316+v*.278:.719+listen*1.609;
+                }else if(f.duty()==1 && f.craft()==Trade.DROP){
+                    double ring=w*(.5+.5*cos(a*.64));
+                    x=lead?3.217+.823*ring:5.687-.578*ring;
+                    y+=lead?1.179+.788*v:5.321+1.539*ring;
+                    z+=lead?1.451+.376*c:.176-.739*ring;
+                }else{x=lead?2.37+v*1.181:3.921;y+=lead?2.477+.578*c:.23;z+=lead?-.537:-.17;}
+            }
             case 3 -> {x=lead?4.386+v:3.381;y+=lead?1.725+r*2.118:-.436;z+=lead?-.99*c:.27;}
             case 4 -> {
-                x=lead?3.662+.541*v:1.949-.983*v;
-                y=lead?20.974+.771*c:15.471+.996*c;
-                z=lead?-4.481:-6.43+v*.758;
+                if(delivering(f,time)){
+                    double give=.5+.5*cos(a*.482);
+                    x=lead?5.121+.33*v:3.737;
+                    y=lead?18.672+1.872*give:15.719+.211*c;
+                    z=lead?-5.631-2.068*give:-2.239;
+                }else if(brush(f)){
+                    double tidy=tidying(f,time,w),sway=sin(.719*a);
+                    x=lead?4.733+tidy*(1.368*sway-1.35):4.187+.709*tidy;
+                    y=lead?22.96+.323*c-1.889*tidy:15.02+.219*v+.528*tidy;
+                    z=lead?-3.892-1.267*tidy:-2.032-.544*tidy;
+                }else{
+                    x=lead?3.662+.541*v:1.949-.983*v;
+                    y=lead?20.974+.771*c:15.471+.996*c;
+                    z=lead?-4.481:-6.43+v*.758;
+                }
             }
             case 5 -> {x=lead?6.297:4.193;y+=lead?2.827*w+.495*v:-2.693;z+=lead?1.581:2.454;}
             default -> {
@@ -109,7 +181,11 @@ final class GuildTools {
         apron(d,f,ink,detail,lift,s);
         if(detail==0 && !f.bench())return;
         switch(f.duty()){
-            case 1,2 -> note(d,h,b,s,a*w,ink,f.duty()==1,fine);
+            case 1,2 -> {
+                if(f.duty()==1 && f.craft()==Trade.WATCH)bell(d,b,s,v,fine);
+                else if(f.duty()==1 && f.craft()==Trade.DROP)knockers(d,h,b,s,a,w,fine);
+                else note(d,h,b,s,a*w,ink,f.duty()==1,fine);
+            }
             case 3 -> {
                 plate(d,b,s,2.37);
                 d.push(h.x,h.y,h.z).lean(-s*.632).yaw(a*.471);
@@ -118,7 +194,11 @@ final class GuildTools {
                 d.pop();
                 pack(d,b.x+1.721*s,b.y+1.947,b.z,ink,2.672);
             }
-            case 4 -> sweep(d,h,b,s,v,ink,fine);
+            case 4 -> {
+                if(delivering(f,time))clockSlip(d,h,s,a,fine);
+                else if(brush(f))besom(d,h,s,a,tidying(f,time,w),w,fine);
+                else sweep(d,h,b,s,v,ink,fine);
+            }
             case 5 -> {
                 lamp(d,h.x,h.y,h.z,ink,.847,.112*v);
                 d.push(b.x,b.y,b.z).lean(s*.19).tip(.37);
@@ -141,6 +221,7 @@ final class GuildTools {
 
     static void uniform(FairPaint d,BenchWork f,int detail,double lift,int s){apron(d,f,dye(f),detail,lift,s);}
     private static void apron(FairPaint d,BenchWork f,int ink,int detail,double lift,int s){
+        if(f instanceof GuildHand tailor && CityDress.workshop(tailor)!=null)return;
         if(f.duty()>1){
             d.push(-5.732*s,20.71+lift,-1.067).lean(s*.187);
             d.box(0,.386,0,3.56,1.593,4.757,ink);
@@ -208,6 +289,75 @@ final class GuildTools {
         rod(d,wing?SNOWCAP:DARK,.296,x+s*(.957+.982*sin(a)),y+.699,z-.236,h.x,h.y,h.z);
         if(!wing)plume(d,SILK,GOLD,h.x,h.y,h.z,h.x+s*1.317,h.y+3.93,h.z-.437,1.272,.39,fine);
     }
+    private static void clockSlip(FairPaint d,Vector3f h,int s,double a,boolean fine){
+        int ink=0x78452a;
+        d.push(h.x,h.y-.127,h.z-.677).lean(-s*(.224+.072*sin(a*.482))).tip(.226+.161*cos(a*.482));
+        d.box(.64*s,-2.72,0,4.374,5.727,.243,0xffe3ab);
+        d.box(.64*s,-2.648,-.137,3.947,5.06,.091,0xfff0c9);
+        d.push(.64*s,-2.579,-.209);
+        int n=fine?12:8;
+        for(int j=0;j<n;j++){
+            double u=j*2*PI/n,v=(j+1)*2*PI/n;
+            d.stroke(1.42*cos(u),1.42*sin(u),0,1.42*cos(v),1.42*sin(v),0,.136,ink);
+            if(fine)d.stroke(1.173*cos(u),1.173*sin(u),0,1.426*cos(u),1.426*sin(u),0,.101,ink);
+        }
+        d.stroke(0,0,-.04,.53,.573,-.04,.161,ink);
+        d.stroke(0,0,-.04,-.941,.218,-.04,.139,ink);
+        d.box(-.247,-1.933,0,2.671,.141,.119,ink);
+        d.box(1.211,-2.052,.008,.566,.622,.196,CLARET);
+        d.pop();d.pop();
+    }
+    /** The stand sits on the palm. A turned brass dome, a dark rebate
+     * and a separate push button stay upright as the wrist comes up. */
+    private static void bell(FairPaint d,Vector3f b,int s,double swing,boolean fine){
+        int n=fine?12:7;
+        d.push(b.x-.218*s,b.y+.681,b.z-.238).lean(-.101*s*swing);
+        turn(d,n,DARK,0,0,0,1.615,.216,1.743,.448,1.683,.448,0);
+        rim(d,.237,1.77,.209,.064,COPPER,n);
+        turn(d,n,OXIDE,.448,1.526,.612,1.541,.669,1.479);
+        turn(d,n,GOLD,.669,1.479,1.141,1.427,1.674,1.148,1.961,.71,2.077,0);
+        rim(d,.767,1.55,.167,.071,CANDLE,n);
+        turn(d,6,DARK,1.998,.187,2.457,.187);
+        turn(d,8,GOLD,2.44,.428,2.684,.412,2.702,0);
+        if(fine){
+            d.box(-.564,1.627,-.998,.186,.513,.204,0xfff5c9);
+            d.box(-.862,1.271,-.994,.241,.173,.179,CANDLE);
+        }
+        d.pop();
+    }
+    /** One handle, two independently swinging brass knockers. The loops
+     * start at the off hand. The small turned pin hammer is in the other. */
+    private static void knockers(FairPaint d,Vector3f h,Vector3f b,int s,double a,double w,boolean fine){
+        d.push(h.x,h.y,h.z).lean(s*(.386+.182*w*cos(.64*a))).tip(-.084);
+        turn(d,6,RUSSET,-1.823,.294,-1.354,.372,3.798,.289);
+        rim(d,-1.514,.391,.266,.067,GOLD,6);
+        d.push(0,3.668,0).lean(PI/2);
+        turn(d,8,OXIDE,-1.786,0,-1.786,.84,-1.631,.982,1.631,.982,1.783,.838,1.783,0);
+        for(int k:SIDE)rim(d,k*1.402,1.035,.252,.048,COPPER,8);
+        d.pop();
+        d.pop();
+        for(int k:SIDE){
+            double x=1.276*k,y=-2.062,z=-.484;
+            d.push(b.x,b.y,b.z).lean(.113*w*sin(a*.64+.419*k)).tip(.086*w*sin(a+.18*k));
+            rod(d,RUSSET,.344,0,0,0,x,y,z);
+            d.push(x,y-.639,z).yaw(-.144*s+.183*k);
+            d.box(0,.139,0,1.687,1.587,.651,COPPER);
+            for(int side:SIDE){
+                d.box(side*.737,.844,0,.506,.472,.764,GOLD);
+                d.box(side*.362,.248,-.381,.228,.191,.192,STEEL);
+                if(fine)d.box(side*.714,-.378,-.073,.486,.644,.606,OXIDE);
+            }
+            d.box(0,-.214,-.416,.832,.719,.376,GOLD);
+            d.box(0,-.054,-.624,.352,.222,.121,DARK);
+            d.push(0,-1.529,-.542).tip(PI/2+.127*w*cos(a*.92+k*.317));
+            int n=fine?10:6;
+            turn(d,n,GOLD,-.159,.679,-.143,.946,.116,1.078,.225,.815,.225,.679);
+            turn(d,n,COPPER,.225,.679,-.159,.679);
+            d.pop();
+            d.pop();
+            d.pop();
+        }
+    }
     private static void lamp(FairPaint d,double x,double y,double z,int ink,double scale,double sway){
         d.push(x,y,z).lean(sway).scale(scale);
         for(int k:SIDE)rod(d,HONEY,.267,0,0,0,1.923*k,-2.401,0);
@@ -219,6 +369,53 @@ final class GuildTools {
         }
         d.box(0,-2.041,0,3.481,.864,3.546,GOLD);
         tassel(d,ink,0,-7.294,0,2.098,-sway);
+        d.pop();
+    }
+    // Matthias pulls the loose scale away from the forge with a long
+    // switch broom. The shaft runs through the solved hand, even on steps.
+    private static boolean brush(BenchWork f){
+        return f instanceof GuildHand g && "city_sweeper_brush_2".equals(CityDress.workshop(g));
+    }
+    static double tidying(BenchWork f,double t,double w){
+        return w*span(f.local(t),.635,.765,.879,.984);
+    }
+    static Vector3f bristles(int side,double a,double tidy,double work){
+        double stroke=sin(.719*a);
+        return new Vector3f((float)(side*(8.85+tidy*(7.17*stroke-7.47))),
+                (float)(.31+.758*(1-work)+.56*tidy*max(0,-cos(.719*a))),
+                (float)(-5.34-4.32*tidy-.746*tidy*cos(.719*a)));
+    }
+    private static void besom(FairPaint d,Vector3f h,int side,double a,double tidy,double work,boolean fine){
+        var base=bristles(side,a,tidy,work);
+        double x=h.x-base.x,z=h.z-base.z;
+        double rise=atan2(hypot(x,z),h.y-base.y);
+        d.push(base.x,base.y,base.z).yaw(atan2(x,z)).tip(rise);
+        d.box(0,16.048,0,.616,19.672,.602,0x924a24);
+        d.box(-.108,16.432,-.294,.172,18.911,.05,0xdf9655);
+        d.box(0,25.862,0,.626,.284,.617,0xe7aa62);
+        d.box(0,7.503,0,.694,.58,.69,0x542615);
+        // Dark, split willow inside, loose light ends outside the binding.
+        int count=fine?13:7;
+        for(int i=0;i<count;i++){
+            double u=2*PI*i/count,c=cos(u),s=sin(u),radius=1.426+.269*cos(3*u);
+            double tx=c*radius,tz=s*radius;
+            double y=max(.013,tan(rise)*tz+.102*(i%4));
+            int color=switch(i%4){
+                case 0 -> 0x9a5125;
+                case 1 -> 0x733416;
+                case 2 -> 0xb66a2d;
+                default -> 0x542914;
+            };
+            rod(d,color,fine?.393:.647,.373*c,6.82+i%3*.17,.373*s,tx,y,tz);
+            if(fine){
+                rod(d,0x693318,.296,.243*c,5,.243*s,.634*tx,.636*y+.116,.634*tz);
+                rod(d,0xdb8c47,.145,.754*c,4.57,.754*s,tx*1.158,.272+y*1.158,tz*1.158);
+            }
+        }
+        for(int i=0;i<3;i++){
+            double r=1.663-.148*i;
+            d.box(0,5.458+.391*i,0,r,.343,r,i==1?0xc18441:0x693316);
+        }
         d.pop();
     }
     private static void sweep(FairPaint d,Vector3f h,Vector3f b,int s,double v,int ink,boolean fine){

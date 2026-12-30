@@ -149,8 +149,8 @@ def patch(b,x,y,z,size,mat,turn=-8):
                   size*.256,.119,.229,rz=turn+9*s,pivot=c)
 
 
-def sweeper(p,f):
-    nightcap(p,f)
+def sweeper(p,f,*,custom=False):
+    if not custom:nightcap(p,f)
     handle(p,f)
     b=p.body
     for s in S:
@@ -175,9 +175,11 @@ def sweeper(p,f):
         x=s*f.shoulder
         bevel(p.fore[s],'wash',x,16.261,-.091,3.611,.763,3.716,.213,rz=4*s)
         bevel(p.fore[s],U,x,15.976,-.168,3.479,.653,3.842,.198,rz=7*s)
-        bands(p.legs[s],B,R(6.917,3.356,3.816,.764,2.07*s),
+        breeches='sable_ink' if custom and f.girl else 'coalcake' if custom else B
+        bands(p.legs[s],breeches,R(6.917,3.356,3.816,.764,2.07*s),
               R(9.283,3.783,4.219,.913,2.07*s),R(13.128,3.541,3.961,.873,2.071*s))
-        bevel(p.legs[s],D,2.071*s,7.614,.053,3.697,1.256,4.167,.216,rz=5*s)
+        if not custom:
+            bevel(p.legs[s],D,2.071*s,7.614,.053,3.697,1.256,4.167,.216,rz=5*s)
     belt(p,f,D,B,.21,1.337)
     for i in range(4):
         bevel(b,'marigold',1.423,17.236+1.346*i,-3.084,.443,.467,.516,.167)
@@ -193,6 +195,14 @@ def sweeper(p,f):
               .898,.841,end=(1.134,.821))
         strip(b,'berryred',(-.142,22.881,-3.347),(-.482+s*.821,20.016+s*.449,-3.996),
               .29,.296,end=(.531,.354))
+    if custom:
+        # The lining never shows as a rectangular panel on the back.
+        panel(b,A,(.003,14.386,1.864,6.628),(.069,23.617,1.913,7.369),d=1.094)
+        panel(p.skirt,A,(0,10.223,2.128,8.886),(0,15.101,1.846,6.953),d=1.169)
+        if f.girl:
+            broom(p.grip[-1],-f.shoulder)
+            bucket(p,f.shoulder)
+            return
     patch(p.skirt,2.879,12.416,-2.826,2.268,'berryred',9)
     patch(p.body,3.255,18.759,-2.779,1.252,'marl',-13)
     patch(p.arms[1],f.shoulder-.496,19.271,-1.347,1.069,'marl',19)

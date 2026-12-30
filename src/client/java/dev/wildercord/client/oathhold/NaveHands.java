@@ -135,11 +135,14 @@ final class NaveHands {
             mended?.50:.117,tension,0,.045,.125*sin(h.f().id()+.063*h.t()),down,0,.48);
     }
     static void perform(FairPaint d,LampHands h,int palette,int lod){
+        perform(d,h,palette,lod,1);
+    }
+    static void perform(FairPaint d,LampHands h,int palette,int lod,double fit){
         var face=h.expression()==null?mood(h,palette):h.expression();
         var neck=h.spine().transform(new Vector3f(0,11.01F,0));
         d.push(0,0,0).scale(h.size()/16);
         d.faceLight(true);
-        d.push(neck.x,14.18+h.lift()+neck.y,neck.z).rotate(h.gaze());
+        d.push(neck.x,14.18+h.lift()+neck.y,neck.z).rotate(h.gaze()).scale(fit);
         face.byLantern(d,h.f().id(),palette,h.t(),lod);
         d.pop();
         d.faceLight(false);

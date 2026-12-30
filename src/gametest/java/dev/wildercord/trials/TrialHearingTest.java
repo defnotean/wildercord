@@ -1,5 +1,6 @@
 package dev.wildercord.trials;
 
+import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.combat.EncounterPattern;
 import dev.wildercord.combat.StrikeCue;
 import dev.wildercord.world.sites.SoundCheck;
@@ -124,7 +125,27 @@ public final class TrialHearingTest extends TrialStage {
             case RETARGET -> new Vec3(target.getX(),actor.getY(),target.getZ());
         };
         var aim=next.anchor()==EncounterPattern.Anchor.RETARGET?at.subtract(actor.position()):forward;
-        held=new StrikeCue(at,aim,next.field());
+        // advance() freezes the next warning during the attack. The
+        // mob may still travel or be pushed before the end-tick observer
+        // runs. Read the mark once here, never from the damage result.
+        try {
+            var field=actor.getClass().getDeclaredField("exchange");
+            field.setAccessible(true);
+            var exchange=(EncounterExchange)field.get(actor);
+            check(exchange!=null && exchange.pattern()==action,"different field "+action.clip());
+            held=exchange.warningCue();
+        } catch(ReflectiveOperationException ex) { throw new AssertionError(ex); }
+        check(held.field()==next.field(),"wrong shape "+action.clip()+" "+beat);
+        if(next.anchor()==EncounterPattern.Anchor.FOOT) {
+            var foot=held.origin();
+            check(actor.getBoundingBox().inflate(.001).contains(foot) && Math.abs(foot.y-at.y)<.001,
+                    "outside planted foot "+foot+" vs "+at);
+            System.out.println("FROZEN "+action.clip()+" "+foot+" end of tick "+at);
+        } else {
+            check(at.distanceTo(held.origin())<.24,"wrong warning anchor "+at+" vs "+held.origin());
+        }
+        check(held.forward().dot(new StrikeCue(at,aim,next.field()).forward())>.99,
+            "wrong warning direction "+action.clip());
     }
 
     private void expect(int note,int age) {
@@ -142,7 +163,11 @@ public final class TrialHearingTest extends TrialStage {
         for(int i=0;i<notes.size();i++) {
             var expected=notes.get(i);
             var actual=channels.get(i);
-            check(actual.source().distanceTo(expected.at())<.24,scene+" displaced "+actual+" vs "+expected);
+            // ClientboundSoundPacket writes signed eighth blocks,
+            // truncated toward zero. Even one step of drift is a failure.
+            var p=expected.at();
+            var wire=new Vec3((int)(8*p.x)/8.,(int)(8*p.y)/8.,(int)(8*p.z)/8.);
+            check(actual.source().distanceToSqr(wire)<1e-10,scene+" displaced "+actual+" vs "+expected);
             if(i>0) check(actual.tick()>channels.get(i-1).tick(),scene+" collapsed lead "+actual);
             System.out.println("TRIAL "+scene+" "+expected+" channel "+actual);
         }

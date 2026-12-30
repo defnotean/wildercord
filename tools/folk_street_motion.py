@@ -77,6 +77,10 @@ TIDE=(
 def reach(f,s,hand):
     position,pole,tool=hand
     x,y,z=position
+    if f.job==SWEEP and hasattr(f,'workshop'):
+        # The brush and pail hang from their wrists. Follow the tighter
+        # pivot here too, including the outswing past a leading boot.
+        x*=.867
     # The articulated arm shares length and elbow axis with the school
     # solver. Translate the target from this trade's own shoulder first.
     x+=s*(SHOULDER-f.shoulder)

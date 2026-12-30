@@ -42,6 +42,30 @@ public final class CityDress {
     private CityDress(){}
 
     public static String rig(Archetype role,int style){return OFFICE.get(role).cuts[style&3];}
+    /** Keep the face and dyework of a saved visit. Borrowed costumes,
+     * substituted staff and earlier cuts still have the ordinary wardrobe. */
+    public static String rig(Archetype role,int style,GuildHand hand){
+        if(hand!=null && role==hand.post().archetype()){
+            String cut=workshop(hand);
+            if(cut!=null && (style&3)==(hand.square().number()==5?1:2))return cut;
+        }
+        return rig(role,style);
+    }
+    public static String workshop(GuildHand hand){
+        return switch(hand.square().number()){
+            case 5 -> switch(hand.duty()){
+                case 1 -> "city_townsfolk_chime_1";
+                case 4 -> "city_sweeper_satchel_1";
+                default -> null;
+            };
+            case 10 -> switch(hand.duty()){
+                case 1 -> "city_townsfolk_striker_2";
+                case 4 -> "city_sweeper_brush_2";
+                default -> null;
+            };
+            default -> null;
+        };
+    }
     public static float seconds(Archetype role){return OFFICE.get(role).seconds;}
     public static float height(Archetype role,int style){
         return OFFICE.get(role).height+((style>>10&7)-3)*.009F;

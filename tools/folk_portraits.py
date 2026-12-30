@@ -54,6 +54,11 @@ DYES={
     'quiet':'242030 363245 4a4958 757185 a493a9',
     'vintage':'875d4b ca926b e8ba93 ffdeae fff2d7',
     'asea':'143232 295153 3f7f7b 7bc7b0 c8ebc7',
+    'horology':'0c1f28 132934 1c3b44 2a5051 4c7575',
+    'sable_ink':'1a1922 24202e 312e40 464159 625f76',
+    'coalcake':'170e15 382520 5e382a 844f39 a66b3f',
+    'lute':'27162a 462e39 6c4447 a06559 d7956b',
+    'slub':'52321e 824922 b3702e e29a49 f6c26b',
     'briar':'1e2418 343720 474d28 626933 889345',
     'thorn':'22240e 494d16 69711e 9da628 d5cf40',
     'sorrel':'2c1117 57231c 843320 b94e26 fc8c46',
@@ -140,7 +145,7 @@ class Citizen(Person):
             super().bend_knees()
 
 
-def figure(name,i,v,swatches,*,rain=False):
+def figure(name,i,v,swatches,*,rain=False,workshop=None):
     cloth=Cut(i,v)
     shades=LIVERY[i]
     if rain:
@@ -158,6 +163,10 @@ def figure(name,i,v,swatches,*,rain=False):
             dyes=tuple(dict.fromkeys((ref,*dyes[1:],dyes[0])))[:4]
         swatches[mat]=(shift,dyes)
     assert all(len(set(ramps))==4 for _,ramps in swatches.values()),(i,v)
+    if workshop:
+        from folk_workshop import prepare
+        prepare(cloth,swatches,workshop)
+        name+='_'+workshop
     role='city_'+name+('_'+str(v) if v else '')
     p=Citizen(role,3,K,A,'linen','suede',bald=True,eye=E,
               dyes={**DYES,**{k:m[1][0] for k,m in swatches.items()}})
@@ -182,6 +191,9 @@ def figure(name,i,v,swatches,*,rain=False):
     elif i<=WATCH:
         from folk_street_tower import tower
         tower(p,cloth)
+    elif workshop:
+        from folk_workshop import clothes
+        clothes(p,cloth,workshop)
     else:
         from folk_street_road import road
         road(p,cloth)
@@ -220,4 +232,7 @@ def refine(p,i,v):
     from folk_street_motion import fit
     assert (p.trade,p.fold)==(i,v)
     fit(p,p.fit)
+    if hasattr(p.fit,'workshop'):
+        from folk_workshop import fit_speech
+        fit_speech(p)
     if i!=WATCH:close_stitches(p)

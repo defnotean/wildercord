@@ -23,7 +23,41 @@ public final class FencerFit {
 
     /** Keep shared trades' working targets and heel paths on each individual cut. */
     public static Pose civic(Map<String,Quaternionf> source,float shoulders,float hip){
-        return refit(source,shoulders,hip,false);
+        var fitted=refit(source,shoulders,hip,false);
+        if(source.containsKey("swing_apron"))apron(fitted,hip);
+        return fitted;
+    }
+
+    /** Hang the leather apron over the nearer thigh. Use the final
+     * fitted leg, including any shift at the hip, after foot planting.
+     * Both knees lift one sheet. The tool pocket is a child of it. */
+    private static void apron(Pose fitted,float hip){
+        var pose=fitted.angles();
+        if(!pose.containsKey("body") || !pose.containsKey("hem"))return;
+        var torso=new Quaternionf(pose.get("body")).conjugate();
+        var waist=new Quaternionf(pose.get("hem")).conjugate();
+        double angle=0;
+        var mark=new Vector3f();
+        for(String side:SIDES){
+            String key="leg_"+side;
+            if(!pose.containsKey(key))continue;
+            var slide=fitted.shifts().get(key);
+            for(int n=0;n<3;n++){
+                mark.set(0,-2.48F-1.76F*n,0).rotate(pose.get(key))
+                    .add(side.equals("right")?hip:-hip,14.54F,0);
+                if(slide!=null)mark.add(slide);
+                // Relative to the hinge on the hem, whose parent is the chest.
+                mark.sub(0,14.18F,0).rotate(torso).sub(0,1.777F,0).rotate(waist)
+                    .sub(0,.16F,-2.551F);
+                double length=Math.hypot(mark.y,mark.z);
+                if(mark.y>-.1 || length<.01)continue;
+                // Existing apron slope is 1.23 in 6.74. Keep the cloth
+                // in front of the trouser surface even during the step.
+                double contact=Math.asin(Math.min(1,2.339/length))-Math.atan2(mark.z,-mark.y);
+                angle=Math.max(angle,contact-.18);
+            }
+        }
+        pose.put("swing_apron",new Quaternionf().rotationX((float)Math.min(angle,.847)));
     }
 
     private static Pose refit(Map<String,Quaternionf> source,float shoulders,float hip,boolean robes){

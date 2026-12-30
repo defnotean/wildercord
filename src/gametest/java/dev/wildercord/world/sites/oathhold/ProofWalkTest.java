@@ -267,12 +267,63 @@ public class ProofWalkTest extends CrewWalkTest {
         }
         until("back to work",920,()->gathered(member(seat))==null);
     }
+    /** Photograph the actual employee on the clock. Only the observer
+     * moves. Use the body's bearing rather than turning a worker to face
+     * the camera, and verify what the renderer actually chose. */
+    private void sample(int seat,String label,float side,double radius){
+        String outfit=CityDress.workshop(role(seat));
+        client.runOnClient(mc->{
+            if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();
+            mc.gui.toastManager().clear();
+            mc.gui.hud.getChat().clearMessages(false);
+        });
+        for(int i=0;i<4;i++){
+            server(()->{
+                var actor=member(seat);
+                var p=user();
+                p.setGameMode(GameType.SPECTATOR);
+                float yaw=actor.yBodyRot+side;
+                double a=Math.toRadians(yaw);
+                var camera=actor.position().add(-Math.sin(a)*radius,1.294-p.getEyeHeight(),Math.cos(a)*radius);
+                float pitch=(float)Math.toDegrees(Math.atan2(.376,radius));
+                p.teleportTo(level,camera.x,camera.y,camera.z,Set.of(),yaw+180,pitch,false);
+            });
+            client.waitTicks(2);
+        }
+        client.runOnClient(mc->{
+            var actor=(OathholdCitizen)mc.level.getEntity(cast[seat]);
+            var state=(OathholdCitizenRenderState)mc.getEntityRenderDispatcher().extractEntity(actor,0F);
+            var rig=dev.wildercord.client.render.FolkPortrait.displayedRig(state);
+            check(outfit!=null && outfit.equals(rig),"wrong clothes "+rig+" on "+actor.getName().getString());
+        });
+        client.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions
+            .of("firstlight_"+tag("dress_"+seat+"_"+label)).disableCounterPrefix());
+    }
+    private void staff(){
+        for(int seat:new int[]{1,4}){
+            // Wait for the worker to come round the bench. Keep the
+            // apron, knees and boots visible together in the front view.
+            for(int i=0;i<role(seat).period()+72;i+=3){
+                if(world.getServer().computeOnServer(s->{
+                    var a=member(seat);
+                    double phase=role(seat).local(level.getGameTime());
+                    return a.position().distanceToSqr(a.xo,a.yo,a.zo)<.00022
+                        && (seat==1?phase>.328 && phase<.416:phase>.02 && phase<.078 || phase>.568 && phase<.596);
+                }))break;
+                client.waitTicks(3);
+            }
+            sample(seat,"front",8,1.89);
+            sample(seat,"side",-38,2.183);
+            sample(seat,"street",seat==1?46:14,4.48);
+        }
+    }
     @Override protected void record(){
         time(225);
         var g=place();
         street(tag("yard"),g.x()-24,g.z()-24,g.x()+23,g.z()+23);
         loaded(g.x(),1,g.z()+20);
         server(this::start);
+        if(promise())staff();
         if(rain())world.getServer().runCommand("weather rain 900");
         // Stand on the open side of the triangle for the entire exchange.
         look(-3.47,-14.47,0,-13.37);

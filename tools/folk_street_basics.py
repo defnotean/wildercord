@@ -51,6 +51,10 @@ def boot(p,f,s,side):
     hem,shaft,width,tip,trouser=BOOT[j]
     if j==SAILOR and f.v:
         hem,shaft,width,tip,trouser=6.382,3.91,2.344,4.294,'deep'
+    cutname=getattr(f,'workshop',None)
+    if cutname in ('chime','striker'):
+        hem,shaft,width,tip,trouser=4.641,4.427,2.338,3.967,'saddle'
+    if cutname=='satchel':trouser='sable_ink'
     x=s*X
     upper=p.legs[s]
     lower=p.rig.joints['shin_'+side]
@@ -58,7 +62,9 @@ def boot(p,f,s,side):
     wide=min(4.011,width*1.192)
     bare=j==SAILOR and f.girl
     hose=H if j in (SWEEP,HERALD) or bare else trouser if j==TAILOR else 'gear'
+    if cutname in ('chime','striker'):hose='saddle'
     def r(h,w,z=0):return R(h,w,w*1.144,.195*w,x,z)
+    if cutname=='chime':wide=1.908
     bands(upper,trouser,r(6.473,wide*.887),r(9.411,wide),r(13.724,wide*1.051),
           r(15.174,wide*.911))
     bands(lower,hose,r(1.18,width*.833),r(3.019,width*.804),r(5.834,width*.971),
@@ -164,9 +170,16 @@ def sleeve(p,f,s,side):
         hue=A if j==MARKET else U
         y=20.121 if j in (SMITH,MASON,SAILOR) else 18.794
         q=d+(1.109 if j==SMITH else 1.437)
+        if hasattr(f,'workshop'):
+            q=d+(.943 if f.girl else .752)
         bands(b,hue,r(y-.262,q*.984),r(y+.614,q*1.066,.094,.182),
               r(22.623,q*1.083,.09,.367),r(24.124,q,.134,.561),r(24.898,q*.649,.147,.866,-.14),
               north='loft' if hue==U else None)
+        if hasattr(f,'workshop'):
+            # A rolled turnback below the upper sleeve, above the moving elbow.
+            bevel(b,'wash',x,y+.277,.023,q*1.037,1.171,q*1.186,.245,rz=s*10)
+            bevel(b,'cream',x,y+.193,-.069,q*1.102,.72,q*1.157,.232,rz=s*9)
+            return
         bevel(b,'wash',x,y+.183,0,q*1.138,1.414,q*1.258,.189,rz=s*8)
         bevel(b,U,x,y+.172,-.069,q*1.171,.883,q*1.259,.191,rz=s*8)
         bevel(b,U,x,y-.482,-.074,q*1.134,.571,q*1.246,.21,rz=-s*4)

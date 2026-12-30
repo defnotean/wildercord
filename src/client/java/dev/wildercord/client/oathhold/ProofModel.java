@@ -76,7 +76,7 @@ final class ProofModel {
                 d.push(1.122,2.428,0).lean(-.447-.898*down);
                 d.box(0,.495,0,.224,1.196,.197,STEEL);
                 d.box(0,.996,0,.681,.412,.569,b?WOOD:RED);d.pop();
-                if(b)d.line(1.826,2.75,0,2.539,.39+.42*down,-1.114,.156,SILK);
+                if(b)d.stroke(1.826,2.75,0,2.539,.39+.42*down,-1.114,.156,SILK);
                 else d.box(.451,2.898,0,1.063,.727,.859,BRASS);
             }
             case LANTERN->{
@@ -88,7 +88,7 @@ final class ProofModel {
                 if(b)d.pop();
                 else for(int i=0;i<3;i++){
                     double a=i*PI*2/3.;
-                    d.line(0,.56,0,1.443*cos(a),-.371,1.24*sin(a),.359,BRASS);
+                    d.stroke(0,.56,0,1.443*cos(a),-.371,1.24*sin(a),.359,BRASS);
                 }
                 d.pop();
             }
@@ -108,7 +108,7 @@ final class ProofModel {
                 d.box(-.31,1.642,.342,3.772,3.226,.399,ASH);
                 d.box(.578+test*.927,1.721,-.154,2.074,.541,.503,STEEL);
                 d.box(.526+test*.927,1.755,-.474,.428,.953,.518,BRASS);
-                if(b)d.line(1.477,3.624,-.62,1.477,.124,-.62,.121,SILK);
+                if(b)d.stroke(1.477,3.624,-.62,1.477,.124,-.62,.121,SILK);
                 else d.box(1.682,2.073,-.418,.862,.203,.309,LIGHT);
             }
             case DIRIGIBLE->{
@@ -147,7 +147,7 @@ final class ProofModel {
                 d.box(-1.476,1.15,-.471,.357,2.279,.469,BRASS);
                 d.box(.171,1.646,-.746,1.388,.223,.193,RED);
                 if(b){
-                    d.line(1.174,1.517,0,2.238,2.794+.295*wiggle,0,.422,SILK);
+                    d.stroke(1.174,1.517,0,2.238,2.794+.295*wiggle,0,.422,SILK);
                     for(int i=0;i<3;i++)d.box(1.491+i*.247,2.226+i*.267+.21*wiggle,0,.797,.269,.395,GLASS);
                 }
                 else for(int s:SIDES){
@@ -168,8 +168,8 @@ final class ProofModel {
             case LENS->{
                 d.box(0,.91,.576,.366,1.821,.353,WOOD);
                 ring(d,0,1.888,0,1.616,BRASS);
-                d.line(-2.714,1.95+wiggle*.15,-.071,1.483,1.884,-.071,.172,RED);
-                d.line(.667,.538,0,.694,2.727,0,.183,STEEL);
+                d.stroke(-2.714,1.95+wiggle*.15,-.071,1.483,1.884,-.071,.172,RED);
+                d.stroke(.667,.538,0,.694,2.727,0,.183,STEEL);
                 if(b)for(int s:SIDES)d.box(.682+s*.471,1.946,-.257,.162,.961,.247,SILK);
                 else d.box(.682,1.946,-.257,1.286,.143,.247,INK);
             }
@@ -194,7 +194,7 @@ final class ProofModel {
                 d.box(0,.397,0,4.511,.717,2.488,ASH);
                 for(int s:SIDES)d.box(s*1.597,.926,0,1.469,.415,2.426,STEEL);
                 d.box(0,.819,0,b?1.953:1.136,b?.739:.618,1.106,b?LEAF:FIRE);
-                for(int s:SIDES)d.line(0,1.127,0,s*.761,1.649+test*.76,.139,.453,LEAF);
+                for(int s:SIDES)d.stroke(0,1.127,0,s*.761,1.649+test*.76,.139,.453,LEAF);
             }
             case MOON->{
                 d.box(0,1.167,.627,3.239,1.622,.47,ASH);
@@ -209,7 +209,7 @@ final class ProofModel {
                 d.box(0,0,0,1.976,1.756,1.733,RED);
                 for(int s:SIDES)d.box(s*1.124,0,0,.452,2.217,2.211,WOOD);
                 d.pop();
-                if(b)for(int s:SIDES)d.line(0,.174,0,1.827*s,1.348,0,.572,SILK);
+                if(b)for(int s:SIDES)d.stroke(0,.174,0,1.827*s,1.348,0,.572,SILK);
                 else d.box(.418,.223,0,2.784,.263,1.427,BRASS);
             }
             case CITRON->{
@@ -279,7 +279,7 @@ final class ProofModel {
             case HARP->{
                 for(int s:SIDES)d.box(1.933*s,1.515,.216,.467,3.024,.58,WOOD);
                 d.box(0,2.948,.216,4.098,.423,.62,BRASS);
-                for(int i=-1;i<=1;i++)d.line(i*1.043,0,0,1.043*i+.069*sin(t*5+i),2.976,0,.124,LIGHT);
+                for(int i=-1;i<=1;i++)d.stroke(i*1.043,0,0,1.043*i+.069*sin(t*5+i),2.976,0,.124,LIGHT);
                 if(b)ring(d,wiggle*1.047,1.617,-.346,.412,SILK);
                 else d.box(wiggle*1.047,1.617,-.346,1.023,.752,.467,RED);
             }
@@ -330,7 +330,7 @@ final class ProofModel {
                 d.push(-1.661,1.472,0).lean(.628*test);
                 d.box(1.669,0,0,3.463,.302,2.013,ASH);
                 if(b)ring(d,3.019,.736,0,.586,RED);
-                else d.line(3.056,0,0,3.927,1.39,0,.379,BRASS);
+                else d.stroke(3.056,0,0,3.927,1.39,0,.379,BRASS);
                 d.pop();
             }
             case HELM_WHEEL->{
@@ -353,7 +353,7 @@ final class ProofModel {
                     d.pop();
                 }
                 for(int i=1;i<=3;i++)d.box(0,.421+i*.591,0,i*(.929+.399*test),.154,.156,STEEL);
-                if(b)d.line(0,.377,0,2.879,.851+test,0,.211,RED);
+                if(b)d.stroke(0,.377,0,2.879,.851+test,0,.211,RED);
                 else d.box(0,.643,0,.674,.677,.687,BRASS);
             }
         }

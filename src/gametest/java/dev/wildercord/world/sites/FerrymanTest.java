@@ -216,7 +216,9 @@ public final class FerrymanTest extends CrewWalkTest {
         tie(1,"brass");
         learn(2,"tip",3);
         view("before",29.478,2.69,84.813,34.316,2.41,84);
+        view("first_load",45.5,5.73,87.7,45.5,6.32,81.5);
         story();
+        view("other_rail",45.5,5.73,87.7,45.5,6.32,81.5);
         time(14407);
         view("after",29.478,2.69,84.813,34.316,2.41,84);
         view("walk",28.277,2.696,74.23,34.084,3.28,81);

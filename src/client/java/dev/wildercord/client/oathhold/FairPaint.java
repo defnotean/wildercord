@@ -99,6 +99,12 @@ final class FairPaint {
         strip(a,b,across,color);
         strip(a,b,up,color);
     }
+    /** A rule on a page or the rib of a scale model. Width is in the
+     * model's own units, including when the page is tucked under an arm. */
+    void stroke(double x,double y,double z,double u,double v,double d,double width,int color){
+        Carving.rod(this,color,width,x,y,z,u,v,d);
+    }
+    /** For world-space cords with constant radius between moving endpoints. */
     void line(double x,double y,double z,double u,double v,double d,double radius,int color){
         thread(pos(x,y,z),pos(u,v,d),radius,color);
     }

@@ -18,6 +18,28 @@ import static dev.wildercord.folk.RoadTrip.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class RoadTripTest {
+    @Test void walkCanStepOntoThePlannedBlockButNotLeaveForAnotherWorkplace(){
+        var counter=new BlockPos(13,169,10);
+        assertTrue(RoadTrail.toward(counter,counter));
+        assertTrue(RoadTrail.toward(counter,counter.above()));
+        assertFalse(RoadTrail.toward(counter,counter.above(2)));
+        assertFalse(RoadTrail.toward(counter,new BlockPos(8,170,8)));
+        assertFalse(RoadTrail.toward(null,counter));
+        assertFalse(RoadTrail.clearedDoor(RoadTrail.Stop.INN,counter,counter.south()));
+        assertTrue(RoadTrail.clearedDoor(RoadTrail.Stop.INN,counter,counter));
+        assertTrue(RoadTrail.clearedDoor(RoadTrail.Stop.WAGON,counter,counter.south()));
+        assertFalse(RoadTrail.atCounter(counter,counter.north(),169.5));
+        assertFalse(RoadTrail.atCounter(counter,counter,169.5));
+        assertTrue(RoadTrail.atCounter(counter,counter,169.0625));
+        assertTrue(RoadTrail.atCounter(counter,counter,169));
+    }
+    @Test void anOldRunnerOnlyNeedsTheLastFractionOfHeadroom(){
+        assertFalse(RoadSill.needsRoom(1.95,0));
+        assertFalse(RoadSill.needsRoom(1.8,.0625));
+        assertTrue(RoadSill.needsRoom(1.95,.0625));
+        assertFalse(RoadSill.needsRoom(1.95,.125));
+        assertFalse(RoadSill.needsRoom(2.04,.0625));
+    }
     @Test void aBenchOwnsTheLastStepOnlyWhileTheWorkerIsAvailable(){
         var visit=RoadTrip.begin(GUEST,"netweaver",LEVEL,HOME,HOME.east(),HOME.east(2),Place.TABLE,Activity.BENCH,15,false);
         assertTrue(visit.tending(15,true,false));

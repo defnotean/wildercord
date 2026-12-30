@@ -7,6 +7,7 @@ import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ public final class FoundrySoundTest extends CrewWalkTest {
     private record Toll(long at,String key,Vec3 source,float pitch){}
     private final List<Toll> heard=new CopyOnWriteArrayList<>();
     private int frame;
+    private java.util.UUID founder;
     @Override protected int delay(boolean first){return first?50:10;}
     @Override protected int distance(){return 5;}
 
@@ -65,6 +67,12 @@ public final class FoundrySoundTest extends CrewWalkTest {
         loaded(HOUSE.x(-4),1,z);
         var mount=BlockPos.containing(pos(HOUSE.x(-6),5,z));
         client.waitFor(mc->mc.level.getBlockState(mount).is(GOLD_BLOCK) && ready(mc),MAKER.period()+110);
+        server(()->{
+            var local=level.getEntitiesOfClass(OathholdCitizen.class,new AABB(mount).inflate(11),
+                c->c.founder()==MAKER && c.isAlive());
+            check(local.size()==1,"expected one founder "+local);
+            founder=local.getFirst().getUUID();
+        });
         SoundEventListener ear=(clip,set,volume)->{
             var id=clip.getIdentifier();
             if(!id.getNamespace().equals("wildercord") ||
@@ -90,6 +98,20 @@ public final class FoundrySoundTest extends CrewWalkTest {
             check(heard.isEmpty(),"bell without its mount "+heard);
         }finally{
             client.runOnClient(mc->mc.getSoundManager().removeListener(ear));
+        }
+    }
+
+    @Override protected void afterClose(TestWorldSave world){
+        var mount=BlockPos.containing(pos(HOUSE.x(-6),5,HOUSE.z));
+        try(var again=world.open()){
+            client.waitFor(mc->mc.level!=null && mc.player!=null && ready(mc),MAKER.period()+220);
+            again.getServer().runOnServer(s->{
+                var saved=s.overworld();
+                check(saved.getEntity(founder) instanceof OathholdCitizen worker && worker.founder()==MAKER
+                    && worker.isAlive(),"missing Wren founder "+founder);
+                check(saved.getBlockState(mount).isAir(),"mount regenerated");
+            });
+            System.out.println("BRONZE reopened "+MAKER.name()+" "+founder+" at the open mount");
         }
     }
 }

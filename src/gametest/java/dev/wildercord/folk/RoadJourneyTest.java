@@ -198,7 +198,8 @@ public final class RoadJourneyTest extends BuildingGallery {
             server(()->{
                 var a=trip(friend);
                 check(level.getEntity(id)==friend && friend.isAlive() && !friend.isNoAi(),"worker");
-                check(leg==null || a!=null && a.leg()!=Leg.BACK,"left early "+a+" "+friend.position());
+                check(leg==null || a!=null && a.leg()!=Leg.BACK,"left early "+a+" "+friend.position()+" worker "+friend.getLastDamageSource()
+                        +" visitor "+user().position()+" hurt "+user().getLastDamageSource());
                 seen=leg==null?a==null:a.leg()==leg && (stage==null || a.trail().orElseThrow().stage()==stage);
                 if(previous!=null){
                     double step=friend.position().distanceTo(previous);
@@ -227,6 +228,10 @@ public final class RoadJourneyTest extends BuildingGallery {
             double theta=angle*Math.PI/4.;
             var at=origin.add(Math.sin(theta)*2.77,0,Math.cos(theta)*2.77);
             if(!RoadSurvey.clear(level,BlockPos.containing(at)) || camp && !fire.closerToCenterThan(at,4))continue;
+            var guest=user();
+            // A free tile centre alone can still press the camera player
+            // into a porch post. Test their actual offset and full body.
+            if(!level.noCollision(guest,guest.getBoundingBox().move(at.subtract(guest.position()))))continue;
             var dir=target.subtract(at.add(0,user().getEyeHeight(),0));
             user().teleportTo(level,at.x,at.y,at.z,Set.<Relative>of(),
                     (float)Math.toDegrees(Math.atan2(-dir.x,dir.z)),

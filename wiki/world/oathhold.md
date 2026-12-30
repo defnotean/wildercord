@@ -79,14 +79,14 @@ You can start in any window. To mark one directly, use the word in the last colu
 
 ### A clock for sleepers
 
-At **Minute Hand**, go to the north side of the big clock around 10 in the morning. Someone has found a tiny bell. The night shift needs to wake one person in a room full of sleepers. Stay to hear three people try to solve it.
+At **Minute Hand**, go to the north side of the big clock around 10 in the morning. Look for the apprentice with a watch on her teal apron and a tiny bell on her palm. The night shift needs to wake one person in a room full of sleepers. Stay to hear three people try to solve it.
 
 1. When they finish asking the question, speak to the apprentice with an empty hand. Choose **May I join you?** Ask what happened. A soft felt hammer and a thread lead to different drawings, experiments and lessons.
-2. You can leave them to get on with it or promise to walk with **Petra Mira Oakenshield**. Meet her at 08:05 the next morning, four paces west of the display’s north side. Walk beside her all the way round to the south desk. If you miss her, catch her after the delivery that day. Ask to make it up to her and keep the new appointment.
+2. You can leave them to get on with it or promise to walk with **Petra Mira Oakenshield**. Meet her at 08:05 the next morning, four paces west of the display’s north side. Look for the brass star hanging from her blue cap and a roll of papers at her hip. Walk beside her all the way round to the south desk. If you miss her, catch her after the delivery that day. Ask to make it up to her and keep the new appointment.
 3. Look for the experiment at the south bench a day after the first walk. The drawing travels back the following morning. On the next working day the apprentice shows the result on the north side. Keep the square loaded during their shifts. They need time to travel and can pick up unfinished work on a later day.
 4. Come back in daylight after the lesson. If you walked together, Petra may see you across the square and bring the drawing over. You can keep walking. Speak to her later and choose the story title when you have a **blank book and quill** in your pack. You can agree to bind six signed pages. The workshop leaves your diary and named books alone.
 
-At **The First Strike**, listen for the hammer head in the dustpan around 11:14. There’s a problem at the clinic door. **Matthias Greymantle** leaves at 09:17 on delivery days. Try missing the first walk here. An apology earns another chance. Matthias remembers whether you actually came.
+At **The First Strike**, look for the apprentice in the red kerchief. Listen for the hammer head in the dustpan around 11:14. There’s a problem at the clinic door. **Matthias Greymantle** leaves at 09:17 on delivery days. You’ll know him by his green cap, red scarf and long broom. Try missing the first walk here. An apology earns another chance. Matthias remembers whether you actually came.
 
 Use `/adventurer gifts visits off` for a quiet afternoon. Choose `rare`, `normal` or `often` to allow visits again. These settings also affect approaches elsewhere. The workshop stories at Minute Hand, The First Strike, Engine House and Wintering Ground have recorded voices. Other squares use captions.
 
@@ -188,7 +188,7 @@ Follow the chart back to the orange awning at **Canal Curios**. Ask Ollie Sedge 
 
 **Make the sword miss.** You want its edge to pass through the space you just left. Once the whole stroke clears you, a loop of rope flashes on your opponent. Hit that same opponent with a melee attack within two seconds. Taking a hit or blocking one breaks the loop. Your knot needs twelve seconds to recover. If you’ve earned the Empty Harness in the tournament, the knot gives each player six more aura.
 
-There’s a model of the **Stone Loach** in the last window. Find the real boat and read the log on deck. Ask Gerrit Split or Pavel Tall about the broken rail at the west barracks. Bring the news to Ollie for 90 XP. He’ll shorten your recovery to ten seconds. Look in the last window again.
+Step inside **Canal Curios**. Look up between the stairs at the **Stone Loach** hanging from the rafters. See what her crane is carrying. Find the real boat and read the log on deck. Ask Gerrit Split or Pavel Tall about the broken rail at the west barracks. Bring the news to Ollie for 90 XP. He’ll shorten your recovery to ten seconds. Go back to the shop and look for the red and white stripes on the new load. If you visit with a friend, each of you sees the result of your own trip. In an older shop the model hangs from the original chain above the ledger. Leave the chain, desk and grindstone in place.
 
 Use `/adventurer glove` for both scores and directions, `/adventurer glove hide` to untie it or `/adventurer glove show` to wear it again.
 

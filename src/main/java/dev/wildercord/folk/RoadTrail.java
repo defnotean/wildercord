@@ -11,6 +11,21 @@ import net.minecraft.core.UUIDUtil;
  * visitor, clock, reservation and the one worker walking this path. */
 record RoadTrail(Stop stop,BlockPos via,Optional<UUID> host,Stage stage,long since,
                  BlockPos refuge,boolean passed,boolean wet,String recipe) {
+    static boolean toward(@org.jspecify.annotations.Nullable BlockPos wanted,BlockPos actual){
+        return wanted!=null && actual.getX()==wanted.getX() && actual.getZ()==wanted.getZ()
+            && Math.abs(wanted.getY()-actual.getY())<=1;
+    }
+    /** A visitor can be close to the destination and still be standing
+     * on the far side of an inn table. Step onto the tile we reserved. */
+    static boolean atCounter(BlockPos landing,BlockPos feet,double y){
+        return landing.equals(feet) && Math.abs(y-landing.getY())<.4;
+    }
+    // An adult can be within the usual arrival radius with half their
+    // body still inside an inn's door. Finish the last step before the
+    // companion gives control back to their ordinary work schedule.
+    static boolean clearedDoor(Stop place,BlockPos home, BlockPos feet){
+        return place!=Stop.INN || home.equals(feet);
+    }
     enum Stop { FIRE, INN, WAGON, MARK }
     enum Stage { WALK, RAIN, SEEK, REST, VISIT, WAIT, SHARE, FINISHED }
     static final int RANGE=28;

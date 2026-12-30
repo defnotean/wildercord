@@ -75,8 +75,8 @@ def watch(v=1):
     return finish(p,m,a)
 
 
-def sweeper(v=0):
-    p=citizen(13,v)
+def sweeper(v=0,*,workshop=None):
+    p=citizen(13,v,workshop=workshop)
     m=Motion(p,hold(6,18,-1,out=22),hold(17,54,1,out=19,roll=8),
              look=(1,17,4),torso=(-8,-13,-1),free=0,phase=.4,greet='nod')
     a=m.work(TIME[13])
@@ -90,8 +90,8 @@ def sweeper(v=0):
     return finish(p,m,a)
 
 
-def market(v=1):
-    p=citizen(14,v)
+def market(v=1,*,workshop=None):
+    p=citizen(14,v,workshop=workshop)
     m=Motion(p,hold(23,46,1),hold(23,46,1),free=0,look=(6,-11,-3),
              torso=(2,19,3),step=16,phase=.36,greet='nod')
     a=m.work(TIME[14])
@@ -100,7 +100,11 @@ def market(v=1):
     m.arms(a,1,{.19:hold(24,51,1,reach=6),.36:hold(35,65,9,reach=34),.48:hold(21,56,6,reach=19),
                 .64:hold(36,68,-9,reach=14,out=39),.77:hold(26,51,1,out=24)})
     m.arms(a,-1,{.34:hold(24,47,0,reach=9),.68:hold(16,62,0,reach=9)})
-    m.turn(a,'apples',{.26:(-.41,.43,-.13),.46:(-.91,.14,-.21),.67:(-1.21,.51,-.07)},True)
+    # Preserve both grip locations on the rim when a fitted jacket
+    # draws the shoulder sockets closer together.
+    arc={.26:(-.41,.43,-.13),.46:(-.91,.14,-.21),.67:(-1.21,.51,-.07)}
+    if workshop:arc={t:(x*.68,y,z+.218) for t,(x,y,z) in arc.items()}
+    m.turn(a,'apples',arc,True)
     say(a)
     return finish(p,m,a)
 
@@ -153,3 +157,6 @@ def write(g):
         for v in range(4):save(actor(v),i,v)
     # The same dockhand in rain gear, still cut zero in saved worlds.
     save(PEOPLE[SAILOR](0,rain=True),SAILOR,0)
+    from folk_workshop import CUTS
+    for alias,(i,v,*_) in CUTS.items():
+        save(PEOPLE[i](v,workshop=alias),i,v)

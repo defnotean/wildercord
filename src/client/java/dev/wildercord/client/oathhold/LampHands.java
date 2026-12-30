@@ -668,9 +668,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(f instanceof CookHands.Diner)raised=-.22;
         if(f instanceof PageHands.Reader g)raised=g.gaze(t);
         if(f instanceof FirelightHands g)raised=g.gaze(t);
-        return new Quaternionf().rotationYXZ(
+        var head=new Quaternionf().rotationYXZ(
             (float)(player?.214*sin(t*.054+f.id()):.197*sin(.062*t+f.id())*(1-work)),(float)(-.043+raised*work-.43*bow+.052*breath),
             (float)(.09*cos(t*.083+f.id())));
+        return f instanceof GuildHand g && !ProofHands.live(this)?GuildTools.glance(g,this,head):head;
     }
     Map<String,Quaternionf> joints(){
         if(ribbons!=null)return ribbons.joints();
@@ -679,7 +680,12 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         var spine=spine();
         m.put("body",spine);
         m.put("head",new Quaternionf(spine).conjugate().mul(gaze()));
-        m.put("hem",new Quaternionf().rotationY((float)(.163*speed*sin(stride))));
+        boolean longSkirt=f instanceof GuildHand a && "city_townsfolk_chime_1".equals(CityDress.workshop(a));
+        var hem=new Quaternionf().rotationY((float)(.163*speed*sin(stride)));
+        if(longSkirt)hem.rotateX((float)(.109+.257*speed*(.47+.53*abs(sin(stride)))));
+        m.put("hem",hem);
+        if(f instanceof GuildHand g && "city_townsfolk_striker_2".equals(CityDress.workshop(g)))
+            m.put("swing_apron",new Quaternionf());
         m.put("cape",new Quaternionf().rotationX((float)(-.184-.37*speed+.083*cos(stride))));
         double mouth=f instanceof CourtGuest?
             acting!=null && HearingTurn.action(settlement)==HearingTurn.SPEAK?acting.mouth().open()*.263:0:choir?(.123+.069*cos(t*.617))*(1-bow):f.gesture()==HOST?.102*work*(1+breath):0;
@@ -752,6 +758,11 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             if(f instanceof SunTroupe g && FeatherPlayers.foot(m,this,g,s))continue;
             double b=stride+(s>0?0:PI);
             double up=max(0,sin(b))*speed;
+            if(longSkirt){
+                FighterRig.plant(m,lift,s,(float)(s*1.706),(float)(1.61+up*1.862),
+                    (float)(s*(.217+2.184*bow)+3.423*speed*cos(b)),(float)(up*15));
+                continue;
+            }
             FighterRig.plant(m,lift,s,(float)(s*(2.194+.739*bow)),
                 (float)(1.64+up*3.64),(float)(s*(.384+3.118*bow)+4.509*speed*cos(b)),(float)(up*21));
         }
@@ -771,6 +782,10 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         if(fly && expression==null)body=wearing(FlyHands.face(this,palette));
         boolean proof=ProofHands.live(this) && distance<24*24;
         if(proof && expression==null)body=wearing(ProofHands.face(this,palette));
+        // Match the authored head about its collar. Also check the actual
+        // skin, so a saved worker in an older cut retains its original face.
+        String tailored=proof?CityDress.workshop((GuildHand)f):null;
+        double fit=tailored!=null && skin.getPath().endsWith("/"+tailored+".png")?.539:1;
         var dressed=body;
         boolean byLamp=court || fly || proof || NaveHands.live(this) && distance<24*24;
         String kit=quay || byLamp?"talking_worker":close?(fingers?"expression_hands":"expression"):
@@ -790,7 +805,7 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
             int detail=distance<21*21?2:distance<43*43?1:0;
-            if(byLamp)NaveHands.perform(d,dressed,palette,detail);
+            if(byLamp)NaveHands.perform(d,dressed,palette,detail,fit);
             dressed.draw(d,detail,light,mesh.civicShoulder());
         });
         stack.popPose();

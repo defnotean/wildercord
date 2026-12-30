@@ -251,6 +251,41 @@ class VisualInventoryTests(unittest.TestCase):
         self.assertIn('30 seconds',lang['message.wildercord.sacred_pig.confirm'])
         self.assertEqual(lang['message.wildercord.sacred_pig_map.found'].count('%s'),2)
 
+    def test_all_sixteen_handles_are_individually_built(self):
+        from master_forge import Forge,DESIGNS,fit_tang
+        stored=json.loads((g.ASSETS/'rigs/master_blades.json').read_text())
+        bindings,weights=set(),set()
+        for forge in DESIGNS:
+            name=forge.__name__
+            with self.subTest(school=name):
+                # Compare at identical radius before the individual grip
+                # lengths are applied. Dye alone cannot change these points.
+                core=Forge(name)
+                core.wrap(1.)
+                binding=frozenset(core.points)
+                self.assertNotIn(binding,bindings)
+                bindings.add(binding)
+                self.assertGreater(len(binding),100)
+                rear=Forge(name)
+                rear.pommel()
+                weight=frozenset(rear.points)
+                self.assertNotIn(weight,weights)
+                weights.add(weight)
+                self.assertLess(max(y for x,y,z in weight),-5)
+                model=Forge(name)
+                model.hilt(name in ('iron','stone','tide','dawn'))
+                model.steel=len(model.faces)
+                forge(model)
+                fit_tang(model)
+                mesh=stored[name]
+                self.assertEqual((mesh['steel'],mesh['stop']),(model.steel,model.stop))
+                self.assertTrue(all(tuple(p)==q for p,q in zip(mesh['points'],model.points,strict=True)))
+                self.assertTrue(all(tuple(f)==q for f,q in zip(mesh['faces'],model.faces,strict=True)))
+                self.assertGreater(min(model.points[i][1] for f in model.faces[model.steel:model.stop]
+                                       for i in f[1:]),0)
+        self.assertEqual(len(bindings),16)
+        self.assertEqual(len(weights),16)
+
     def test_named_weapons_share_the_forged_surface_across_hands(self):
         from master_burnish import WIDTH
         from regalia_art import SCHOOLS

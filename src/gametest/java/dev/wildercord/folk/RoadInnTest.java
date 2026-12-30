@@ -32,10 +32,11 @@ public final class RoadInnTest extends BuildingGallery {
     private WayfarerKeeper cook;
     private UUID runner,host;
     private BlockPos door;
-    private boolean arrived,opened;
+    private boolean arrived,opened,stooped;
     private Vec3 last;
     private double distance;
     private int price;
+    private long traded;
     private ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
     @Override protected int fieldOfView(){return 69;}
 
@@ -51,6 +52,10 @@ public final class RoadInnTest extends BuildingGallery {
             host=cook.getUUID();
             door=BlockPos.containing(pos(11,1,6));
             check(level.getBlockState(door).getBlock() instanceof DoorBlock,"inn door "+door);
+            var sill=BlockPos.containing(pos(11,1,7));
+            check(level.getBlockState(sill).isAir() &&
+                    level.getBlockState(sill.below()).is(net.minecraft.world.level.block.Blocks.WOOL.pick(
+                        net.minecraft.world.item.DyeColor.RED)),"raised tread below the lintel");
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
@@ -97,11 +102,18 @@ public final class RoadInnTest extends BuildingGallery {
             menu.setSelectionHint(row);
             menu.tryMoveItems(row);
             check(!menu.quickMoveStack(p,2).isEmpty(),"stew trade");
+            traded=level.getGameTime();
         });
-        client.waitTicks(8);
+        // The appointment advances on the server every four ticks.
+        // Eight client frames can finish before the merchant ticks once.
+        for(int i=0;i<80 && !world.getServer().computeOnServer(s->level.getGameTime()>=traded+8);i+=2)
+            client.waitTicks(2);
         server(()->{
             var p=user();
-            check(trip(courier).trail().orElseThrow().stage()==Stage.WAIT,"unable to leave the cook to trade");
+            check(level.getGameTime()>=traded+8 && cook.getTradingPlayer()==p
+                && trip(courier).trail().orElseThrow().stage()==Stage.WAIT,"unable to leave the cook to trade "+
+                trip(courier)+" old="+traded+" now="+level.getGameTime()+" trading="+cook.isTrading()+
+                " from "+courier.position()+" guest "+p.position()+" cook "+cook.position());
             p.closeContainer();
             check(p.getInventory().countItem(Meals.MEALS.get("hearty_stew"))==1
                     && p.getInventory().countItem(Items.EMERALD)==6-price,"real purchase "+price);
@@ -121,18 +133,27 @@ public final class RoadInnTest extends BuildingGallery {
             check(memory!=null && memory.witness().equals(Life.identity(cook)),"the cook missed the meal");
             check(p.getInventory().countItem(Items.BOWL)==1 && p.getInventory().countItem(Meals.MEALS.get("hearty_stew"))==0,
                     "one shared purchase");
+            // Recreate the old raised threshold in this test save only.
+            var sill=BlockPos.containing(pos(11,1,7));
+            level.setBlock(sill,net.minecraft.world.level.block.Blocks.CARPET.pick(
+                net.minecraft.world.item.DyeColor.RED).defaultBlockState(),3);
             check(stop(courier,p),"finish");
         });
         follow(true);
-        server(()->check(!booked(user()) && !cook.isTrading() && RoadBook.of(user()).equals(RoadBook.EMPTY),
-                "ordinary duty"));
+        server(()->{
+            check(courier.getZ()<door.getZ(),"still in the doorway "+courier.position()+" on "+door);
+            check(stooped,"missed the old sill "+courier.position());
+            check(!RoadSill.lowered(courier),"still stooping "+courier.position());
+            check(!booked(user()) && !cook.isTrading() && RoadBook.of(user()).equals(RoadBook.EMPTY),
+                "visit still booked");
+        });
         System.out.println("ROAD INN same courier crossed real inn door, merchant paid "+price+
                 ", cooked supper, three witnesses, home "+runner+" "+host);
     }
 
     private void follow(boolean returning){
         arrived=false;
-        for(int i=0;i<182 && !arrived;i++){
+        for(int i=0;i<(returning?728:182) && !arrived;i++){
             server(()->{
                 var a=trip(courier);
                 check(level.getEntity(runner)==courier && level.getEntity(host)==cook && !courier.isNoAi()
@@ -142,11 +163,15 @@ public final class RoadInnTest extends BuildingGallery {
                 if(!returning)distance+=step;
                 last=courier.position();
                 if(level.getBlockState(door).getValue(DoorBlock.OPEN))opened=true;
+                if(RoadSill.lowered(courier)){
+                    check(returning,"unnecessary stoop on level ground");
+                    stooped=true;
+                }
                 if(!user().hasLineOfSight(courier) || user().distanceToSqr(courier)>11.4)watch(courier,false);
                 arrived=returning?a==null:a.trail().orElseThrow().stage()==Stage.VISIT;
                 if(!returning && !arrived && a.trail().orElseThrow().stage()==Stage.WAIT)watch(courier,true);
             });
-            if(!arrived)client.waitTicks(4);
+            if(!arrived)client.waitTicks(returning?1:4);
         }
         server(()->check(arrived,"failed to reach "+trip(courier)+" from "+courier.position()+
                 " by "+user().position()+" with host "+cook.position()));

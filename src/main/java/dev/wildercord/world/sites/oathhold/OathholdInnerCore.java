@@ -167,6 +167,7 @@ public final class OathholdInnerCore {
 					// Showcase Canal-Side Curio & Armor Shop-House with double-height mezzanine loft
 					OathholdBuildings.build(c, 0, 35, 67, 55, 89, 2, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB,
 						false, OathholdBuildings.Theme.CITADEL, false, 777);
+					LoachRoom.PLAN.place(c, LoachRoom.X, 0, LoachRoom.Z);
 					OathholdStreetscape.hedgePlanter(c, 57, 0, 68, 61, 88);
 					OathholdStreetscape.patioTable(c, 58, 1, 78, Blocks.CARPET.red().defaultBlockState(), Blocks.WOOL.white().defaultBlockState());
 					c.lecternBook(46, 1, 83, Direction.WEST, "Uncollected Arms", "Canal Curios", List.of(

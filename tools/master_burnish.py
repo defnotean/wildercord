@@ -12,21 +12,21 @@ from regalia_art import rgb
 # polished lip, winding, light channel, white core and cabochon.
 # Lines follow the sixteen individual greatblade studies.
 FINISH = {
-    'ember':     '201924 512c32 965049 d7c8c5 442120 a76130 ffbe63 8c2027 db380c ffaf25 ff650a',
-    'gale':      '243e4a 3c7570 bbc8c8 f6f7f1 353348 858795 eff4ff 225247 167c55 a4f49a 17df87',
-    'stone':     '3f3034 705253 b4978b f6dbb5 542722 b7602e ffd576 673325 ff5805 ffd441 ff8b1b',
-    'rime':      '12274a 20497d 91bbdf effbff 333555 7188b0 d5f4ff 215084 115ddd 99e9ff 399bfb',
-    'thunder':   '5f2409 d77308 ffc743 fff5d3 57251d b76a28 ffd277 392032 ffb10a fffff2 ffb214',
-    'verdant':   '0d2722 195338 70963d b8d35a 422127 b97934 ffea89 215339 c48633 fdea77 ed244e',
-    'hollow':    '190f22 3f2346 8d648e d3b1d2 2b1735 84628c f0c7ff 4e215d 9322c9 f2a1ff cc32ed',
-    'starlit':   '0e133e 15235a 5b62ac f6ce80 572928 bd7126 ffe7a0 301c32 4342a7 fff2ac ffaa31',
+    'ember':     '201924 512c32 965049 d7c8c5 442120 a76130 ffbe63 b72736 f3560f ffc041 ff791b',
+    'gale':      '243e4a 3c7570 bbc8c8 f6f7f1 353348 858795 eff4ff 377766 149066 b0ffb6 39fc97',
+    'stone':     '3f3034 705253 b4978b f6dbb5 542722 b7602e ffd576 955e4a ff590a ffd441 ff9f19',
+    'rime':      '12274a 20497d 91bbdf effbff 333555 7188b0 d5f4ff 264786 0b85fa b3efff 4db2fa',
+    'thunder':   '5f2409 d77308 ffc743 fff5d3 57251d b76a28 ffd277 202349 ffb10a fffff2 ffb214',
+    'verdant':   '0d2722 195338 70963d b8d35a 422127 b97934 ffea89 316142 d9a445 ffea81 ff466c',
+    'hollow':    '190f22 3f2346 8d648e d3b1d2 2b1735 84628c f0c7ff 762c86 db4dfd ffc3ff d450ff',
+    'starlit':   '0e133e 15235a 5b62ac f6ce80 572928 bd7126 ffe7a0 244699 775dce fffbb9 ffaa28',
     'hourglass': '452425 855559 ceaa7d ffeacc 4a2722 b7631b ffd46b 6a3433 c1590a ffdf50 ff8b0a',
     'crimson':   '290e1b 541421 983342 e4afa1 280e23 974150 ffba8b 92182b 970d1a ff7048 fb1922',
-    'tide':      '051236 004491 adc8e0 fffff5 442936 b97731 ffd393 183967 175a93 31ccff 1a88ee',
+    'tide':      '051236 004491 adc8e0 fffff5 442936 b97731 ffd393 235297 2571c3 63e8ff 1a88ee',
     'iron':      '221820 493c41 958383 e0d4cd 281d2d 886f73 e6d3c0 42323d 623e4a e3c2b9 cfae9a',
     'dune':      '6c361f b45b21 db8540 ffe4a6 5c2b20 bd6928 ffda81 a01e26 ff810a ffd34b ff9525',
     'echo':      '0a1d23 174449 89a9ab c8e2e1 353143 728592 c1eaf5 203441 028779 77fff1 10ddbd',
-    'dawn':      '874720 d8883d eebc6a fff1cd 572519 b1641a fbd483 652f20 d5832d ffd468 ff790d',
+    'dawn':      '874720 d8883d eebc6a fff1cd 572519 b1641a fbd483 ac4a1d eb912a fff3b4 ff921c',
     'venom':     '1e1121 4c2644 885171 d696b9 431f23 b9751e f9d768 652457 778907 c6fc12 b9ff12'
 }
 # Positions and tilt of the major reflected planes along the blade.
@@ -54,6 +54,14 @@ def fleck(name,mat,u,y):
     """Selective inlay. Width is signed across one plane, from -1 to 1."""
     t=y/4
     if mat==7:
+        if name in ('thunder','starlit','verdant','stone','ember','dune','venom','hollow'):
+            # Broad webbing under the exposed spiral, narrower for
+            # the rapier and sabre so the two turnovers stay distinct.
+            pitch={'starlit':8,'thunder':10,'verdant':8,'hollow':7}.get(name,6)
+            band=(y-int(u*3.9))%pitch
+            if band<1:return .55
+            if band<2:return 1.44
+            return .94+.063*cos(y*.69+u)
         # Diamond binding around the leather core, underneath the wire.
         a=(y+u*2.5)%6
         b=(y-u*2.5)%6
@@ -83,7 +91,7 @@ def fleck(name,mat,u,y):
         if vein==2:return .69
         return .81 if u<0 else 1.
     elif name=='hollow' and mat in (1,8,9):
-        return 1.21 if abs(u)<.44 else .68
+        return (1.29 if abs(u)<.44 else 1.08) if mat==9 else (1.19 if abs(u)<.44 else .81)
     elif name=='starlit' and mat in (0,1):
         return 1.46 if (y*3+int(u*19))%31<2 else .67+.34*(1+sin(t*.66+u))
     elif name=='hourglass' and mat in (1,2):
@@ -121,9 +129,9 @@ def paint(name,mat,code):
             u=(x-15.5)/14.5
             grain=(((x//3*7+y//2*23+mat*11)^(x*y//47))%11-5)*.008
             bevel=mat in (2,3,5,6)
-            if -8.3<t<4 and mat in (4,5,6,7):
+            if -8.45<t<4 and mat in (4,5,6,7):
                 # Fine winding wire, with shadow in the hollow of the braid.
-                shade=(.63,.83,1.28,.95,.68)[min(4,max(0,int((u+1)*2.5)))]
+                shade=(.77,.991,1.336,1.146,.846)[min(4,max(0,int((u+1)*2.5)))]
             elif t<7.3:
                 # Keep a small asymmetric glint on the light side of the stone.
                 shiny=(y-3*u)%11

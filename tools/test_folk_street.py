@@ -48,7 +48,31 @@ def frames(clip):
         yield length * index / 73
 
 
+# New cuts have narrower hip sockets. Both the server-authored mesh
+# and the client foot solver use the actual socket of that employee.
+OUTFITS={
+    'city_townsfolk_chime_1':.686, 'city_townsfolk_striker_2':.722,
+    'city_sweeper_satchel_1':.704, 'city_sweeper_brush_2':.713
+}
+
+
 class StreetRigTest(TestCase):
+    def test_workshop_eyes_blink_and_sleep_at_the_scale_of_the_jaw(self):
+        for name,span in OUTFITS.items():
+            with self.subTest(name=name):
+                role,_,cut=name.rsplit('_',2)
+                ordinary=model(role+'_'+cut)
+                bones=model(name)
+                base=ordinary['head']['pivot']
+                self.assertEqual(base,bones['head']['pivot'])
+                for part in ('mouth','blink','fine_face','still_eyes','fine_locks'):
+                    wanted=[a+.539*(b-a) for a,b in zip(base,ordinary[part]['pivot'])]
+                    self.assertLess(dist(wanted,bones[part]['pivot']),.0002,part)
+                self.assertLess(abs(bones['arm_right']['pivot'][0]
+                    -ordinary['arm_right']['pivot'][0]*span),.0002)
+                blink=actions(name)['sleep']['bones']['blink']
+                self.assertLess(dist(sample(blink,'position',0),(0,-1.3*.539,-1.13*.539)),.0002)
+
     def test_each_cut_has_the_same_joint_chain_as_the_contact_solver(self):
         files = sorted((ROOT / 'models/entity/folk').glob('city_*.geo.json'))
         self.assertGreaterEqual(len(files), 64)
@@ -69,7 +93,7 @@ class StreetRigTest(TestCase):
                         self.assertEqual(joint['parent'], parent + '_' + side)
                         self.assertEqual(joint['pivot'], [sx, y, depth])
                     for limb, y in (('leg', 14.54), ('shin', 7.19), ('foot', 1.46)):
-                        self.assertEqual(bones[limb + '_' + side]['pivot'], [2.07*sign, y, 0])
+                        self.assertEqual(bones[limb + '_' + side]['pivot'], [round(2.07*sign*OUTFITS.get(name,1),4), y, 0])
                 masks = {face['wildercord_dye'] for joint in bones.values() for box in joint['cubes']
                          for face in box['uv'].values() if 'wildercord_dye' in face}
                 self.assertEqual(masks, {0, 2, 4, 6, 8})
@@ -78,7 +102,7 @@ class StreetRigTest(TestCase):
 
     def test_two_hands_stay_on_the_basket(self):
         for role, load, extent in (('baker', 'loaves', 5.761), ('townsfolk', 'apples', 5.561)):
-            for name in cuts(role):
+            for name in cuts(role) + [s for s in OUTFITS if s.startswith('city_'+role+'_')]:
                 bones = model(name)
                 book = actions(name)
                 for action in ('idle', 'walk', 'work', 'greet', 'talk'):

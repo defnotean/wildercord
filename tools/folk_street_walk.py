@@ -237,6 +237,9 @@ def basket(a,f,t,rise):
     dx=.12*sin(q-.14)
     dy=-rise*.377+.041*sin(q*2)
     dz=(-.146 if carrying else -.093)+.101*cos(q*2-.113)
+    # The workshop smock pulls in at the shoulder. Carry the same
+    # trug slightly closer to the waist during the moving stride.
+    if hasattr(f,'workshop'):dz+=.233
     return level,(dx,dy,dz)
 
 

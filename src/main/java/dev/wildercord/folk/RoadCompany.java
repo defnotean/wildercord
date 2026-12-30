@@ -110,6 +110,8 @@ public final class RoadCompany {
     static final class Driver {
         long apart=-1,nextStep,holdUntil,renew;
         boolean spoke,via,observed;
+        @Nullable BlockPos destination;
+        @Nullable WalkTarget course;
     }
     // No value points back to its key. Drop the driver on ordinary chunk
     // unload, then resume the persisted stage alongside the same entity.
@@ -126,6 +128,7 @@ public final class RoadCompany {
             if(!(e instanceof Mob m))return;
             if(m instanceof AbstractVillager)RoadCall.departing(m,l);
             if(LIVE.remove(m)==null)return;
+            RoadSill.clear(m);
             var a=trip(m);
             if(a==null || a.leg()==Leg.BACK)return;
             var p=l.getServer().getPlayerList().getPlayer(a.guest());
@@ -141,6 +144,10 @@ public final class RoadCompany {
                 var active=trip(actor);
                 var task=LIVE.get(actor);
                 if(active==null || task==null || actor.isRemoved()){LIVE.remove(actor);continue;}
+                if(actor instanceof Villager walker && active.trail().isPresent()){
+                    RoadSill.step(walker,l,active);
+                    if(!beat)keepCourse(walker,task);
+                }
                 if(beat)tick(l,actor,task,active);
                 else if(actor instanceof Villager v && active.activity()==Activity.BENCH)
                     attend(v,l,active,task);
@@ -148,10 +155,31 @@ public final class RoadCompany {
         });
     }
 
-    // The appointment makes decisions every fourth tick. The village
-    // brain can still choose a stroll on any of the three ticks between.
-    // Only a working villager owns this short last step. No searches,
-    // inventory changes or offers happen between decisions.
+    /** Do not let a work or gathering target chosen on the intervening
+     * ticks take a guest away from an agreed journey. Panic always wins. */
+    private static void keepCourse(Villager v,Driver task){
+        if(!free(v))return;
+        var brain=v.getBrain();
+        if(brain.hasMemoryValue(MemoryModuleType.HURT_BY) ||
+            brain.isActive(net.minecraft.world.entity.schedule.Activity.PANIC))return;
+        var chosen=brain.getMemory(MemoryModuleType.WALK_TARGET).orElse(null);
+        var wanted=task.course;
+        // Leave the trip target present between route decisions. If we
+        // just clear the memory, the villager can choose work before
+        // MoveToTargetSink even starts and spend every step turning away.
+        // The four-tick decision owns the stopping distance. In
+        // particular, the last half-step into shelter must still happen.
+        if(wanted!=null && !v.blockPosition().equals(task.destination)){
+            if(chosen!=wanted)brain.setMemory(MemoryModuleType.WALK_TARGET,wanted);
+        }else if(chosen!=null)brain.eraseMemory(MemoryModuleType.WALK_TARGET);
+        var nav=v.getNavigation();
+        var path=nav.getPath();
+        // Other brain behaviours can probe paths and change getTargetPos
+        // without changing the path which the feet are actually following.
+        if(path!=null && !path.isDone() && (wanted==null || !RoadTrail.toward(task.destination,path.getTarget())))nav.stop();
+    }
+    // A worker making the last step to a table can still be sent
+    // for a stroll on any of the three ticks between decisions.
     private static void attend(Villager v,ServerLevel level,RoadTrip a,Driver task){
         var mind=v.getBrain();
         if(!a.tending(level.getGameTime(),free(v),mind.hasMemoryValue(MemoryModuleType.HURT_BY)
@@ -183,6 +211,7 @@ public final class RoadCompany {
     }
     static void set(Mob actor,@Nullable RoadTrip next){
         if(next==null){
+            RoadSill.clear(actor);
             actor.removeAttached(EXCURSION);
             LIVE.remove(actor);
         }else{
@@ -307,15 +336,19 @@ public final class RoadCompany {
     }
 
     static void move(Mob actor,BlockPos target,Driver task,long now,boolean home){
-        if(now<task.nextStep)return;
+        if(now<task.nextStep && target.equals(task.destination))return;
+        task.destination=target;
         task.nextStep=now+13;
         int curiosity=Life.trait(actor,Temperament.Trait.CURIOSITY);
         float pace=(home?.55F:.41F)+curiosity*.0011F;
         if(actor instanceof Villager villager){
-            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET,new WalkTarget(target,pace,0));
+            task.course=new WalkTarget(target,pace,0);
+            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET,task.course);
         }else actor.getNavigation().moveTo(target.getX()+.5,target.getY(),target.getZ()+.5,pace);
     }
     static void waitHere(Mob actor,ServerPlayer p){
+        var task=LIVE.get(actor);
+        if(task!=null){task.course=null;task.destination=null;}
         if(actor instanceof Villager villager)villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         actor.getNavigation().stop();
         actor.getLookControl().setLookAt(p,35,26);
@@ -360,12 +393,14 @@ public final class RoadCompany {
             return;
         }
         if(a.leg()==Leg.BACK){
-            if(at(m,a.door()) || now>=a.expires()){
-                if(at(m,a.door()) && free(m) && p!=null && p.level()==l && m.distanceToSqr(p)<25 && !a.quiet())
+            var route=a.trail().orElse(null);
+            boolean home=at(m,a.door()) && (route==null ||
+                RoadTrail.clearedDoor(route.stop(),a.door(),m.blockPosition()));
+            if(home || now>=a.expires()){
+                if(home && free(m) && p!=null && p.level()==l && m.distanceToSqr(p)<25 && !a.quiet())
                     tell(m,job,p,"home");
                 set(m,null);
             }else if(free(m) && l.isLoaded(a.door())){
-                var route=a.trail().orElse(null);
                 if(route!=null && !driver.via && route.passed() && now-a.entered()<260
                         && route.via().distSqr(a.door())>4 && RoadSurvey.clear(l,route.via())){
                     if(at(m,route.via()) || m.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(a.door()))

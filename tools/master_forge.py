@@ -143,14 +143,59 @@ class Forge:
             self.trim([(s*x,y,w,d) for x,y,w,d in path], colors,z)
 
     def wrap(self, width):
-        # Slanted, flush binding visible from both sides. The secondary
-        # hand rests over the braid, never over a jewel or a long spur.
-        for i in range(9):
-            y = 1.29-i*.89
-            lean = .43*(1 if self.name in ('gale','starlit','dune','iron') else -1)
+        """Close the wrap around the sides. A narrow cord crosses the palm
+        on both faces. Only the named turns carry metal, leaving the underlying
+        leather and the knot at the reverse edge visible between windings."""
+        # turns, slope, turns picked out in wire, centre ferrule
+        turns,lean,wire,ferrule={
+            'ember':    (7,.68,(1,4),None),
+            'gale':     (6,-.64,(),None),
+            'stone':    (8,.53,(0,3,6),None),
+            'rime':     (8,-.45,(),None),
+            'thunder':  (5,.71,(0,1,2,3,4),None),
+            'verdant':  (6,.67,(0,2,4,5),None),
+            'hollow':   (7,.53,(2,5),None),
+            'starlit':  (6,.72,(1,4),None),
+            'hourglass':(7,-.46,(),-4.23),
+            'crimson':  (8,-.52,(),-3.64),
+            'tide':     (6,-.57,(),-3.92),
+            'iron':     (7,.55,(),-4.62),
+            'dune':     (8,.40,(),-1.77),
+            'echo':     (8,-.54,(),-2.47),
+            'dawn':     (7,-.53,(),-2.03),
+            'venom':    (7,.56,(),-2.40)
+        }[self.name]
+        crosses=self.name in ('gale','rime','hourglass','crimson','iron','dawn')
+        for i in range(turns):
+            y=1.13-6.98*i/(turns-1)
+            if ferrule is not None and abs(ferrule-y)<.57:continue
+            metal=i in wire
+            # A fine edge is visible on the turn even with dark leather or silk.
+            edging={
+                'ember':GOLD, 'gale':BEVEL, 'stone':METAL, 'rime':METAL,
+                'thunder':GOLD, 'verdant':METAL, 'hollow':BEVEL,'starlit':METAL,
+                'hourglass':METAL,'crimson':BEVEL,'tide':METAL,'iron':BEVEL,
+                'dune':METAL,'echo':BEVEL,'dawn':GOLD,'venom':METAL
+            }[self.name]
+            colors=[METAL,GOLD,GOLD,BLACK] if metal else [BLACK,GRIP,edging,GRIP]
             for side in (-1,1):
-                self.trim([(-width*side,y+lean*.76,.172,.12),(0,y,.182,.18),
-                           (width*side,y-lean*.76,.172,.12)], [BLACK,METAL,GOLD,BLACK],side*width*.98)
+                for reverse in range(2 if crosses else 1):
+                    offset=lean*(1-2*reverse)
+                    r=.217 if metal else .147 if crosses else .166
+                    # Offset the second knot just enough to clear the first.
+                    d=width+.067+reverse*.079
+                    self.loft([(y+offset*x,x*d,r*(1-.22*abs(x)),r*.76,side*d*z)
+                               for x,z in ((-.985,.04),(-.77,.76),(0,1),(.77,.76),(.985,.04))],
+                              RIDGE,colors,curve=True)
+        if ferrule is not None:
+            ring=[(-1,0),(-.70,.76),(0,1),(.70,.76),(1,0)]
+            metallic=[BLACK,METAL,GOLD,METAL]
+            if self.name in ('crimson','iron'):metallic=[DARK,FACE,BEVEL,BLACK]
+            for j in (-1,1):
+                y=ferrule+j*.16
+                self.loft([(y-.124,0,width+.09,width+.12),
+                           (y,0,width+.21,width+.23),
+                           (y+.134,0,width+.08,width+.12)],ring,metallic)
 
     def setting(self, style, y=3.78, w=1.83):
         # Face-mounted stones stand proud of the tang and quillons.
@@ -169,24 +214,88 @@ class Forge:
                 m = [BLACK,BEVEL,EDGE,FACE] if style=='rivet' else GEM
                 self.stone(0,y,w*.73,w*.92,.56,side*2.22,m)
 
+    def pommel(self):
+        """The counterweight is cast separately. Keep the balance behind
+        the second hand and keep the face of each jewel readable on edge."""
+        key=self.name
+        if key=='tide':
+            self.stone(0,-8.17,1.98,2.45,1.69,colors=[EDGE,BEVEL,BLACK,EDGE])
+            for sign in (-1,1):
+                self.circle(0,-8.05,1.04,.32,sign*1.49,FRAME,count=10)
+                self.stone(0,-8.03,.847,.94,.611,sign*1.684)
+                self.stone(0,-9.718,.489,.83,.412,sign*.931,[FACE,BEVEL,EDGE,BEVEL])
+                self.barb(sign*.65,-7.74,sign*2.08,-8.961,.612,[BEVEL,FACE,BEVEL,EDGE])
+            return
+        if key=='echo':
+            self.stone(0,-8.11,1.78,2.11,1.56,colors=FRAME)
+            for sign in (-1,1):
+                self.circle(0,-8.29,1.23,.314,sign*1.27,FRAME,count=8)
+                self.stone(0,-8.29,.91,1.04,.661,sign*1.52)
+                self.barb(sign*1.16,-7.91,sign*2.18,-7.38,.42,CHISEL)
+            return
+        if key=='venom':
+            self.stone(0,-8.31,2.04,2.62,1.69,colors=FRAME)
+            for sign in (-1,1):
+                self.circle(0,-8.345,.961,.296,sign*1.56,FRAME,count=8)
+                self.stone(0,-8.344,.87,.97,.501,sign*1.75)
+            return
+        if key=='crimson':
+            self.stone(0,-8.55,1.93,2.98,1.742,colors=[EDGE,BLACK,BEVEL,METAL])
+            for side in (-1,1):
+                self.stone(0,-8.6,1.021,1.394,.648,side*1.712)
+                self.barb(side*1.09,-8.47,side*1.58,-6.54,.466,CHISEL)
+            return
+        if key=='hollow':
+            self.stone(0,-8.44,1.97,2.62,1.732,colors=[BEVEL,BLACK,METAL,DARK])
+            for side in (-1,1):
+                self.barb(side*1.19,-8.714,side*2.32,-8.477,.392,FRAME)
+                self.barb(side*.823,-7.723,side*1.431,-6.687,.465,FRAME)
+                self.stone(0,-8.428,1.086,1.451,.58,side*1.82)
+            return
+        if key=='iron':
+            self.loft([(-10.431,0,1.032,.84),(-9.56,0,1.694,1.592),
+                       (-7.635,0,1.694,1.592),(-7.057,0,1.032,.969)],RIDGE,
+                      [BLACK,FACE,BEVEL,METAL])
+            for side in (-1,1):
+                self.stone(0,-8.534,1.245,1.259,.894,side*1.219,[FACE,BEVEL,EDGE,BEVEL])
+            return
+        w,h,style={
+            'ember':(1.83,2.298,'hot'),'gale':(1.73,2.321,'facet'),
+            'stone':(2.077,1.958,'facet'),'rime':(1.777,2.48,'facet'),
+            'thunder':(1.621,2.127,'bolt'),'verdant':(1.829,2.156,'leaf'),
+            'starlit':(1.964,2.084,'star'),'hourglass':(2.03,2.565,'pin'),
+            'dune':(2.087,2.151,'sand'),'dawn':(2.21,2.565,'sun')
+        }[key]
+        y=-8.465
+        self.stone(0,y,w,h,1.73,colors=FRAME)
+        for side in (-1,1):
+            self.stone(0,y,w*.62,h*.57,.59,1.657*side,
+                       [RUNE,STONE,HOT,STONE] if key!='verdant' else [BLACK,STONE,STONE,GOLD])
+            if style in ('star','sun'):
+                self.barb(side*.763,y,side*2.23,y,.434,FRAME)
+                if style=='sun':
+                    self.barb(side*1.29,y+.05,side*2.07,y+1.477,.483,FRAME)
+                self.barb(0,y,0,y+1.73*side,.276,[GOLD,METAL,EDGE,GOLD],2.106*side)
+            elif style=='bolt':
+                self.barb(.43*side,y-.27,1.826*side,y-.78,.416)
+            elif style=='leaf':
+                self.barb(side*.905,y-.175,side*1.32,y+1.699,.445,[FACE,BEVEL,GOLD,FACE])
+            elif style=='sand':
+                self.barb(side*.701,y,side*2.407,y+.136,.40)
+        if style in ('pin','hot','facet','sand','sun'):
+            self.loft([(-7.761,0,1.59,1.255),(-7.133,0,1.839,1.45),(-6.846,0,1.236,1.094)],RIDGE,FRAME)
+
     def hilt(self, large=False):
         # An octagonal leather core, bindings, a deep rear balance and two
         # flat collars. -4.6 is the second hand. Keep the palm clear at 0.
         width = 1.11 if large else .96
         handle = [(-1,0),(-.77,.75),(0,1),(.77,.75),(1,0)]
         self.loft([(-7.25,0,width,width),(2.98,0,width,width)],handle,[BLACK,GRIP,GRIP,BLACK])
-        for i in range(10):
-            y = 1.54-i*.86
-            w = width+.07
-            self.loft([(y,0,w,w),(y+.20,0,w,w)],handle,[METAL,BLACK,METAL,BLACK])
         for y,side in [(2,1),(-6.5,-1)]:
             self.loft([(y,0,1.18,1.18),(y+side*.45,0,1.64,1.54),(y+side*.94,0,1.23,1.22)]
                       [::side], handle, [BLACK,METAL,GOLD,METAL])
         self.wrap(width)
-        self.stone(0,-8.25,2.08,2.25,1.77,colors=FRAME)
-        self.stone(0,-8.32,1.23,1.34,2.28)
-        if self.name in ('stone','ember','dune','hourglass','dawn','venom'):
-            self.loft([(-7.49,0,2.13,1.74),(-7.07,0,2.28,1.8),(-6.8,0,1.65,1.27)],handle,FRAME)
+        self.pommel()
         if self.name=='hourglass':
             return
         if self.name=='echo':
@@ -232,12 +341,19 @@ def gale(f):
     # The long white edge of the falcon's wing reverses low on the blade.
     f.sword([(3.8,0,1.91,1),(5.56,-.67,2.22,1),(8.6,-1.42,2.42,.86),
              (11.15,-1.56,2.51,.85),(13.68,-1.34,2.67,.92),(16,-.85,2.92,1),
-             (18.52,.07,3.19,1.03),(18.81,-.42,2.63,.99),(22,1.01,2.36,.88),
+             (17.65,-.29,2.886,1.03),(18.52,-.12,2.68,1.01),(18.93,-.062,2.542,.987),
+             (20.31,.429,2.447,.931),(22,1.01,2.36,.88),
              (26,2.37,2.13,.87),(30,3.28,2.08,.85),(33,3.51,1.97,.76),
              (35.51,3.41,1.71,.72),(38.22,2.96,1.28,.63),
              (40.41,2.37,.79,.53),(42.5,1.5,.03,.035)],
             [EDGE,BEVEL,FACE,HOT,RUNE,BEVEL,EDGE])
     f.stop = len(f.faces)
+    # Two cuts of silver along the curl leave a leaf of jade
+    # between the fuller and the polished shoulder.
+    for side in (-1,1):
+        f.trim([(-2.36,9.16,.031,.04),(-1.817,13.66,.274,.201),
+                (-1.113,16.68,.295,.263),(.138,18.473,.217,.164),
+                (1.684,20.377,.071,.079)],[EDGE,RUNE,HOT,EDGE],side*1.053)
     plumes = [(5,10.78),(6.31,8.83),(7.17,6.7),(7.83,4.59),(7.21,2.9),(5.62,1.67)]
     for s in (-1,1):
         lift = 1 if s<0 else .56
@@ -292,13 +408,16 @@ def stone(f):
 
 
 def rime(f):
-    path = [(4,0,2.27,1)]
+    # Concave shoulders between ice points. Keep the return bevel
+    # shallow at the root and sharpen it toward the last spear tip.
+    path=[(4,0,2.37,1),(7.48,0,2.712,1.05)]
     for i in range(4):
-        y = 6.75+i*6.91
-        w = 3.02-.21*i
-        path.extend([(y,0,w-.47,.95),(y+.75,0,w+.13,1.11),
-                     (y+2.13,0,w-.33,1.02),(y+4.22,0,w-.67,.93)])
-    f.sword(path+[(34.05,0,1.41,.88),(34.11,0,2.16,1),(44.65,0,.03,.04)],
+        y=8.387+i*6.943
+        w=3.008-.293*i
+        path.extend([(y,0,w+.051,1.13),(y+.67,0,w-.486,1.037),
+                     (y+1.711,0,w-.779,.967),(y+3.127,0,w-.948,.891),
+                     (y+4.726,0,w-.905,.917),(y+6.026,0,w-.643,.999)])
+    f.sword(path+[(36.24,0,1.861,1),(44.65,0,.03,.04)],
             [EDGE,BEVEL,FACE,HOT,FACE,BEVEL,EDGE])
     f.stop = len(f.faces)
     for s in (-1,1):
@@ -361,7 +480,7 @@ def verdant(f):
 def hollow(f):
     # The bright thread is solid, very narrow steel. It can still miss,
     # and the open air beside it doesn't take part in the contact test.
-    f.loft([(4,0,.46,.46),(38,0,.39,.36)],RIDGE,[RUNE,HOT,HOT,RUNE])
+    f.loft([(4,0,.46,.46),(38,0,.39,.36)],RIDGE,[HOT,HOT,HOT,HOT])
     for j in range(4):
         y = 6.89+j*8.71
         w = 2.68+j*.11
@@ -398,13 +517,13 @@ def starlit(f):
     sky=[(0,6.03),(-1.14,12),(.71,16.26),(.98,19.1),(-.52,23.94),
          (-1.02,28),(.66,32),(-.42,36.5)]
     for s in (-1,1):
-        f.loft([(y,x,.11,.13,s*(1.55-.018*y)) for x,y in sky],
+        f.loft([(y,x,.129,.145,s*(1.57-.018*y)) for x,y in sky],
                RIDGE,[BEVEL,RUNE,BEVEL,EDGE])
         for i,(x,y) in enumerate(sky):
-            r = 2.21 if i==0 else .93 if i in (2,4,7) else .43
+            r = 2.672 if i==0 else 1.189 if i in (2,4,7) else .571
             d = s*(2.04 if i==0 else 1.56-.018*y)
-            f.stone(x,y,r*.26,r*1.51,.31,d,[GOLD,HOT,HOT,GOLD])
-            f.stone(x,y,r,r*.31,.33,d,[GOLD,HOT,HOT,GOLD])
+            f.stone(x,y,r*.39,r*1.445,.35,d,[STONE,HOT,HOT,STONE])
+            f.stone(x,y,r,r*.386,.36,d,[STONE,HOT,HOT,STONE])
             if not i:
                 f.stone(x,y,1.02,1.16,.54,d,GEM)
                 f.barb(-1.7,4.62,1.72,7.4,.39,[GOLD,HOT,HOT,GOLD],d,.5)
@@ -595,7 +714,7 @@ def dawn(f):
                       (6.14,.82,.98),(4.87,-1.16,1.02),(2.14,-.34,.67)]:
             f.barb(s*1.31,3.74,s*x,y,w,[GOLD,METAL,GOLD,EDGE],swell=.24)
         f.circle(0,3.77,2.42,.56,1.32*s,count=16)
-        f.stone(0,3.76,.69,1.06,.41,2.63*s,[GOLD,EDGE,HOT,GOLD])
+        f.stone(0,3.76,1.389,1.476,.473,2.727*s,[STONE,HOT,HOT,STONE])
         f.trim([(s*2.69,8.19,.11,.19),(s*1.22,6.36,.54,.69),
                 (s*.99,4.76,.24,.28)],FRAME,1.31)
 

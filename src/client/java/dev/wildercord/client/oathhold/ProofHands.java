@@ -118,7 +118,7 @@ final class ProofHands {
     }
     /** Face the pattern towards the guest. The working notes on the
      * other side still face the courier when they lower their hands. */
-    private static void printFace(FairPaint d,GuildHand f,int p,int lod){
+    static void printFace(FairPaint d,GuildHand f,int p,int lod){
         int thread=dye(p);
         d.box(0,-.161,0,.227,.091,2.88,thread);
         d.box(.97,-.17,-.67,1.25,.095,.115,INK);
@@ -130,21 +130,21 @@ final class ProofHands {
             case WATCH->{
                 for(int i=0;i<8;i++){
                     double a=i*PI/4,b=(i+1)*PI/4;
-                    d.line(-1+.757*cos(a),-.19,.76*sin(a),
+                    d.stroke(-1+.757*cos(a),-.19,.76*sin(a),
                         -1+.757*cos(b),-.19,.76*sin(b),.137,INK);
                 }
-                d.line(-1,-.229,0,-1.27,-.229,-.44,.121,thread);
-                d.line(-1,-.229,0,-.39,-.229,.17,.149,thread);
+                d.stroke(-1,-.229,0,-1.27,-.229,-.44,.121,thread);
+                d.stroke(-1,-.229,0,-.39,-.229,.17,.149,thread);
             }
             case DROP->{
-                d.line(-1.58,-.207,.89,-.675,-.207,-.97,.233,INK);
-                d.line(-1.46,-.201,-.91,-.354,-.201,-.348,.449,thread);
+                d.stroke(-1.58,-.207,.89,-.675,-.207,-.97,.233,INK);
+                d.stroke(-1.46,-.201,-.91,-.354,-.201,-.348,.449,thread);
                 d.box(-1.54,-.204,-.05,.33,.156,.28,BRASS);
             }
             default->{
                 d.box(-.986,-.177,0,1.312,.09,1.462,INK);
                 d.box(-.986,-.23,0,.915,.056,1.055,thread);
-                d.line(-1.32,-.283,.41,-.678,-.283,-.429,.181,BRASS);
+                d.stroke(-1.32,-.283,.41,-.678,-.283,-.429,.181,BRASS);
             }
         }
     }
@@ -167,7 +167,7 @@ final class ProofHands {
         }
         if(handover(p)){
             var target=contact(h,mid);
-            d.line(mid.x,mid.y,mid.z,target.x,target.y,target.z,.261,BRASS);
+            d.stroke(mid.x,mid.y,mid.z,target.x,target.y,target.z,.261,BRASS);
             d.box(mid.x,mid.y,mid.z,6.52,.366,.487,dye(p));
         }
         if(!paper(p))return;
@@ -189,9 +189,11 @@ final class ProofHands {
             var grip=d.pos(high.x,high.y,high.z-.6);
             var pen=new Vector3f(grip).sub(nib);
             if(pen.lengthSquared()>.0001F){
-                pen.normalize(1.371F).add(grip);
-                d.thread(nib,pen,.184,INK);
-                d.thread(grip,pen,.41,BRASS);
+                // Both points have already passed through the pose stack.
+                float unit=h.size()/16;
+                pen.normalize(1.371F*unit).add(grip);
+                d.thread(nib,pen,.116*unit,INK);
+                d.thread(grip,pen,.21*unit,BRASS);
             }
             return;
         }

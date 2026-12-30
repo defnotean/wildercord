@@ -128,7 +128,7 @@ public final class FolkPortrait {
             var job=actor.archetype();
             int style=actor.style();
             var stall=actor.atSill();
-            snap=new Frame(stall==null?CityDress.rig(job,style):stall.rig(style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
+            snap=new Frame(stall==null?CityDress.rig(job,style,actor.guildHand()):stall.rig(style),"",CityDress.height(job,style),bed==null?v.bodyRot:bed.toYRot(),
                 v.ageInTicks,"sleep",v.ageInTicks/20,1,0,sleeper!=null && sleeper.resident()?"covered":"bedside",
                 stall==null?CityDress.palette(actor.skinTone(),style):stall.palette(actor.skinTone(),style),null);
         }

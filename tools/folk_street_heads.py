@@ -60,13 +60,20 @@ def portrait(p,f):
             tilt=(.291,.324,.112,.171)[f.v]
             lid=(.836,1.117,.676,.983)[f.v]
             mouth=(2.487,2.137,1.613,1.937)[f.v]
+    if hasattr(f,'workshop'):
+        w,jaw,chin,brows,lid,mouth,tilt={
+            'chime':(6.413,3.813,25.37,-9,.95,1.976,.336),
+            'satchel':(6.552,4.021,25.394,7,1.094,2.22,.28),
+            'striker':(6.663,4.151,25.285,-7,.81,2.361,.298),
+            'brush':(6.337,3.923,25.404,-4,.859,1.782,.238),
+        }[f.workshop]
     cut(p.body,H,R(23.661,f.neck*1.246,f.neck*1.18,.417,0,-.138),
         R(26.711,f.neck,f.neck+.162,.413,0,.053))
     r1=R(chin,jaw,4.751,.619,0,-.557)
     r2=R(26.217,jaw*.527+w*.497,5.56,.782,0,-.418)
     r3=R(27.293,w,6.109,.716,0,-.264)
     r4=R(30.677,w+.251,6.672,.811,0,.008)
-    if j in (HERB,TAILOR,SCHOLAR,WATCH):
+    if j in (HERB,TAILOR,SCHOLAR,WATCH) or hasattr(f,'workshop'):
         # Keep the exact cheek surface for the sockets, eyelids and
         # lips. Taper the underside in two stages toward the neck.
         bottom=R(chin-.068,jaw*.711,3.567,.878,0,-.697)
@@ -97,7 +104,7 @@ def portrait(p,f):
         cut(h,K,R(28.29,1.063,2.139,.228,t,-1.848,.341*s),
             R(31.617,1.432,3.262,.349,t,-1.593),north='curl')
         lock(h,t,29.756,1.084,1.407,4.184,2.783,-s*7)
-        if f.girl or (f.alt and s>0 and j!=SAILOR):
+        if f.girl or (f.alt and s>0 and j!=SAILOR and not hasattr(f,'workshop')):
             if j in (DESK,HERB,SCHOLAR,BANKER,WATCH):
                 bevel(h,G,x+s*.168,26.881,-1.99,.327,.637,.369)
                 bevel(h,G,x+s*.246,26.379,-2.007,.864,.972,.618,.122,rz=-s*7)
@@ -108,7 +115,7 @@ def portrait(p,f):
     coiffure(p,f,w)
     if j in (TAILOR,SCHOLAR,BANKER):
         eyewear(p,f,w)
-    if not f.girl:
+    if not f.girl and not hasattr(f,"workshop"):
         whiskers(p,f,w)
 
 
@@ -190,7 +197,15 @@ def expression(p,f,w,slope,lid,mouth,rise):
         bevel(face,H,0,27.726,-3.541,width,.641,.849,.174)
         face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
     m=p.mouth
-    if j in (DESK,SMITH,BAKER,HERALD,MARKET) or j==SAILOR and f.v<2:
+    if hasattr(f,'workshop'):
+        # Each smile sits on the moving lip bone. The articulated voice
+        # mask replaces this whole set when conversation begins.
+        gap={'chime':.783,'striker':.498,'brush':.246,'satchel':.627}[f.workshop]
+        cut(m,'lip',R(27.111-gap,mouth*.487,.236,.038,0,-3.361),
+            R(27.152,mouth,.227,.044,0,-3.374))
+        m.box('white',.024,27.087,-3.551,mouth*.763,.154+gap*.142,.132,north='vellum')
+        if f.girl:m.box('blossom',-.094,27.198-gap,-3.513,mouth*.393,.115,.157)
+    elif j in (DESK,SMITH,BAKER,HERALD,MARKET) or j==SAILOR and f.v<2:
         h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .984 if j==SAILOR and f.v==1 else .661 if j==SMITH else .523
         cut(m,'lip',R(27.187-h,mouth*.561,.217,.031,0,-3.477),
             R(27.241,mouth,.238,.024,0,-3.452),north=None)
@@ -275,7 +290,20 @@ def coiffure(p,f,w):
     j=f.job
     k=p.hair
     part=(-1,1,1,-1)[f.v]
-    if j==SAILOR and not f.v:
+    if getattr(f,'workshop',None) in ('striker','brush'):
+        # A loose fringe over the head scarf and a tumbled copper curl
+        # on either side of the flat cap.
+        brush=f.workshop=='brush'
+        for s in S:
+            for n,(x,y,z,r) in enumerate(((2.744,30.819,-2.993,1.133),(3.572,30.073,-2.303,1.278),
+                    (3.918,29.592,-1.008,1.185),(4.157,29.918,.536,1.472),
+                    (3.951,28.842,1.864,1.402),(3.479,27.481,2.693,1.317))):
+                if brush or n>2:coil(k,x*s,y+s*.23,z,r,s*(17+7*n))
+                else:lock(k,s*x,y+.233*s,z,1.516,2.812,1.678,s*29,-s*17)
+            lock(k,s*3.461,28.294,-2.273,.804,2.448,1.031,-s*18)
+        lock(k,.847,30.541,-3.561,1.153,2.608,1.073,34,-11)
+        lock(k,-1.927,30.513,-3.412,1.478,2.174,1.332,41,-21)
+    elif j==SAILOR and not f.v:
         for s in S:
             lock(k,s*3.233,29.399,-1.842,1.692,3.382,1.149,-s*9)
     elif j==SAILOR and f.girl:

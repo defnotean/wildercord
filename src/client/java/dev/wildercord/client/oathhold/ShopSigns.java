@@ -27,6 +27,7 @@ final class ShopSigns {
     static void submit(LevelRenderContext c,Minecraft mc,BlockPos home,Identifier mat){
         var eye=c.levelState().cameraRenderState;
         double x=eye.pos.x-home.getX(),z=eye.pos.z-home.getZ();
+        if(abs(x-45)<33 && abs(z-81)<33)LoachModel.submit(c,mc,home,mat);
         if(abs(x-525)<58 && abs(z)<249)FishSigns.submit(c,mc,home,mat);
         double dist=max(abs(x),abs(z));
         if(dist<211 || dist>994 || min(abs(x),abs(z))>107)return;
