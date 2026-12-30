@@ -5978,6 +5978,297 @@
           "pause_ms": 310
         }
       ]
+    },
+    "shoelace": {
+      "name": "Florian Cassian Barleycorn",
+      "pronounce": "FLOR ee an KASS ee an BAR lee korn",
+      "direction": "A street sweeper who reads the notes people leave in books. Notices tiny details. More at ease sharing the page than accepting help. Quick to smile once he knows you.",
+      "voice": "voice_vc_e73ffe29789c_2a316d92cae745d68b99dafe98826606",
+      "language": "en_us",
+      "recording": "Sound stock performance. 31 original English lines, dry, 160.3 seconds. No private names or recorded player audio in the take.",
+      "source": "0fc309e196cbedac4bc8cb34acd4f00a9ee5477d30a6d31807af020c0743cb67",
+      "takes": [
+        {
+          "key": "approach",
+          "cue": "tired feet, still looking for an empty seat",
+          "text": "I want ten quiet minutes to read. I think there's a place over there.",
+          "start": 0.5,
+          "end": 4.8,
+          "script": "[man, same solo performer, tired feet, still looking for an empty seat] I want ten quiet minutes to read. I think there's a place over there.",
+          "pause_ms": 360,
+          "in": 0.22
+        },
+        {
+          "key": "third",
+          "cue": "quietly puzzled, sharing a thought with someone just arriving",
+          "text": "I've read this page three times. It changes depending on who I think wrote it.",
+          "start": 5.6,
+          "end": 10.7,
+          "script": "[man, same solo performer, quietly puzzled, sharing a thought with someone just arriving] I've read this page three times. It changes depending on who I think wrote it.",
+          "pause_ms": 360
+        },
+        {
+          "key": "margin",
+          "cue": "read the note quietly, then a real question",
+          "text": "Someone wrote 'Come back by the water' in the margin. A warning or a promise?",
+          "start": 11.5,
+          "end": 16.3,
+          "script": "[man, same solo performer, read the note quietly, then a real question] Someone wrote 'Come back by the water' in the margin. A warning or a promise?",
+          "pause_ms": 360
+        },
+        {
+          "key": "shoes",
+          "cue": "a smile dawning on the last words",
+          "text": "The next line says 'I'll carry your shoes.' A promise, I think.",
+          "start": 17.1,
+          "end": 21.8,
+          "script": "[man, same solo performer, a smile dawning on the last words] The next line says 'I'll carry your shoes.' A promise, I think.",
+          "pause_ms": 360
+        },
+        {
+          "key": "sketch",
+          "cue": "quiet surprise, peeking under a crease",
+          "text": "Oh. There's a little sketch of a broken bridge under the fold.",
+          "start": 22.6,
+          "end": 26.7,
+          "script": "[man, same solo performer, quiet surprise, peeking under a crease] Oh. There's a little sketch of a broken bridge under the fold.",
+          "pause_ms": 360
+        },
+        {
+          "key": "heartbeat",
+          "cue": "seeing an old friend and admitting something personal",
+          "text": "I keep thinking about that note in the margin. I'd carry somebody's shoes in a heartbeat.",
+          "start": 27.5,
+          "end": 33.2,
+          "script": "[man, same solo performer, seeing an old friend and admitting something personal] I keep thinking about that note in the margin. I'd carry somebody's shoes in a heartbeat.",
+          "pause_ms": 360
+        },
+        {
+          "key": "drawing",
+          "cue": "honest worry, on a breath",
+          "text": "I can't stop thinking about that little drawing of a broken bridge.",
+          "start": 34,
+          "end": 37.6,
+          "script": "[man, same solo performer, honest worry, on a breath] I can't stop thinking about that little drawing of a broken bridge.",
+          "pause_ms": 360
+        },
+        {
+          "key": "found",
+          "cue": "low, excited, quick aside to an old friend",
+          "text": "I'm glad you're here. I found something else in our book.",
+          "start": 38.4,
+          "end": 42.4,
+          "script": "[man, same solo performer, low, excited, quick aside to an old friend] I'm glad you're here. I found something else in our book.",
+          "pause_ms": 360
+        },
+        {
+          "key": "right",
+          "cue": "give credit warmly, then lean over the book",
+          "text": "You were right about the promise. Look. Two pages stuck together where the water dried.",
+          "start": 43.2,
+          "end": 48.4,
+          "script": "[man, same solo performer, give credit warmly, then lean over the book] You were right about the promise. Look. Two pages stuck together where the water dried.",
+          "pause_ms": 360
+        },
+        {
+          "key": "again",
+          "cue": "puzzled, then spot a new clue",
+          "text": "That broken bridge you spotted turns up again. Look. Two pages stuck together where the water dried.",
+          "start": 49.2,
+          "end": 54.7,
+          "script": "[man, same solo performer, puzzled, then spot a new clue] That broken bridge you spotted turns up again. Look. Two pages stuck together where the water dried.",
+          "pause_ms": 360
+        },
+        {
+          "key": "light",
+          "cue": "mounting delight, almost whispering the last bit",
+          "text": "Two sets of bare footprints, side by side. They made it across!",
+          "start": 55.5,
+          "end": 59.3,
+          "script": "[man, same solo performer, mounting delight, almost whispering the last bit] Two sets of bare footprints, side by side. They made it across!",
+          "pause_ms": 360
+        },
+        {
+          "key": "sign",
+          "cue": "chuckling to a friend, last question softly",
+          "text": "There's a little bridge made out of signboards. See the name of the inn upside down?",
+          "start": 60.1,
+          "end": 65.3,
+          "script": "[man, same solo performer, chuckling to a friend, last question softly] There's a little bridge made out of signboards. See the name of the inn upside down?",
+          "pause_ms": 360
+        },
+        {
+          "key": "steps",
+          "cue": "fond memory of a friend, unrushed",
+          "text": "I keep thinking about those two sets of footprints we found between the pages.",
+          "start": 66.1,
+          "end": 70.7,
+          "script": "[man, same solo performer, fond memory of a friend, unrushed] I keep thinking about those two sets of footprints we found between the pages.",
+          "pause_ms": 360
+        },
+        {
+          "key": "letters",
+          "cue": "laughing quietly at a shared joke",
+          "text": "Every upside-down sign makes me think of that little bridge we found in the margin.",
+          "start": 71.5,
+          "end": 76.6,
+          "script": "[man, same solo performer, laughing quietly at a shared joke] Every upside-down sign makes me think of that little bridge we found in the margin.",
+          "pause_ms": 360
+        },
+        {
+          "key": "closer",
+          "cue": "familiar, gently making room on the bench",
+          "text": "Hello. Move a little closer. We can read from the same page.",
+          "start": 77.4,
+          "end": 81.1,
+          "script": "[man, same solo performer, familiar, gently making room on the bench] Hello. Move a little closer. We can read from the same page.",
+          "pause_ms": 360
+        },
+        {
+          "key": "choose",
+          "cue": "at ease with a friend, passing the book over",
+          "text": "You know how this book goes. Half the story is outside the lines. Pick a page for us.",
+          "start": 81.9,
+          "end": 86.9,
+          "script": "[man, same solo performer, at ease with a friend, passing the book over] You know how this book goes. Half the story is outside the lines. Pick a page for us.",
+          "pause_ms": 360
+        },
+        {
+          "key": "feet",
+          "cue": "a relieved sigh, taking a seat",
+          "text": "I've promised myself a little time off my feet.",
+          "start": 87.7,
+          "end": 90.8,
+          "script": "[man, same solo performer, a relieved sigh, taking a seat] I've promised myself a little time off my feet.",
+          "pause_ms": 360
+        },
+        {
+          "key": "free",
+          "cue": "warm, musing, no hurry",
+          "text": "I've a few minutes to myself. It's surprising how much you miss when you're working.",
+          "start": 91.6,
+          "end": 97.1,
+          "script": "[man, same solo performer, warm, musing, no hurry] I've a few minutes to myself. It's surprising how much you miss when you're working.",
+          "pause_ms": 360
+        },
+        {
+          "key": "rain",
+          "cue": "slightly breathless, companionable",
+          "text": "I'm waiting for a gap in the rain. You can wait here too.",
+          "start": 97.9,
+          "end": 102,
+          "script": "[man, same solo performer, slightly breathless, companionable] I'm waiting for a gap in the rain. You can wait here too.",
+          "pause_ms": 360
+        },
+        {
+          "key": "hurt",
+          "cue": "quiet, feeling bruised, reluctant to admit it",
+          "text": "I'm moving rather carefully. Even the steps are hard work today.",
+          "start": 102.8,
+          "end": 107.2,
+          "script": "[man, same solo performer, quiet, feeling bruised, reluctant to admit it] I'm moving rather carefully. Even the steps are hard work today.",
+          "pause_ms": 360
+        },
+        {
+          "key": "work",
+          "cue": "a practical dream, finish with a little rueful humour",
+          "text": "I'd like a rack of little hooks for lost keys. They turn up in the sweepings and I never find the right pocket.",
+          "start": 108,
+          "end": 114.8,
+          "script": "[man, same solo performer, a practical dream, finish with a little rueful humour] I'd like a rack of little hooks for lost keys. They turn up in the sweepings and I never find the right pocket.",
+          "pause_ms": 360
+        },
+        {
+          "key": "loaf",
+          "cue": "a cautious question without pressure",
+          "text": "I could put aside a loaf for supper. Is that what you had in mind?",
+          "start": 115.6,
+          "end": 119.9,
+          "script": "[man, same solo performer, a cautious question without pressure] I could put aside a loaf for supper. Is that what you had in mind?",
+          "pause_ms": 360
+        },
+        {
+          "key": "thanks",
+          "cue": "quietly grateful, crease of a smile",
+          "text": "Thank you. I'll keep this for when I sit down to eat.",
+          "start": 120.7,
+          "end": 124.4,
+          "script": "[man, same solo performer, quietly grateful, crease of a smile] Thank you. I'll keep this for when I sit down to eat.",
+          "pause_ms": 360
+        },
+        {
+          "key": "supper",
+          "cue": "soft gratitude remembering a stranger's kindness",
+          "text": "You gave me part of your supper. I still think about that when somebody stops here looking hungry.",
+          "start": 125.2,
+          "end": 130.7,
+          "script": "[man, same solo performer, soft gratitude remembering a stranger's kindness] You gave me part of your supper. I still think about that when somebody stops here looking hungry.",
+          "pause_ms": 360
+        },
+        {
+          "key": "enough",
+          "cue": "gently refusing, warm and firm",
+          "text": "One loaf is plenty today. Keep the rest.",
+          "start": 131.5,
+          "end": 134.8,
+          "script": "[man, same solo performer, gently refusing, warm and firm] One loaf is plenty today. Keep the rest.",
+          "pause_ms": 360
+        },
+        {
+          "key": "fed",
+          "cue": "a sincere refusal",
+          "text": "I've eaten, thanks. You may need it yourself.",
+          "start": 135.6,
+          "end": 138.7,
+          "script": "[man, same solo performer, a sincere refusal] I've eaten, thanks. You may need it yourself.",
+          "pause_ms": 360
+        },
+        {
+          "key": "pressure",
+          "cue": "hurt, asking for space",
+          "text": "Please. Don't try to settle this with food.",
+          "start": 139.5,
+          "end": 142.9,
+          "script": "[man, same solo performer, hurt, asking for space] Please. Don't try to settle this with food.",
+          "pause_ms": 360
+        },
+        {
+          "key": "slow",
+          "cue": "accepting, still guarded",
+          "text": "I know you meant it. Let's take our time.",
+          "start": 143.7,
+          "end": 146.7,
+          "script": "[man, same solo performer, accepting, still guarded] I know you meant it. Let's take our time.",
+          "pause_ms": 360
+        },
+        {
+          "key": "sorry",
+          "cue": "letting go of tension, earnest",
+          "text": "Thank you for saying it. I'll remember that, too.",
+          "start": 147.5,
+          "end": 150.9,
+          "script": "[man, same solo performer, letting go of tension, earnest] Thank you for saying it. I'll remember that, too.",
+          "pause_ms": 360
+        },
+        {
+          "key": "kind",
+          "cue": "quiet recognition and an invitation",
+          "text": "I enjoyed the company last time. Stay a little longer today.",
+          "start": 151.7,
+          "end": 155.1,
+          "script": "[man, same solo performer, quiet recognition and an invitation] I enjoyed the company last time. Stay a little longer today.",
+          "pause_ms": 360
+        },
+        {
+          "key": "home",
+          "cue": "a warm spontaneous welcome",
+          "text": "Good. I was hoping I'd see you again.",
+          "start": 155.9,
+          "end": 159.3,
+          "script": "[man, same solo performer, a warm spontaneous welcome] Good. I was hoping I'd see you again.",
+          "pause_ms": 360
+        }
+      ]
     }
   }
 }

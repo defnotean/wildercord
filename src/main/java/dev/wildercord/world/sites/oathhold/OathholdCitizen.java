@@ -644,6 +644,7 @@ public class OathholdCitizen extends WanderingTrader {
     }
 
     private void endVisit(){
+        if(neighbour!=null && streetGlance()!=0)dev.wildercord.folk.Utterance.endReading(this,neighbour);
         neighbour=null;
         if(streetGlance()!=0)entityData.set(STREET_GLANCE,0L);
     }
@@ -891,7 +892,7 @@ public class OathholdCitizen extends WanderingTrader {
                 if(visitor==null || visitor.level()!=level() || !(OathholdJustice.isPersecuted(visitor) || OathholdLaw.isWanted(visitor)))clearPursuit();
             }
         }
-        if(!level().isClientSide() && (atSill()!=null
+        if(!level().isClientSide() && (streetGlance()!=0 || atSill()!=null
                 || light!=null && light.role instanceof DockHand dock && SecondWick.actor(dock)
                 || singer!=null && GroundDance.actor(singer.part)))dev.wildercord.folk.Utterance.tick(this);
         if(restUntil>0 && level().getGameTime()>=restUntil)restUntil(0);

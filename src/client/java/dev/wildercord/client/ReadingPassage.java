@@ -20,13 +20,39 @@ final class ReadingPassage {
         var logical=new ArrayList<FormattedText>();
         for(var turn:turns){
             if(!text.isEmpty())text.append('\n');
-            text.append(turn.getString());
-            logical.addAll(font.splitIgnoringLanguage(turn,width));
+            String words=turn.getString();
+            text.append(words);
+            var lines=font.splitIgnoringLanguage(turn,width);
+            if(lines.size()==2 && font.width(lines.getLast())*5<width*2){
+                int at=sentenceBreak(words);
+                if(at>0){
+                    // Keep styling, bilingual runs and the original bookmark.
+                    // A plain prefix estimates a width, it never replaces the text.
+                    String prefix=words.substring(0,at);
+                    var split=font.splitIgnoringLanguage(turn,font.width(prefix)+1);
+                    if(split.size()==2 && split.getFirst().getString().stripTrailing().equals(prefix)
+                            && font.width(split.getLast())>font.width(lines.getLast())
+                            && font.width(split.getLast())<=width && font.width(split.getFirst())<=width)
+                        lines=split;
+                }
+            }
+            logical.addAll(lines);
         }
         source=text.toString();
         marks=positions(source,logical);
         lines=Language.getInstance().getVisualOrder(logical);
         starts=SpeakingPace.starts(lines);
+    }
+
+    /** Try a natural breath near the middle. Respect intentional line breaks. */
+    static int sentenceBreak(String words){
+        if(words.indexOf('\n')>=0 || words.indexOf('\r')>=0)return -1;
+        int best=-1,n=words.length();
+        for(int i=Math.max(1,n/3);i<=n*2/3;i++){
+            if(".!?。！？".indexOf(words.charAt(i-1))<0 || !Character.isWhitespace(words.charAt(i)))continue;
+            if(best<0 || Math.abs(i-n/2)<Math.abs(best-n/2))best=i;
+        }
+        return best;
     }
 
     static int[] positions(String source,List<FormattedText> logical){

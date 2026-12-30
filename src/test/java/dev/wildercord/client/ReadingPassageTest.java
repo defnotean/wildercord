@@ -10,6 +10,15 @@ class ReadingPassageTest {
         return ReadingPassage.positions(source,Arrays.stream(split).map(FormattedText::of).toList());
     }
 
+    @Test void twoSentencesCanShareThePageWithoutLeavingOneWordOnItsOwn(){
+        String line="I keep thinking about that note in the margin. I'd carry somebody's shoes in a heartbeat.";
+        assertEquals(line.indexOf(" I'd"),ReadingPassage.sentenceBreak(line));
+        assertEquals(11,ReadingPassage.sentenceBreak("Was it her? That's a relief."));
+        assertEquals(5,ReadingPassage.sentenceBreak("茶はある？ あるよ。"));
+        for(String keep:new String[]{"","Wait. I can see the ferry coming back.","Over\nthere? All right.","Stay a little longer, please.","It's 14.5 minutes.","Hi!"})
+            assertEquals(-1,ReadingPassage.sentenceBreak(keep),keep);
+    }
+
     @Test void wrappingRetainsLogicalOrderWithoutInventingSpaces(){
         String source="Esme  荷物を運ぶ。\nZoë 🎣   اليوم";
         int[] narrow=marks(source,"Esme","荷物を","運ぶ。","Zoë","🎣","اليوم");

@@ -1,6 +1,11 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.client.ConversationScreen;
+import dev.wildercord.client.oathhold.StreetVoices;
+import dev.wildercord.client.oathhold.PageReading;
+import dev.wildercord.folk.Speech;
+import dev.wildercord.world.sites.StreetSoundRoll;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.Life;
 import java.util.Set;
@@ -91,9 +96,55 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
         client.runOnClient(mc->dev.wildercord.client.render.VisitorSight.check(
             (OathholdCitizen)mc.level.getEntity(entity[0]),mc.player,seated));
     }
+    private StreetSoundRoll recording;
+    private int actorId;
+    private int frame;
+    private final HashSet<String> said=new HashSet<>(),mixed=new HashSet<>(),opened=new HashSet<>();
+
+    @Override protected void waitForSpeech(int ticks){
+        if(recording==null){super.waitForSpeech(ticks);return;}
+        for(int i=0;i<ticks;i++){
+            recording.throttle();
+            client.runOnClient(mc->{
+                var voice=StreetVoices.status(actorId);
+                String cue="quiet";
+                if(voice!=null){
+                    var line=Speech.get(voice.key());
+                    var actor=(OathholdCitizen)mc.level.getEntity(actorId);
+                    check(actor!=null && line!=null && PersonalReading.fits(actor,line),"wrong speaker "+voice);
+                    if(said.add(voice.key()))System.out.println("SPARE PAGE heard "+voice.key()+" "+voice.ms()+" frame "+frame);
+                    if(voice.playing() && voice.channel())mixed.add(voice.key());
+                    var v=new LivingEntityRenderState();
+                    PageReading.capture(actor,v);
+                    var face=v.getData(PageReading.KEY);
+                    if(face!=null && face.mouth().open()>.29F)opened.add(voice.key());
+                    cue=voice.key()+"/"+voice.ms();
+                }
+                recording.render(mc,"bench_"+(++frame),cue);
+            });
+            client.waitTicks(1);
+        }
+    }
+    private void spoken(String stem,boolean finish){
+        String key="shoelace/"+stem;
+        var line=Speech.get(key);
+        check(line!=null && page().contains(line.words()),"mismatched screen "+page());
+        for(int tick=0;tick<line.ticks()+88;tick++){
+            if(said.contains(key)){
+                if(!finish && opened.contains(key) && (!recording.enabled() || mixed.contains(key)))break;
+                if(finish && client.computeOnClient(mc->StreetVoices.status(actorId)==null))break;
+            }
+            waitForSpeech(1);
+        }
+        check(said.contains(key) && opened.contains(key),"missing speech or mouth "+key+" "+said+" "+opened);
+        if(recording.enabled())check(mixed.contains(key),"no sound channel "+key+" "+mixed);
+        if(finish)check(client.computeOnClient(mc->StreetVoices.status(actorId)==null),"still speaking "+key);
+        else check(client.computeOnClient(mc->StreetVoices.status(actorId)!=null),"too late to interrupt "+key);
+    }
     private void acrossTheBook(){
         server(()->{
             var p=user();
+            actorId=reader.getId();
             var chair=reader.day().market.venue().place();
             var front=chair.toward();
             var right=front.getClockWise();
@@ -157,13 +208,20 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
                 check(!m.join(user(),1),"spectator read the marked page");
                 System.out.println("SPARE PAGE sat "+report());
             });
-            acrossTheBook();
-            pick(0);
-            picture("page_question");
-            pick(0);
-            check(page().contains("shoes"),page());
-            picture("page_response");
-            attentive(true);
+            try(var tape=new StreetSoundRoll(client,true)){
+                recording=tape;
+                acrossTheBook();
+                spoken("third",true);
+                pick(0);
+                picture("page_question");
+                spoken("margin",true);
+                pick(0);
+                check(page().contains("shoes"),page());
+                picture("page_response");
+                attentive(true);
+                spoken("shoes",true);
+                waitForSpeech(9);
+            }finally{recording=null;}
             server(()->{
                 var m=reader.day().market;
                 check(m!=null && !m.join(user(),2),"stale reading response "+report());
@@ -193,15 +251,37 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
                 level=s.overworld();
                 reader=(OathholdCitizen)level.getEntity(id);
                 check(reader!=null && reader.day().tookReadingBreak(),"lost today's break");
+                actorId=reader.getId();
                 check(reader.day().market==null && Life.history(reader).last(guest,SHARED)!=null,
                     "forgot company or reopened same slot "+report());
                 System.out.println("SPARE PAGE reloaded "+report());
             });
-            meet("sweeper","page_memory",m->id.equals(m.getUUID()),true);
-            attentive(false);
-            check(page().contains("note in the margin") && page().contains("shoes"),page());
-            System.out.println("SPARE PAGE recognised "+page());
-            leave();
+            try(var tape=StreetSoundRoll.returnVisit(client)){
+                recording=tape;
+                frame=0;
+                meet("sweeper","page_memory",m->id.equals(m.getUUID()),true);
+                attentive(false);
+                check(page().contains("note in the margin") && page().contains("shoes"),page());
+                System.out.println("SPARE PAGE recognised "+page());
+                client.runOnClient(mc->{
+                    var screen=(ConversationScreen)mc.gui.screen();
+                    if(screen.width>=427 && screen.height>=240){
+                        int last=Speech.get("shoelace/heartbeat").words().length()-1;
+                        check(screen.displays(0) && screen.displays(last),"return visit cuts off the end of the spoken line");
+                    }
+                });
+                spoken("heartbeat",true);
+                pick(1);
+                spoken("work",false);
+                waitForSpeech(34);
+                check(client.computeOnClient(mc->StreetVoices.status(actorId)!=null),"interruption came after the line");
+                leave();
+                waitForSpeech(9);
+                check(client.computeOnClient(mc->StreetVoices.status(actorId)==null),"talking after goodbye");
+                server(()->check(!dev.wildercord.folk.Utterance.speaking(reader),"server still speaking"));
+                check(said.size()==5 && said.equals(opened),"incorrect sequence "+said+" "+opened);
+                System.out.println("SPARE PAGE finished "+said+" channels "+mixed);
+            }finally{recording=null;}
         }
     }
 }

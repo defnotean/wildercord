@@ -381,7 +381,8 @@ public final class ConversationScreen extends Screen {
     }
     int lineIndex(){return offset;}
     int readingStart(){return bookmark;}
-    boolean displays(int mark){return passage.marks[offset]<=mark && mark<passage.marks[end];}
+    /** Whether the current page includes a position in the unwrapped text. */
+    public boolean displays(int mark){return passage.marks[offset]<=mark && mark<passage.marks[end];}
     void resumeAt(int mark){bookmark=mark;}
     Component words(){return script.words();}
     public Component speakingName(){return script.name();}

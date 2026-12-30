@@ -13506,6 +13506,285 @@
       }
     ]
   },
+  "voice_shoelace_approach": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_approach",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/approach",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_third": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_third",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/third",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_margin": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_margin",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/margin",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_shoes": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_shoes",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/shoes",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_sketch": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_sketch",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/sketch",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_heartbeat": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_heartbeat",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/heartbeat",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_drawing": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_drawing",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/drawing",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_found": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_found",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/found",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_right": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_right",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/right",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_again": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_again",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/again",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_light": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_light",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/light",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_sign": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_sign",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/sign",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_steps": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_steps",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/steps",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_letters": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_letters",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/letters",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_closer": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_closer",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/closer",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_choose": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_choose",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/choose",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_feet": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_feet",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/feet",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_free": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_free",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/free",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_rain": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_rain",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/rain",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_hurt": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_hurt",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/hurt",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_work": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_work",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/work",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_loaf": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_loaf",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/loaf",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_thanks": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_thanks",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/thanks",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_supper": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_supper",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/supper",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_enough": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_enough",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/enough",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_fed": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_fed",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/fed",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_pressure": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_pressure",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/pressure",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_slow": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_slow",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/slow",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_sorry": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_sorry",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/sorry",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_kind": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_kind",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/kind",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "voice_shoelace_home": {
+    "subtitle": "subtitles.wildercord.voice_shoelace_home",
+    "sounds": [
+      {
+        "name": "wildercord:voice/en_us/shoelace/home",
+        "attenuation_distance": 14
+      }
+    ]
+  },
   "yard_fault": {
     "subtitle": "subtitles.wildercord.yard_fault",
     "sounds": [

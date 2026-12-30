@@ -91,6 +91,8 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             };
         }
         if(!(actor instanceof OathholdCitizen citizen))return false;
+        if(dev.wildercord.world.sites.oathhold.PersonalReading.recorded(line.key()))
+            return dev.wildercord.world.sites.oathhold.PersonalReading.fits(citizen,line);
         if(line.key().startsWith("kavi/") || line.key().startsWith("elva/")
                 || line.key().startsWith("tyne/") || line.key().startsWith("nash/")
                 || line.key().startsWith("remi/") || line.key().startsWith("ada/") || line.key().startsWith("dio/") || line.key().startsWith("linn/") || citizen.mask()!=null)
@@ -136,6 +138,11 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
     public static void stopStreet(LivingEntity actor){
         var take=actor.getAttached(Data.CURRENT);
         if(take!=null && take.line.volume()==STREET)stop(actor);
+    }
+    public static void endReading(LivingEntity actor,UUID visitor){
+        var take=actor.getAttached(Data.CURRENT);
+        if(take!=null && visitor.equals(take.owner)
+                && dev.wildercord.world.sites.oathhold.PersonalReading.recorded(take.line.key()))stop(actor);
     }
     /** A dismissed lesson can yield to a private reply on the same tick. */
     public static void stopIf(LivingEntity actor,String key){

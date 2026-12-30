@@ -69,6 +69,14 @@ record DialogueSize(int width,int height,int rows,int lines,int header,int step,
             cells=List.copyOf(shape);
         }
         if(rows*reply>budget)reply=compact;
+        // Keep a two-line spoken turn together even above three rows
+        // of replies. Borrow padding only, keeping the font, every choice,
+        // and the same 30% ceiling. Leave enlarged controls alone.
+        if(!large && !bars && rows==3 && words>=2 && head+rows*reply+5+2*step>limit && limit>=72){
+            reply=12;
+            step=9;
+            head=Math.min(head,limit-rows*reply-5-2*step);
+        }
         int fixed=head+rows*reply+meter+5;
         // A short turn should not cover the actor's hands with an empty
         // second line. Keep room for a translated preview if it needs it.

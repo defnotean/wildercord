@@ -80,6 +80,8 @@ public final class FolkTalk {
         default long context(){return 0;}
         default boolean admits(ServerPlayer player){return true;}
         void listen(ServerPlayer player,boolean hello,boolean finished);
+        /** Called only for the final page, after the listener and offer have been checked. */
+        default void afterPageOffer(ServerPlayer player,Page page){}
     }
 
     enum Response { ANSWER, REFRESH, WITHDRAW }
@@ -305,6 +307,7 @@ public final class FolkTalk {
             menu.stream().map(Choice::text).toList(),narrator.meters(player));
         if(ServerPlayNetworking.canSend(player,Say.TYPE))ServerPlayNetworking.send(player,packet);
         else BedrockConversation.show(player,entity,packet,FolkTalk::answer);
+        if(player.getAttached(SESSION)==turn)narrator.afterPageOffer(player,page);
     }
 
     private static void answer(ServerPlayer player,Reply reply){

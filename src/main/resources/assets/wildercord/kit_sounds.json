@@ -4917,6 +4917,99 @@
     "voice_remi_wait": {
       "part": "voice"
     },
+    "voice_shoelace_again": {
+      "part": "voice"
+    },
+    "voice_shoelace_approach": {
+      "part": "voice"
+    },
+    "voice_shoelace_choose": {
+      "part": "voice"
+    },
+    "voice_shoelace_closer": {
+      "part": "voice"
+    },
+    "voice_shoelace_drawing": {
+      "part": "voice"
+    },
+    "voice_shoelace_enough": {
+      "part": "voice"
+    },
+    "voice_shoelace_fed": {
+      "part": "voice"
+    },
+    "voice_shoelace_feet": {
+      "part": "voice"
+    },
+    "voice_shoelace_found": {
+      "part": "voice"
+    },
+    "voice_shoelace_free": {
+      "part": "voice"
+    },
+    "voice_shoelace_heartbeat": {
+      "part": "voice"
+    },
+    "voice_shoelace_home": {
+      "part": "voice"
+    },
+    "voice_shoelace_hurt": {
+      "part": "voice"
+    },
+    "voice_shoelace_kind": {
+      "part": "voice"
+    },
+    "voice_shoelace_letters": {
+      "part": "voice"
+    },
+    "voice_shoelace_light": {
+      "part": "voice"
+    },
+    "voice_shoelace_loaf": {
+      "part": "voice"
+    },
+    "voice_shoelace_margin": {
+      "part": "voice"
+    },
+    "voice_shoelace_pressure": {
+      "part": "voice"
+    },
+    "voice_shoelace_rain": {
+      "part": "voice"
+    },
+    "voice_shoelace_right": {
+      "part": "voice"
+    },
+    "voice_shoelace_shoes": {
+      "part": "voice"
+    },
+    "voice_shoelace_sign": {
+      "part": "voice"
+    },
+    "voice_shoelace_sketch": {
+      "part": "voice"
+    },
+    "voice_shoelace_slow": {
+      "part": "voice"
+    },
+    "voice_shoelace_sorry": {
+      "part": "voice"
+    },
+    "voice_shoelace_steps": {
+      "part": "voice"
+    },
+    "voice_shoelace_supper": {
+      "part": "voice"
+    },
+    "voice_shoelace_thanks": {
+      "part": "voice"
+    },
+    "voice_shoelace_third": {
+      "part": "voice"
+    },
+    "voice_shoelace_work": {
+      "part": "voice"
+    },
     "voice_slate_back": {
       "part": "voice"
     },

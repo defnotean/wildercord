@@ -34,6 +34,9 @@ public final class AboutTown implements FolkTalk.Speaker {
     private static Choice ask(String s,int code){return new Choice(text(s),code);}
     private static Page tell(String s,Choice... choices){return new Page(text(s),0,choices);}
     private static Choice again(){return ask("One other thing…",INTRO);}
+    @Override public void afterPageOffer(ServerPlayer p,Page page){
+        PersonalReading.read(me,p,page.words().getString());
+    }
     @Override public void listen(ServerPlayer p,boolean first,boolean finished){
         if(finished){day.call().left(p);day.news().end(p.getUUID());}
         if(first && !finished)Life.remember(me,p,MET,"in the street");

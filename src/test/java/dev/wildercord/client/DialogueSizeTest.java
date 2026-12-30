@@ -155,6 +155,19 @@ class DialogueSizeTest {
             assertTrue(translated.label(0)<620);
         }
     }
+    @Test void keepTheEndOfASpokenSentenceWithAllFiveQuestions(){
+        int[] widths={94,130,147,121,128};
+        for(int height=240;height<=280;height++){
+            var b=DialogueSize.fit(427,height,widths,2,false,false);
+            assertEquals(3,b.rows());
+            assertEquals(2,b.lines());
+            assertFalse(b.pages());
+            assertTrue(b.header()>=13 && b.step()>=9 && b.reply()>=12);
+            assertTrue(b.height()<=height*.30);
+            for(int i=0;i<widths.length;i++)assertTrue(b.label(i)>=widths[i]);
+            assertEquals(2,b.cells().get(4).row());
+        }
+    }
     @Test void atTheDefaultScaleKeepTheChoiceAndAboutAQuarterOfTheWindowTogether(){
         var b=DialogueSize.fit(427,240,new int[]{142,142},3,false,false);
         assertEquals(1,b.rows());

@@ -73,10 +73,12 @@ def portrait(p,f):
     r2=R(26.217,jaw*.527+w*.497,5.56,.782,0,-.418)
     r3=R(27.293,w,6.109,.716,0,-.264)
     r4=R(30.677,w+.251,6.672,.811,0,.008)
+    # The top ring stays on the cheeks as the lower jaw opens.
+    mandible=h.joint('speaking_jaw',0,27.293,-.264)
     if j==NOBLE and f.first:
         # Hard lower edge running back from the chin to a high jaw hinge.
         # Leave the front lip surface and eye plane fixed for speech.
-        bands(h,H,R(25.522,3.682,3.174,.297,0,-1.681),
+        bands(mandible,H,R(25.522,3.682,3.174,.297,0,-1.681),
               R(25.777,4.164,3.859,.487,0,-1.337),
               R(26.436,5.169,5.512,.782,0,-.493),r3,north='shell_light')
     elif j in (HERB,TAILOR,SCHOLAR,WATCH,MASON,NOBLE) or hasattr(f,'workshop'):
@@ -85,9 +87,9 @@ def portrait(p,f):
         bottom=R(chin-.068,jaw*.711,3.567,.878,0,-.697)
         crease=R(chin+.273,jaw*.984,4.794,1.063,0,-.565)
         r2=R(26.434,jaw*.526+w*.499,5.702,.893,0,-.397)
-        bands(h,H,bottom,crease,r2,r3,north='shell_light')
+        bands(mandible,H,bottom,crease,r2,r3,north='shell_light')
     else:
-        bands(h,H,r1,r2,r3,north='shell_light')
+        bands(mandible,H,r1,r2,r3,north='shell_light')
     cut(h,H,r3,r4,north='cheeks')
     cut(h,H,r4,R(32.024,w*.925,6.061,1.102,0,.043))
     cut(h,K,R(26.984,w,3.018,.493,0,1.436),R(31.792,w+1.23,4.383,.889,0,1.783),south='curl')
@@ -198,13 +200,15 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if j==CLERIC and f.first:
             high-=.169
             thick=.711
-        face.box(K,x,y+high,-3.504,1.83,thick,.435,rz=s*slope)
-        face.box(K,x+s*.878,y+high+slope*.015-.115,-3.452,.482,.297,.347,rz=s*(slope-27))
+        brow=face.joint('brow_right' if s==1 else 'brow_left',x,y+high,-3.504)
+        brow.box(K,x,y+high,-3.504,1.83,thick,.435,rz=s*slope)
+        brow.box(K,x+s*.878,y+high+slope*.015-.115,-3.452,.482,.297,.347,rz=s*(slope-27))
         p.lids.box(H,x,y+1.291,-2.681,1.984,lid+.461,.234,north='shell_light')
         p.lids.box('hairline',x,y+.783,-2.792,1.938,.179,.179)
         if j in (DESK,MASON,SWEEP) or f.alt or j==SAILOR and f.v==1:
+            cheek=face.joint('cheek_right' if s==1 else 'cheek_left',x,27.615,-3.354)
             for k in range(3):
-                face.box(H,s*(1.16+.361*k),27.615+.19*(k%2),-3.354,.162,.142,.114,north='ear')
+                cheek.box(H,s*(1.16+.361*k),27.615+.19*(k%2),-3.354,.162,.142,.114,north='ear')
         if j==SAILOR and f.v==3 and s>0:
             face.box(K,2.479,27.467,-3.391,.296,.296,.171,rz=12)
         if f.senior:

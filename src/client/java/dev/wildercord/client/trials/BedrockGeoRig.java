@@ -777,9 +777,10 @@ public final class BedrockGeoRig {
     }
     public synchronized void carryingResident(Map<String,Quaternionf> local,
             String base,float time,String action,float seconds,float weight,float yaw,float pitch,String kit,int shades,
-            PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,Shift eyes){
+            PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,
+            java.util.function.BiPredicate<String,PoseStack> expression){
         var previous=shape;
-        if(eyes!=null)shape=eyes;
+        if(expression!=null)shape=expression;
         try {
             carryingResident(local,base,time,action,seconds,weight,yaw,pitch,kit,shades,root,consumer,light,overlay);
         } finally {

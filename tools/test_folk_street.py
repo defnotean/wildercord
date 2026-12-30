@@ -73,6 +73,20 @@ class StreetRigTest(TestCase):
                 blink=actions(name)['sleep']['bones']['blink']
                 self.assertLess(dist(sample(blink,'position',0),(0,-1.3*.539,-1.13*.539)),.0002)
 
+    def test_jaw_hinge_at_cheek_seam_and_two_separate_brows(self):
+        for path in (ROOT / 'models/entity/folk').glob('city_*.geo.json'):
+            name = path.name.removesuffix('.geo.json')
+            with self.subTest(name=name):
+                bones = model(name)
+                jaw = bones['speaking_jaw']
+                self.assertEqual('head', jaw['parent'])
+                highest = max(c['origin'][1] + c['size'][1] for c in jaw['cubes'])
+                self.assertAlmostEqual(jaw['pivot'][1], highest, delta=.00021)
+                for side in ('left', 'right'):
+                    brow = bones['brow_' + side]
+                    self.assertEqual('fine_face', brow['parent'])
+                    self.assertEqual(2, len(brow['cubes']))
+
     def test_eyes_travel_beneath_the_lids_with_a_stationary_white(self):
         tracks = 0
         for path in (ROOT / 'models/entity/folk').glob('city_*.geo.json'):

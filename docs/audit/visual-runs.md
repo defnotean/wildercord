@@ -2336,3 +2336,11 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `ce5a8359648e0a65245d8e37f367e9c45314fc40` | yard-voices | passed | 116 | `a6881574-f0df-45d6-99dc-9207b6109065` |
 | `ce5a8359648e0a65245d8e37f367e9c45314fc40` | under-silk | passed | 122 | `ac553b89-c533-4322-92de-d887ef1a7cdd` |
 | `ce5a8359648e0a65245d8e37f367e9c45314fc40` | gentle-turn | passed | 91 | `7c231e2a-36df-4690-9d71-ea38746b7d8f` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | reading-break | passed | 133 | `d921da3b-dfaa-4fd3-bff3-291b1b6a8573` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | loaf-upstairs | passed | 219 | `0ebf28fd-8445-41a3-84d2-4df3a4bdc001` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | city-portraits | passed | 373 | `6c14d507-21f7-4284-b474-91c7beac962c` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | low-bind | passed | 137 | `8f44d1e5-8c1b-4728-a427-0ccf92609b97` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | harbour-reading | passed | 80 | `1a08522d-ba40-43cc-adb3-c1d156790b44` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | bram-at-rest | passed | 85 | `950a77f3-9011-4fc4-a5e0-688fb3630d88` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | counter-relief | passed | 99 | `b6fa7df4-7c0a-4f21-b9e0-373d1700e221` |
+| `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | city-crossings | passed | 199 | `98fc5812-dfb0-4e3d-8493-8ef0e31bcb10` |

@@ -19,6 +19,7 @@ import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.Maying;
 import dev.wildercord.world.sites.oathhold.Daybreak;
 import dev.wildercord.client.oathhold.LaneHands;
+import dev.wildercord.client.oathhold.PageReading;
 import dev.wildercord.client.oathhold.MasquePose;
 import dev.wildercord.client.oathhold.SixHands;
 import dev.wildercord.client.oathhold.RelayHands;
@@ -277,8 +278,10 @@ public final class FolkPortrait {
                     snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,null,0,0,1,"unarmed",snap.palette,null);
                 }
             }
-            if(!citizen.atOars() && line==0 && event==0 && !citizen.isPassenger())
+            if(!citizen.atOars() && line==0 && event==0 && !citizen.isPassenger()){
                 VisitorGaze.capture(citizen,v,partial);
+                PageReading.capture(citizen,v);
+            }
         }else{
             var local=LocalFolk.look(entity);
             var visitor=HarborPerson.look(entity);
@@ -618,12 +621,19 @@ public final class FolkPortrait {
                 if(carrying==null && s.role.startsWith("city_cleric") && "".equals(s.kit))
                     dev.wildercord.client.trials.AbbeySmoke.draw(stack,collector,mesh,base,age,action,seconds,weight,
                         yaw,pitch,s.age,v.walkAnimationSpeed,v.distanceToCameraSq,light);
-                var attention=guest==null?null:guest.aim(
-                    mesh.posedSocket("head",carrying,base,age,action,seconds,weight),unit,yaw,pitch,mesh.civicEyes());
+                var neck=guest==null?null:mesh.posedSocket("head",carrying,base,age,action,seconds,weight);
+                var attention=guest==null?null:guest.aim(neck,unit,yaw,pitch,mesh.civicEyes());
+                var speech=guest==null?null:v.getData(PageReading.KEY);
+                float page=speech!=null && guest.seated()?speech.page():0;
+                float face=attention==null?yaw:Mth.lerp(page,attention.yaw(),yaw);
+                float tilt=attention==null?pitch:Mth.lerp(page,attention.pitch(),pitch)
+                    +(speech==null?0:speech.lift()*4.72F);
+                float size=mesh.civicEyes()/3.23F;
+                var expression=attention==null?null:speech==null?attention.eyes():speech.features(attention.eyes(),size);
+                if(speech!=null)speech.draw(stack,collector,neck,face,tilt,size,light);
                 collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                    (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,
-                    attention==null?yaw:attention.yaw(),attention==null?pitch:attention.pitch(),
-                    s.kit,s.palette,pose,buffer,light,overlay,attention==null?null:attention.eyes()));
+                    (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,face,tilt,
+                        s.kit,s.palette,pose,buffer,light,overlay,expression));
             }
         }finally{
             stack.popPose();

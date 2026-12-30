@@ -23,7 +23,7 @@ def cut(a,ink,low,high,*,rx=0,ry=0,rz=0,pivot=None,**faces):
     # Give contiguous skin planes a continuous local lighting direction.
     # A shallow jaw bevel otherwise throws a harsh horizontal stripe
     # through the mouth. Hair, beards, ears and hats keep crisp edges.
-    if a.name=='head' and ink=='skin' and min(w,d,q,e)>2.75:
+    if a.name in ('head','speaking_jaw') and ink=='skin' and min(w,d,q,e)>2.75:
         a.boxes[-1]['wildercord_cheek']=True
     return a
 
