@@ -43,6 +43,22 @@ final class WayStationTest {
             <WayStation.score(Duty.VISIT,floor,floor,floor,2,0,false));
     }
 
+    @Test void theLastStepIsNecessaryEvenOnAnUnfundedShift(){
+        var floor=new net.minecraft.core.BlockPos(-1,169,5);
+        var bench=new WayStation(floor,floor.east(),1);
+        var stopped=new net.minecraft.world.phys.Vec3(-1.921,169,5.802);
+        var edge=net.minecraft.world.phys.Vec3.atBottomCenterOf(floor).add(-.79,0,0);
+        assertFalse(bench.arrived(stopped));
+        assertTrue(bench.ready(Duty.VISIT,edge));
+        for(var duty:List.of(Duty.CRAFT,Duty.SETUP)){
+            assertFalse(bench.ready(duty,stopped));
+            assertFalse(bench.ready(duty,edge));
+            assertTrue(bench.ready(duty,net.minecraft.world.phys.Vec3.atBottomCenterOf(floor)));
+        }
+        assertEquals(-1,WayRole.HOSTESS.workplace(net.minecraft.resources.Identifier.withDefaultNamespace("cauldron")));
+        assertTrue(WayRole.HOSTESS.workplace(net.minecraft.resources.Identifier.withDefaultNamespace("water_cauldron"))>=0);
+    }
+
     @Test void aVisitorCanBreakTheMotionWithoutUndoingTheSewing(){
         var fingers=new WayLife.BenchWork();
         var guest=request(GUEST,"cairnkeeper",Phase.SUPPLIED,3770);

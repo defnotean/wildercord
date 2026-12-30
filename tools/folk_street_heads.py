@@ -36,7 +36,13 @@ def portrait(p,f):
     j=f.job
     h=p.head
     # Paint the chin as a continuation of the cheek, not an outline.
-    swatch(p,'cheeks',H,['222222222222','233333333332','333333333333','333333333333',
+    if j==BAKER and f.first:
+        def blush(x,y):
+            # Keep the flush in the wearer's own complexion ramp.
+            w=min(x,19-x)
+            return (H,2 if y==0 or w<4 and y==1 or 6<=y<=8 and w<=10-y else 3)
+        p.rig.texture('cheeks',20,10,blush)
+    else:swatch(p,'cheeks',H,['222222222222','233333333332','333333333333','333333333333',
         '333333333333','333333333333','333333333333','333333333333','333333333333'])
     swatch(p,'curl',K,['33332','33222','22222','22222','22221'])
     swatch(p,'ear',H,['2222','2112','2122','2222','2332'])
@@ -117,6 +123,7 @@ def expression(p,f,w,slope,lid,mouth,rise):
             face.box('hairline',x+s*.776,y+(-.164 if close else lid*.514),-3.509,.448,.191,.144,rz=s*18)
         thick=.563 if f.stocky or f.senior or j==WATCH else .344
         if j==SAILOR and f.girl:thick=.376
+        if j==BAKER and f.first:thick=.358
         high=1.197+.149*(s==1 and j in (BANKER,MASON,HERALD,SWEEP))
         if wink:
             high+=.156 if s<0 else -.053
@@ -140,7 +147,7 @@ def expression(p,f,w,slope,lid,mouth,rise):
         h=1.146 if j==HERALD else .838 if j in (DESK,MARKET,SAILOR) else .984 if j==SAILOR and f.v==1 else .661 if j==SMITH else .523
         cut(m,'lip',R(27.187-h,mouth*.561,.217,.031,0,-3.477),
             R(27.241,mouth,.238,.024,0,-3.452),north=None)
-        grin=f.first and j in (SAILOR,SMITH)
+        grin=f.first and j in (SAILOR,SMITH,BAKER)
         m.box('white',0,27.046 if grin else 27.111,-3.594,mouth*.819,
               .339 if grin else .174,.129,north='vellum')
         if h>.68:m.box('blossom',-.078,26.556,-3.601,mouth*.432,.16,.136)
@@ -289,6 +296,12 @@ def coiffure(p,f,w):
                     (4.383,27.216,-.253,1.173),(3.996,28.172,1.861,1.652),
                     (3.642,30.291,2.031,1.436),(2.117,32.518,.517,1.557))):
                 coil(k,x*s,h-.328*s,z,r,-s*(14+n*13),s*19)
+        # Short, turned-under curls on the exposed cheek. Let the
+        # earring peek through with the head turned either way.
+        for s in S:
+            coil(k,s*4.397,28.174,-1.671,1.329,-s*21)
+            coil(k,s*4.137,26.293,.865,1.296,s*37)
+            coil(k,s*3.899,30.007,-2.218,1.148,s*17)
         coil(k,-.916,32.733,-2.517,1.478,-22,8)
         coil(k,1.028,32.276,-2.816,1.277,21)
         coil(k,2.347,31.039,-3.168,1.046,-38)
@@ -414,7 +427,8 @@ def coiffure(p,f,w):
         lock(k,-1.137*part,30.728,-3.889,1.387,2.043,.963,-31*part)
         lock(k,2.107*part,30.756,-3.752,1.162,2.592,.887,31*part)
     if j==SMITH:
-        knot(p,3.702 if f.first else 2.874,32.557,2.793,1.659)
+        if f.first:knot(p,3.877,33.578,2.792,1.672)
+        else:knot(p,2.874,32.557,2.793,1.659)
     if j==BANKER or j==MARKET:
         knot(p,1.369,27.878,5.198,1.847)
         for n in range(4):
@@ -476,7 +490,7 @@ def whiskers(p,f,w):
             # the way down from the jawline over the shirt opening.
             lock(q,s*1.834,27.463,-3.757,.541,1.891,.673,s*72)
             plait(p,'beard_'+str(1+s),(s*2.792,26.099,-3.097),
-                  (s*3.261,21.847+s*.383,-4.771),.932,'gear')
+                  (s*3.261,21.847+s*.383,-4.771),1.093 if f.first else .932,'gear')
 
 
 def winter_beard(p,f,w):
@@ -508,7 +522,22 @@ def winter_beard(p,f,w):
         bands(q,K,R(y,1.023,1.459,.263,x*.914,-4.357+.119*x*x),
               R(mid,1.469,1.767,.318,x*1.055,-4.291+.103*x*x),
               R(top,1.417,1.524,.263,x*.907,-3.897+.068*x*x),north='curl')
-    if master and not f.alt:
+    if master and f.first:
+        # The seal keeper's chin is split by a short, bound tail. Drop
+        # its ends in front of the coat instead of making a flat bib.
+        tie=q.joint('knot',0,24.041,-4.336)
+        bands(tie,K,R(19.394,1.272,1.372,.384,0,-5.451),
+              R(20.526,2.347,2.368,.523,0,-5.269),
+              R(21.487,1.798,2.011,.464,0,-5.042),
+              R(22.998,3.035,2.537,.687,0,-4.692),
+              R(24.321,2.868,2.631,.709,0,-4.073),north='curl')
+        for s in S:
+            lock(tie,s*.674,20.412+s*.122,-5.479,1.057,1.821,1.694,s*6)
+            lock(tie,s*.889,23.211,-5.371,1.298,2.148,1.731,-s*17)
+        bevel(tie,G,0,21.652,-4.991,2.221,.691,2.456,.217,rz=6)
+        bevel(tie,'marigold',0,21.582,-4.987,2.294,.254,2.544,.235,rz=6)
+        p.motion.append(('knot',(3.193,2.314,3.067),.307))
+    elif master and not f.alt:
         tie=q.joint('knot',0,24.041,-4.336)
         bands(tie,K,R(19.191,1.727,1.913,.417,0,-5.111),
               R(20.312,2.724,2.695,.613,0,-5.041),

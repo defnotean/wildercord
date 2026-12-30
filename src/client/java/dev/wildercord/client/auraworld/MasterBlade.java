@@ -17,20 +17,23 @@ import org.joml.Vector3f;
 /** A forged sword in the hand's local frame. A blade runs down -Z, the
  * cutting edge is on the Y axis and the bevel comes out of the X axis.
  * Lengths and the contact solver both use model pixels (16 per block). */
-record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, SwordMesh mesh) {
+record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, SwordMesh mesh, Identifier atlas) {
     private static final Identifier ATLAS=Wildercord.id("textures/entity/master_rig/armory.png");
+    private static final Identifier HONED=Wildercord.id("textures/entity/master_rig/honed.png");
     private static final Identifier MIST=Wildercord.id("textures/entity/aura/haze.png");
     private static final int QUAD=4*5+3;
     static final Map<String,MasterBlade> ARSENAL=read();
 
     private static Map<String,MasterBlade> read() {
         var models=new HashMap<String,MasterBlade>();
-        SwordMesh.SCHOOL.forEach((name,mesh)->models.put(name,bake(mesh)));
+        SwordMesh.SCHOOL.forEach((name,mesh)->models.put(name,bake(mesh,HONED)));
         return Map.copyOf(models);
     }
 
     /** Bake the solid pass and the luminous inlay from the common blade. */
-    static MasterBlade bake(SwordMesh mesh) {
+    static MasterBlade bake(SwordMesh mesh) { return bake(mesh,ATLAS); }
+
+    private static MasterBlade bake(SwordMesh mesh,Identifier sheet) {
         int row=mesh.row();
         float[] xyz=mesh.positions();
         var skin=new float[mesh.faceCount()*QUAD];
@@ -47,7 +50,11 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
                 skin[count++]=xyz[id+1];
                 skin[count++]=xyz[id+2];
                 skin[count++]=(material*32+(c==1 || c==2?30.5F:1.5F))/512;
-                skin[count++]=(row*32+(c<=1?30.5F:1.5F))/512;
+                // A tooth, facet or inlay does not reset the highlights at
+                // its boundary. Sample at the vertex's physical blade height.
+                skin[count++]=sheet==HONED
+                    ?(row*256+192.5F-4*xyz[id+1])/4096F
+                    :(row*32+(c<=1?30.5F:1.5F))/512;
             }
             across.set(skin[base+5]-skin[base],skin[base+6]-skin[base+1],skin[base+7]-skin[base+2]);
             along.set(skin[base+15]-skin[base],skin[base+16]-skin[base+1],skin[base+17]-skin[base+2]);
@@ -65,7 +72,7 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
                 lit+=QUAD;
             }
         }
-        return new MasterBlade(Arrays.copyOf(skin,count),Arrays.copyOf(hot,lit),xyz,mesh.reach(),mesh);
+        return new MasterBlade(Arrays.copyOf(skin,count),Arrays.copyOf(hot,lit),xyz,mesh.reach(),mesh,sheet);
     }
 
     float lowest(Matrix4f grip) { return mesh.lowest(grip); }
@@ -73,8 +80,8 @@ record MasterBlade(float[] weapon, float[] edge, float[] points, float reach, Sw
 
     void submit(PoseStack stack,SubmitNodeCollector collector,Matrix4f joint,int order,int color,int light,int overlay) {
         if((color>>>24)<4 || Math.abs(joint.determinant3x3())<1E-6F) return;
-        var type=order==1?RenderTypes.eyes(ATLAS)
-            :(color>>>24)==255?RenderTypes.entityCutout(ATLAS):RenderTypes.entityTranslucent(ATLAS);
+        var type=order==1?RenderTypes.eyes(atlas)
+            :(color>>>24)==255?RenderTypes.entityCutout(atlas):RenderTypes.entityTranslucent(atlas);
         boolean mirror=stack.last().pose().determinant3x3()*joint.determinant3x3()<0;
         collector.order(order).submitCustomGeometry(stack,type,(pose,buffer)->
             emit(order==1?edge:weapon,pose,buffer,joint,mirror,color,light,overlay));

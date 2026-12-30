@@ -12,20 +12,24 @@ from folk_portraits import BAKER,TAILOR,SCHOLAR,BANKER
 
 
 # The two palms and the body-relative basket share one support point.
-BREAD_LOAD=(17.796,-7.238)
+BREAD_LOAD=(19.147,-7.819)
 MARKET_LOAD=(17.413,-7.176)
 
 
-def wicker(p):
+def wicker(p,bread):
     # Alternate the direction of the rushes at each upright. One edge
     # catches the sun while the next length vanishes under the upright.
     def reed(x,y):
+        if bread:
+            tone=((1,3,4,3,2),(1,2,3,3,2),(0,1,2,2,1))[y][x]
+            return ('saddle' if x==0 else 'willow',tone)
         if x==0:return 'lock',1
         if x==1:return 'lock',3 if y<2 else 2
         return 'saddle',(3,2,1)[y] if x<4 else (2,2,1)[y]
 
     def roll(x,y):
         k=(x+y//2)%5
+        if bread:return 'willow',(1,3,4,4,2)[k] if y<2 else (0,2,3,3,1)[k]
         return ('lock',1) if k==0 else ('straw',(2,3,3,2,1)[k] if y<2 else 1)
 
     return p.rig.texture('rushes',5,3,reed),p.rig.texture('rim',35,4,roll)
@@ -45,7 +49,7 @@ def basket(p,f,bread):
         strip(hand,'skin',(edge,y,z),(s*(r-.041),y-.233,z-2.391),
               1.252*f.palm,2.137*f.palm,end=(1.459*f.palm,2.279*f.palm))
         for n in range(4):
-            q=1.788-.218*abs(n-1.338)
+            q=(1.827 if not bread else 2.049)-.218*abs(n-1.338)
             h=y-.932+n*.489
             strip(hand,'skin',(s*r,h,z-2.014),(s*(r-.473),h+.117,z-3.151),
                   .546,.886,end=(.487,.749))
@@ -55,7 +59,7 @@ def basket(p,f,bread):
               .689,.843,end=(.634,.61))
     # Draw in the rear of the basket against the apron. Leave the
     # forward weave in the same place under the fingers.
-    weave,binding=wicker(p)
+    weave,binding=wicker(p,bread)
     tuck=.811 if bread else .681
     for n in range(4):
         w=r-.883+.333*n
@@ -68,7 +72,7 @@ def basket(p,f,bread):
         for k in range(8):
             u=(k-3.5+.26*(n%2))*w*.232
             e=z-d-.196+.106*max(0,abs(u)-2.481)**2
-            b.box('saddle' if (n+k)%3 else 'lock',u,y-2.257+n*1.044,e,
+            b.box('willow' if bread else ('saddle' if (n+k)%3 else 'lock'),u,y-2.257+n*1.044,e,
                   w*.234,.861,.471,ry=-u*2.67,north=weave)
     # Tuck the rim in at each elbow. The fingertips stay in place.
     tuck+=.269
@@ -76,48 +80,69 @@ def basket(p,f,bread):
     bevel(b,'lock',0,y+1.922,z-tuck,2*r+1.176,.461,7.821-2*tuck,.204,north=binding)
     for n in range(-4,5):
         x=1.257*n
-        bevel(b,'canary' if n%3==0 else 'saddle',x,y+1.857,z-3.856+.163*max(0,abs(x)-3.55),
-              .686,.566,.488,.203,rz=8,ry=-x*2.84)
+        bevel(b,'willow' if bread else ('canary' if n%3==0 else 'saddle'),x,y+1.857,z-3.856+.163*max(0,abs(x)-3.55),
+              1.023 if bread else .686,.716 if bread else .566,.488,.203,rz=8,ry=-x*2.84)
+    if bread:
+        bevel(b,'lock',-.647,y+1.721,z-4.141,1.198,1.287,.347,.134)
+        bevel(b,'marigold',-.647,y+1.569,z-4.263,.831,1.701,.373,.143)
+        b.box('canary',-.531,y+2.178,z-4.476,.641,.304,.128)
     for s in S:
         bevel(b,'marigold',s*r*.713,y+1.497,z-3.646,.782,1.748,1.019,.133,rz=-s*14)
     p.motion.append((name,(.97,1.186,1.039),.14 if bread else .21))
     if bread:
         # Three scored loaves and a round boule nestled in front.
-        score=p.rig.texture('flour',7,3,lambda x,y:
-                            ('paper',4 if 0<x<6 else 3) if y else ('crust',1))
+        # Form a cut through the loaf. The darker lip follows the bread
+        # around each shoulder and the porous crumb widens at its centre.
+        def mealy(x,v):
+            lines=('11122332311','12233343221','11233233211','00111212100')
+            return 'crumb',int(lines[v][x])
+        score=p.rig.texture('flour',11,4,mealy)
+        def flour(x,v):
+            seed=(17*x+v*23+x*v*3)%43
+            if seed in (5,29):return 'crumb',4
+            return 'crust',3 if seed<9 else 2 if seed<38 else 1
+        dust=p.rig.texture('dusted',12,14,flour)
         for k in range(3):
             x=.867-2.457*k
-            h=y+(8.671,8.746,6.547)[k]
+            h=y+(9.151,9.245,6.983)[k]
             u=z+.921-.527*k
             pivot=(x,y+1.147,u)
-            lean=(11,20,27)[k]
+            lean=(15,23,27)[k]
             bands(b,'crust',
                   R(y+.634,2.324,2.692,.566,x,u),
                   R(h-2.761,2.776,2.964,.718,x,u),
                   R(h-.673,2.379,2.537,.592,x,u),
-                  R(h+.217,1.417,1.637,.368,x,u),
-                  rz=lean,pivot=pivot)
+                  R(h+.181,1.621,1.721,.368,x,u),
+                  R(h+.377,.802,.923,.192,x,u),
+                  rz=lean,pivot=pivot,north=dust,east=dust)
             for n in range(3):
                 yy=h-4.893+n*1.767
                 if yy<y+1.537:continue
                 a=lean*pi/180
                 cx=x-(yy-y-1.147)*sin(a)
                 cy=pivot[1]+(yy-pivot[1])*cos(a)
-                bevel(b,'crumb',cx+.13,cy,u-1.287,
-                      2.181,.741,.668,.177,rz=lean+18,north=score,east=score,west=score)
+                length=(1.159,1.116,1.023)[n]
+                cy+=.051*(k-n)
+                def point(dx,dz):
+                    angle=(lean+13+3*((n+k)%3))*pi/180
+                    return (cx+dx*cos(angle),cy+dx*sin(angle),u-dz)
+                crust=1.443 if n<2 else 1.331
+                start,middle,tip=point(-length,crust-.247),point(-.02,crust+.03),point(length,crust-.235)
+                strip(b,'crumb',start,middle,.212,.309,end=(.593,.372),north=score)
+                strip(b,'crumb',middle,tip,.593,.371,end=(.159,.211),north=score)
         u=z-1.541
         bands(b,'crust',R(y+1.29,5.597,3.927,.837,2.116,u),
               R(y+2.731,6.472,4.452,1.138,2.116,u),
               R(y+4.038,5.172,3.818,1.103,2.116,u),
               R(y+4.617,3.811,2.869,.993,2.116,u),
-              R(y+4.746,2.536,1.633,.547,2.116,u))
+              R(y+4.746,2.536,1.633,.547,2.116,u),north=dust,east=dust)
         for k in (-1,0,1):
             peak=y+4.816-.317*k*k
             dx=2.213+1.527*k
-            strip(b,'paper',(dx-.842,peak-.363,u+1.583),(dx,peak,u-.093),.583,.387)
-            strip(b,'paper',(dx,peak,u-.093),(dx+.761,peak-.811,u-1.866+.21*k*k),.614,.393,
+            strip(b,'crumb',(dx-.842,peak-.363,u+1.583),(dx,peak,u-.093),.583,.387)
+            strip(b,'crumb',(dx,peak,u-.093),(dx+.761,peak-.811,u-1.866+.21*k*k),.614,.393,
                   north=score)
-            strip(b,'paper',(dx+.741,peak-.784,u-1.853+.21*k*k),
+            strip(b,'crumb',(dx+.741,peak-.784,u-1.853+.21*k*k),
                   (dx+1.029,peak-1.397,u-2.23+.335*k*k),.459,.347,end=(.147,.167))
     else:
         # Three irregular rows. A taller rosy apple and two branches
@@ -192,7 +217,7 @@ def baker(p,f):
     a=p.head.joint('cap_knot',5.197,29.812,2.891)
     bevel(a,F,5.386,29.447,2.794,1.741,1.873,1.856,.218,rz=34)
     for s in S:
-        strip(a,F,(5.517,29.334,2.743),(8.721+s*.871,26.528+s*.893,5.511),
+        strip(a,F,(5.517,29.391,2.994),(8.721+s*.871,27.008+s*.893,5.941),
               1.461,1.411,end=(2.146,1.049))
     p.motion.append(('cap_knot',(5.46,3.619,5.731),.26))
     for s in S:
@@ -252,9 +277,9 @@ def baker(p,f):
     p.motion.append(('apron_tie',(4.13,4.211,2.741),.16))
     for s in (-1,0,1):
         x=6.917+s*.701
-        strip(p.pack,'canary',(x,11.416,-3.759),(x+s*1.197,15.784,-3.619),.253,.289)
+        strip(p.pack,'canary',(x,11.416,-4.433),(x+s*1.197,15.784,-4.851),.253,.289)
         for k in range(3):
-            bevel(p.pack,'marigold',x+s*(.457+.276*k),13.927+k*.797,-3.573,
+            bevel(p.pack,'marigold',x+s*(.457+.276*k),13.927+k*.797,-4.932,
                   .736,1.254,.791,.227,rz=-26*s+21*(-1)**k)
     basket(p,f,True)
 

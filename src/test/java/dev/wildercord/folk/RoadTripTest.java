@@ -11,12 +11,49 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static dev.wildercord.folk.RoadTrip.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class RoadTripTest {
+    @Test void aBenchOwnsTheLastStepOnlyWhileTheWorkerIsAvailable(){
+        var visit=RoadTrip.begin(GUEST,"netweaver",LEVEL,HOME,HOME.east(),HOME.east(2),Place.TABLE,Activity.BENCH,15,false);
+        assertTrue(visit.tending(15,true,false));
+        assertTrue(visit.move(Leg.HERE,19).tending(20,true,false));
+        assertTrue(visit.move(Leg.MAKING,30).tending(31,true,false));
+        assertFalse(visit.tending(17,false,false));
+        assertFalse(visit.tending(17,true,true));
+        assertFalse(visit.tending(visit.expires(),true,false));
+        assertFalse(visit.tending(14,true,false));
+        assertFalse(visit.move(Leg.BACK,40).tending(41,true,false));
+        assertFalse(RoadTrip.begin(GUEST,"netweaver",LEVEL,HOME,HOME.east(),HOME.east(2),
+            Place.TABLE,Activity.PICNIC,15,false).tending(17,true,false));
+    }
+    @Test void theTentMayLeaveOnlyAnEndOfTheBenchAccessible(){
+        for(var side:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var across=side.getClockWise();
+            var centre=HOME.relative(side,3);
+            var logs=java.util.Set.of(centre,centre.relative(across),centre.relative(across,-1));
+            for(var at:logs){
+                assertTrue(RoadSurvey.assay(at,logs::contains,HOME::equals));
+                assertFalse(RoadSurvey.assay(at,logs::contains,p->false));
+                assertFalse(RoadSurvey.assay(at,p->logs.contains(p) && !centre.equals(p),HOME::equals));
+                assertFalse(RoadSurvey.assay(at,logs::contains,HOME.relative(side)::equals));
+            }
+            assertFalse(RoadSurvey.assay(centre.relative(across,2),p->true,HOME::equals));
+        }
+    }
+    @Test void theCopperCapDistinguishesThePavilionFromLooseLogs(){
+        var top=dev.wildercord.world.dungeons.Joinery.RUSSET;
+        assertTrue(RoadSurvey.teachingPost(Blocks.CHERRY_LOG,Blocks.CHERRY_LOG,Blocks.CHERRY_LOG));
+        assertTrue(RoadSurvey.teachingPost(Blocks.MANGROVE_LOG,Blocks.MANGROVE_LOG,top));
+        assertFalse(RoadSurvey.teachingPost(Blocks.MANGROVE_LOG,Blocks.AIR,top));
+        assertFalse(RoadSurvey.teachingPost(Blocks.MANGROVE_LOG,Blocks.MANGROVE_LOG,Blocks.AIR));
+        assertFalse(RoadSurvey.teachingPost(Blocks.OAK_LOG,Blocks.OAK_LOG,top));
+    }
+
     private static final UUID PERSON=new UUID(9,8),GUEST=new UUID(3,4);
     private static final String LEVEL="minecraft:overworld";
     private static final BlockPos HOME=new BlockPos(-182,67,33);

@@ -5,6 +5,7 @@ import dev.wildercord.cast.events.EventDuel;
 import dev.wildercord.Wildercord;
 import dev.wildercord.content.RuneItem;
 import dev.wildercord.content.WildercordItems;
+import dev.wildercord.cast.feel.MaterialSound;
 import dev.wildercord.player.Heart;
 import dev.wildercord.player.WildercordAttachments;
 import dev.wildercord.spell.Feats;
@@ -28,7 +29,6 @@ import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
@@ -497,15 +497,14 @@ public final class Runebound {
 	static void prepare(ServerLevel level, Mob mob, List<RuneDef> spell, Vec3 look) {
 		if (mob.isSilent() || !mob.isAlive() || mob.level() != level) return;
 		Vec3 hand = hands(mob, look, TELEGRAPH_RADIUS);
-		if (!dev.wildercord.cast.feel.MaterialSound.intent(level, hand, spell.stream().map(RuneDef::id).toList(), false))
-			Fx.sound(level, hand, SoundEvents.EVOKER_PREPARE_ATTACK, 0.9F, 1.2F);
+		MaterialSound.intent(level, hand, spell.stream().map(RuneDef::id).toList(), false);
 	}
 
 	/** Called by the owner of a live windup. A pulse of intent particles
 	 * does not start a second voice, and losing the target never releases it. */
 	public static void breakIntent(Mob mob, List<RuneDef> spell) {
 		if (mob.isSilent() || !mob.isAlive() || !(mob.level() instanceof ServerLevel level) || spell.isEmpty()) return;
-		dev.wildercord.cast.feel.MaterialSound.intent(level, hands(mob, mob.getLookAngle(), TELEGRAPH_RADIUS),
+		MaterialSound.intent(level, hands(mob, mob.getLookAngle(), TELEGRAPH_RADIUS),
 			spell.stream().map(RuneDef::id).toList(), true);
 	}
 
@@ -554,7 +553,7 @@ public final class Runebound {
 		int color = elementColor(spell);
 		Vfx.radial(level, new DustParticleOptions(color, 1.2F), at.add(0, 0.5, 0), 24, 0.25);
 		Vfx.radial(level, ParticleTypes.ENCHANT, at.add(0, 0.5, 0), 20, 0.5);
-		Fx.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.0F, 0.8F);
+		if (!mob.isSilent()) MaterialSound.unravel(level, at, adept);
 	}
 
 	/** The nearest Runebound to a point, for the command and the tests. */

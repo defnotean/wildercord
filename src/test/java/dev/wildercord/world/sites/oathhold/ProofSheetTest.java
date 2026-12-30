@@ -60,6 +60,7 @@ final class ProofSheetTest {
     @Test void thirtyTwoStoriesAcrossTheActualSixWorkersAtEverySquare(){
         var names=new HashSet<String>();var keys=new HashSet<String>();var text=new HashSet<String>();
         var titles=new HashSet<String>();
+        int cast=0;
         for(var g:GuildSquare.ALL){
             var work=ProofStory.of(g);
             assertTrue(work.title().length()<=32);titles.add(work.title());
@@ -69,7 +70,14 @@ final class ProofSheetTest {
             for(var part:ProofStory.Line.values()){
                 names.add(part.role(g).name());assertTrue(keys.add(part.key(g)));
                 assertFalse(part.words(g).isBlank());text.add(part.words(g));
-                assertTrue(part.words(g).length()<108);
+                assertTrue(part.words(g).length()<108,part.key(g));
+                var line=dev.wildercord.folk.Speech.get(part.key(g));
+                if(line!=null){
+                    cast++;
+                    assertTrue(part.voiced(g),part.key(g)+" "+part.role(g).name()+" "+part.words(g));
+                    assertFalse(line.words().isBlank());
+                }
+                if(g.number()==2 || g.number()==157)assertNotNull(line,part.key(g));
             }
             for(int seat=0;seat<6;seat++){
                 var f=GuildHand.assigned(g,seat);
@@ -77,7 +85,8 @@ final class ProofSheetTest {
             }
         }
         assertEquals(32,titles.size());assertEquals(942,names.size());
-        assertEquals(3140,keys.size());assertEquals(496,text.size());
+        assertEquals(3140,keys.size());assertEquals(640,text.size());
+        assertTrue(cast>=40);
     }
     @Test void aWrongSpeakerCannotAcceptOrPrintForACompanion(){
         var start=GuestTurn.free(705).ask(seat(6),seat(4),30,400);

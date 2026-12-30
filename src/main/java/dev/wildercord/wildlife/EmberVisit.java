@@ -90,7 +90,8 @@ final class EmberVisit extends Goal {
                 && !p.isInvisible() && !p.isPassenger() && !p.isSleeping() && !Duels.inDuel(p)
                 && fox.isAlive() && !fox.isNoAi() && !fox.isRemoved() && !fox.isBaby()
                 && !fox.isPassenger() && !fox.isVehicle() && !fox.isLeashed()
-                && !fox.isInSittingPose() && !fox.isOrderedToSit() && !fox.isInLove() && fox.onGround()
+                && !fox.isInSittingPose() && !fox.isOrderedToSit() && !fox.isInLove()
+                && (fox.onGround() || circle.supported((ServerLevel)fox.level(), fox))
                 && !fox.isInWater() && fox.getTarget() == null && fox.hurtTime == 0 && !fox.isOnFire();
     }
 

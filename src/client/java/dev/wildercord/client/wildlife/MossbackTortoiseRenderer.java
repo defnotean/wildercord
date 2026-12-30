@@ -20,8 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A mossback tortoise, and the garden on its shell: three real plants of its land (their own block models, drawn
- * small) rooted in the moss of its crown, following the shell as it rocks and settles. A baby's shell is bare.
+ * A mossback tortoise, and the garden on its shell: three plants of its land, rooted in the moss of its crown, following the shell as it rocks and settles. A baby's shell is bare.
  */
 public final class MossbackTortoiseRenderer extends WildlifeRenderer<MossbackTortoise, MossbackTortoiseModel> {
 	private static final BlockDisplayContext DISPLAY = BlockDisplayContext.create();
@@ -89,6 +88,9 @@ public final class MossbackTortoiseRenderer extends WildlifeRenderer<MossbackTor
 			int overlay = LivingEntityRenderer.getOverlayCoords(state, 0);
 			for (int i = 0; i < plants.size(); i++) {
 				Plant plant = plants.get(i);
+				// The two open flowers grow directly from the animated moss.
+				// Keep both block orchids on the fallback shell.
+				if (sculpted && plant.block().is(Blocks.BLUE_ORCHID)) continue;
 				poseStack.pushPose();
 				if (sculpted) WildMotion.crown(poseStack, state);
 				else getParentModel().toCrown(poseStack);

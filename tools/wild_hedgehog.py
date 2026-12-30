@@ -17,10 +17,14 @@ BURR={
     'glint':'ffe9cc fffaf8 ffffff',
     'chestnut':'682423 8d331d d47933',
     'nut':'46202a 81301a b5521c ef8b29 f2ad44',
-    'nose':'28091c 590d1f 820f1f b72836 de4851',
+    'nose':'500b29 711124 901130 a91234 bd2542',
+    'down':'e8a381 efbb97 f5cda6 ffdfb7 ffedcb',
+    'peach':'efa48d f8ba92 ffcbab ffd3b0 ffdcbd',
+    'blush':'fba88b ffba95 ffc6a3 ffd0aa ffdeba',
+    'smile':'5e2333 732333 843439',
     'lobe':'752e24 9a5031 cc7151',
     'inside':'622632 773932 ab5350',
-    'skin':'c48167 e89d84 ffc997',
+    'skin':'f0a38b ffc399 ffd0a0',
     'ear':'ba775c eca579 ffbf8e',
     'apricot':'da8358 f6a684 ffc69a ffcca3 ffeac0',
     'bisque':'e7ab76 f7c691 ffebbd fff0c6 fff8dc',
@@ -45,31 +49,48 @@ def face(b):
          (-4.46,0,4.92,5.87,5.27,.32),(-5.61,0,4.77,4.37,3.91,.31),
          (-6.23,0,4.72,3.04,2.91,.32))
     snout=h.joint('snout',0,4.62,-5.51)
-    keel(snout,('bisque','apricot','skin'),
-         (-5.49,0,4.6,4.23,3.17,.28),(-6.52,0,4.66,3.17,2.46,.34),
-         (-7.86,0,5,1.83,1.58,.32),(-8.24,0,5.33,.99,.97,.28))
-    keel(snout,'nose',(-7.87,0,5.49,.97,.91,.34),(-8.39,0,5.58,1.13,1.07,.29),
-         (-8.61,0,5.64,.61,.78,.31))
-    bevel(snout,'glint',.29,5.94,-8.57,.32,.28,.24)
+    # A shallow bridge turns up into a small round button. The bottom
+    # arc continues into the chin rather than ending in a straight shelf.
+    keel(snout,('down','peach','peach','blush','peach','skin'),
+         (-5.37,0,4.69,4.26,3.29,.33),(-5.96,0,4.75,3.66,2.88,.34),
+         (-6.39,0,4.87,3.08,2.38,.35),(-6.87,0,5.02,2.42,1.91,.36),
+         (-7.28,0,5.26,1.81,1.49,.37),(-7.57,0,5.57,1.21,1.06,.36),
+         (-7.71,0,5.76,.72,.71,.34))
+    keel(snout,'nose',(-7.31,0,5.94,.68,.53,.34),(-7.56,0,6.01,1.11,.91,.37),
+         (-7.81,0,6.06,1.09,.88,.38),(-7.96,0,6.09,.69,.62,.38),
+         (-8.03,0,6.09,.31,.32,.34))
     for s in (-1,1):
-        eye(h,s,2.26,5.52,-5.39,1.54,1.72,29,'chestnut')
-        # The lip starts low at the tip of the snout and curls into
-        # the cheek well behind the hinge of the nose.
-        taper(snout,'lobe',(.31*s,5.06,-8.34,.09),(.88*s,4.72,-7.89,.11),
-              (1.51*s,4.36,-6.73,.109),(1.83*s,4.59,-6.18,.092))
-        bevel(snout,'inside',1.74*s,4.58,-6.18,.14,.18,.24)
-        for i in range(4):
-            x=s*(2.11+i*.14)
-            y=5.23-i*.56
-            taper(h,('bisque','milk'),(x,y,-4.69,1.14,1.16),
-                  (x*1.26,y-.46,-4.09,1.51,1.46),
-                  (x*1.45,y-1.11,-2.69+i*.19,.11))
-        for k in range(5):
-            x=s*(.68+.47*k)
-            taper(h,('milk','bisque'),
-                  (x,3.98+.19*k,-4.81,1.21,1.16),
-                  (x*1.19,3.21+.22*k,-5.37,1.19,1.19),
-                  (x*1.36,1.51+.37*k,-4.97-.15*k,.09))
+        bevel(snout,'glint',s*.32,6.31,-7.87,.15,.16,.13)
+        eye(h,s,2.21,5.64,-5.36,1.31,1.42,27,'chestnut',ring='inside')
+        # The seam follows the cheek as it lifts to sniff a new scent.
+        taper(snout,'smile',(.35*s,5.51,-7.74,.074),(.69*s,5.19,-7.51,.092),
+              (.93*s,4.98,-7.24,.088),(1.24*s,4.82,-6.85,.094),
+              (1.46*s,4.78,-6.49,.101),(1.68*s,4.89,-6.19,.081))
+        bevel(snout,'inside',1.7*s,4.92,-6.17,.119,.128,.18)
+        # A broad sweep of fur under the socket meets the spines behind
+        # the ear. Stagger the forks instead of tiling horizontal rows.
+        for i in range(8):
+            p=.393*i
+            u=2.08+.239*sin(i*.51)
+            x=s*u
+            y=5.53-p
+            d=.09*(i%2)
+            z=-4.78-.14*(i%3)
+            taper(h,('peach','down'),
+                  (x,y,z,.91,.97),
+                  (s*(u+.76+d),y-.22-d,z+.91,1.24,.98),
+                  (s*(3.32+d),y-.67-.12*(i%3),-2.08+.16*i,.109,.076))
+            taper(h,('down','bisque'),
+                  (x,y-.08,z-.24,.64,.77),
+                  (s*(u+.92),y-.46,z+.29,.73,.69),
+                  (s*(3.14+d),y-1.09-.17*(i%2),z+1.47,.092,.09))
+        for k in range(6):
+            x=s*(.38+.39*k)
+            twist=.31*(k%2)
+            taper(h,('peach','down'),
+                  (x,3.88+.19*k,-4.96,1.12,1.42),
+                  (x*1.09,3.14+.17*k,-5.04,1.01,1.11),
+                  (x*1.16,1.88+.26*k+twist,-4.51+.057*k,.09))
         ear=h.joint('ear_'+side(s),2.74*s,6.21,-3.57)
         for layer,(color,size) in enumerate((('apricot',1),('ear',.88),('inside',.68))):
             x=(2.94+layer*.189)*s
@@ -173,17 +194,17 @@ def thistle_hedgehog():
             y=5.14+4.54*cos(a)*w
             z=.59+4.93*sin(a)
             k=(i*17+j*11)%5
-            q=.71+.048*k
-            length=(1.13+.11*k)*(.82 if i<2 else 1)
+            q=.64+.041*k
+            length=(1.13+.11*k)*(.82 if i<2 else 1.08)
             l=length*(.58 if i<2 else 1.23)
-            tx=x+.67*v*length
-            ty=y+w*length*(1.79 if i<2 else .84)-.09
+            tx=x+.71*v*length
+            ty=y+w*length*(1.65 if i<2 else .83)-.09
             tz=z+l
             taper(group,('auburn' if k%2 else 'quill',
                          ('burr','tip','tip','light','burr')[k]),
-                  (x*.84,4.86+(y-4.86)*.81,z-.54,q*1.39,q*1.47),
-                  (x*.51+tx*.49,y*.57+ty*.43,z+l*.41,q*.77,q*.91),
-                  (tx,ty,tz,.091,.063))
+                  (x*.84,4.86+(y-4.86)*.81,z-.54,q*1.61,q*1.57),
+                  (x*.51+tx*.49,y*.57+ty*.43,z+l*.38,q*.82,q*.86),
+                  (tx,ty,tz,.079,.058))
     # The short, upright fringe ahead of the main rows is what gives
     # the profile a rounded brow and leaves both ears exposed.
     for i in range(-6,7):

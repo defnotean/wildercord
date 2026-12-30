@@ -200,6 +200,17 @@ public final class WayLife {
         };
     }
 
+    // A claim lives on the same short movement lease as the goal.
+    // Unload, danger and visits all release it without a second roster.
+    static @Nullable BlockPos claimed(Mob m,long now){
+        if(BUCKETS.isEmpty())return null;
+        var s=group(m).get(m);
+        if(s==null || s.place==null || now>=s.until || now>=s.moving || s.wait>now
+            || (s.duty!=Duty.CRAFT && s.duty!=Duty.SETUP) || !free(m)
+            || WayHall.involved(m) || trip(m)!=null)return null;
+        return s.place.floor();
+    }
+
     static long context(Mob m){
         var shift=group(m).get(m);
         return shift==null?0:shift.revision;
@@ -396,6 +407,23 @@ public final class WayLife {
         m.getNavigation().stop();
     }
 
+    // The coordinate moveTo overload finishes a block short. That
+    // tolerance is fine for a visit but often leaves a worker a full
+    // stride away from the only free face of a barrel.
+    private static void approach(Mob m,WayStation place,float pace,boolean precise){
+        if(!precise || m instanceof Villager){
+            walk(m,place.floor(),pace);
+        }else{
+            var goal=place.floor();
+            var nav=m.getNavigation();
+            var path=nav.createPath(goal,0);
+            if(path!=null && path.canReach() && !path.isDone())nav.moveTo(path,pace);
+            if(nav.isDone() && place.arrived(m.position())){
+                m.getMoveControl().setWantedPosition(goal.getX()+.5,goal.getY(),goal.getZ()+.5,pace);
+            }
+        }
+    }
+
     private static void step(Mob m,ServerLevel l,WayRole job,Shift state){
         long now=l.getGameTime(),clock=l.getOverworldClockTime();
         var anchor=home(m,l);
@@ -432,7 +460,9 @@ public final class WayLife {
         var work=plan(m,job,l);
         if(!helping)state.hands.clear();
         if(helping && (work!=Duty.REST || job==WayRole.CARAVANEER))work=Duty.CRAFT;
-        if(state.place==null || state.duty!=work || now>=state.until){
+        boolean precise=work==Duty.CRAFT || work==Duty.SETUP;
+        if(state.place==null || state.duty!=work || now>=state.until
+                || precise && !state.place.usable(l,job,work)){
             state.duty=work;
             var missed=state.place!=null && state.stalled>=3?state.place.floor():null;
             state.place=WayStation.choose(l,m,job,work,anchor,Math.floorDiv(clock,24000),missed);
@@ -443,7 +473,7 @@ public final class WayLife {
             animate(m,-1);
         }
         var station=state.place;
-        if(!station.arrived(m.position())){
+        if(!station.ready(work,m.position())){
             animate(m,-1);
             if(now>=state.next && l.isLoaded(station.floor())){
                 // No progress over three navigation attempts. Reconsider
@@ -454,23 +484,15 @@ public final class WayLife {
                     state.until=now;
                     return;
                 }
-                state.next=now+34;
-                walk(m,station.floor(),.39F+.0015F*Life.trait(m,Temperament.Trait.AMBITION));
+                state.next=now+(precise && station.arrived(m.position())?8:34);
+                approach(m,station,.39F+.0015F*Life.trait(m,Temperament.Trait.AMBITION),precise);
             }
             return;
         }
         state.stalled=0;
         state.remaining=Double.POSITIVE_INFINITY;
-        if(helping && work==Duty.CRAFT && station.inReach(m.position()))settle(m,now+8);
+        if(helping && work==Duty.CRAFT)settle(m,now+8);
         else stand(m);
-        if(helping && work==Duty.CRAFT && !station.inReach(m.position())){
-            // Navigation can finish on the far edge of the adjacent tile.
-            // Take the last step by walking. Never lift a tool from there.
-            animate(m,-1);
-            var feet=station.floor();
-            m.getMoveControl().setWantedPosition(feet.getX()+.5,feet.getY(),feet.getZ()+.5,.32);
-            return;
-        }
         if(!station.floor().equals(station.tool())){
             var tool=station.tool();
             m.getLookControl().setLookAt(tool.getX()+.5,tool.getY()+.68,tool.getZ()+.5);

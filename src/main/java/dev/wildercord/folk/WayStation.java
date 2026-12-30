@@ -65,6 +65,15 @@ record WayStation(BlockPos floor,BlockPos tool,int score) {
     private static @Nullable WayStation select(ServerLevel l,Mob actor,List<WayStation> options){
         options.sort(Comparator.comparingInt(WayStation::score));
         var visited=new HashSet<BlockPos>();
+        // Two neighbours may use opposite sides of one tool. Reserve
+        // only their footprints, including the last steps on approach.
+        if(!options.isEmpty()){
+            var area=new AABB(options.getFirst().floor).inflate(15,4,15);
+            for(var other:l.getEntitiesOfClass(Mob.class,area,m->m!=actor && m.isAlive())){
+                var held=WayLife.claimed(other,l.getGameTime());
+                if(held!=null)visited.add(held);
+            }
+        }
         int budget=5;
         for(var spot:options){
             if(!visited.add(spot.floor) || taken(l,actor,spot.floor))continue;
@@ -96,6 +105,15 @@ record WayStation(BlockPos floor,BlockPos tool,int score) {
         boolean ready=working && candidate.equals(feet);
         return priority*15+(ready?-1:spread)+(int)candidate.distSqr(anchor)*(stroll?-1:1)
             +(raining?22:0);
+    }
+
+    boolean usable(ServerLevel level,WayRole role,Duty duty){
+        // The anchor itself is handwork when there is no furnished post.
+        return floor.equals(tool) || rank(level,role,duty,tool)>=0 && foot(level,floor,role);
+    }
+
+    boolean ready(Duty duty,net.minecraft.world.phys.Vec3 feet){
+        return (duty==Duty.CRAFT || duty==Duty.SETUP)?inReach(feet):arrived(feet);
     }
 
     boolean inReach(net.minecraft.world.phys.Vec3 feet){

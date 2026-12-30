@@ -97,6 +97,17 @@ def reach(f,s,hand):
 
 
 def hand_pose(f,s):
+    # In the illustrated register the clerk offers the gilt edge out
+    # over the near hip. The pen hand is bent and level with the clasp.
+    # Return to the same contact surface for every writing stroke.
+    if f.first and f.job==DESK:
+        if s>0:return (7.317,16.992,-6.611),(.29,-1,.253),(-16,3,3)
+        return (-7.877,20.531,-5.993),(-.919,-1.82,.166),(4,-7,17)
+    if f.first and f.job==MASTER and s>0:
+        return (9.888,18.813,-5.617),(1,-.788,.19),(0,11,-5.9)
+    if f.first and f.job==SMITH:
+        if s>0:return (4.84,22.78,-5.83),(1,-.77,.32),(29,30,-35)
+        return (-7.892,16.551,-3.638),(-1,-.15,.371),(1,3,-12)
     # The illustrated keeper wears a belt seal. His three colleagues
     # carry the full scroll in front of the mantle, past the elbow.
     if s<0 and f.job==MASTER and not f.first:
@@ -107,6 +118,15 @@ def hand_pose(f,s):
 
 def offsets(f):
     torso,head,stance=POSES[f.job][:3]
+    # Leave the apprentices' cuts free to settle into their own habits.
+    # Turning the clerk's chest exposes the upper surface of the ledger.
+    if f.first:
+        if f.job==DESK:
+            torso,head,stance=(0,4,-2),(11,15,-1),(7.29,15,1.48,1)
+        elif f.job==MASTER:
+            torso,head,stance=(0,-7,0),(13,17,-1),(10.671,17,1.33,-1)
+        elif f.job==SMITH:
+            torso,head,stance=(0,1,-2),(12,13,-4),(12.257,18,1.21,1)
     if f.job==SAILOR and f.v:
         torso,head,stance=(
             ((1,-6,1),(6,12,4),(6.31,13,1.817,-1)),
@@ -668,6 +688,9 @@ def fit(p,f):
             train(a)
         if f.job==SAILOR and f.v==2 and name in ('idle','work','greet','talk'):
             balances(a)
+        if f.job==DESK and f.first:
+            if name=='sleep':set_pose(a,'drape_left',(-7,-17,5))
+            else:cuff(a,-1,'left')
         if f.job in (CLERIC,SCHOLAR,NOBLE):
             for s,side in SIDES:
                 if name=='sleep':set_pose(a,'drape_'+side,(-7,s*17,-s*5))

@@ -68,6 +68,8 @@ public class RelicJourneyTest extends CrewWalkTest {
     private void move(Vec3 at,Vec3 see){
         var p=user();
         var look=see.subtract(at.add(0,p.getEyeHeight(),0));
+        p.resetFallDistance();
+        p.setDeltaMovement(Vec3.ZERO);
         p.teleportTo(level,at.x,at.y,at.z,Set.<Relative>of(),
             (float)Math.toDegrees(Math.atan2(-look.x,look.z)),
             (float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance())),false);
@@ -94,6 +96,17 @@ public class RelicJourneyTest extends CrewWalkTest {
     private void wake(String name){
         arrive(bed,host);
         meet(patient.name(),id()+name,c->c.ward()==patient);
+        // The head can be correct while the rendered shoulders still face
+        // the bed. Follow the first answer in the actual client as well.
+        client.waitFor(mc->{
+            if(!(mc.gui.screen() instanceof ConversationScreen) || mc.player==null
+                    || !(mc.level.getEntity(host) instanceof OathholdCitizen speaker))return false;
+            double dx=speaker.getX()-mc.player.getX(), dz=mc.player.getZ()-speaker.getZ();
+            float toward=(float)Math.toDegrees(Math.atan2(dx,dz));
+            float turn=dev.wildercord.client.oathhold.LampHands.facing(speaker,1);
+            return speaker.ward()==patient && Math.abs(net.minecraft.util.Mth.wrapDegrees(toward-turn))<25;
+        },15);
+        picture(id()+name+"_reply");
     }
 
 
@@ -124,11 +137,21 @@ public class RelicJourneyTest extends CrewWalkTest {
 
     private void talk(boolean here){
         server(()->{
-            var p=user();
             var maker=worker();
             check(maker!=null && !maker.isNoAi() && RoadHand.look(maker)==family().job(),"worker");
-            p.setGameMode(GameType.SURVIVAL);
+            user().setGameMode(GameType.SURVIVAL);
             face(maker);
+        });
+        // A transfer from another site moves a spectator and changes game
+        // mode. Wait for that client to be able to click this same villager.
+        int id=world.getServer().computeOnServer(s->worker().getId());
+        client.waitFor(mc->mc.player!=null && !mc.player.isSpectator() && mc.player.isAlive() &&
+            mc.gui.screen()==null && mc.level.getEntity(id) instanceof Villager v && v.getUUID().equals(helper)
+            && v.distanceToSqr(mc.player)<=16 && mc.player.hasLineOfSight(v),120);
+        server(()->{
+            var p=user();
+            var maker=worker();
+            check(maker.getId()==id && near(p,maker),"artisan changed on approach");
             check(here?trip(maker).leg()==HERE:RoadReplies.freeToTalk(maker,p),"available "+trip(maker));
             var menu=RoadVoice.find(maker).page(p,0,FolkTalk.book(p)).menu();
             check(menu.size()<=6,"too many answers "+menu);
@@ -338,6 +361,13 @@ public class RelicJourneyTest extends CrewWalkTest {
                 case NIKO->pos(6,NetweaverVillagePiece.DECK+1,6);
                 case MARA->pos(9,1,5);
             });
+        });
+        // postProcess can add a villager before the chunk becomes
+        // entity-ticking. Keep the one-maker assertion after admission.
+        world.getServer().waitFor(s->level.isPositionEntityTicking(porch)
+            && !level.getEntitiesOfClass(Villager.class,new AABB(porch).inflate(14),
+                v->RoadHand.look(v)==job).isEmpty(),140);
+        server(()->{
             var makers=level.getEntitiesOfClass(Villager.class,new AABB(porch).inflate(14),
                 v->RoadHand.look(v)==job);
             check(makers.size()==1,"artisan "+job+" "+porch);
@@ -358,6 +388,17 @@ public class RelicJourneyTest extends CrewWalkTest {
             check(a!=null && a.activity()==RoadTrip.Activity.BENCH && !a.quiet()
                 && state().shop().same(Life.identity(worker()),a.feature(),a.started()),"bench "+a);
             var bench=level.getBlockState(a.feature());
+            check(RoadSurvey.table(level,job,a.feature()) && RoadSurvey.clear(level,a.stop())
+                    && a.stop().distSqr(a.feature())==1,"clear stance beside real table "+a);
+            // A villager can start an unrelated walk after agreeing and
+            // before the next appointment update. Let the real brain and
+            // navigator arbitrate a second target beside the loom.
+            if(bench.is(Blocks.LOOM)){
+                var stroll=a.stop().offset(6,0,15);
+                worker().getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                    new net.minecraft.world.entity.ai.memory.WalkTarget(stroll,.55F,1));
+            }
+            System.out.println("RELIC workshop "+family()+" "+a.feature()+" from "+a.stop());
             check(bench.is(switch(family()){
                 case HANA->Blocks.STRIPPED_SPRUCE_LOG;
                 case NIKO->Blocks.LOOM;

@@ -4,6 +4,7 @@ and staff_art so their silhouettes can stay legible in a sixteen-pixel slot.
 """
 import forged_weapon_art as smith
 import master_forge
+import master_burnish
 from inscription_art import mix
 from regalia_art import SCHOOLS, rgb
 
@@ -273,7 +274,7 @@ def write(g):
             img = smith._material(style,to_hex(shade),to_hex(main),to_hex(mix(glint,BONE,.33)))
             g.save(img,g.ASSETS / ('textures/block/'+key+'_'+channel+'.png'))
         if name in SCHOOLS:
-            parts,length,palm = castings[name]
+            parts,length,palm,units = castings[name]
         else:
             parts,length = trial_build(name)
         display = dict(smith.GLAIVE_DISPLAY if name=='sovereign_halberd' else
@@ -306,10 +307,11 @@ def write(g):
             'particle': 'wildercord:block/'+key+'_shaft',
         }
         if name in SCHOOLS:
-            tex.update(gold='wildercord:block/staff_gold',spark='wildercord:block/skyrend_glaive_edge')
+            tex={'metal':'wildercord:block/'+key+'_fold','particle':tex['particle']}
         result = g.ASSETS / ('models/item/'+path+'_in_hand.json')
         model = {'textures': tex, 'elements': smith.elements(parts,length,-45), 'display': display}
         if name in SCHOOLS:
+            master_burnish.coat(model['elements'],length,palm,units)
             master_forge.write_casting(result,model)
         else:
             g.write_json(result,model)

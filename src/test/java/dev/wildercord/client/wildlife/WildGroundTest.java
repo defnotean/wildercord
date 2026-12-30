@@ -112,7 +112,8 @@ final class WildGroundTest {
                 grounded(animal,state,.04);
                 assertTrue(animal.at(paw).low>held.low+.54);
                 assertTrue(animal.at(paw).front<held.front-.91);
-                assertTrue(animal.at("snout").low<nose.low-2.67);
+                assertTrue(animal.at("snout").low<nose.low-2.67,
+                    "listening="+nose.low+", digging="+animal.at("snout").low+" at "+i);
                 for(var key:new String[]{planted,"hind_left","hind_right"})
                     assertEquals(.035F,animal.at(key).low,.003);
                 assertTrue((right?1:-1)*(animal.at("body").left+animal.at("body").right)<0);

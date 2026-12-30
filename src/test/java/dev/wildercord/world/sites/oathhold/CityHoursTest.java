@@ -12,6 +12,12 @@ import static dev.wildercord.world.sites.oathhold.CityHours.Task.*;
 
 class CityHoursTest {
     @BeforeAll static void setup(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
+    @Test void aSavedBreakCannotExcuseAWholeShift(){
+        for(var slot:java.util.List.of(STROLL,SHOP,VISIT,BREAKFAST,DINNER,SUPPER))
+            assertSame(slot,CityHours.Task.finished(slot.name()));
+        for(String key:new String[]{"","DUTY","BEAT","SLEEP","FIGHT","LEAVE","READ","21","unknown"})
+            assertNull(CityHours.Task.finished(key));
+    }
     @Test void oneStableDayAndOneRealWeeklyBreak(){
         var starts=new HashSet<Integer>();
         var samples=new HashSet<String>();

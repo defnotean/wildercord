@@ -66,6 +66,9 @@ public abstract class SandmawWatch extends CombatGallery {
         health=target.getHealth();
         wyrm=MonsterContent.SANDMAW_WYRM.create(level,EntitySpawnReason.COMMAND);
         actor=wyrm;
+        // Encounter rolls are independent of the move. Exercise the bound
+        // variant explicitly so a random second voice cannot hide a duplicate.
+        wyrm.addTag("wildercord.rolled");
         actor.snapTo(origin.x,origin.y,origin.z,0,0);
         actor.setYHeadRot(0);
         actor.setYBodyRot(0);

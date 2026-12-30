@@ -130,6 +130,14 @@ public final class HarbourReadingTest extends CrewWalkTest {
                 remembered();
                 check(dorian.day().market==null && PostNews.atPost(dorian),report());
             });
+            // Keep the clock in the same break for at least a full planning
+            // pulse. An eager load can otherwise pass before he sets out.
+            client.waitTicks(38);
+            s.runOnServer(server->{
+                check(dorian.day().market==null && PostNews.atPost(dorian)
+                    && dorian.walkAbout()==0,"second departure after reload "+report());
+                System.out.println("CROSSING closed the book once "+report());
+            });
             time(10470);
             view("after_work",517.6,3.62,-42.2,518,3.13,-39);
             meet("Dorian","white_feather",m->id.equals(m.getUUID()),true);

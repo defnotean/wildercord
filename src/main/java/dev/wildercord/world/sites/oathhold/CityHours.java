@@ -20,6 +20,17 @@ public final class CityHours {
         }
         private static final Task[] ALL=values();
         boolean food(){return this==BREAKFAST || this==DINNER || this==SUPPER;}
+        static @org.jspecify.annotations.Nullable Task finished(String name){
+            return switch(name){
+                case "STROLL"->STROLL;
+                case "SHOP"->SHOP;
+                case "VISIT"->VISIT;
+                case "BREAKFAST"->BREAKFAST;
+                case "DINNER"->DINNER;
+                case "SUPPER"->SUPPER;
+                default->null;
+            };
+        }
     }
     static final int DAY=24000;
     static int mix(int k){

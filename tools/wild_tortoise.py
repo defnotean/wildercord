@@ -31,6 +31,13 @@ MEADOW={
     'leaf':'6d8c15 a7c516 dbdb35',
     'seed':'a0cf31 f5f441 fffda7',
     'cap':'af1322 de201b fb3827',
+    'indigo':'282568 422799 5c41ba',
+    'iris':'293bbe 4a69ef 7384fd 809eff 97baff',
+    'sky':'4375df 559bfd 65b2fb 95ceff cbe7ff',
+    'ice_blue':'aac9ff d3eaff eaffff',
+    'lilac':'bfb6ff d4dcff ead9ff',
+    'lip':'960c71 b5258c e64b9f',
+    'rose':'f038ae ff7dbe ffafd5',
     'berry':'a00813 dc0c20 f34825',
 }
 
@@ -42,7 +49,7 @@ def neck(root):
           R(8.83,5.97,6.93,1.87,0,-11.13),
           R(10.21,5.69,6.04,1.77,0,-12.76),
           R(12.91,4.66,5.17,1.36,0,-14.84),
-          R(14.46,4.42,4.67,1.39,0,-15.57))
+          R(14.73,4.41,4.57,1.39,0,-15.41))
     for i in range(4):
         bands(n,('liver','chin'),
               R(8.14+i*1.13,3.43,.97,.24,0,-14.01-i*.88),
@@ -57,7 +64,7 @@ def neck(root):
     keel(jaw,'chin',(-15.14,0,13.01,4.77,2.71,.32),(-17.94,0,13.02,5.03,2.09,.29),
          (-19.91,0,13.68,3.81,1.59,.31),(-20.73,0,13.87,2.79,.97,.34))
     for s in (-1,1):
-        eye(h,s,2.78,15.28,-18.07,1.87,2.07,29,'sun',ring='neck')
+        eye(h,s,2.78,15.28,-18.07,1.77,2.03,25,'sun',ring='neck',base='liver')
         taper(h,'bay',(s*2.39,15.86,-19.03,.51),(s*2.64,16.28,-18.11,.67),
               (s*2.52,16.51,-16.94,.29))
         taper(h,'horn',(s*2.61,13.74,-17.4,.13),(s*2.49,13.53,-18.61,.19),
@@ -92,17 +99,19 @@ def feet(root,s,rear):
               R(.74,1.06,1.47,.36,u,v+.24),R(1.54,.67,1.07,.28,u,v+.49))
     # Three staggered ranks of big, pale armoured scales.
     for row in range(3):
-        y=1.73+1.89*row
-        d=1.81-.14*row
+        y=1.91+2.04*row
+        d=1.94-.14*row
         for k in range(4):
-            ang=radians(27*k+6+12*(row%2))
+            ang=radians(30*k+6+14*(row%2))
             u=x*(1.14-.049*row)+s*2.54*sin(ang)
             v=z-2.64*cos(ang)
-            bevel(a,'lime' if (row+k)%3 else 'gold',u,y+.26*(k%2),v,1.43,d,1.01,
-                  .34,ry=-s*degrees(ang),rz=-s*11)
-            if row>0:
-                bevel(a,'flax',u,y+d*.41+.26*(k%2),v,1.16,.34,1.12,
-                      .26,ry=-s*degrees(ang),rz=-s*11)
+            # A dark rim separates the scutes even when walking.
+            # Offset the center of each plaque out along its own normal.
+            h=y+.24*(k%2)
+            bevel(a,'neck',u,h,v,1.66,d+.12,1.19,.37,ry=-s*degrees(ang),rz=-s*14)
+            bevel(a,'lime' if (row+k)%3 else 'flax',
+                  u+.21*s*sin(ang),h+.053,v-.21*cos(ang),1.42,d-.24,1.21,
+                  .36,ry=-s*degrees(ang),rz=-s*14)
 
 
 def scutes(shell):
@@ -154,6 +163,51 @@ def cap(g,x,y,z,r):
         bevel(g,'glint',x+.84*r*sin(a),y+1.86*r,z+.82*r*cos(a),.33*r,.26*r,.36*r,.23)
 
 
+def marsh_blooms(moss):
+    # Two sprays open away from one another. Seen in profile the bloom
+    # behind the taller one presents its back. Each stem bends at its root.
+    for i,(x,z,u,v,y,r,a) in enumerate((
+            (-2.2,-2.5,-2.07,-2.74,23.22,1.48,-1.08),
+            (-.8,3.2,1.08,4.19,22.66,1.38,1.27))):
+        stalk=moss.joint('orchid_'+str(i),x,16.94,z)
+        taper(stalk,('herb','leaf','moss'),
+              (x,16.81,z,.49),(x+.29,19.23,z,.46),
+              (u,21.22,v+.71,.34),(u,y,v,.28))
+        for j in range(4):
+            yaw=a+.25+j*1.58
+            dx,dz=sin(yaw),-cos(yaw)
+            k=2.81+.49*(j%3)
+            taper(stalk,('herb','leaf','moss'),
+                  (x,16.91,z,.32),(x+dx,18.39,z+dz,1.01,.42),
+                  (x+k*.74*dx,19.32+.39*(j%2),z+k*.74*dz,1.27,.29),
+                  (x+k*dx,19.07,z+k*dz,.08,.13))
+
+        def site(p,h,d,w,t):
+            return (u+r*(p*cos(a)+d*sin(a)),y+r*h,v+r*(p*sin(a)-d*cos(a)),r*w,r*t)
+
+        # Overlapping sepals, round lateral petals, a raised yellow
+        # column and a curled magenta lip. Both sides carry pigment.
+        for j,angle in enumerate((.041,2.44,-2.44,1.37,-1.37)):
+            dx,dy=sin(angle),cos(angle)
+            front=.29 if j>=3 else -.13
+            k=1.11 if j>=3 else 1 if j==0 else .89
+            taper(stalk,('indigo','iris','sky','ice_blue'),
+                  site(0,0,0,.55,.42),
+                  site(dx*.87,dy*.87,front,1.42,.92),
+                  site(dx*1.68*k,dy*1.68*k,front+.26,1.9,1.13),
+                  site(dx*2.26*k,dy*2.26*k,front+.23,1.37,.89),
+                  site(dx*2.49*k,dy*2.49*k,front+.17,.48,.52))
+            taper(stalk,'lilac',
+                  site(dx*.33,dy*.33,front+.64,.27,.22),
+                  site(dx*1.68*k,dy*1.68*k,front+.79,.101,.12))
+        for s in (-1,1):
+            taper(stalk,('lip','rose','lip'),
+                  site(0,.12,.47,.54,.46),site(.41*s,-.29,1.06,.65,.62),
+                  site(.59*s,-.91,1.24,.83,.78),site(.37*s,-1.07,1.37,.59,.57))
+        bevel(stalk,'sun',*site(0,.12,.97,1.01,.86),1.16*r)
+        bevel(stalk,'glint',*site(.12,.28,1.49,.36,.38),.22*r)
+
+
 def garden(shell):
     moss=shell.joint('moss',0,14,0)
     for i in range(12):
@@ -170,6 +224,7 @@ def garden(shell):
                   (u*6.74,y+.26,v*7.63,1.06),
                   (u*8.49,y-.49*k,v*9.23,.09))
         bevel(moss,'seed',x,16.62,z,.31,.39,.34)
+    marsh_blooms(moss)
     fine=moss.joint('fine_hangers',0,13.71,0)
     for s in (-1,1):
         for i in range(5):
@@ -186,7 +241,7 @@ def garden(shell):
                       (x*1.04,y,z+.11,.69),(x*1.09,y-.79,z+.91*w,.076))
             if i%2:
                 bevel(fine,'seed',x*1.087,8.63,z-.19,.37,.34,.33)
-        for x,y,z,w in [(6.51,16.17,.77,1.87),(6.79,16.41,-2.31,1.26),
+        for x,y,z,w in [(6.51,16.17,.77,2.07),(6.79,16.41,-2.82,1.43),
                          (9.81,11.31,4.33,1.23),(10.03,11.32,1.11,1.04),
                          (8.31,12.91,-5.36,1.03)]:
             cap(moss,s*x,y,z,w)

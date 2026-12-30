@@ -134,17 +134,43 @@ public final class RoadCompany {
             if(p!=null && owns(m,p,a))Knock.finish(p,m);
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{
-            if(server.getTickCount()%4!=0 || LIVE.isEmpty())return;
+            if(LIVE.isEmpty())return;
+            boolean beat=server.getTickCount()%4==0;
             for(var actor:new ArrayList<>(LIVE.keySet())){
                 if(!(actor.level() instanceof ServerLevel l) || l.getServer()!=server)continue;
                 var active=trip(actor);
                 var task=LIVE.get(actor);
                 if(active==null || task==null || actor.isRemoved()){LIVE.remove(actor);continue;}
-                tick(l,actor,task,active);
+                if(beat)tick(l,actor,task,active);
+                else if(actor instanceof Villager v && active.activity()==Activity.BENCH)
+                    attend(v,l,active,task);
             }
         });
     }
 
+    // The appointment makes decisions every fourth tick. The village
+    // brain can still choose a stroll on any of the three ticks between.
+    // Only a working villager owns this short last step. No searches,
+    // inventory changes or offers happen between decisions.
+    private static void attend(Villager v,ServerLevel level,RoadTrip a,Driver task){
+        var mind=v.getBrain();
+        if(!a.tending(level.getGameTime(),free(v),mind.hasMemoryValue(MemoryModuleType.HURT_BY)
+                || mind.isActive(net.minecraft.world.entity.schedule.Activity.PANIC)))return;
+        if(at(v,a.stop()) || task.apart>=0){
+            WayLife.stand(v);
+            if(task.apart<0 && a.leg()==Leg.OUT){
+                var guest=level.getServer().getPlayerList().getPlayer(a.guest());
+                if(guest!=null && guest.level()==level && guest.distanceToSqr(v)<32
+                        && !FolkTalk.listening(guest,v))placeFeet(v,a);
+            }
+        }else{
+            var target=mind.getMemory(MemoryModuleType.WALK_TARGET).orElse(null);
+            var nav=v.getNavigation();
+            boolean foreign=target!=null && !a.stop().equals(target.getTarget().currentBlockPosition());
+            if(foreign)mind.eraseMemory(MemoryModuleType.WALK_TARGET);
+            if(!nav.isDone() && !a.stop().equals(nav.getTargetPos()))nav.stop();
+        }
+    }
     private static void scene(Mob actor,@Nullable RoadTrip trip){
         if(trip!=null && trip.leg()==Leg.HERE && trip.trail().isPresent()
                 && trip.trail().get().stage()==RoadTrail.Stage.SHARE)actor.setAttached(BOWL,trip.trail().get().since());

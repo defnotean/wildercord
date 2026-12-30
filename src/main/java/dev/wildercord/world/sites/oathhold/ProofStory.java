@@ -28,12 +28,14 @@ record ProofStory(String title,String found,String purpose,String stake,String q
         String key(GuildSquare g){return "proof/"+g.number()+"_"+name().toLowerCase(Locale.ROOT);}
         String words(GuildSquare g){
             var p=of(g);
+            var note=NOTES.get(g.trade().ordinal());
             return switch(this){
                 case FOUND->p.found;case PURPOSE->p.purpose;case STAKE->p.stake;case QUESTION->p.question;
                 case PLAN_A->p.planA;case PLAN_B->p.planB;case REQUEST->p.request;
                 case DOUBT->p.doubt;case TEST->p.test;case RESULT_A->p.resultA;case RESULT_B->p.resultB;
                 case SHOW_A->p.showA;case SHOW_B->p.showB;case LAST->p.last;
-                default->HANDOVERS.get((g.trim()+g.quarter())%HANDOVERS.size()).get(ordinal()-LEAVE.ordinal());
+                case LEAVE->note.leave;case GIVE->note.give;case KEEP->note.keep;
+                case COLLECT->note.collect;case BACK->note.back;case FINISH->note.finish;
             };
         }
         boolean voiced(GuildSquare g){
@@ -42,40 +44,243 @@ record ProofStory(String title,String found,String purpose,String stake,String q
         }
     }
 
-    private static final List<List<String>> HANDOVERS=List.of(
-        List.of("I'll take the drawing to the desk tomorrow. Let the ink dry.",
-            "Mind the fold. There's a second drawing on the back.","Oh! I nearly put my thumb through it.",
-            "Here's the working copy. Try it at the north bench.","I'll hold it by the edges this time.",
-            "Keep the drawing. I'll put a hook up for it."),
-        List.of("Fold that in four and I'll take it over on my next round.",
-            "Can you put this in front of the owner?","Gladly. I'll flatten it under the ledger.",
-            "There you are. Flat as a pancake.","Looks better than the one I had this morning.",
-            "I'll keep this flat. I know a trick with a heavy book."),
-        List.of("I know somebody at the desk who likes a puzzle. I'll ask tomorrow.",
-            "Have a look at this before you put it in the pile.","Give it here. The pile can wait.",
-            "You were right. We had to try it to see how it worked.","Now it's my turn. Let's have it.",
-            "Another one for the wall. I'll find a pin."),
-        List.of("I'll take that to the desk after breakfast. Who's got a bit of string?",
-            "Hang on. My knot's caught in the paper.","Try the short end. That's it. I've got it.",
-            "I left the string off. The fold will hold.","Thank you. I've got enough knots to pick out.",
-            "You can keep the string. I'll take the sample."),
-        List.of("I can get it across tomorrow if you can keep it clean till then.",
-            "This came straight from the north bench. That's my thumbprint.","There's a clean corner left for the date.",
-            "Your thumbprint's in good company. We all had a go.","Look at that. A whole family of thumbs.",
-            "I'll sign at the bottom. With the other thumb."),
-        List.of("Keep a copy here. I'll carry the first one over tomorrow.",
-            "You can mark this one up. There's another at the bench.","Good. I know somebody who draws on everything.",
-            "I've marked the bit we changed. See the green line?","I see it. I'll keep that side up.",
-            "I'll put the two copies together so you can see the difference."),
-        List.of("I pass the desk every morning. Slip the drawing in my bag.",
-            "Sorry about the crease. My lunch was on top.","I wondered why I could smell onions.",
-            "Keep this one away from your lunch.","I've put my lunch in the other pocket.",
-            "Just as well. I had onions again today."),
-        List.of("I'll show them tomorrow. I want to hear what they say.",
-            "Could you try this out for us? We'll want it back.","I'll put your name in the corner.",
-            "Your name's still in the corner. Here's what happened.","Good. I'll take it back to the others.",
-            "Nobody else gets my corner. There's room for two more names.")
-    );
+    // The sweeper carries a real sheet between benches. Connect the
+    // first question, the clerk's answer and the return to this craft
+    // even if several days pass between meetings. Keep saved seat IDs
+    // and recorded line keys independent of the address's trim colour.
+    private record Handover(String leave,String give,String keep,String collect,String back,String finish){}
+    private static final List<Handover> NOTES=java.util.Arrays.stream(GuildSquare.Trade.values())
+        .map(ProofStory::errand).toList();
+
+    private static Handover errand(GuildSquare.Trade trade){
+        return switch(trade){
+            case DROP->new Handover(
+                "I'll take the sketch over tomorrow. Will somebody sit inside and listen?",
+                "I'm on testing duty. Which side of a door do you want me on?",
+                "Outside. I know just the person to take the quiet side.",
+                "We tried it with the door shut. Here's the drawing, and here's your job.",
+                "Outside, then. I'll bring the knuckles.",
+                "I'll be inside this time. I want a turn at guessing who it is.");
+            case WYRM->new Handover(
+                "I'll show them the crack tomorrow. Can you mark where the blue ended?",
+                "That's the last blue bit, under my thumb. I didn't have much to go on.",
+                "Let me have a look. It runs all the way round the lip.",
+                "Hold it up to the light. We got close enough to make another six.",
+                "Six? You'll set me sweeping up all over again.",
+                "I'll wash them. You explain to the cook where the seventh went.");
+            case WATCH->new Handover(
+                "I'll run this over after muster. Will you still be awake?",
+                "Here. Read the bit at the bottom before you ring anything.",
+                "Too late. Can you hear that? I've got it under the counter.",
+                "The diagram's dry. Guess who slept through half the experiment.",
+                "Well, you did spend all night getting it ready.",
+                "One for each foot? Who's going to get up to turn them off?");
+            case LANTERN->new Handover(
+                "I'll ask at the desk. Can you draw the way the deck tilts?",
+                "The line's meant to wobble. It's a boat.",
+                "A boat! I was trying to work out what that hat was doing on the floor.",
+                "I drew the whole thing upright for you. Easier on the stomach.",
+                "I'll walk it home along the flattest bit of paving I can find.",
+                "Take the old hat as well. I know how much you paid for the new one.");
+            case HELM->new Handover(
+                "Draw me the inside too. I'll ask if they'll spare a helmet tomorrow.",
+                "Put your hand over one ear. Now try to hear me read this.",
+                "The helmet goes over the other one too, you know.",
+                "I wrote down the words people got wrong. Some of them are quite rude.",
+                "Oh, that's what he said. I brought him a ladder.",
+                "Will you come down and help me put that ladder away?");
+            case KEYS->new Handover(
+                "I'll take the plan. You take that great shoulder off the door for a day.",
+                "I've drawn the latch as it sits when nobody's leaning against it.",
+                "Good. I was beginning to think it was supposed to be crooked.",
+                "Here, take it gently. I had to put the old crease back in to close it.",
+                "The paper, I hope.",
+                "Try the handle tomorrow. They're surprisingly useful things.");
+            case DIRIGIBLE->new Handover(
+                "I'll carry it over myself. One less letter for the wind.",
+                "Take this before I let go. Both hands, please.",
+                "Safe. Do I get to see who it's for?",
+                "It's for you. You've carried your own post all this way.",
+                "I get a letter? I haven't had one since winter.",
+                "If another goes overboard I'll wait for it to land, thanks.");
+            case ENGINE->new Handover(
+                "I'll take the drawing to the desk tomorrow. Let the ink dry.",
+                "Mind the fold. There's a second drawing on the back.",
+                "Oh! I nearly put my thumb through it.",
+                "Here's the working copy. Try it at the north bench.",
+                "I'll hold it by the edges this time.",
+                "Keep the drawing. I'll put a hook up for it.");
+            case ORBIT->new Handover(
+                "I can carry the sky to the desk tomorrow. You'll have to draw it quite small.",
+                "Watch my thumb. There's a moon under it.",
+                "Could I have a look, or are we waiting for the clouds to clear?",
+                "One sky, folded twice. There's a little hole where your thumb was.",
+                "Let me see. That'll be where the sun comes through.",
+                "Next one will cost you half a sandwich. Good seats are going fast.");
+            case OWL->new Handover(
+                "I'll show the desk tomorrow. Put in a bit of the story so it makes sense.",
+                "The owl's on this page. Don't turn over yet.",
+                "But the fox is outside the door. I need to see what happens.",
+                "Here. I promise I stopped reading as soon as the fox got in.",
+                "Then how do you know the fox got in?",
+                "Try reading it out loud. The fox fell asleep halfway through.");
+            case TONIC->new Handover(
+                "I'll carry the drawing in tomorrow. Keep that cup here until I'm back.",
+                "Do you smell mint? It was in my bag for less than a minute.",
+                "I can smell your bag from the other side of the desk.",
+                "Here. This stayed beside my tea all morning. Close your eyes.",
+                "That's a trick. You haven't even made tea yet.",
+                "Make two apologies. I owe the laundress a clean bag.");
+            case LENS->new Handover(
+                "Give me the measurements. I can drop them off when I take my coat in.",
+                "Could you read me that last figure? I can't hold it any further away.",
+                "It's an eight. Or two very small buttons.",
+                "It's an eight. I had a second pair of eyes on it.",
+                "I could use a second pair myself. Can I borrow yours?",
+                "I'll stay. Someone's got to keep count. That's five to go.");
+            case QUILL->new Handover(
+                "Let me carry it over tomorrow. My clean glove can go on the other hand.",
+                "There's a name on here somewhere. You might recognise it in a mirror.",
+                "Hold your hand up. I can read the whole thing on your cuff.",
+                "Here. I've signed the corner. I'd like you to check the back.",
+                "Clean. I didn't know you could write that small.",
+                "Bring the old shirt too. We've still got to get my name off it.");
+            case SUMS->new Handover(
+                "I'll take the tally over. Keep those seven places set until I get back.",
+                "The cook thinks we're one short. Could you check both columns?",
+                "Stay a moment. I can put a face to every mark but this one.",
+                "You can tell the cook there'll be another plate. Look whose mark it is.",
+                "Mine? I thought I was meant to be working through supper.",
+                "Move your chair along. It's been a while since I sat down to eat.");
+            case BLOOM->new Handover(
+                "I'll leave you the seeds. The people at the desk can have the map.",
+                "Careful of the green bit in the fold. It's put out a root.",
+                "I'll lay it by the window. Come back and see how tall it gets.",
+                "Here. I had to draw round the root. It's grown right through the paper.",
+                "Can I keep that bit? I know where to put it.",
+                "I'll leave my broom at the turn so the children go round too.");
+            case MOON->new Handover(
+                "Draw the gap under the door. I'll see who I can find on the morning shift.",
+                "Have you got a minute? I need you to look under your desk.",
+                "If you're going to do a trick, give me time to put this cup down.",
+                "I tried it with the shutters drawn. Here's the bit I had to move.",
+                "I was outside. I saw the light from the step.",
+                "Two knocks for you. Three for me, or we'll be here all night.");
+            case SILK->new Handover(
+                "I'll stop by the desk in the morning. Draw an arrow to show which way it runs.",
+                "I had to turn the page sideways. That's how far it got.",
+                "I know. I was the one it went past at the corner.",
+                "There. We've got the whole chase on one sheet now.",
+                "Even the bit where I fell over?",
+                "We'll start with the spool. I'm still bruised from the last race.");
+            case CITRON->new Handover(
+                "I'll take the recipe round tomorrow. Count the slices before I leave.",
+                "I didn't touch a thing. You can count them.",
+                "I should hope so. You've drawn a little bite out of that one.",
+                "They asked me to send this back. There's some argument over the bite.",
+                "Oh, that was there when I found it. I can get a witness.",
+                "You'd better hurry. My witness is getting hungry.");
+            case NOODLES->new Handover(
+                "I'll ask at the desk. What's the longest you've ever waited for that bowl?",
+                "The mark at the bottom is when the last customer sat down.",
+                "I was still taking orders then. When did the cook get to eat?",
+                "I've added the cook to the list. Somebody ought to save a bowl.",
+                "I'll take the last orders. Give us a shout when it's ready.",
+                "Go on. I'll hold your place until you get back.");
+            case TIGER->new Handover(
+                "I'll take the plan tomorrow. Shall I mention the soup?",
+                "There's a space on the form for how it happened.",
+                "Leave that to me. I've had practice making accidents sound respectable.",
+                "Read the last line. I think you'll find everybody's dignity intact.",
+                "Lost in the course of a formal greeting. That's beautiful.",
+                "Perhaps we should start with a little nod.");
+            case CARPET->new Handover(
+                "I'll measure the gap with this corner and take it over tomorrow.",
+                "This crease is how far the door will open on a cold day.",
+                "That little? No wonder everybody comes in sideways.",
+                "Here's the new measure. You might get a tray through there now.",
+                "I'll start with an empty one. I remember the last time.",
+                "Wipe it first. I'd like the rug to last until supper.");
+            case FAN->new Handover(
+                "I'll bring them the plan. You'd better shake the flour out first.",
+                "I'm sorry. I thought I'd got it all out of the crease.",
+                "Hold still. There's a little ridge of it across your eyebrows.",
+                "Here. I've put an arrow where you were standing.",
+                "That far away? I could have sworn I was closer.",
+                "I'll take the end. We can compare eyebrows afterwards.");
+            case SWEETS->new Handover(
+                "Tell me how many children there were. I'll take the count in tomorrow.",
+                "Here's the queue. I drew them the way they stood.",
+                "Who's this, round the corner? I nearly missed her.",
+                "We've counted her in. See the little mark at the end?",
+                "I see two. Who's the other one for?",
+                "There you are. I knew somebody else would want to be last.");
+            case HARP->new Handover(
+                "I'll ask for a fitting. Can she still bend the thumb?",
+                "Here's how far she can turn it before it starts to hurt.",
+                "That's barely a note. We'll try it on a quiet string.",
+                "I marked the first note she played all the way through.",
+                "I know that one. You have to take two steps back.",
+                "Two steps back. Put the chairs out of reach this time.");
+            case KEEL->new Handover(
+                "I'll carry it over in the morning. What was the rest of that note about?",
+                "Can you make out the last word? I get as far as the letter C.",
+                "Could be a coat. Could be a very large cod.",
+                "Leave the guessing to me. You can take this back and ask him yourself.",
+                "I'd better put in an order for a fish. Just in case.",
+                "What a relief. I didn't have the first idea where to keep a cod.");
+            case MILL->new Handover(
+                "I'll bring the drawing in at daybreak. When does the noise start?",
+                "The long marks are the squeaks. The short ones are when I gave up counting.",
+                "Wait. There's one missing between these two.",
+                "I asked round. That gap was when the wind died.",
+                "Then we got a whole minute's sleep. Luxury.",
+                "If it wakes you, give me a knock. I'll take the next hour.");
+            case WAVE->new Handover(
+                "I'll take the pattern round. Whose hand did you use for the outline?",
+                "Put your hand here a minute. It almost fits.",
+                "That's my glove. I wondered where it had got to.",
+                "Here. I marked the seam I always catch my nail on.",
+                "I'll point it out. Would you like your glove back?",
+                "We could spend it looking for the other glove.");
+            case WHALE->new Handover(
+                "I pass the desk every morning. Slip the drawing in my bag.",
+                "Sorry about the crease. My lunch was on top.",
+                "I wondered why I could smell onions.",
+                "Keep this one away from your lunch.",
+                "I've put my lunch in the other pocket.",
+                "Just as well. I had onions again today.");
+            case LOBSTER->new Handover(
+                "I'll take the pattern in. You can keep the claw on this side of the yard.",
+                "Can we agree to try it with the wooden one first?",
+                "I was hoping you'd say that. I've got all my fingers this week.",
+                "Here you go. We got the wooden one to let go at last.",
+                "At last? How long did it have you?",
+                "I'll count to ten when you're done. I expect you to do the same.");
+            case HELM_WHEEL->new Handover(
+                "I'll take this in tomorrow. Mark which spoke took the cap.",
+                "There's the guilty one. I drew a little cross on it.",
+                "The one with the dent? That must have been some hat.",
+                "I marked where the wheel stopped. Your cross is still on there.",
+                "And a little hat. Is that meant to be me?",
+                "Keep hold of it. I can't draw another one that small.");
+            case LIGHT->new Handover(
+                "I'll have the drawing at the desk by sunrise. Give the rag a chance to dry.",
+                "I traced the part I could see through. Right there in the middle.",
+                "I thought that was a thumbprint. How did you see a ship through it?",
+                "Take it up to the window. We picked out the far bank from here.",
+                "I'll try the same spot at dawn. I want to see who gets in first.",
+                "Give me a wave from the window. I'll be watching from below.");
+            case NET->new Handover(
+                "I'll show them the pattern. Can we draw it open as well as shut?",
+                "Two drawings, one basket. The handle's the same size in both.",
+                "Give me a moment. I thought one was a hat.",
+                "I can tell them apart now. I had to turn the page over.",
+                "Oh good. I can still hang it up beside the door.",
+                "Try the basket. Unless you'd rather wear it on your head.");
+        };
+    }
+
     private static ProofStory experiment(GuildSquare.Trade trade){
         return switch(trade){
             case DROP->new ProofStory(

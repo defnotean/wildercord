@@ -144,7 +144,23 @@ def sleeve(p,f,s,side):
         bands(b,'gear',r(17.836,3.21),r(20.833,3.683),r(24.347,4.223,.09,.617))
         bands(wrist,'gear',r(14.492,2.701),r(17.789,3.017),r(18.617,3.117))
         return
-    if j in (DESK,SMITH,HERB,BAKER,MASON,MARKET) or j==SAILOR and not f.v:
+    if j==BAKER:
+        # Gather each sleeve above the elbow. The two turned edges
+        # slope across one another under the weight of the basket.
+        q=d+1.382
+        bands(b,'pique',r(18.954,q*.834),r(19.721,q*.907,.046,.043,-.139),
+              r(20.347,q*1.179,.081,-.109,-.181),r(21.154,q*1.122,.038,-.091,-.117),
+              r(22.637,q*1.211,.021,.117,.084),r(24.124,q,.071,.438),
+              r(24.884,q*.684,.097,.683),north='loft')
+        bands(b,['wash','pique','cream'],
+              r(18.091,q*.847,.076,.016,.234),r(18.461,q*1.039,.043,.011,.169),
+              r(19.296,q*1.033,.073,-.033,.107),r(19.693,q*.917,.014,-.059,-.049))
+        bands(b,'pique',r(19.173,q*1.084,.058,-.029,-.117),
+              r(19.747,q*1.136,.093,-.023,-.16),r(20.239,q*.939,.063,.041,-.119))
+        strip(b,'cream',(x+s*2.121,21.187,-1.144),(x+s*1.173,21.694,-2.262),
+              .558,.721,end=(.278,.364))
+        return
+    if j in (DESK,SMITH,HERB,MASON,MARKET) or j==SAILOR and not f.v:
         hue=A if j==MARKET else U
         y=20.121 if j in (SMITH,MASON,SAILOR) else 18.794
         q=d+(1.109 if j==SMITH else 1.437)
@@ -154,6 +170,18 @@ def sleeve(p,f,s,side):
         bevel(b,'wash',x,y+.183,0,q*1.138,1.414,q*1.258,.189,rz=s*8)
         bevel(b,U,x,y+.172,-.069,q*1.171,.883,q*1.259,.191,rz=s*8)
         bevel(b,U,x,y-.482,-.074,q*1.134,.571,q*1.246,.21,rz=-s*4)
+        if j==DESK and f.first and s<0:
+            # A turned linen sleeve hangs from the quill arm. Its
+            # lining falls independently when the elbow lifts to write.
+            veil=wrist.joint('drape_left',x,17.574,-.12)
+            bands(veil,'cream',
+                  R(14.416,2.856,2.861,.519,x-.419,.208,.466),
+                  R(14.977,3.167,3.031,.681,x-.337,.156,.387),
+                  R(17.876,2.71,2.627,.537,x,.023,.066))
+            strip(veil,U,(x-.941,17.622,-.741),(x-1.211,14.344,-.645),
+                  .915,1.166,end=(1.251,1.589))
+            strip(veil,'wash',(x+.357,17.361,-.824),(x+.233,14.879,-1.208),
+                  .244,.396,end=(.692,.78))
         if j==HERB and s<0:
             # A turned-back, hanging linen cuff. The hem drops at the
             # elbow, leaving the inner forearm and fingers in the clear.

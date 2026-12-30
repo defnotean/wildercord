@@ -81,9 +81,44 @@ final class MasterEndurance {
         }
         @Override public Vec3 getLastClientMoveIntent(){return intent==null?Vec3.ZERO:intent;}
         @Override public boolean isInvulnerableTo(ServerLevel l,DamageSource source){return false;}
+        // Capture both native defence stages, including the cases where
+        // a shield, a parry or immunity kept a stage from running (-1).
+        private float beforePlate,afterPlate,afterMagic;
+        private long began=-1;
+        @Override protected float getDamageAfterArmorAbsorb(DamageSource source,float raw){
+            beforePlate=raw;
+            return afterPlate=super.getDamageAfterArmorAbsorb(source,raw);
+        }
+        @Override protected float getDamageAfterMagicAbsorb(DamageSource source,float raw){
+            return afterMagic=super.getDamageAfterMagicAbsorb(source,raw);
+        }
+        @Override public boolean hurtServer(ServerLevel l,DamageSource source,float amount){
+            beforePlate=afterPlate=afterMagic=-1;
+            float hp=getHealth(),reserve=getAbsorptionAmount();
+            boolean shield=isBlocking(),guard=AuraGuard.guarding(this);
+            int armour=getArmorValue();
+            long tick=l.getGameTime()-began;
+            boolean accepted=super.hurtServer(l,source,amount);
+            if(began>=0 && source.getEntity() instanceof SwordMaster m){
+                int pose=m.attackAnimation();
+                // A travelling crescent can outlive its release pose.
+                // Keep amount and pose separate in the receipt.
+                var pass=new Pass(m.school(),tick,pose,amount,shield,guard,armour,beforePlate,
+                        afterPlate,afterMagic,hp,reserve,getHealth(),getAbsorptionAmount(),accepted);
+                System.out.println("MASTER_PASS "+JSON.toJson(pass));
+                if(pose>=1 && pose<=4 && hp==20 && reserve>=16 && armour==20
+                        && amount>0 && amount<=23 && beforePlate>0){
+                    check(getHealth()>0 && afterMagic<36,"a quick contact erased a fresh guard "+pass);
+                }
+            }
+            return accepted;
+        }
         @Override public void tick(){doTick();}
     }
 
+    private record Pass(int school,long tick,int pose,float force,boolean blocking,boolean guarding,
+                        int armour,float beforePlate,float afterPlate,float afterMagic,
+                        float health,float shield,float endHealth,float endShield,boolean accepted){}
     private enum Opening { NONE, BRACE, STANCE, BREATH, RECOVERY }
     private record Swing(int tick,Opening at,int phase,float charge,double range,
                          float before,float after,boolean broke,int riposte){}
@@ -239,6 +274,7 @@ final class MasterEndurance {
             check(elapsed<158,"trial stalled "+out.school);
             if(!foe.started())return;
             began=now;
+            player.began=now;
             out.max=foe.getMaxHealth();
             check(out.max>=1000 && foe.getHealth()==out.max,"wounded master");
             int solo=dev.wildercord.monster.TemperingRules.threat(0,AuraRules.SOVEREIGN);

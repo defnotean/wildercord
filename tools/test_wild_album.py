@@ -23,6 +23,7 @@ CARRIERS={
     'glimmerwing':{'feeler_#':'head','fore_#':'body','hind_#':'body','abdomen':'body'},
     'cinderfox':{'ear_#':'head','paw_#':'fore_#','heel_#':'rear_#','brush':'tail','ember':'brush'},
     'mossback_tortoise':{'neck':'root','head':'neck','moss':'shell','fine_hangers':'moss',
+                         'orchid_0':'moss','orchid_1':'moss',
                          'fore_#':'root','rear_#':'root'},
 }
 

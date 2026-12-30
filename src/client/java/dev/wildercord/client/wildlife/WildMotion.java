@@ -2,6 +2,7 @@ package dev.wildercord.client.wildlife;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.client.compat.RenderCompat;
+import dev.wildercord.wildlife.WildlifeRules.Garden;
 import org.joml.Quaternionf;
 import java.util.function.BiPredicate;
 
@@ -287,7 +288,10 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
                 double twitch=.31*ease((1-sneeze)/.22)-.69*ease((.78-sneeze)/.21)
                     +.47*ease((.57-sneeze)/.29)-.09*ease((.28-sneeze)/.28);
                 double down=max(0,nod);
-                stack.translate(0,.23*peek+.54*close-.99*down,-1.08*peek+3.69*close);
+                // The short upturned nose reaches the scent with the neck.
+                // Lift the chin on the listening beat, then lean with the paw.
+                stack.translate(0,.23*peek+.54*close-1.86*down-.23*dig+.86*max(0,-nod),
+                    -1.08*peek+3.69*close-.17*dig);
                 double scan=max(baby?-.49:-.67,
                     pitch*.49*(1-snuffle)+twitch-.36*snuffle+.079*sin(t*.79)*snuffle)*open;
                 turn(stack,scan*(1-forage)+clamp(pitch,-.10,.23)*forage-1.37*nod-.043*peek-1.08*close,
@@ -420,6 +424,12 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         switch(bone) {
             case "shell"->shell(stack,hide,walk,speed,t);
             case "moss"->{return !baby;}
+            case "orchid_0","orchid_1"->{
+                if(baby || Garden.byId(variant)!=Garden.SWAMP)return false;
+                double phase=bone.equals("orchid_0")?0:1.47;
+                double lean=.032*sin(t*.08+phase)+.09*step*sin(walkBeat-.28+phase*.16);
+                turn(stack,lean,0,.051*sin(t*.051+phase)+.026*step*cos(walkBeat+phase));
+            }
             case "fine_hangers"->{
                 stack.scale(1,(float)(1-.13*hide),1);
                 turn(stack,.027*step*sin(walkBeat-.52),0,.014*sin(t*.061));
@@ -430,15 +440,15 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
                 // Unfold in reverse order while the feet carry the shell.
                 double lower=ease(hide/.54);
                 double draw=ease((hide-.26)/.65);
-                stack.translate(0,-1.17-4.53*hide-.74*lower,8.73*draw);
+                stack.translate(0,-1.17-4.53*hide-.74*lower+1.48*(1-lower),8.73*draw);
                 grow(stack,1-.59*hide);
-                turn(stack,.224-.89*lower+.041*breath+.108*pitch*(1-lower)+.039*step*cos(walkBeat),
+                turn(stack,.224+.134*(1-lower)-.89*lower+.041*breath+.108*pitch*(1-lower)+.039*step*cos(walkBeat),
                     .22*look*(1-hide),.016*breath);
             }
             case "head"->{
                 if(baby)grow(stack,1.16);
                 double lower=ease(hide/.54);
-                turn(stack,-.079+.68*lower+.49*pitch*(1-lower)+.021*sin(.094*t),
+                turn(stack,-.079-.034*(1-lower)+.68*lower+.49*pitch*(1-lower)+.021*sin(.094*t),
                      .48*look*(1-lower),.026*sin(.071*t));
             }
             case "jaw"->turn(stack,-.065*max(0,sin(.104*t)),0,0);

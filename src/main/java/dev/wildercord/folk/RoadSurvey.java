@@ -4,6 +4,8 @@ import dev.wildercord.runesmith.Runesmith;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -59,9 +61,11 @@ final class RoadSurvey {
             case MILLER -> block.is(Blocks.SMOKER) || block.is(Blocks.BARREL) && flour(level,at);
             case NETWEAVER,SHEPHERD -> block.is(Blocks.LOOM);
             case TUTOR -> block.is(Blocks.SMITHING_TABLE) || block.is(Blocks.CHISELED_STONE_BRICKS)
-                && level.getBlockState(at.above()).is(Blocks.CHERRY_LOG);
+                && teachingPost(level.getBlockState(at.above()).getBlock(),level.getBlockState(at.above(2)).getBlock(),
+                        level.getBlockState(at.above(3)).getBlock());
             case ASSAYER -> block.is(Blocks.SMITHING_TABLE) || block.is(Blocks.STRIPPED_SPRUCE_LOG)
-                && assay(level,at);
+                && assay(at,p->level.isLoaded(p) && level.getBlockState(p).is(Blocks.STRIPPED_SPRUCE_LOG),
+                            p->level.isLoaded(p) && CampfireBlock.isLitCampfire(level.getBlockState(p)));
             case DELVER -> block.is(Blocks.SMITHING_TABLE);
             case RUNESMITH -> block.is(Runesmith.SCRIBING_DESK);
             case COURIER,SURVEYOR -> block.is(Blocks.CARTOGRAPHY_TABLE);
@@ -73,16 +77,25 @@ final class RoadSurvey {
         };
     }
 
-    /** Three log seats face the prospector's fire. Use the middle
-     * seat for a bench. A random stump isn't a work surface. */
-    private static boolean assay(ServerLevel level,BlockPos at){
+    /** The original cherry uprights and the later copper-capped
+     * mangrove posts both sit on the same carved foot. */
+    static boolean teachingPost(Block upright,Block brace,Block cap){
+        return upright==Blocks.CHERRY_LOG || upright==Blocks.MANGROVE_LOG && brace==upright
+                && cap==dev.wildercord.world.dungeons.Joinery.RUSSET;
+    }
+
+    /** At camp the tent cheek can cover the central seat's outside
+     * approach. Each end of the same three-log bench is usable too.
+     * Only the centre faces the fire squarely, three blocks away. */
+    static boolean assay(BlockPos at,Predicate<BlockPos> log,Predicate<BlockPos> lit){
+        if(!log.test(at))return false;
         for(var face:SIDES){
-            var fire=at.relative(face,3);
             var side=face.getClockWise();
-            if(level.isLoaded(fire) && level.isLoaded(at.relative(side)) && level.isLoaded(at.relative(side,-1))
-                    && CampfireBlock.isLitCampfire(level.getBlockState(fire))
-                    && level.getBlockState(at.relative(side)).is(Blocks.STRIPPED_SPRUCE_LOG)
-                    && level.getBlockState(at.relative(side,-1)).is(Blocks.STRIPPED_SPRUCE_LOG))return true;
+            for(int offset=-1;offset<=1;offset++){
+                var mid=at.relative(side,offset);
+                if(lit.test(mid.relative(face,3)) && log.test(mid)
+                        && log.test(mid.relative(side)) && log.test(mid.relative(side,-1)))return true;
+            }
         }
         return false;
     }

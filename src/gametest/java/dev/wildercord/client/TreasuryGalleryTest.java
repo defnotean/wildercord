@@ -72,9 +72,22 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
             throw new AssertionError("Missing model for " + entry.label + " " + id);
         var random = RandomSource.create(21);
         for (var view : List.of(ItemDisplayContext.GUI, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
-                ItemDisplayContext.THIRD_PERSON_LEFT_HAND, ItemDisplayContext.GROUND)) {
+                ItemDisplayContext.THIRD_PERSON_LEFT_HAND, ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+                ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, ItemDisplayContext.GROUND)) {
             var state = new ItemStackRenderState();
             mc.getItemModelResolver().updateForLiving(state,stack,view,mc.player);
+            if(id.getPath().startsWith("master_blade/") && view!=ItemDisplayContext.GUI){
+                String school=id.getPath().substring("master_blade/".length());
+                var mesh=dev.wildercord.aura.world.SwordMesh.SCHOOL.get(school);
+                if(mesh==null)throw new AssertionError("Unexpected school "+school);
+                int[] count={0};
+                state.visitExtents(p->{
+                    if(!p.isFinite())throw new AssertionError("Invalid position "+school+" "+view);
+                    count[0]++;
+                });
+                int expected=mesh.positions().length/3;
+                if(count[0]!=expected)throw new AssertionError(school+" "+view+" expected "+expected+" forged points, got "+count[0]);
+            }
             var mat = state.isEmpty() ? null : state.pickParticleMaterial(random);
             if (mat==null || mat.sprite().contents().name().getPath().equals("missingno"))
                 throw new AssertionError("Missing baked material for " + entry.label + " " + view);
@@ -196,6 +209,18 @@ public final class TreasuryGalleryTest implements FabricClientGameTest {
                 });
                 c.waitTicks(2);
                 c.takeScreenshot(TestScreenshotOptions.of("held_"+name.replace(' ','_')).disableCounterPrefix());
+            }
+            for(String school:METHODS){
+                var held=new ItemStack(Items.NETHERITE_SWORD);
+                held.set(DataComponents.ITEM_MODEL,Wildercord.id("master_blade/"+school));
+                held.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE,true);
+                server.runOnServer(s -> {
+                    var p=s.getPlayerList().getPlayers().getFirst();
+                    p.setItemInHand(InteractionHand.MAIN_HAND,ItemStack.EMPTY);
+                    p.setItemInHand(InteractionHand.OFF_HAND,held);
+                });
+                c.waitTicks(18);
+                c.takeScreenshot(TestScreenshotOptions.of("left_"+school+"_blade").disableCounterPrefix());
             }
         }
     }

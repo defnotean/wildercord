@@ -144,6 +144,7 @@ final class AfterWork extends Goal {
             market=MarketWalk.returning(this,base);
         supper=in.read("BreadUpstairs",LastHeel.CODEC).filter(plan->plan.valid(home)).orElse(null);
         dated=in.getLongOr("LocalDate",Long.MIN_VALUE);
+        leftEarly=Task.finished(in.getStringOr("FinishedBreak",""));
         meals=in.getIntOr("MealsToday",0)&7;
         spent=in.getIntOr("OnAccount",0)&7;
         mealTokens=clamp(in.getIntOr("SupperMoney",3),0,7);
@@ -168,6 +169,9 @@ final class AfterWork extends Goal {
         if(road>0)out.putInt("Outward",road);
         if(marketDate!=Long.MIN_VALUE)out.putLong("MarketDate",marketDate);
         if(market!=null)out.putBoolean("BackFromMarket",true);
+        // Keep the completed slot through a reload. Otherwise a reader who
+        // has just come home walks straight back out for the same break.
+        if(leftEarly!=null)out.putString("FinishedBreak",leftEarly.name());
         if(supper!=null)out.store("BreadUpstairs",LastHeel.CODEC,supper);
         if(heard!=null){
             var records=heard.records(actor.level().getGameTime(),actor.level().getOverworldClockTime());
@@ -291,7 +295,7 @@ final class AfterWork extends Goal {
             if(next==DINNER && (spent&2)!=0 && (meals&2)!=0)next=DUTY;
             if(dated==clock.date(sky) && !(next==SUPPER && supper!=null && supper.tonight(sky)))
                 next=CounterQueue.next(next,meals,(spent&1)!=0);
-            if(next==leftEarly)next=RECOVER;
+            if(next==leftEarly && dated==clock.date(sky))next=RECOVER;
             else leftEarly=null;
         }
         if(relief!=null)next=relief.task(actor);
@@ -417,7 +421,7 @@ final class AfterWork extends Goal {
                 if(market.completed()){
                     later=null;
                     if(plan==SHOP || plan==STROLL)leftEarly=plan;
-                    else if(plan==READ)leftEarly=STROLL;
+                    else if(plan==READ || plan==MAKE)leftEarly=STROLL;
                 }else if(later!=null)later=later.backAtWork(now,level.getOverworldClockTime());
                 market=null;checkAt=0;
             }

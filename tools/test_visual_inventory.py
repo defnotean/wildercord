@@ -251,6 +251,41 @@ class VisualInventoryTests(unittest.TestCase):
         self.assertIn('30 seconds',lang['message.wildercord.sacred_pig.confirm'])
         self.assertEqual(lang['message.wildercord.sacred_pig_map.found'].count('%s'),2)
 
+    def test_named_weapons_share_the_forged_surface_across_hands(self):
+        from master_burnish import WIDTH
+        from regalia_art import SCHOOLS
+        assets=g.ASSETS
+        rig=json.loads((assets/'rigs/master_blades.json').read_text())
+        self.assertEqual(set(rig),set(SCHOOLS))
+        with Image.open(assets/'textures/entity/master_rig/honed.png') as honed:
+            for name,solid in rig.items():
+                with self.subTest(name=name):
+                    y=[p[1] for p in solid['points']]
+                    self.assertLess(min(y),-12)
+                    self.assertGreater(max(y),41)
+                    model=json.loads((assets/f'models/item/master_blade/{name}_in_hand.json').read_text())
+                    sprite=f'block/forge_{name}_fold'
+                    self.assertEqual('wildercord:'+sprite,model['textures']['metal'])
+                    used=set()
+                    with Image.open(assets/f'textures/{sprite}.png') as item:
+                        self.assertEqual((256,256),item.size)
+                        for el in model['elements']:
+                            for f in el['faces'].values():
+                                self.assertEqual('#metal',f['texture'])
+                                l,t,r,b=f['uv']
+                                slot=int(l*16//WIDTH)
+                                used.add(slot)
+                                self.assertEqual(int(r*16//WIDTH),slot)
+                                self.assertTrue(0<t<b<16)
+                                self.assertEqual(slot in (8,9,10),el.get('light_emission',0)>0)
+                        self.assertGreaterEqual(len(used),9)
+                        for slot in used:
+                            ox=slot*32
+                            oy=solid['row']*256
+                            band=honed.crop((ox,oy,ox+32,oy+256)).convert('RGBA')
+                            self.assertEqual(band.resize((WIDTH,256),Image.Resampling.BOX).tobytes(),
+                                item.crop((slot*WIDTH,0,(slot+1)*WIDTH,256)).convert('RGBA').tobytes())
+
     def test_both_hands_show_the_weapon_profile(self):
         from regalia_art import SCHOOLS, TRIM
         from armory_art import FOCUSES

@@ -124,7 +124,7 @@ public final class SwordGrip {
             b.set(5,4,0).fma(4.47F,point);
             // Keep the quillons and counterweight clear when a deep
             // crouch and a rolled shoulder lower the hand together.
-            float minimum=10.72F-chest.m31();
+            float minimum=blade.wristFloor(aim.transformInverse(0,1,0,world))-chest.m31();
             for(int i=0;i<18;i++) {
                 if(hands.free==null) limit(palm,b);
                 limit(palm,a);

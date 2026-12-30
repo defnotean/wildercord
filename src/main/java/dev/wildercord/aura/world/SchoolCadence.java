@@ -55,6 +55,20 @@ public enum SchoolCadence {
         };
     }
 
+    /**
+     * Short cuts keep pressure between full techniques. Their strength
+     * follows the school’s visible preparation, even when an extra feint
+     * or hesitation preceded it. Eight ticks load two fifths of a full
+     * stroke, fifteen half. Longer delays cannot bank more damage.
+     */
+    double committed(MastersRules.Move move) {
+        return switch(move) {
+            case SWEEP, THRUST, CRESCENT, BREAK_CAST ->
+                move.damage*(.4+Math.clamp(tell(move)-8,0,7)/70.);
+            default -> move.damage;
+        };
+    }
+
     public int recovery(MastersRules.Move move) {
         return switch(move) {
             case SWEEP,THRUST,BREAK_CAST -> rest;

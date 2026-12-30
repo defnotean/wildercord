@@ -32,6 +32,7 @@ public final class WildercordClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		dev.wildercord.client.auraworld.CarriedBlade.register();
 		dev.wildercord.client.oathhold.PostMap.initNetwork();
         dev.wildercord.client.oathhold.OwlBook.initNetwork();
         dev.wildercord.client.oathhold.GardenBook.initNetwork();

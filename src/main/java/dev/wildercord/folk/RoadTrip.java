@@ -65,6 +65,13 @@ record RoadTrip(UUID guest, String job, String world, BlockPos door, BlockPos st
                 quiet,Optional.of(detour));
     }
 
+    // During a paid workshop visit a random stroll may not replace
+    // the accepted stop. Release the path before the walk home.
+    boolean tending(long now,boolean free,boolean alarm){
+        return activity==Activity.BENCH && leg!=Leg.BACK && trail.isEmpty()
+            && now>=entered && now<expires && free && !alarm;
+    }
+
     boolean accepts(UUID visitor, long now){
         return visitor.equals(guest) && now>=entered && now<expires && leg!=Leg.BACK;
     }

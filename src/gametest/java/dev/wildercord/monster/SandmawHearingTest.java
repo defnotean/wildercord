@@ -2,6 +2,8 @@ package dev.wildercord.monster;
 
 import dev.wildercord.aura.world.SandmawSound;
 import dev.wildercord.aura.world.SandmawWatch;
+import dev.wildercord.cast.Runebound;
+import dev.wildercord.player.Heart;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
@@ -13,7 +15,7 @@ import static dev.wildercord.monster.SandmawRules.*;
  * denied damage, second volleys and hitting the actual far print. */
 public final class SandmawHearingTest extends SandmawWatch {
     private enum Pass {
-        LIFE(RUMBLE,2.65,43,true), RETIRE(RUMBLE,2.65,73,false),
+        LIFE(RUMBLE,2.65,43,true), BOUND(RUMBLE,2.65,43,true), RETIRE(RUMBLE,2.65,73,false),
         JET(SPIT,8,32,true), TURN(SPIT,8,62,true), IRON(SPIT,8,32,false), EVASION(SPIT,8,32,false),
         HOLD(GULP,6.5,97,true), ESCAPE(GULP,6.5,70,true),
         EMPTY(GULP,6.5,61,false), DOOR(GULP,6.5,59,false),
@@ -62,6 +64,11 @@ public final class SandmawHearingTest extends SandmawWatch {
         dive=choking=-1;
         vents.clear();
         spawn(pass.range);
+        if(pass==Pass.BOUND){
+            Runebound.bind(wyrm,wyrm.runeboundSpells().getFirst(),false);
+            Runebound.interrupt(wyrm,100);
+        }
+        check(Runebound.spellOf(wyrm).isEmpty()==(pass!=Pass.BOUND),"cord roll");
         if(pass==Pass.IRON)wall(true);
         lip=origin.add(0,3.63*.85,1.12);
         aim=target.getEyePosition().subtract(lip).normalize();
@@ -78,9 +85,13 @@ public final class SandmawHearingTest extends SandmawWatch {
 
     private void hitWyrm(float amount,boolean fatal){
         var center=actor.getBoundingBox().getCenter();
+        int kills=Heart.runeboundSlain(target);
         check(actor.hurtServer(level,target.damageSources().playerAttack(target),amount),"counter refused");
         check(actor.isAlive()!=fatal,"wrong response");
         expect(fatal?"sandmaw_death":"sandmaw_hurt",center);
+        boolean broken=fatal && pass==Pass.BOUND;
+        check(Heart.runeboundSlain(target)==kills+(broken?1:0),"wrong slayer credit");
+        if(broken)expect("matter_unravel",actor.position().add(0,.5,0));
     }
 
     private void rise(int t){
@@ -89,8 +100,8 @@ public final class SandmawHearingTest extends SandmawWatch {
         if(pass==Pass.RETIRE && t==5)moveTarget(origin.add(0,0,9));
         if(t==12)expect("matter_crunch",origin.add(0,.13,0));
         if(t==20)expect("sandmaw_rise",origin.add(0,.17,0));
-        if(t==24)hitWyrm(pass==Pass.LIFE?19:actor.getMaxHealth()*.46F,false);
-        if(pass==Pass.LIFE && t==38)hitWyrm(8192,true);
+        if(t==24)hitWyrm(pass!=Pass.RETIRE?19:actor.getMaxHealth()*.46F,false);
+        if(pass!=Pass.RETIRE && t==38)hitWyrm(8192,true);
         if(pass==Pass.RETIRE){
             if(wyrm.move()==DIVE && dive<0){
                 dive=t;

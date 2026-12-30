@@ -156,6 +156,29 @@ class WildMotionTest {
         assertFalse(young.test("moss",new PoseStack()));
     }
 
+    @Test void onlyAdultSwampGardensCarrySculptedOrchids() {
+        for(var garden:dev.wildercord.wildlife.WildlifeRules.Garden.values()){
+            for(boolean baby:new boolean[]{false,true}){
+                var state=new WildlifeRenderState();
+                state.isBaby=baby;
+                state.variant=garden.ordinal();
+                state.walkAnimationSpeed=.87f;
+                state.walkAnimationPos=2.18f;
+                var pose=new WildMotion(WildFigure.Subject.MOSS,state);
+                boolean open=!baby && garden==dev.wildercord.wildlife.WildlifeRules.Garden.SWAMP;
+                var front=new PoseStack();
+                var back=new PoseStack();
+                assertEquals(open,pose.test("orchid_0",front));
+                assertEquals(open,pose.test("orchid_1",back));
+                if(open){
+                    assertNotEquals(front.last().pose(),back.last().pose());
+                    assertEquals(0,front.last().pose().m31(),1e-7);
+                    assertEquals(0,back.last().pose().m31(),1e-7);
+                }
+            }
+        }
+    }
+
     @Test void leadingWingKeepsClearOfTheHindWingAsTheBeatReverses() {
         var point=new org.joml.Vector3f();
         var state=new WildlifeRenderState();

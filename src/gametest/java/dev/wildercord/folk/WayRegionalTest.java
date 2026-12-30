@@ -38,7 +38,8 @@ import static dev.wildercord.folk.WayRole.*;
 public final class WayRegionalTest extends BuildingGallery {
     private final EnumMap<WayRole,Mob> people=new EnumMap<>(WayRole.class);
     private int sales,gifts;
-    private boolean ready;
+    private boolean ready,shared;
+    private Mob washhouse;
     private ServerPlayer user(){return level.getServer().getPlayerList().getPlayers().getFirst();}
     @Override protected int fieldOfView(){return 64;}
 
@@ -204,6 +205,14 @@ public final class WayRegionalTest extends BuildingGallery {
                         RoadCompany.text("way.sale"))),"personal menu "+job+" "+menu);
             }
             check(sales==11 && gifts==6 && RoadBook.of(user()).equals(RoadBook.EMPTY),"trade count");
+            // The first hostess has an empty pot, so she must walk to
+            // a free face of the fisher's barrel. A second hostess can
+            // work from the full basin beside her own door.
+            var at=pos(-20,0,9);
+            level.setBlock(BlockPos.containing(at).north(),Blocks.WATER_CAULDRON.defaultBlockState(),3);
+            washhouse=place(HOSTESS,at);
+            watch(washhouse);
+            supply(HOSTESS,washhouse);
             watch(people.get(TEA_MASTER));
         });
         client.waitTicks(39);
@@ -240,8 +249,20 @@ public final class WayRegionalTest extends BuildingGallery {
             System.out.println("WAY paused at "+before[0]+" with material retained");
         });
         for(int i=0;i<130 && !ready;i++){
-            server(()->ready=people.entrySet().stream().allMatch(e->e.getKey()==REEDKEEPER
-                    || WayLife.mine(e.getValue(),e.getKey(),user()).phase()==READY));
+            server(()->{
+                var host=people.get(HOSTESS);
+                var fish=people.get(KOI_FISHER);
+                var barrel=WayLife.home(fish,level).north();
+                long now=level.getGameTime();
+                var side=WayLife.claimed(host,now);
+                var other=WayLife.claimed(fish,now);
+                if(side!=null && other!=null)check(!side.equals(other),"claimed one face "+side);
+                if(WayLife.worked(host)>0 && WayLife.stored(host)!=null && WayLife.working(host)>=0
+                        && side!=null && new WayStation(side,barrel,0).inReach(host.position()))shared=true;
+                ready=WayLife.mine(washhouse,HOSTESS,user()).phase()==READY &&
+                        people.entrySet().stream().allMatch(e->e.getKey()==REEDKEEPER
+                                || WayLife.mine(e.getValue(),e.getKey(),user()).phase()==READY);
+            });
             if(!ready)client.waitTicks(5);
         }
         server(()->{
@@ -255,6 +276,9 @@ public final class WayRegionalTest extends BuildingGallery {
                 check(status.phase()==(job==REEDKEEPER?PROMISED:READY),"work status "+job+" "+status);
                 if(Life.history(m).last(Life.identity(p),LifeHistory.Event.INVITED)!=null)notices++;
             }
+            check(shared,"the empty-pot hostess never reached the barrel");
+            check(WayLife.mine(washhouse,HOSTESS,p).phase()==READY && WayLife.stored(washhouse)==null,
+                    "the washhouse order was abandoned");
             check(notices<=1,"a crowd asked at once "+notices);
         });
         world.getServer().runCommand("time add 36000");
@@ -269,7 +293,7 @@ public final class WayRegionalTest extends BuildingGallery {
                     && Life.history(reed).last(Life.identity(p),LifeHistory.Event.APOLOGY)!=null,"lost apology");
             check(RoadBook.of(p).equals(RoadBook.EMPTY),"personal task altered mail");
         });
-        System.out.println("WAY REGIONAL 17 workers, "+sales+" real sales, "+gifts+
-                " direct gifts, protected possessions, 16 physical jobs, 1 missed deadline and apology");
+        System.out.println("WAY REGIONAL 17 trades, 18 workers, "+sales+" real sales, "+gifts+
+                " direct gifts, protected possessions, 17 physical jobs, 1 missed deadline and apology");
     }
 }

@@ -16,6 +16,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class EmberCircleTest {
     private final UUID first = new UUID(3, 5);
     private final BlockPos fire = new BlockPos(-905, 73, 12);
+    @Test void footingDuringTheSitTransition() {
+        var home = stored(fire.west(2));
+        assertTrue(home.atRest(73, 0));
+        assertTrue(home.atRest(73, -.0784));
+        assertFalse(home.atRest(73.01, 0));
+        assertFalse(home.atRest(73, .01));
+        assertFalse(home.atRest(73, -.15));
+        assertFalse(home.atRest(72, 0));
+    }
+
     @BeforeAll static void init() {
         net.minecraft.SharedConstants.tryDetectVersion();
         net.minecraft.server.Bootstrap.bootStrap();

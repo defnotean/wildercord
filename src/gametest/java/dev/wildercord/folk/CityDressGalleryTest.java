@@ -100,9 +100,16 @@ public final class CityDressGalleryTest extends BuildingGallery {
             // A flatter view keeps both shoes and the top of the key in
             // the portrait while showing the front of the book and cloak.
             boolean guild=person.job()==Archetype.GUILD_RECEPTIONIST || person.job()==Archetype.GUILD_MASTER;
-            double rise=guild?.14*scale:.332;
+            boolean smith=person.job()==Archetype.BLACKSMITH;
+            // Keep the side turn and the distant family frame. The first
+            // frame follows the front three-quarter plate for these trades.
+            double rise=(guild || smith)?.21*scale:.332;
             waitPose(person,false);
-            view(name,x-.484*range,height+rise,.886*range,x,height,0);
+            if(guild || smith){
+                double angle=Math.toRadians(smith?18:person.job()==Archetype.GUILD_MASTER?27:21);
+                double d=range*(smith?1.018:.976);
+                view(name,x-Math.sin(angle)*d,height+rise,Math.cos(angle)*d,x,height,0);
+            }else view(name,x-.484*range,height+rise,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
             waitPose(person,true);
             boolean across=person.job()==Archetype.CARPENTER_MASON || person.job()==Archetype.BLACKSMITH;

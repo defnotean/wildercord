@@ -144,12 +144,12 @@ class Forge:
     def wrap(self, width):
         # Slanted, flush binding visible from both sides. The secondary
         # hand rests over the braid, never over a jewel or a long spur.
-        for i in range(6):
-            y = 1.18-i*1.24
+        for i in range(9):
+            y = 1.29-i*.89
             lean = .43*(1 if self.name in ('gale','starlit','dune','iron') else -1)
             for side in (-1,1):
-                self.trim([(-width*side,y+lean,.21,.12),(0,y,.22,.18),
-                           (width*side,y-lean,.21,.12)], [BLACK,METAL,GOLD,BLACK],side*width*.98)
+                self.trim([(-width*side,y+lean*.76,.172,.12),(0,y,.182,.18),
+                           (width*side,y-lean*.76,.172,.12)], [BLACK,METAL,GOLD,BLACK],side*width*.98)
 
     def setting(self, style, y=3.78, w=1.83):
         # Face-mounted stones stand proud of the tang and quillons.
@@ -174,10 +174,10 @@ class Forge:
         width = 1.11 if large else .96
         handle = [(-1,0),(-.77,.75),(0,1),(.77,.75),(1,0)]
         self.loft([(-7.25,0,width,width),(2.98,0,width,width)],handle,[BLACK,GRIP,GRIP,BLACK])
-        for i in range(7):
-            y = 1.5-i*1.25
+        for i in range(10):
+            y = 1.54-i*.86
             w = width+.07
-            self.loft([(y,0,w,w),(y+.31,0,w,w)],handle,[METAL,BLACK,METAL,BLACK])
+            self.loft([(y,0,w,w),(y+.20,0,w,w)],handle,[METAL,BLACK,METAL,BLACK])
         for y,side in [(2,1),(-6.5,-1)]:
             self.loft([(y,0,1.18,1.18),(y+side*.45,0,1.64,1.54),(y+side*.94,0,1.23,1.22)]
                       [::side], handle, [BLACK,METAL,GOLD,METAL])
@@ -577,6 +577,35 @@ def venom(f):
 DESIGNS = (ember,gale,stone,rime,thunder,verdant,hollow,starlit,hourglass,crimson,tide,iron,dune,echo,dawn,venom)
 
 
+# Forward collar and rear allowance, in rig pixels. Long quillons fold
+# toward the lead hand on some hilts. Preserve finger clearance there.
+TANG = {
+    'ember':(2.65,2.34),   'gale':(2.26,2.31),       'stone':(2.96,2.43),
+    'rime':(2.45,2.53),    'thunder':(2.73,2.28),    'verdant':(2.88,2.43),
+    'hollow':(2.62,2.21),  'starlit':(2.46,2.28),    'hourglass':(1.53,2.49),
+    'crimson':(2.72,2.35), 'tide':(2.65,2.34),       'iron':(2.83,1.87),
+    'dune':(2.15,2.18),    'echo':(2.43,2.25),       'dawn':(2.58,2.45),
+    'venom':(2.72,2.13)
+}
+
+
+def fit_tang(f):
+    """Seat the fittings around two real hands, preserving the tip and
+    the faces used for contact. Keep both ends of the handle solid. The
+    lower links on Iron and the snake on Venom must follow the bindings.
+    This is the last operation on the solid, before either casting."""
+    nose,heel = TANG[f.name]
+    end=max(y for _,y,_ in f.points)
+    def station(y):
+        if y < -6.5: return y-heel
+        if y < 2: return y-heel+(nose+heel)*(y+6.5)/8.5
+        if y <= 7.5: return y+nose
+        return y+nose*(end-y)/(end-7.5)
+    f.points=[(x,round(station(y),4),z) for x,y,z in f.points]
+    f.lookup={p:i for i,p in enumerate(f.points)}
+    assert max(y for _,y,_ in f.points)==end and min(y for _,y,_ in f.points)>-15.5
+
+
 def cast(f):
     """Project both sides of each triangle and coalesce equal voxels into
     conventional item elements. The grip is at station zero. The final
@@ -603,13 +632,12 @@ def cast(f):
                     prev = sample.get((col,row))
                     if prev is None or h>prev[0]:
                         sample[col,row] = h,mat
-    # Restore a pixel of light down a very fine central fuller.
-    mats = ('shaft','shaft','metal','edge','wrap','metal','gold','wrap','crystal','spark','crystal')
+    # Keep each of the eleven metal, textile and light channels separate.
     blocks = []
     cells = {}
     for pos,(depth,slot) in sample.items():
         d = max(1,min(4,round(depth*2.0)))
-        cells[pos] = mats[slot],d
+        cells[pos] = slot,d
     lo,hi = min(j for i,j in cells),max(j for i,j in cells)
     scale = 27.6/(hi-lo+1)
     for x,y in sorted(cells,key=lambda v: (v[1],v[0])):
@@ -626,8 +654,8 @@ def cast(f):
                 del cells[i,j]
         h = (.48+d*.43)*scale
         blocks.append(smith._b((8+(x-.5)*scale,(y-lo)*scale,8-h),
-                               (8+(a-.5)*scale,(b-lo)*scale,8+h),mat))
-    return blocks, 27.6, (.5-lo)*scale
+                               (8+(a-.5)*scale,(b-lo)*scale,8+h),str(mat)))
+    return blocks, 27.6, (.5-lo)*scale, unit/scale
 
 
 def write(g):
@@ -642,11 +670,14 @@ def write(g):
         # decorations still participate in visible ground clearance.
         f.steel = len(f.faces)
         func(f)
+        fit_tang(f)
         assert 0 < f.steel < f.stop <= len(f.faces)
         for column,color in enumerate(' '.join(ALLOYS[key]).split()):
             atlas.paste(swatch(color,row*31+column),(column*32,row*32))
         collection[key] = dict(row=row,points=f.points,faces=f.faces,steel=f.steel,stop=f.stop)
         castings[key] = cast(f)
+    import master_burnish
+    master_burnish.write(g,list(collection))
     import disciple_blades
     disciple_blades.write(g,atlas,swatch)
     g.save(atlas,g.ASSETS / 'textures/entity/master_rig/armory.png')

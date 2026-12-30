@@ -122,6 +122,7 @@ public class ProofWalkTest extends CrewWalkTest {
     private void hear(Line line){
         var g=place();
         boolean voiced=line.voiced(g);
+        if(quiet() || rain())check(voiced,"missing workshop recording "+line.key(g)+" "+line.role(g).name());
         client.waitFor(mc->{
             if(!(mc.level.getEntity(cast[line.seat]) instanceof OathholdCitizen a))return false;
             if(!voiced)return StreetVoices.remark().equals(line.words(g));
@@ -129,6 +130,55 @@ public class ProofWalkTest extends CrewWalkTest {
             return voice!=null && voice.key().equals(line.key(g));
         },45);
         System.out.println("BENCH "+(voiced?"voice ":"caption ")+line.key(g)+" "+line.role(g).name());
+    }
+    /** Follow the first four turns at pedestrian height. Only the two
+     * squares with complete recordings use a sound roll. The screenshot
+     * clock and audio byte offsets come from the same test client. */
+    private void listenToOpening(){
+        if(!quiet() && !rain()){
+            hear(Line.FOUND);picture(tag("heard"));
+            until("listen",1020,()->gathered(pupil())!=null && gathered(pupil()).ready());
+            return;
+        }
+        var parts=new Line[]{Line.FOUND,Line.PURPOSE,Line.STAKE,Line.QUESTION};
+        var expected=new java.util.LinkedHashSet<String>();
+        for(var part:parts)expected.add(part.key(place()));
+        var heard=new java.util.LinkedHashSet<String>();
+        var submitted=new java.util.LinkedHashSet<String>();
+        try(var roll=new dev.wildercord.world.sites.StreetSoundRoll(client,true)){
+            boolean ready=false;
+            for(int i=0;i<=1020;i++){
+                if(world.getServer().computeOnServer(s->gathered(pupil())!=null && gathered(pupil()).ready())){
+                    ready=true;
+                    break;
+                }
+                int frame=i+1;
+                if(roll.enabled())roll.throttle();
+                client.runOnClient(mc->{
+                    String tag="silence";
+                    for(int seat:new int[]{4,1,5}){
+                        if(!(mc.level.getEntity(cast[seat]) instanceof OathholdCitizen citizen))continue;
+                        var state=StreetVoices.status(citizen.getId());
+                        if(state==null || !expected.contains(state.key()))continue;
+                        for(var part:parts)if(part.key(place()).equals(state.key())){
+                            check(part.seat==seat,"workshop line assigned to the wrong mouth "+state.key());
+                            break;
+                        }
+                        if(heard.add(state.key()))System.out.println("BENCH turn "+state.key()+" speaker="+citizen.getUUID());
+                        if(state.submitted())submitted.add(state.key());
+                        tag=state.key()+"@"+state.ms()+"ms-"+(state.playing()?"playing":"pending");
+                    }
+                    if(roll.enabled())roll.render(mc,"bench_"+frame,tag);
+                });
+                // Keep the still without losing the start of the first
+                // voice to the screenshot transfer.
+                if(i==23)picture(tag("heard"));
+                client.waitTicks(1);
+            }
+            check(ready,"no opening for a visitor "+heard);
+            check(java.util.List.copyOf(heard).equals(java.util.List.copyOf(expected)),"missing turn or wrong order "+heard);
+            if(roll.enabled())check(submitted.equals(expected),"recordings not submitted "+submitted);
+        }
     }
     private void actor(int seat,String shot){
         var f=role(seat);
@@ -199,10 +249,12 @@ public class ProofWalkTest extends CrewWalkTest {
         loaded(g.x(),1,g.z()+20);
         server(this::start);
         if(rain())world.getServer().runCommand("weather rain 900");
-        bench(-1);shift(0,false);
-        until("north",1500,()->gathered(pupil())!=null && gathered(pupil()).line()==1);
-        hear(Line.FOUND);picture(tag("heard"));
-        until("listen",1020,()->gathered(pupil())!=null && gathered(pupil()).ready());
+        // Stand on the open side of the triangle for the entire exchange.
+        if(quiet() || rain())look(-.21,-17.77,0,-13.44);else bench(-1);
+        shift(0,false);
+        until("north",1500,()->gathered(pupil())!=null
+                && (quiet() || rain() || gathered(pupil()).line()==1));
+        listenToOpening();
         if(!quiet())joinIn();
         work(SIGNED);
     }

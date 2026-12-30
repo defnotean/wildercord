@@ -1769,12 +1769,12 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 					if (released == MastersRules.Move.BREAK_CAST) {
 						var charge = player.getAttached(WildercordAttachments.CHARGE);
 						MasterHitReceipt.Result hit = MasterHitReceipt.blade(this, player,
-							() -> projected(player, MastersRules.damage(partySize, discipline, released)));
+							() -> projected(player, MastersRules.damage(partySize, school(), released)));
 						if (CastHitRules.response(hit.damaging(), charge,
 							player.getAttached(WildercordAttachments.CHARGE)) == CastHitRules.Response.INTERRUPT)
 							Statuses.interrupt(player); // Shared immunity prevents repeated masters from locking out a caster.
 						if(hit.damaging()) sound.hit(level,this,player,.71);
-					} else if(bladeHit(player, MastersRules.damage(partySize, discipline, released))>0)
+					} else if(bladeHit(player, MastersRules.damage(partySize, school(), released))>0)
 						sound.hit(level,this,player,.71);
 				}
 			}
@@ -2404,7 +2404,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		recoverUntil = Math.max(recoverUntil, level.getGameTime() + 30);
 	}
 
-	@Override protected double slashDamage() { return MastersRules.damage(partySize, discipline, MastersRules.Move.CRESCENT); }
+	@Override protected double slashDamage() { return MastersRules.damage(partySize, school(), MastersRules.Move.CRESCENT); }
 	@Override protected double slashSpeed() { return discipline == MastersRules.GALE ? 1.5 : 1.25; }
 	@Override protected double slashRange() { return MastersRules.PROJECTILE_RANGE; }
 	@Override protected double slashWidth() { return 2.5; }

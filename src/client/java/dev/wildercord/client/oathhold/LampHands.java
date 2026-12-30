@@ -109,13 +109,23 @@ public record LampHands(Procession f,double t,double stride,double speed,float l
         double breath=cos(.144*t+f.id());
         return new LampHands(f,t,0,0,(float)(-1.03+.157*breath),yaw,size,0,breath,0,null,false,0,true);
     }
+    // Ward rounds and personal visits already turn the server body
+    // a little per tick. The vanilla idle body controller can hold an
+    // old bearing for a whole line while the head faces the visitor.
+    static float heading(Procession role,float p,float from,float to,float oldBody,float body){
+        return role instanceof WardFolk ? Mth.rotLerp(p,from,to) : Mth.rotLerp(p,oldBody,body);
+    }
+
+    public static float facing(OathholdCitizen actor,float partial){
+        return heading(actor.procession(),partial,actor.yRotO,actor.getYRot(),actor.yBodyRotO,actor.yBodyRot);
+    }
     public static void capture(OathholdCitizen actor,LivingEntityRenderState v,float p){
         var f=actor.procession();
         if(f==null || actor.isPassenger() || actor.isSleeping())return;
         var coat=f instanceof ButtonFolk musician?musician.coat():
             f instanceof PennyPlayer player?player.coat():actor.archetype();
         float scale=CityDress.height(coat,actor.style())*v.scale;
-        float turn=Mth.rotLerp(p,actor.yBodyRotO,actor.yBodyRot);
+        float turn=facing(actor,p);
         double t=actor.level().getGameTime()+(double)p;
         int verdict=f instanceof MarketHand clerk?LastBasket.read(net.minecraft.client.Minecraft.getInstance().player).decision(clerk.lot()):0;
         if(f instanceof RiverHand)verdict=FlyTurn.pose(actor,t);

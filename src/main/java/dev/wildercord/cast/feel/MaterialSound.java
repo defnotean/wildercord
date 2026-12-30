@@ -147,16 +147,24 @@ public final class MaterialSound {
         return true;
     }
 
+    /** One snapped Cord at the actual drop point. The creature's own
+     * death voice takes the foreground, including for elites. */
+    public static void unravel(ServerLevel level, Vec3 at, boolean adept) {
+        if (allowed(level, at, "matter_unravel", Lane.DETAIL))
+            Feels.sound(level, at, "matter_unravel", adept ? .64F : .53F, adept ? .78F : .93F);
+    }
+
     /** Prefer a body slot for a visible threat. If both are taken, compete
      * with detail instead. Neither preparation nor interruption may spend
      * the one actual release or impact slot, even in a crowded fight. */
     public static boolean intent(ServerLevel level, Vec3 hand, List<String> ids, boolean broken) {
+        if (ids.isEmpty()) return false;
         RuneSound lead = RuneSound.held(ids);
-        if (lead == null) return false;
-        String name = lead.at(broken ? BROKEN : READY);
+        // A custom Cord without a recorded lead still has physical tension.
+        String name = lead == null ? (broken ? "matter_unravel" : "matter_cinch")
+                : lead.at(broken ? BROKEN : READY);
         if (allowed(level, hand, name, Lane.BODY) || allowed(level, hand, name, Lane.DETAIL))
-            Feels.sound(level, hand, name, broken ? .49F : .73F, lead.pitch());
-        // A declined sound is not a request to stack a stock alert.
+            Feels.sound(level, hand, name, broken ? .49F : .73F, lead == null ? 1F : lead.pitch());
         return true;
     }
 

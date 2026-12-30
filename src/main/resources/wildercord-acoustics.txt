@@ -258,7 +258,7 @@ effect 93 wick seed drift burn flow ash slowburn
 effect 86 leaves vine billow trunk sand wood bramble
 effect 79 wood trunk leaves strike sand vine root_bulwark
 effect 112 leaves snap vine wood drift seed vinelash
-effect 88 seed latch vine trunk leaves wood rootsnare
+effect 88 cinch latch vine trunk leaves unravel rootsnare
 effect 114 glint seed leaves chime shimmer drift glimmer
 effect 123 shimmer seed drift chime glint breath fortune
 effect 108 leaves glint drift seed shimmer vine bloom
@@ -546,7 +546,7 @@ effect 119 wind notch drift latch shimmer switch watchweft
 effect 101 shimmer wind drift glint clear latch manabraid
 effect 111 glint drift shimmer clear notch latch wayline
 effect 118 switch chime drift glint clear latch shard_compass
-effect 113 glint latch shimmer clear drift breath starlight_tether
+effect 113 glint latch shimmer clear drift unravel starlight_tether
 effect 89 clear flare glint strike ash latch spellbrand
 effect 96 static clear shimmer chime glint switch lodestar
 effect 108 notch glint drift wood chime latch waymark

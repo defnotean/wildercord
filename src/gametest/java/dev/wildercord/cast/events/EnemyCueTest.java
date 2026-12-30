@@ -3,6 +3,7 @@ package dev.wildercord.cast.events;
 import dev.wildercord.cast.CastLock;
 import dev.wildercord.cast.RuneBolt;
 import dev.wildercord.cast.Runebound;
+import dev.wildercord.cast.feel.MaterialSound;
 import dev.wildercord.gametest.CombatGallery;
 import dev.wildercord.player.WildercordAttachments;
 import dev.wildercord.spell.Runes;
@@ -57,6 +58,25 @@ public final class EnemyCueTest extends CombatGallery {
                     client.waitTicks(8);
                 }
             }
+            // Isolate the unvoiced custom-spell fallback from the six live
+            // casts above. Preserve the normal server mixer and listener.
+            watch.clear();
+            var foreign = List.of("other:unknown", "wildercord:fire");
+            for (boolean broken : List.of(false,true)) {
+                server(() -> {
+                    check(!MaterialSound.intent(level,origin,List.of(),broken),"empty recipe");
+                    for(int i=0;i<2;i++)
+                        check(MaterialSound.intent(level,origin,foreign,broken),"missing cord");
+                });
+                for(int i=0;i<8;i++){
+                    client.waitTicks(1);
+                    client.runOnClient(mc -> watch.poll(mc));
+                }
+            }
+            var pair=watch.active().stream().filter(a->a.key().startsWith("matter_")).toList();
+            check(pair.stream().map(SoundCheck.Cue::key).toList().equals(List.of("matter_cinch","matter_unravel"))
+                    && pair.stream().allMatch(a->a.source().distanceTo(origin)<.224),"custom cord "+pair);
+            System.out.println("ENEMY CHANNELS unscored "+pair);
         }
     }
 

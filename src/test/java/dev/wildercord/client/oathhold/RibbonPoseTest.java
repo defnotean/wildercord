@@ -8,6 +8,16 @@ import static java.lang.Math.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RibbonPoseTest {
+    @Test void wardKeepsItsGradualTurnWithoutTheIdleDelay(){
+        for(var role:dev.wildercord.world.sites.oathhold.WardFolk.ALL){
+            assertEquals(179,LampHands.heading(role,0,179,-161,84,83),.001);
+            assertEquals(189,LampHands.heading(role,.5F,179,-161,84,83),.001);
+            assertEquals(-189,LampHands.heading(role,.5F,-179,161,84,83),.001);
+            assertEquals(180,LampHands.heading(role,1,175,180,268,268),.001);
+        }
+        assertEquals(83.5F,LampHands.heading(ButtonFolk.ALL.getFirst(),.5F,179,-161,84,83),.001F);
+    }
+
     @Test void allElevenWardGesturesStayWithinReach(){
         var tasks=new HashSet<>();
         for(var f:dev.wildercord.world.sites.oathhold.WardFolk.ALL){

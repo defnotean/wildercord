@@ -36,6 +36,7 @@ public final class SwordMesh {
     private final int[] faces;
     private final int[] weapon;
     private final float reach;
+    private final float[] counterweight;
     private final float[] spine;
 
     /** Return a point on the bent centerline at a distance from the
@@ -83,6 +84,18 @@ public final class SwordMesh {
             end=Math.max(end,-points[3*i+2]);
         }
         reach=end;
+        // Only the parts behind the palm outside the usual clearance
+        // sphere can force a higher wrist. Include hanging silk and links.
+        float[] rear=new float[points.length];
+        int count=0;
+        for(int i=0;i<points.length;i+=3) {
+            float x=points[i],y=points[i+1],z=points[i+2];
+            if(z<0 || x*x+y*y+z*z<10.5F*10.5F)continue;
+            rear[count++]=x;
+            rear[count++]=y;
+            rear[count++]=z;
+        }
+        counterweight=java.util.Arrays.copyOf(rear,count);
         var quads=obj.getAsJsonArray("faces");
         faces=new int[quads.size()*5];
         int first=obj.get("steel").getAsInt(),after=obj.get("stop").getAsInt();
@@ -108,6 +121,17 @@ public final class SwordMesh {
     public int point(int face,int corner) { return faces[face*5+corner+1]; }
     public float[] positions() { return points.clone(); }
     public float reach() { return reach; }
+
+    /** The up direction is in the hand's frame. Keep the pommel clear
+     * by raising the hand, preserving the already committed attack angle. */
+    float wristFloor(org.joml.Vector3f up) {
+        float floor=10.72F;
+        for(int i=0;i<counterweight.length;i+=3) {
+            float y=up.x*counterweight[i]+up.y*counterweight[i+1]+up.z*counterweight[i+2];
+            floor=Math.max(floor,.22F-y);
+        }
+        return floor;
+    }
     int[] weapon() { return weapon; }
     float[] vertices() { return points; }
 
@@ -135,8 +159,19 @@ public final class SwordMesh {
         float length=(float)Math.hypot(x,z);
         if(length<.01F) { z=-1; x=0; length=1; }
         float ax=-z/length, az=x/length;
+        // Test horizontal first. A low wrist and a heavy counterweight
+        // can put the other end underground when pitching past horizontal.
+        // Searching beyond it confuses a buried pommel with a buried tip
+        // and flips the weapon upright in the middle of a hit.
+        float forward=grip.m22()*ax-grip.m20()*az;
         float lo=0,hi=1.98F;
         var transform=new Matrix4f();
+        if(counterweight.length>0) {
+            float flat=(float)Math.atan2(grip.m21(),forward);
+            // Some long, off-centre tools also need the outer tooth
+            // raised beyond level. Only constrain a clear horizontal.
+            if(flat<hi && lowest(tilt(grip,transform,flat,ax,az))>=.08F)hi=flat;
+        }
         for(int i=0;i<11;i++) {
             float mid=(lo+hi)*.5F;
             tilt(grip,transform,mid,ax,az);

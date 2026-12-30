@@ -98,6 +98,18 @@ public record EmberCircle(UUID keeper, GlobalPos fire, BlockPos spot, int dish, 
 
     public Vec3 seat() { return Vec3.atBottomCenterOf(spot); }
 
+    // Standing from a sit can clear onGround for one tick before the
+    // vertical collision refreshes. Accept only feet still on the floor.
+    boolean atRest(double feet, double verticalSpeed) {
+        return Math.abs(feet - spot.getY()) < .0001 && verticalSpeed >= -.081 && verticalSpeed <= 0;
+    }
+
+    public boolean supported(ServerLevel level, Mob fox) {
+        return level.dimension() == fire.dimension()
+                && atRest(fox.getY(), fox.getDeltaMovement().y)
+                && Pasture.dry(level, fox.blockPosition(), fox);
+    }
+
     /** The fox must have a clear level run to its remembered place.
      * Even a glancing shortcut across the live flame cancels the visit. */
     public boolean clear(ServerLevel level, Mob fox) {

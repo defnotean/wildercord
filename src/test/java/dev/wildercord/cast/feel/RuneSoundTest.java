@@ -83,6 +83,19 @@ class RuneSoundTest {
         assertEquals("matter_thunder", RuneSound.of("wildercord:lightning").at(FADE));
     }
 
+    @Test void tensionBelongsToTheBindingAndBreaksOnce() throws Exception {
+        var root = RuneSound.of("wildercord:rootsnare");
+        assertEquals("matter_cinch", root.at(READY));
+        assertEquals("matter_unravel", root.at(BROKEN));
+        assertEquals("matter_trunk", root.at(CONTACT));
+        assertEquals(root.at(BROKEN), RuneSound.of("wildercord:starlight_tether").at(BROKEN));
+        try (var in = getClass().getResourceAsStream("/assets/wildercord/sounds.json")) {
+            var bank = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals(3, bank.getAsJsonObject("matter_cinch").getAsJsonArray("sounds").size());
+            assertEquals(4, bank.getAsJsonObject("matter_unravel").getAsJsonArray("sounds").size());
+        }
+    }
+
     @Test void modifierTiesUseBookOrder() {
         var m = new LinkedHashMap<String,Integer>();
         m.put("split", 1);

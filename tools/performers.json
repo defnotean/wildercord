@@ -2808,6 +2808,443 @@
           "end": 18.7
         }
       ]
+    },
+    "wren": {
+      "scene": "proof",
+      "name": "Wren Ophelia Dewdrop",
+      "pronounce": "REN oh-FEEL-ee-uh DEW-drop",
+      "direction": "An apprentice tries to warm the cold feet of people waiting outside. She explains her intended design a little defensively, asks an earnest question, tries two solutions, then invites a neighbour to test the bench.",
+      "voice": "voice_vc_e73ffe29789c_e16ed06f9f774feaa7985205e650d0d6",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 27.7 s reading.",
+      "source": "b5c13061e8c0c1c0030fd97503fffc337e7f26582fd160f19839e41778356482",
+      "takes": [
+        {
+          "key": "2_purpose",
+          "cue": "embarrassed but precise",
+          "text": "That was meant to be a foot warmer for the queue.",
+          "start": 0.4,
+          "end": 4.4
+        },
+        {
+          "key": "2_question",
+          "cue": "asks for a decision",
+          "text": "Where should I send the last trickle of warm water?",
+          "start": 5,
+          "end": 8.7
+        },
+        {
+          "key": "2_plan_a",
+          "cue": "heel warmers",
+          "text": "The front rail. You could warm both heels while you wait.",
+          "start": 9.3,
+          "end": 13.5
+        },
+        {
+          "key": "2_plan_b",
+          "cue": "route for the coat",
+          "text": "I'll take the pipe round the back and leave the seat cool.",
+          "start": 14.1,
+          "end": 18.4
+        },
+        {
+          "key": "2_show_a",
+          "cue": "inviting, proud",
+          "text": "Sit here and tuck your heels under the rail.",
+          "start": 19,
+          "end": 22.3
+        },
+        {
+          "key": "2_show_b",
+          "cue": "encouraging",
+          "text": "Hang your coat over the slats. Feel that coming through?",
+          "start": 22.9,
+          "end": 26.8
+        }
+      ]
+    },
+    "oak": {
+      "scene": "proof",
+      "name": "Jocelyn Oakenshield",
+      "pronounce": "JOSS-uh-lin OH-ken-sheeld",
+      "direction": "A street sweeper has discovered a hidden pipe. Start in genuine surprise, then agree to take a drawing over in the morning. Hurry over the warning about the fold, smile sheepishly, then take charge.",
+      "voice": "voice_vc_e73ffe29789c_fa9516ccc6e04cfa9ef185309f861801",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 21.3 s reading.",
+      "source": "2e12393722170c1921de3dad28cf57001856536499f81f524eda2811deb8e353",
+      "takes": [
+        {
+          "key": "2_found",
+          "cue": "bright surprise",
+          "text": "There's a brass pipe all the way through this bench.",
+          "start": 0.3,
+          "end": 3.8,
+          "script": "[woman, Jocelyn, same voice throughout] There's a brass pipe all the way through this bench."
+        },
+        {
+          "key": "2_leave",
+          "cue": "offers a favour",
+          "text": "I'll take the drawing to the desk tomorrow. Let the ink dry.",
+          "start": 4.5,
+          "end": 8.6,
+          "script": "[woman, Jocelyn, same voice throughout] I'll take the drawing to the desk tomorrow. Let the ink dry."
+        },
+        {
+          "key": "2_give",
+          "cue": "sudden warning",
+          "text": "Mind the fold. There's a second drawing on the back.",
+          "start": 9.3,
+          "end": 13,
+          "script": "[woman, Jocelyn, same voice throughout] Mind the fold. There's a second drawing on the back."
+        },
+        {
+          "key": "2_back",
+          "cue": "sheepish, tender",
+          "text": "I'll hold it by the edges this time.",
+          "start": 13.7,
+          "end": 16.6,
+          "script": "[woman, Jocelyn, same voice throughout] I'll hold it by the edges this time."
+        },
+        {
+          "key": "2_finish",
+          "cue": "practical satisfaction",
+          "text": "Keep the drawing. I'll put a hook up for it.",
+          "start": 17.3,
+          "end": 20.6,
+          "script": "[woman, Jocelyn, same voice throughout] Keep the drawing. I'll put a hook up for it."
+        }
+      ]
+    },
+    "helena": {
+      "scene": "proof",
+      "name": "Helena Mariner",
+      "pronounce": "HELL-en-uh MAIR-in-er",
+      "direction": "A busy clerk repeats the commission carefully, nearly smears the drawing, then recovers her dignity and directs a friend to the north bench.",
+      "voice": "voice_vc_e73ffe29789c_5754fcb667d24ef883ee41e10a227d30",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 13.2 s reading.",
+      "source": "ce1290e5cd35565a2b389121a050fc2632405592c80d78d018a6f277b0421f22",
+      "takes": [
+        {
+          "key": "2_request",
+          "cue": "reading the proposal",
+          "text": "A heated bench for people waiting for the first run.",
+          "start": 0.4,
+          "end": 4
+        },
+        {
+          "key": "2_keep",
+          "cue": "startled laugh",
+          "text": "Oh! I nearly put my thumb through it.",
+          "start": 4.6,
+          "end": 7.8
+        },
+        {
+          "key": "2_collect",
+          "cue": "back to work",
+          "text": "Here's the working copy. Try it at the north bench.",
+          "start": 8.4,
+          "end": 12.3
+        }
+      ]
+    },
+    "elena": {
+      "scene": "proof",
+      "name": "Elena Brightstone",
+      "pronounce": "eh-LAY-nah BRITE-stone",
+      "direction": "A watch officer teases the apprentice. She has spent enough winter mornings on the hard bench to covet the new seat. A warm challenge with a dry comic pause before claiming the first watch.",
+      "voice": "voice_vc_e73ffe29789c_7773def00caa4e5b8343dff418abc047",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 8.4 s reading.",
+      "source": "32d0403ce3b15f3c78767d8c7f57ac5103f7ca1219fded5dc4d1bc80bfa3173d",
+      "takes": [
+        {
+          "key": "2_stake",
+          "cue": "teasing challenge",
+          "text": "I'll sit here at dawn. See if you can get me to move afterwards.",
+          "start": 0.3,
+          "end": 4.4
+        },
+        {
+          "key": "2_last",
+          "cue": "claims the first watch",
+          "text": "I'm taking the first watch on this bench.",
+          "start": 5.1,
+          "end": 7.7
+        }
+      ]
+    },
+    "magnus": {
+      "scene": "proof",
+      "name": "Magnus Redcloak",
+      "pronounce": "MAG-nuss RED-cloke",
+      "direction": "A stallholder has spent hours in a wet coat. Ask a genuine practical question, then make a firm, good-humoured offer for the answer.",
+      "voice": "voice_vc_e73ffe29789c_e567eec187a04550bcf0e12570531898",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 1 responses retained from a dry 4.1 s reading.",
+      "source": "a7ad9c04d2f051c6dc5fcf586583514caf676161fa00ee5cdec0c1422e1df119",
+      "takes": [
+        {
+          "key": "2_doubt",
+          "cue": "wet and cold, a candid offer",
+          "text": "Would it dry my coat? That's what I'd pay for.",
+          "start": 0.3,
+          "end": 3.4
+        }
+      ]
+    },
+    "garrick": {
+      "scene": "proof",
+      "name": "Garrick Alaric Javelin",
+      "pronounce": "GAIR-ick AL-uh-rick JAV-uh-lin",
+      "direction": "A workshop foreman warns a friend about a hot valve. Explain the test calmly, sound slightly disappointed over the wet towel, then delighted to see the steam.",
+      "voice": "voice_vc_e73ffe29789c_35f3a81179934a7f9447bd1da98eb65d",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 16.7 s reading.",
+      "source": "012566bd1ebe4e8f39122b409251a755c1e31d15b1e7e60feeb1effcb1756fa1",
+      "takes": [
+        {
+          "key": "2_test",
+          "cue": "quiet caution",
+          "text": "Try it with this wet towel. I'll keep a hand on the valve.",
+          "start": 0.4,
+          "end": 5.3
+        },
+        {
+          "key": "2_result_a",
+          "cue": "noticing a flaw",
+          "text": "The low rail's warm all the way along. The towel's still wet at the top.",
+          "start": 5.9,
+          "end": 11.4
+        },
+        {
+          "key": "2_result_b",
+          "cue": "surprised delight",
+          "text": "The back warmed first. The towel steamed through the slats.",
+          "start": 12,
+          "end": 15.8
+        }
+      ]
+    },
+    "hearth": {
+      "scene": "proof",
+      "name": "Jocelyn Hearthstone",
+      "pronounce": "JOSS-uh-lin HARTH-stohn",
+      "direction": "A ferry regular notices somebody's handiwork, offers to carry a drawing, then has to explain why the paper has creases. Enjoy her pause before the last little admission about lunch.",
+      "voice": "voice_vc_e73ffe29789c_b1d25ff16d5b45899d0e888bcc267357",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 19 s reading.",
+      "source": "1e0a3bdfdedcaa91bd527f2147279b7f38c04e1b5141e179616b668ec0ffc7f1",
+      "takes": [
+        {
+          "key": "157_found",
+          "cue": "curiosity on the quay",
+          "text": "There are little paper fins in every bucket along the quay.",
+          "start": 0.3,
+          "end": 4.1,
+          "script": "[woman, Jocelyn, same voice throughout] There are little paper fins in every bucket along the quay."
+        },
+        {
+          "key": "157_leave",
+          "cue": "offers to carry a plan",
+          "text": "I pass the desk every morning. Slip the drawing in my bag.",
+          "start": 4.8,
+          "end": 8.4,
+          "script": "[woman, Jocelyn, same voice throughout] I pass the desk every morning. Slip the drawing in my bag."
+        },
+        {
+          "key": "157_give",
+          "cue": "apologetic",
+          "text": "Sorry about the crease. My lunch was on top.",
+          "start": 9.1,
+          "end": 12,
+          "script": "[woman, Jocelyn, same voice throughout] Sorry about the crease. My lunch was on top."
+        },
+        {
+          "key": "157_back",
+          "cue": "reassures a colleague",
+          "text": "I've put my lunch in the other pocket.",
+          "start": 12.7,
+          "end": 15.3,
+          "script": "[woman, Jocelyn, same voice throughout] I've put my lunch in the other pocket."
+        },
+        {
+          "key": "157_finish",
+          "cue": "sly confession",
+          "text": "Just as well. I had onions again today.",
+          "start": 16,
+          "end": 18.3,
+          "script": "[woman, Jocelyn, same voice throughout] Just as well. I had onions again today."
+        }
+      ]
+    },
+    "gideon": {
+      "scene": "proof",
+      "name": "Gideon Cassian Tidewater",
+      "pronounce": "GID-ee-uhn CASS-ee-uhn TIDE-waw-ter",
+      "direction": "A young harbour apprentice tests a warning for the whale keepers. Quick and thoughtful, genuinely wants a second opinion. Think aloud when choosing parts. Demonstrate his invention to a friend quietly, full of anticipation.",
+      "voice": "voice_vc_e73ffe29789c_e067ad2b07f0473aa850b933f42080a7",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 6 responses retained from a dry 28.6 s reading.",
+      "source": "89a96c0e763f8f83ff5d86ab4209008b3b494835aad47fdfbd399e0c1e65639c",
+      "takes": [
+        {
+          "key": "157_purpose",
+          "cue": "explains the experiment",
+          "text": "I'm marking where the ferry wake reaches the nursery pool.",
+          "start": 0.4,
+          "end": 3.9
+        },
+        {
+          "key": "157_question",
+          "cue": "asks for help",
+          "text": "How do we tell a good wave from one that'll wash over the side?",
+          "start": 4.5,
+          "end": 9.3
+        },
+        {
+          "key": "157_plan_a",
+          "cue": "fin and pivot",
+          "text": "I'll give the fin a hinge. It can stand up to warn us.",
+          "start": 9.9,
+          "end": 14.6
+        },
+        {
+          "key": "157_plan_b",
+          "cue": "painted mark",
+          "text": "A pale stripe under the rim should show the high water.",
+          "start": 15.2,
+          "end": 19
+        },
+        {
+          "key": "157_show_a",
+          "cue": "guides a hand",
+          "text": "Lift this end. Watch the bright fin come up.",
+          "start": 19.6,
+          "end": 23
+        },
+        {
+          "key": "157_show_b",
+          "cue": "waits for the change",
+          "text": "Tip a little water in and wait for that stripe to change.",
+          "start": 23.6,
+          "end": 27.7
+        }
+      ]
+    },
+    "warren": {
+      "scene": "proof",
+      "name": "Warren Northgate",
+      "pronounce": "WAWR-uhn NORTH-gayt",
+      "direction": "A practical keeper in his soaked boots, patiently explaining a problem. He cannot help grinning at the unexpected solution and the thought of his dry socks.",
+      "voice": "voice_vc_e73ffe29789c_2fabd74e08ef472d8e13bc7335d0c2ef",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 2 responses retained from a dry 7.8 s reading.",
+      "source": "1345eac6d187cb6995a7ca1e9bb5166d0172f05a0a277b46748ed6ae227f3e39",
+      "takes": [
+        {
+          "key": "157_stake",
+          "cue": "good-humoured complaint",
+          "text": "The calves like the waves. The keepers get soaked.",
+          "start": 0.3,
+          "end": 3.3
+        },
+        {
+          "key": "157_last",
+          "cue": "relieved laugh in the voice",
+          "text": "So the calves get their waves and I get dry socks.",
+          "start": 4,
+          "end": 7.1
+        }
+      ]
+    },
+    "cedric": {
+      "scene": "proof",
+      "name": "Cedric Whitlock",
+      "pronounce": "SED-rick WIT-lock",
+      "direction": "A safety-conscious instructor underlines the risk to visitors. A whiff of something on a plan makes him laugh under his breath, and he makes a brisk request with mock sternness.",
+      "voice": "voice_vc_e73ffe29789c_0cda9d735c484b0db75882920c315c30",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 10.5 s reading.",
+      "source": "dbbe8311cfca07e9137571f7cff3aef10e72782e3d3a594d20115bae87129806",
+      "takes": [
+        {
+          "key": "157_request",
+          "cue": "care for visitors",
+          "text": "We need a warning for the people leaning over the calf pool.",
+          "start": 0.3,
+          "end": 3.9,
+          "script": "[man, Cedric, same voice throughout] We need a warning for the people leaning over the calf pool."
+        },
+        {
+          "key": "157_keep",
+          "cue": "surprise at the smell",
+          "text": "I wondered why I could smell onions.",
+          "start": 4.6,
+          "end": 6.8,
+          "script": "[man, Cedric, same voice throughout] I wondered why I could smell onions."
+        },
+        {
+          "key": "157_collect",
+          "cue": "teasing warning",
+          "text": "Keep this one away from your lunch.",
+          "start": 7.5,
+          "end": 9.8,
+          "script": "[man, Cedric, same voice throughout] Keep this one away from your lunch."
+        }
+      ]
+    },
+    "florianoak": {
+      "scene": "proof",
+      "name": "Florian Oakenshield",
+      "pronounce": "FLOR-ee-uhn OH-ken-sheeld",
+      "direction": "A dock worker who once tried to shout at a crowd to stand back. In a quiet aside to a colleague, deadpan, mildly resigned, smiling at the memory.",
+      "voice": "voice_vc_e73ffe29789c_8a751aed04f448fda9db533ee2d0300e",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 1 responses retained from a dry 4.3 s reading.",
+      "source": "01f118f5775ee984bfd7fefa427b69a97654cd78a8679bd57873de999bcb7157",
+      "takes": [
+        {
+          "key": "157_doubt",
+          "cue": "deadpan recollection",
+          "text": "They lean further in when you shout. I've tried.",
+          "start": 0.3,
+          "end": 3.6
+        }
+      ]
+    },
+    "jasper": {
+      "scene": "proof",
+      "name": "Jasper Soren Fairwind",
+      "pronounce": "JAS-per SOH-ren FAIR-wind",
+      "direction": "An experienced keeper is teaching the younger staff. Begin warmly and conspiratorially, then report the results of an experiment, proud of the apprentice. Lower the voice for the last little warning.",
+      "voice": "voice_vc_e73ffe29789c_c828dc559a064dc38cdecc3a8929d776",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 3 responses retained from a dry 13 s reading.",
+      "source": "7a7e35be022f69bd78733f9a4be87991612cd15e48fe76229fe97de29c5ba76b",
+      "takes": [
+        {
+          "key": "157_test",
+          "cue": "reassuring",
+          "text": "We'll give them something to watch right under their noses.",
+          "start": 0.3,
+          "end": 3.7
+        },
+        {
+          "key": "157_result_a",
+          "cue": "sees the fin rise",
+          "text": "The fin stood up before the water reached the lip.",
+          "start": 4.4,
+          "end": 7.7
+        },
+        {
+          "key": "157_result_b",
+          "cue": "cautious instruction",
+          "text": "The stripe went dark a finger below the edge. Time to step back.",
+          "start": 8.4,
+          "end": 12.3
+        }
+      ]
     }
   }
 }

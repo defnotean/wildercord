@@ -123,6 +123,14 @@ public final class CinderReturnTest extends BuildingGallery {
         check(!circle.clear(level, fox), "glass blocks the remembered path");
         level.setBlock(glass, Blocks.AIR.defaultBlockState(), 2);
         check(circle.clear(level, fox) && !circle.cooking(level), "open and empty");
+        fox.setOnGround(false);
+        check(circle.supported(level, fox), "solid floor during pose transition");
+        var floor = fox.blockPosition().below();
+        var sandstone = level.getBlockState(floor);
+        level.setBlock(floor, Blocks.AIR.defaultBlockState(), 2);
+        check(!circle.supported(level, fox), "no support over gap");
+        level.setBlock(floor, sandstone, 2);
+        fox.setOnGround(true);
         var stove = (CampfireBlockEntity)level.getBlockEntity(fire);
         var item = new ItemStack(circle.food());
         keeper.setItemInHand(InteractionHand.MAIN_HAND, item);
@@ -133,6 +141,13 @@ public final class CinderReturnTest extends BuildingGallery {
 
     private void observe() {
         until(() -> action(fox.sign()) == SCENT, 87, "respond to dish");
+        server(() -> {
+            // Repeat the standing transition on a known tick even when the
+            // selector happened to start after the first collision update.
+            fox.setDeltaMovement(Vec3.ZERO);
+            fox.setOnGround(false);
+            check(fox.corner().supported(level, fox), "scent above sound floor");
+        });
         photo("scent");
         until(() -> action(fox.sign()) == WAIT, 125, "approach");
         client.waitTicks(13);

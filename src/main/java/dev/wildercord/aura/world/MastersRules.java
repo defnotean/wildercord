@@ -132,8 +132,13 @@ public final class MastersRules {
 		return HEALTH * (1 + 0.55 * (participants(count) - 1));
 	}
 
-	public static double damage(int count, int discipline, Move move) {
-		return move.damage * (discipline(discipline) == STONE ? 1.1 : 1);
+	/** Use the visible school's count for the short strokes. Extra
+	 * challengers add lanes, never extra force in one blade. A named
+	 * technique still carries its own weight and its own contact rules. */
+	public static double damage(int count, int school, Move move) {
+		int footing = MethodsBMasters.owns(school) ? MethodsBMasters.base(school) : discipline(school);
+		var cadence = SchoolCadence.of(schoolId(knownSchool(school) ? school : footing));
+		return cadence.committed(move) * (footing == STONE ? 1.1 : 1);
 	}
 
 	public static double postureMultiplier(int count) {

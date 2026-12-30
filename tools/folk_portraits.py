@@ -39,6 +39,8 @@ MEASUREMENTS=(
 )
 DYES={
     **WOOL,
+    'river_ink':'15142e 28244b 34375c 48547d 7679a0',
+    'umber_curl':'361725 75302a ae4c30 d9764a ffb67b',
     'deep':'111126 1c1c35 292b4a 3c426a 596491',
     'quiet':'242030 363245 4a4958 757185 a493a9',
     'vintage':'875d4b ca926b e8ba93 ffdeae fff2d7',
@@ -63,6 +65,7 @@ DYES={
     'winter':'96796e cbb3a6 eddcd1 f8ede2 fffff3',
     'powder':'85696a c09c94 dbc8bf f2e6dc fff7ec',
     'pique':'aa7e72 cdad9b e9d5bf fbe9d3 fff9e9',
+    'willow':'5d3326 804326 af6032 c88342 f4b962',
     'crust':'81421e b76b30 dd8f41 f6b55b ffc276',
     'crumb':'b46731 d99549 f6b562 ffce88 ffedbb',
     'shears':'615863 897887 aa999d d6c7c3 f8ebd9',
@@ -83,7 +86,7 @@ DYES={
 }
 # Hair, outer fabric and turned edge of the foremost outfit.
 LIVERY=(
-    ('sorrel','indigo','deep'), ('winter','deep','indigo'),
+    ('umber_curl','river_ink','deep'), ('winter','deep','river_ink'),
     ('honey','saddle','suede'), ('raven','thorn','briar'),
     ('sorrel','cream','indigo'), ('amaranth','aubergine','seam'),
     ('copper','oilskin','indigo'), ('haircoal','deep','indigo'),

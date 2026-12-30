@@ -4,7 +4,7 @@ python tools/performance.py --check        # audit the committed clips, no model
 python tools/performance.py --align        # forced alignment from those same clips
 python tools/performance.py --master esme=...wav --master hua=...wav --align
 python tools/performance.py --master cuff=...wav --master pebble=...wav --master slate=...wav --align
-python tools/feel/build.py --merge         # then regenerate language via generate_assets
+python tools/feel/build.py --merge         # regenerate both sound registries after alignment
 
 The private source recordings are optional. Cutting verifies each SHA-256 first.
 Use Python 3.12, FFmpeg 8.1.1 with libvorbis for cutting and PocketSphinx 5.0.4
@@ -22,6 +22,8 @@ ASSETS = HERE.parent / "src/main/resources/assets/wildercord"
 BOOK = HERE / "performers.json"
 SCORE = ASSETS / "performances.json"
 PRONOUNCE = {"knot's": "N AA T S", "burn's": "B ER N Z", "bluecap": "B L UW K AE P",
+             "towel's": "T AW AH L Z", "knocker": "N AA K ER",
+             "dustpan": "D AH S T P AE N", "civilised": "S IH V AH L AY Z D",
              "toast's": "T OW S T S", "loaf's": "L OW F S",
              "unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
              "flyspeck": "F L AY S P EH K", "kea": "K IY AH", "gorse": "G AO R S"}
@@ -60,6 +62,29 @@ def name(key):
 def captions():
     return {"subtitles.wildercord." + name(key): f"{person['name']} \u2014 {take['text']}"
             for key, person, take, _ in tracks()}
+
+
+def refresh_captions():
+    """Update the existing block in place. The full language generator
+    also generates world data, models and item art, outside an audio cut.
+    Leave the positions and wording of all other entries alone.
+    """
+    path = ASSETS / "lang/en_us.json"
+    current = json.loads(path.read_text(encoding="utf-8"))
+    wanted = captions()
+    value = {}
+    inserted = False
+    for key, words in current.items():
+        if key.startswith("subtitles.wildercord.voice_"):
+            if not inserted:
+                value.update(wanted)
+                inserted = True
+        else:
+            value[key] = words
+    if not inserted:
+        value.update(wanted)
+    if current != value:
+        path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def add_sounds(events, kit):
@@ -190,6 +215,14 @@ def build():
 
 
 def check():
+    # Catch a stale language file during the sound-only audit as well
+    # as in the Java integration suite. A present but mismatched subtitle
+    # is just as misleading as a missing one.
+    lang = json.loads((ASSETS / "lang/en_us.json").read_text(encoding="utf-8"))
+    for key, words in captions().items():
+        if lang.get(key) != words:
+            raise ValueError(f"Stale subtitle {key}. Regenerate the English language file.")
+
     out = json.loads(SCORE.read_text(encoding="utf-8"))
     count = size = ms = nphones = 0
     for key, person, take, stem in tracks():
@@ -224,5 +257,6 @@ if __name__ == "__main__":
         cut(part, Path(source), script()["cast"][part])
     if args.align:
         build()
+        refresh_captions()
     if args.check or args.align or not args.master:
         check()

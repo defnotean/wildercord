@@ -8,6 +8,7 @@ import foley
 
 BANK = "matter"
 SOURCE = {
+    "fray": "4ee9cfc53733b0c5638432d5f6677b6ddb64fd64ab7b44b72c2e95432d449d00",
     "sea_glass": "1f2da3464e2860f6191820cc9268c7c603f66f4c76a97641c619c861fb724a66",
     "sea_air": "4c17cac81a959a48ddf8ffd3fdf8d3973d405e16aeb1448e3729a2a9e15bcad7",
     "kindling": "f0703a1b30cbb4335b5f899f5683df4b3ddda255941623a646261abfd836f82d",
@@ -90,6 +91,12 @@ CUES = {
     "gong": ("Gong resounds", 24, [("prism", 1273, 1599)]),
     "glint": ("Glass tinkles", 10, [("prism", 1615, 1813), ("sea_glass", 318, 374), ("sea_air", 0, 113)]),
     "shatter": ("Crystal scatters", 14, [("prism", 1922, 2052)]),
+    "unravel": ("Binding snaps", 14, [
+        ("fray", 18, 130), ("fray", 336, 460), ("fray", 658, 790), ("fray", 973, 1150),
+    ]),
+    "cinch": ("Cord draws tight", 18, [
+        ("fray", 1319, 1496), ("fray", 1662, 1789), ("fray", 1992, 2162),
+    ]),
 }
 
 
