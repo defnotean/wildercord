@@ -16,8 +16,51 @@ final class FenceSound {
         GRIP, PLATES, PLANT, PIVOT, CHECK, DRAW, LOOSE, SEAT, PRESSURE;
         final String event="yard_"+name().toLowerCase(java.util.Locale.ROOT);
     }
+    /** The grip is quieter near the point and more abrupt near the
+     * guard. Use a real second take for two identical catches. Both
+     * partners keep the last take so the next exchange can change lead. */
+    static final class Steel {
+        private int used;
+        private static int slot(Cut cue){
+            return switch(cue){
+                case TAP->0;
+                case GLANCE->1;
+                case STOP->2;
+                case BIND->3;
+                case PRESSURE->4;
+                default->throw new IllegalArgumentException("Not a blade contact "+cue);
+            };
+        }
+        private int last(Cut cue){
+            return ((used>>>(slot(cue)*3))&7)-1;
+        }
+        private void remember(Cut cue,int next){
+            int at=slot(cue)*3;
+            used=(used&~(7<<at))|((next+1)<<at);
+        }
+        int take(Steel partner,Cut cue,double section,long time){
+            int prefix=cue!=Cut.BIND && cue!=Cut.PRESSURE && section<.49?2:0;
+            int first=prefix+(SectFriends.mix(time)&1);
+            int a=last(cue),b=partner.last(cue);
+            if(first==a || first==b && (first^1)!=a)first^=1;
+            remember(cue,first);
+            partner.remember(cue,first);
+            return first;
+        }
+    }
+    private static void crossing(ServerLevel l,Vec3 p,Cut cue,SectMember m,SectMember other,
+                                 double section,double gain,double rate){
+        int take=m.sparring().steel.take(other.sparring().steel,cue,section,
+            l.getGameTime()+m.campus()*173L+other.seat()*43L);
+        String id="yard_steel_"+cue.event.substring(5)+"_"+take;
+        emit(l,p,cue,id,false,gain,rate);
+    }
     static void at(ServerLevel l,Vec3 p,Cut cue,boolean hostile,double gain,double rate){
-        var event=WildercordSounds.kit(cue.event);
+        emit(l,p,cue,cue.event,hostile,gain,rate);
+    }
+    private static void emit(ServerLevel l,Vec3 p,Cut cue,String id,boolean hostile,double gain,double rate){
+        var event=WildercordSounds.kit(id);
+        if(event==null && !id.equals(cue.event))event=WildercordSounds.kit(cue.event);
         if(event!=null)l.playSound(null,p.x,p.y,p.z,event,hostile?SoundSource.HOSTILE:SoundSource.NEUTRAL,
                 (float)clamp(gain,.04,.96),(float)clamp(rate,.74,1.26));
     }
@@ -138,9 +181,9 @@ final class FenceSound {
         var scrape=sliding(pass,motion);
         if(scrape!=null){
             var p=a.meet();var q=b.meet();float t=motion.amount();
-            at(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x()+(q.x()-p.x())*t,
+            crossing(l,SectSparring.world(m.matchMark(),m.matchCode(),p.x()+(q.x()-p.x())*t,
                     p.y()+(q.y()-p.y())*t,p.z()+(q.z()-p.z())*t),
-                    scrape,false,scrape==Cut.PRESSURE?.29:.23,
+                    scrape,m,other,0,scrape==Cut.PRESSURE?.30:.24,
                     .5*(rate+rate(other.school(),motion.control(false)))-.09);
         }
         if(motion.since()!=0 || age<1)return;
@@ -161,7 +204,12 @@ final class FenceSound {
             float skill=entering.control(lead);
             double weight=1.14-.15*skill;
             var pitch=rate(lead?m.school():other.school(),skill);
-            at(l,p,meet(false,pace,angle,weight),false,.31+min(.32,pace*.27),pitch-.11*pace);
+            // A catch near either grip damps the blade. More free
+            // steel beyond the point of contact leaves a weightier stop.
+            double section=min(left.section(),right.section());
+            double strong=clamp((.73-section)/.5,0,1);
+            crossing(l,p,meet(false,pace,angle,weight),m,other,section,
+                .29+min(.32,pace*.255)+.05*strong,pitch-.08*pace+.067-.118*strong);
         }else if(a.cue()==CHECK || a.cue()==HEEL){
             var v=m.position().add(0,m.getBbHeight()*.65,0);
             at(l,v.lerp(other.position().add(0,a.cue()==HEEL?.35:1,0),.64),Cut.CHECK,false,.48,rate);

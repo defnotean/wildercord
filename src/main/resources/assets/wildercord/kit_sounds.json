@@ -5820,6 +5820,54 @@
     "yard_shield": {
       "part": "yard"
     },
+    "yard_steel_bind_0": {
+      "part": "yard"
+    },
+    "yard_steel_bind_1": {
+      "part": "yard"
+    },
+    "yard_steel_glance_0": {
+      "part": "yard"
+    },
+    "yard_steel_glance_1": {
+      "part": "yard"
+    },
+    "yard_steel_glance_2": {
+      "part": "yard"
+    },
+    "yard_steel_glance_3": {
+      "part": "yard"
+    },
+    "yard_steel_pressure_0": {
+      "part": "yard"
+    },
+    "yard_steel_pressure_1": {
+      "part": "yard"
+    },
+    "yard_steel_stop_0": {
+      "part": "yard"
+    },
+    "yard_steel_stop_1": {
+      "part": "yard"
+    },
+    "yard_steel_stop_2": {
+      "part": "yard"
+    },
+    "yard_steel_stop_3": {
+      "part": "yard"
+    },
+    "yard_steel_tap_0": {
+      "part": "yard"
+    },
+    "yard_steel_tap_1": {
+      "part": "yard"
+    },
+    "yard_steel_tap_2": {
+      "part": "yard"
+    },
+    "yard_steel_tap_3": {
+      "part": "yard"
+    },
     "yard_stop": {
       "part": "yard"
     },

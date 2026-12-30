@@ -13890,6 +13890,150 @@
       }
     ]
   },
+  "yard_steel_tap_0": {
+    "subtitle": "subtitles.wildercord.yard_tap",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/tap_0",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_steel_tap_1": {
+    "subtitle": "subtitles.wildercord.yard_tap",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/tap_1",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_steel_tap_2": {
+    "subtitle": "subtitles.wildercord.yard_tap",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/tap_2",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_steel_tap_3": {
+    "subtitle": "subtitles.wildercord.yard_tap",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/tap_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "yard_steel_glance_0": {
+    "subtitle": "subtitles.wildercord.yard_glance",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/glance_0",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_steel_glance_1": {
+    "subtitle": "subtitles.wildercord.yard_glance",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/glance_1",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_steel_glance_2": {
+    "subtitle": "subtitles.wildercord.yard_glance",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/glance_2",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_steel_glance_3": {
+    "subtitle": "subtitles.wildercord.yard_glance",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/glance_3",
+        "attenuation_distance": 15
+      }
+    ]
+  },
+  "yard_steel_stop_0": {
+    "subtitle": "subtitles.wildercord.yard_stop",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/stop_0",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_steel_stop_1": {
+    "subtitle": "subtitles.wildercord.yard_stop",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/stop_1",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_steel_stop_2": {
+    "subtitle": "subtitles.wildercord.yard_stop",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/stop_2",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_steel_stop_3": {
+    "subtitle": "subtitles.wildercord.yard_stop",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/stop_3",
+        "attenuation_distance": 17
+      }
+    ]
+  },
+  "yard_steel_bind_0": {
+    "subtitle": "subtitles.wildercord.yard_bind",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/bind_0",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_steel_bind_1": {
+    "subtitle": "subtitles.wildercord.yard_bind",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/bind_1",
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "yard_steel_pressure_0": {
+    "subtitle": "subtitles.wildercord.yard_pressure",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/pressure_0",
+        "attenuation_distance": 13
+      }
+    ]
+  },
+  "yard_steel_pressure_1": {
+    "subtitle": "subtitles.wildercord.yard_pressure",
+    "sounds": [
+      {
+        "name": "wildercord:fencing/pressure_1",
+        "attenuation_distance": 13
+      }
+    ]
+  },
   "matter_light": {
     "subtitle": "subtitles.wildercord.matter_light",
     "sounds": [

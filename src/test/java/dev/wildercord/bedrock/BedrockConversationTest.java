@@ -120,6 +120,16 @@ class BedrockConversationTest {
         assertFalse(take(STOP,500,ACTOR).available(499));
         assertTrue(street.gain()<take(CALL,500,ACTOR).gain());
     }
+    @Test void closeBladeAlternatesUseTheSameMaterialOnTheBridge(){
+        for(String cut:java.util.List.of("tap","glance","stop","bind","pressure")){
+            int count=cut.equals("bind") || cut.equals("pressure")?2:4;
+            for(int i=0;i<count;i++)
+                assertEquals(BedrockConversation.substitute("yard_"+cut),
+                    BedrockConversation.substitute("yard_steel_"+cut+"_"+i));
+            assertNull(BedrockConversation.substitute("yard_steel_"+cut+"_"+count));
+        }
+        assertNull(BedrockConversation.substitute("yard_steel_piece_0"));
+    }
     @Test void everyDrillAndWatchCueHasAnOptInMaterialReplacement() throws Exception {
         try(var in=getClass().getResourceAsStream("/assets/wildercord/sounds.json")){
             assertNotNull(in);

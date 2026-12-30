@@ -7,6 +7,7 @@ import dev.wildercord.world.sites.StreetSoundRoll;
 import java.util.*;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.world.phys.Vec3;
 
 /** Stand beside the ordinary second pair in Gale's school. The lesson,
@@ -22,6 +23,9 @@ public final class RingerLessonTest extends SparringTest {
     private String photo;
     private long started,again;
     private boolean lift;
+    private Vec3 centre;
+    private int expected;
+    private final List<String> impacts=new ArrayList<>();
 
     @Override protected void verify(){
         super.verify();
@@ -33,6 +37,7 @@ public final class RingerLessonTest extends SparringTest {
         var left=Vec3.atBottomCenterOf(a.post(SectRole.Period.DRILL));
         var right=Vec3.atBottomCenterOf(b.post(SectRole.Period.DRILL));
         var mid=left.lerp(right,.5).add(0,1.146,0);
+        centre=mid;
         var span=right.subtract(left).normalize();
         var side=new Vec3(-span.z,0,span.x);
         var first=Vec3.atBottomCenterOf(club[0].post(SectRole.Period.DRILL));
@@ -120,6 +125,17 @@ public final class RingerLessonTest extends SparringTest {
 
     @Override protected boolean followAtSpeed(){
         client.runOnClient(mc->{if(mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+        SoundEventListener ear=(clip,set,range)->{
+            var id=clip.getIdentifier();
+            if(!id.getNamespace().equals("wildercord") || !id.getPath().startsWith("yard_steel_"))return;
+            var q=new Vec3(clip.getX(),clip.getY(),clip.getZ());
+            // A different pair fencing across the floor has its own voice.
+            if(centre==null || q.distanceToSqr(centre)>4*4)return;
+            String stem=id.getPath().substring("yard_steel_".length());
+            if(!stem.startsWith("pressure_") && !stem.startsWith("bind_"))impacts.add(stem);
+            System.out.println("RINGER steel "+stem+" at "+q+" frame "+frame+" pitch "+clip.getPitch());
+        };
+        client.runOnClient(mc->mc.getSoundManager().addListener(ear));
         try(var tape=new StreetSoundRoll(client,true)){
             for(int n=0;n<1150 && again==0;n++){
                 server(this::watch);
@@ -132,7 +148,8 @@ public final class RingerLessonTest extends SparringTest {
                 client.waitTicks(1);
             }
             server(()->{
-                check(again>0 && started>0 && club[2].sparring().contacts()>contact,"missing meeting or rematch "+seen);
+                expected=club[2].sparring().contacts()-contact;
+                check(again>0 && started>0 && expected>0,"missing meeting or rematch "+seen);
                 var viewer=level.getServer().getPlayerList().getPlayers().getFirst();
                 club[3].speak(viewer,true,false);
                 check(club[2].matchStart()==0 && club[3].matchStart()==0,"ignored bystander");
@@ -142,9 +159,21 @@ public final class RingerLessonTest extends SparringTest {
             System.out.println("RINGER heard "+heard+" channels "+channels+" captions "+captions);
             check(said.size()==5 && said.equals(heard) && lift,"listener missed a turn "+said+" "+heard);
             check(captions.size()>=4,"missing caption "+captions);
-            if(tape.enabled())check(channels.size()==5,"missing mixer channel "+channels);
+            if(tape.enabled()){
+                check(channels.size()==5,"missing mixer channel "+channels);
+                check(impacts.size()==expected,"heard "+impacts+" expected "+expected+" contacts");
+                var previous=new HashMap<String,String>();
+                for(String stem:impacts){
+                    String action=stem.substring(0,stem.lastIndexOf('_'));
+                    check(!stem.equals(previous.put(action,stem)),"repeated take "+impacts);
+                }
+                System.out.println("RINGER steel count "+expected+" heard "+impacts);
+            }
         }finally{
-            client.runOnClient(mc->{if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();});
+            client.runOnClient(mc->{
+                mc.getSoundManager().removeListener(ear);
+                if(!mc.gui.hud.isHidden())mc.gui.hud.toggle();
+            });
         }
         return true;
     }

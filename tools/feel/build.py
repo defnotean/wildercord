@@ -107,6 +107,8 @@ def merged():
     add_sounds(events, kit)
     import yard_sounds
     yard_sounds.add_sounds(events, kit)
+    import fencing_sounds
+    fencing_sounds.add_sounds(events, kit)
     import rune_sounds
     rune_sounds.add_sounds(events, kit)
     import house_sounds
@@ -157,6 +159,8 @@ def check():
         voice_check()
         import yard_sounds
         yard_sounds.check()
+        import fencing_sounds
+        fencing_sounds.check()
         import rune_sounds
         rune_sounds.check()
         import house_sounds

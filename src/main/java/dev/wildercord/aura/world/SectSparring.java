@@ -26,6 +26,9 @@ public final class SectSparring {
     private AABB entered;
     private long stepped=Long.MIN_VALUE,agreement=Long.MIN_VALUE,restUntil;
     private PracticeTalk talk;
+    // Per fencer. The observer and the other schools do not consume
+    // this pupil's previous take when their own weapons meet.
+    final FenceSound.Steel steel=new FenceSound.Steel();
     private int said=-1,spoken,leadNext=-1;
     private long sampleAt=Long.MIN_VALUE;
     private FencingGround floor=FencingGround.FLAT;

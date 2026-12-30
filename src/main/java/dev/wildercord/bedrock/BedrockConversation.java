@@ -295,6 +295,16 @@ public final class BedrockConversation {
     }
 
     static Material substitute(String path){
+        if(path.startsWith("yard_steel_") && path.length()>13){
+            String cue=path.substring(11,path.length()-2);
+            int take=path.charAt(path.length()-1)-'0';
+            int count=switch(cue){
+                case "tap","glance","stop"->4;
+                case "pressure","bind"->2;
+                default->0;
+            };
+            if(path.charAt(path.length()-2)=='_' && take>=0 && take<count)path="yard_"+cue;
+        }
         return switch(path){
             case "duelist_knight_windup","duelist_challenge","yard_plates","yard_draw"->Material.PLATE;
             case "duelist_knight_ambient","yard_loose","yard_pressure"->Material.LINK;
