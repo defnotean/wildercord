@@ -10,13 +10,13 @@ def dyes(p):
     colours(p,{
         'skin':'894336 b06245 d5875e f8af7f ffcc9e',
         'mask':'0b0a12 18131b 24182b 38283f 59405f',
-        'plum':'1a0e1a 28132c 4f295c 65397a 834e99',
-        'scale':'100e25 251840 583883 7553a6 926bbb',
-        'violet':'24173b 352156 6747a7 896ac9 a590e9',
-        'sable':'0c0912 17111a 251927 392838 533b50',
+        'plum':'1e1227 361b42 52305e 684484 9860a6',
+        'scale':'1e132f 3b2252 603698 8054b2 b185d2',
+        'violet':'2d1a4a 4d3276 7652b2 9a72d1 b69bf1',
+        'sable':'140e18 231924 332631 4c3640 624656',
         'gold':'794219 a95d24 cf802d f7b946 ffdf82',
         'brass':'522418 793519 99521e c6802e f4ae42',
-        'acid':'806322 a49925 d3c636 e9e343 ffff83',
+        'acid':'847122 a7982e d0bb37 e6da50 fff692',
         'boot':'130d1a 22182d 35203d 522e63 784885'
     })
     for i in range(3):
@@ -26,9 +26,9 @@ def dyes(p):
                 x=k*8-4*(j%2)
                 y=j*6
                 a.fill('scale',(x,y),(x+8,y),(x+8,y+5),(x+4,y+7),(x,y+5),v=1+(k+j)%2)
-                a.line('plum',(x,y+5),(x+4,y+7),(x+8,y+5),v=0)
+                a.line('plum',(x,y+5),(x+4,y+7),(x+8,y+5),v=1)
                 a.line('violet',(x+1,y+1),(x+7,y+1),v=3)
-                a.line('violet',(x+1,y+1),(x+4,y+2),(x+6,y+1),v=4)
+                a.line('violet',(x+1,y+1),(x+4,y+2),(x+6,y+1),v=3)
         if i:a.outline('gold',2,2)
     a=Loom(p,'hood',24,15,'scale',3,6)
     a.line('gold',(0,13),(23,13),r=1)
@@ -36,14 +36,14 @@ def dyes(p):
     a.fill('scale',(0,1),(8,1),(7,6),(1,8),v=2)
     a.line('violet',(0,7),(3,9),(8,6),r=1)
     a.line('plum',(0,10),(8,11),v=1)
-    a=Loom(p,'hood_tile',25,10,'plum',2,0)
+    a=Loom(p,'hood_tile',25,10,'plum',1,0)
     for j in range(3):
         a.fill('scale',(j*8,0),(j*8+7,0),(j*8+5,8),(j*8,9),v=2)
         a.line('violet',(8*j,1),(j*8+5,1),(j*8+6,3),v=2)
-        a.line('plum',(8*j,2),(j*8,9),(j*8+6,6),v=1)
+        a.line('plum',(8*j,2),(j*8,9),(j*8+6,6),v=2)
     a=Loom(p,'snakeskin',13,11,'gold',3,0)
-    a.line('brass',(3,0),(5,5),(3,10),v=1)
-    a.line('brass',(9,0),(11,5),(9,10),v=2)
+    a.line('brass',(3,0),(5,5),(3,10),v=3)
+    a.line('brass',(9,0),(11,5),(9,10),v=3)
     a.line('gold',(0,2),(12,2),v=4,r=1)
     a.line('brass',(0,9),(12,9),v=2)
     a=Loom(p,'tongue',9,38,'acid',3,5)
@@ -86,20 +86,20 @@ def head(p):
         h.box('seed',s*1.082,4.591,-2.989,.832,.232,.097,rz=s*36)
         bevel(h,'violet',s*.768,3.931,-2.062,1.514,.716,1.694)
         bevel(h,'gold',s*.771,3.57,-2.366,1.401,.257,1.224)
-        strip(h,'gold',(s*.824,3.596,-2.347),(s*.692,2.829,-2.433),.361,.391,end=(.233,.258))
-        strip(h,'ivory',(s*.692,2.839,-2.427),(s*.453,2.241,-2.519),.264,.248,end=(.053,.083))
+        strip(h,'gold',(s*.918,3.611,-2.771),(s*.822,2.822,-2.83),.453,.447,end=(.279,.283))
+        strip(h,'ivory',(s*.821,2.848,-2.821),(s*.586,2.132,-2.811),.278,.271,end=(.058,.09))
         # Eight ranks spread, then fold back toward the collar.
         for i in range(8):
             y=4.809-i*.797
-            w=(2.811,3.618,4.157,4.4,4.154,3.539,2.871,2.215)[i]
-            z=.766-.166*min(i,3)+.256*max(i-4,0)
+            w=(2.781,3.537,4.053,4.216,3.957,3.307,2.684,2.087)[i]
+            z=.747-.108*min(i,3)+.239*max(i-4,0)
             x=s*(w*.5+.413)
             cut(h,'plum',R(y-.577,w-.318,2.439,.474,x,z,.043*s),
                 R(y+.237,w,2.379,.511,x,z+.054),north='hood_tile',south='hood_tile')
             bevel(h,'scale',s*(w+.136),y-.173,z-.848,1.214,.853,1.184,
                   rz=s*(41-i*12),north='hood_tile')
-            edge=(s*(w+.601),y-.173,z-1.477)
-            if i>0:strip(h,'gold',prev,edge,.214,.284)
+            edge=(s*(w+.611),y-.173,z-1.481)
+            if i>0:strip(h,'gold',prev,edge,.301,.323)
             prev=edge
             if i<2:
                 bevel(h,'violet',s*(w-.489),y+.034,z-1.093,1.21,.883,1.236,
@@ -109,18 +109,18 @@ def head(p):
 
 
 def coil(a,r,y,sign,turns):
-    n=round(turns*14)
+    n=round(turns*11)
     path=[]
     for j in range(n+1):
-        phi=(j/14)*pi*2*sign
+        phi=(j/11)*pi*2*sign
         w=r-.298*j/n
-        path.append((w*sin(phi),y-2.016*j/14,-w*cos(phi)))
+        path.append((w*sin(phi),y-2.109*j/11,-w*cos(phi)))
     for k,(u,v) in enumerate(zip(path,path[1:])):
         strip(a,'brass',u,v,.718,.668,end=(.694,.655),lap=.127)
         x,h,z=u
         q,vh,r0=v
-        strip(a,'gold',(x*1.168,h+.048,z*1.178),(q*1.168,vh+.048,r0*1.178),
-              .609,.474,lap=.062,north='snakeskin',south='snakeskin')
+        strip(a,'gold',(x*1.192,h+.048,z*1.196),(q*1.192,vh+.048,r0*1.196),
+              .684,.489,lap=.088,north='snakeskin',south='snakeskin')
         if k%2==0:
             bevel(a,'gold',x*1.289,h+.137,z*1.297,.258,.219,.288)
 
@@ -166,18 +166,18 @@ def jacket(p):
     for s in S:a.box('gold',.28+s*.887,m.sash+.114,-1.459,.649,.308,.336)
     b=p.ribbons
     for i in range(2):
-        x=1.131+1.309*i
+        x=1.137+1.887*i
         y=-4.712-i*1.577
         z=-.874+.338*i
         # Each sash bends twice. One falls nearly straight, the
         # other rolls outward and exposes its darker underside.
-        tip=1.461+i*3.28
-        bands(b,'acid',R(-10.366-1.745*i,.966,.413,.156,tip,z+.377,.702*(-1)**i),
-              R(-8.379-i*1.135,1.526,.547,.199,tip+.351,z+.255,-.491*(-1)**i),
+        tip=1.343+i*3.273
+        bands(b,'acid',R(-9.27-1.498*i,.898,.396,.149,tip,z+.433,.684*(-1)**i),
+              R(-7.213-i*1.149,1.226,.503,.167,tip+.327,z+.244,-.491*(-1)**i),
               R(y,1.31,.449,.139,x,z,.536*(-1)**i),
               R(-.441,.841,.348,.127,.326,.011),north='tongue')
-        cut(b,'acid',R(-10.859-i*1.763,.227,.211,.062,tip-.449,z+.408),
-            R(-9.387-i*1.683,.827,.37,.137,tip,z+.301),north='tongue')
+        cut(b,'acid',R(-9.733-i*1.541,.223,.219,.069,tip-.342,z+.448),
+            R(-8.869-i*1.315,.831,.376,.136,tip,z+.327),north='tongue')
 
 
 def hem(p):
@@ -201,7 +201,7 @@ def hem(p):
         cut(t,'plum',R(-9.319,3.169,.681,.247,s*.896,.643,.717*s),
             R(2.071,1.895,.716,.221,.114*s,.233),south='serpent2')
         if s<0:
-            cut(a,'scale',R(-7.573,3.363,3.988,.697,-1.256,-.016,.641),
+            cut(a,'scale',R(-7.241,3.288,3.819,.662,-1.379,-.126,.713),
                 R(2.749,1.751,2.646,.423,-.392,.016),north='serpent1')
             cut(a,'plum',R(-2.931,3.392,.414,.119,-.399,-2.079,.349),
                 R(2.649,2.529,.391,.129,-.229,-1.452),north='serpent1')

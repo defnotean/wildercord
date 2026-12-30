@@ -12,28 +12,29 @@ def dye(p):
         'shade':'351823 562525 6c2f22 7f3c25 a44e2f',
         'raven':'08060c 10090f 190f17 2c1c23 40303a',
         'storm':'121023 201833 392b59 594974 7d6696',
-        'violet':'1e1026 401f47 613062 7b3d83 97529a',
+        'violet':'29112e 48214d 693372 874696 a359ab',
         'strap':'392034 4e2c47 672f50 8f494b ab6037',
-        'brass':'53251d 8b451e bc7325 e4a236 ffc453',
+        'brass':'6b3017 a85a20 d88b21 f5b531 ffe293',
         'gold':'7b3b16 a46322 da9226 fbc03b ffe078',
-        'glare':'a35018 d88416 fdbc25 ffd75c fff397',
+        'glare':'b15912 ec9424 ffbd32 ffda66 fff99c',
         'boot':'140f1b 201822 2b1e2a 392833 623e43'
     })
     def quilt(x,y):
-        i=(x+y)%9
-        j=(x-y)%9
-        if i==0 or j==0:return 'storm',0
-        if i==1 or j==8:return 'storm',1
-        if i==8 or j==1:return 'storm',3
-        return 'storm',2 if (x+y)//9%2 else 3
+        i=(x+y)%13
+        j=(x-y)%13
+        if i==0 or j==0:return 'storm',1
+        if i==12 or j==1:return 'storm',3
+        return 'storm',2
     p.r.texture('doublet',36,33,quilt)
-    for key,points in [('storm_top',[(14,0),(5,8),(16,9),(4,22),(19,22),(10,31)]),
-                       ('storm_knee',[(10,0),(4,10),(17,9),(6,22)]),
-                       ('storm_tail',[(6,0),(4,5),(15,5),(10,15)])]:
-        a=Loom(p,key,24,max(v for _,v in points)+1,'violet',2,8)
-        a.line('brass',*points,v=3,r=2)
-        a.line('glare',*points,v=2,r=1)
-        a.line('gold',*[(x-.69,y) for x,y in points],v=3)
+    # One angled strike breaks over the knee. Leave the deepest
+    # part of the plum trousers uninterrupted behind the bolt.
+    for key,height,points in [
+         ('storm_top',32,[(16,0),(23,0),(10,23),(22,20),(16,31),(10,31),(15,25),(2,28)]),
+         ('storm_knee',23,[(10,0),(16,0),(8,12),(20,10),(11,22),(6,22),(12,15),(1,17)]),
+         ('storm_tail',16,[(6,0),(11,0),(3,15)])]:
+        a=Loom(p,key,24,height,'violet',2,16)
+        a.fill('glare',*points,v=2)
+        a.line('gold',points[0],points[-1],v=3)
     a=Loom(p,'elbow',15,19,'skin',2,0)
     a.fill('skin',(1,2),(9,0),(14,4),(12,12),(6,17),(1,13),v=3)
     a.line('shade',(0,11),(5,16),(8,15),(14,10),v=3)
@@ -121,7 +122,7 @@ def jacket(p):
     for j in range(3):
         y=.674+j*1.249
         x=.324+.077*(-1)**j
-        bevel(a,'brass',x,y,-1.914,1.107,.368,.319,rz=-2)
+        bevel(a,'brass',x,y,-1.914,1.257,.517,.349,rz=-2)
         a.box('gold',x-.072,y+.071,-2.083,.948,.153,.095,rz=-2)
     for s,a,f,b in p.sides('arm','forearm','hand'):
         bands(a,'skin',R(-4.61,1.327,1.514,.328),R(-3.871,1.521,1.671,.391),
@@ -149,7 +150,7 @@ def jacket(p):
             w=1.663+.406*j
             bevel(f,'brass',0,y,0,w,.494+.273*j,w+.122)
             bevel(f,'gold',0,y+.157,0,w+.062,.193,w+.181)
-        hand(p,b,s,curve=.951,fan=.633)
+        hand(p,b,s,curve=.679,fan=.429)
 
 
 def flash(p):
@@ -162,12 +163,19 @@ def flash(p):
     bevel(a,'gold',0,m.sash-1.696,0,5.152,.191,4.027,rz=5)
     bevel(a,'brass',0,m.sash-.063,-2.193,1.837,1.861,.57)
     bevel(a,'boot',0,m.sash-.028,-2.443,1.611,1.521,.391)
+    for s in S:
+        for y in (.648,-.58):
+            cut(a,'gold',R(m.sash+y-.417,2.313,.375,.136,s*1.226,-2.159,.058*s),
+                R(m.sash+y+.322,2.347,.337,.121,s*1.199,-2.154,.041*s))
+            strip(a,'brass',(s*.536,m.sash+y-.236,-2.375),(s*2.326,m.sash+y-.137,-2.327),.161,.136)
+        cut(a,'gold',R(-1.023,2.312,3.875,.567,s*1.987,-.162,-.347*s),
+            R(.031,2.093,3.827,.441,s*1.617,-.106,-.244*s))
     # A single stepped bolt stands proud of the buckle face.
     a.path('boot',[(.47,3.356,-2.837),(-.666,1.896,-2.893),(1.159,1.913,-2.907),
                     (-1.077,-1.777,-2.911)],1.037,.393)
     a.path('glare',[(.424,3.436,-3.138),(-.786,1.868,-3.146),
-                    (1.164,1.863,-3.142)],.677,.215,.147)
-    strip(a,'glare',(1.144,1.852,-3.133),(-1.261,-1.99,-3.16),.924,.331,end=(.074,.156))
+                    (1.164,1.863,-3.142)],.923,.263,.148)
+    strip(a,'glare',(1.144,1.852,-3.133),(-1.261,-1.99,-3.16),1.197,.331,end=(.074,.156))
     strip(a,'sun',(.47,3.423,-3.274),(-.735,1.966,-3.274),.167,.113)
     strip(a,'sun',(-.793,1.961,-3.267),(1.011,1.954,-3.267),.171,.111)
     strip(a,'sun',(.846,1.701,-3.337),(-1.091,-1.794,-3.329),.291,.137,end=(.067,.081))
@@ -176,10 +184,10 @@ def flash(p):
         strip(a,'gold',(-s*.143,-.693,-2.269),(s*2.717,-1.457,-2.267),.377,.345)
     b=p.ribbons
     for j in range(3):
-        cut(b,'brass',R(-3.664-j*1.313,1.251,.521,.158,1.189-j*.212,-.179+j*.101,-.662),
-            R(-.755,1.298,.536,.122,.547+j*.307,-.141+j*.097))
-        strip(b,'gold',(.697-j*.203,-3.347-j*1.31,-.457+j*.091),
-              (1.624-j*.225,-3.929-j*1.31,-.457+j*.091),.224,.21)
+        cut(b,'brass',R(-3.553-j*1.276,1.426,.494,.143,1.39-j*.188,-.815+j*.048,-.662),
+            R(-.755,1.394,.536,.122,.647+j*.269,-.219+j*.042))
+        strip(b,'gold',(.865-j*.189,-3.206-j*1.275,-1.094+j*.048),
+              (1.942-j*.189,-3.897-j*1.275,-1.094+j*.048),.224,.21)
 
 
 def trousers(p):

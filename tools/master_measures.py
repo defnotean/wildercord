@@ -98,32 +98,31 @@ def prepare(p):
     def weave(ink,x,y,w,h):
         k=bank.order[ink]
         if ink in bank.lights:return ink,4 if (x+y+k)%4 else 3
-        salt=(13*(x//2)+19*(y//3)+k*7+x*y*5)%31
         if min(w,h)<=2:
             return ink,(2 if ink in dark else 3)+int(y==0 and x==0 and ink in metals)
         u,v=x/(w-1),y/(h-1)
         # The dark far edge joins shaded faces at a seam. Use clusters of
         # light on hammered metal and longer strokes in hair and thread.
-        base=3-int(v>.74)-int(u>.84)
         if ink in ('skin','peach','nail','shadow','lip'):
-            base=3-int(v>.78)-int(u>.88 or u<.09)
-            if .22<=u<.46 and .07<=v<=.33 and h>4:base+=1
+            # Adjacent muscle bellies form one surface. A dark band
+            # around each cut reads as a separate piece of armour.
+            base=3-int(v>.87 and (u>.68 or u<.2))
+            if .19<=u<.49 and .08<=v<=.32 and h>6 and w>4:base+=1
         elif ink in metals:
-            stripe=(x+y//3+k)%max(5,w//2+1)
-            base=2+int(u<.61 and v<.68)+int(stripe<2)
-            if y==0:base=4
-            elif y==h-1 or x==w-1:base=1+int(stripe==1)
+            # A wide glint follows a metal plane. On chain links it
+            # should catch once per link, with no black lattice.
+            base=2+int(v<.71 and u<.82)
+            if y==0 and u<.7 or .18<u+.22*v<.41 and v<.46:base+=1
+            elif y==h-1 and x==w-1 and min(h,w)>5:base=1
         elif ink in hair:
-            grain=(x+(y+2)//5+k)%7
-            base-=int(ink in dark)
-            if v<.48 and grain in (1,2):base+=1
-            elif grain==5 and v>.34:base-=1
+            grain=(x+y//7+k)%11
+            base=3-int(ink in dark)-int(v>.81 or u>.92)
+            if v<.5 and grain in (1,2,3):base+=1
+            elif grain==7 and v>.38 and w>8:base-=1
         else:
-            base-=int(ink in dark)
-            if (x+y//7+k)%7==2 and u<.78 and v<.5:base+=1
-            if (x+y//5+k)%8==0 and v>.49:base-=1
-            if y==0:base+=1
-            if salt==1 and x>0 and y>0:base-=1
+            base=3-int(ink in dark)-int(v>.8 or u>.9)
+            if (x+y//9+k)%12 in (2,3) and u<.72 and v<.41:base+=1
+            elif (x+y//6+k)%12==0 and v>.56 and w>9:base-=1
         return ink,max(0,min(4,base))
     bank.sample=weave
     colours(p,{'nail':'97544b bd7f70 d99680 f0aa8b f7c49d',

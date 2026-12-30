@@ -8,12 +8,12 @@ from master_needle import S,Loom,cheeks,cap,limb,stockings,torso,belt,tassel
 def dyes(p):
     colours(p,{
         'skin':'82413a b85a3f e18155 f7a976 ffc88f',
-        'pine':'132126 193036 26464a 395e61 527575',
+        'pine':'15252d 1d3940 30535a 467275 759697',
         'pine_light':'29474c 426467 678684 8eaa9e bbcec0',
         'sea_glass':'5d7063 839987 adc0a7 c1d1bd dee2c5',
         'canopy':'4b483d 716d5c 918d74 aaa98b d7d3b2',
         'fog':'765e60 a69089 c4afa2 e3d2bf f2e8da',
-        'plume':'8d7d83 b29895 e4cfc2 f9e7dc fff8e9',
+        'plume':'a29395 d2bcb3 f8e4d6 fff4ec fffffe',
         'raven':'14141d 201c29 2c2736 3a3245 67505c',
         'ribbon':'1a4c5c 2c6976 3a9399 55b5b5 7bdcd3'
     })
@@ -102,8 +102,8 @@ def rainhat(p):
 def feather(a,x,y,z,w,reach,drift):
     # Broad vanes change their cant from root to tip, with a rolled outer edge.
     bands(a,'plume',R(y-reach,.216,.283,.073,x+drift,z-.37,.16),
-          R(y-reach*.614,w*.827,.558,.178,x+drift*.513,z-.345,.313),
-          R(y-reach*.282,w,.658,.216,x+drift*.188,z-.16,.182),
+          R(y-reach*.625,w*.918,.475,.145,x+drift*.422,z-.317,.251),
+          R(y-reach*.301,w,.559,.191,x+drift*.129,z-.159,.174),
           R(y,w*.53,.427,.118,x,z),north='quill')
 
 
@@ -111,7 +111,7 @@ def feathers(a,x,y,z,w,n):
     for i in range(n):
         t=i-(n-1)*.5
         feather(a,x+t*.751,y+t*.204,z+.051*i,w,
-                2.428+(.356 if i%2 else 0)-.228*t,-1.181+.241*t)
+                2.281+(.385 if i%2 else 0)-.157*t,-1.448+.313*t)
 
 
 def costume(p):
@@ -134,16 +134,16 @@ def costume(p):
         if s<0:
             bevel(a,'plume',0,-1.346,0,1.804,.72,1.91,rz=-12)
             for j in range(3):
-                feathers(a,-.062-j*.019,-3.78+j*1.172,-.628-j*.269,1.519,3)
+                feathers(a,-.071-j*.041,-3.627+j*1.138,-.64-j*.348,1.726,3)
             for j in range(2):
-                feathers(f,-.154,-2.19+j*1.454,-.883-j*.261,1.482,3)
+                feathers(f,-.212,-2.157+j*1.357,-.852-j*.342,1.598,3)
             # Three longer, swept primaries trail under the little finger.
             for k in range(3):
-                feather(f,-1.393+k*.46,-2.413,-.581+k*.475,1.436,
-                        5.18+k*.966,-1.437+k*.794)
-                feather(f,-1.278+k*.492,-2.35,-.812+k*.267,1.42,
-                        3.874+.521*k,-1.181+k*.411)
-            feather(f,-.46,-1.652,1.057,1.766,6.652,.975)
+                feather(f,-1.438+k*.379,-2.413,-.416+k*.531,1.351,
+                        5.391+k*1.399,-1.993+k*.689)
+                feather(f,-1.294+k*.389,-2.35,-.812+k*.241,1.398,
+                        3.865+.472*k,-1.734+k*.296)
+            feather(f,-.423,-1.651,1.034,1.479,6.494,-.794)
         else:
             for i in range(5):
                 w=1.06+i*.069
@@ -166,9 +166,9 @@ def costume(p):
         bevel(c,'ivory',0,.232,0,1.499,.627,1.46)
         # The tunic panels are staggered front and back, so the crossed
         # knees remain legible below the embroidered diagonal.
-        cut(t,'pine',R(-7.519,3.56,.571,.199,s*.601,.314,s*.513),
+        cut(t,'pine',R(-8.286,3.178,.572,.184,s*.513,.307,s*.368),
             R(3.33,1.98,.482,.179,-s*.291,-.316),south='fronds')
-        cut(p.hips,'sea_glass',R(-5.497,2.01,3.564,.438,s*2.299,.044,-.301*s),
+        cut(p.hips,'sea_glass',R(-6.153,1.758,3.31,.403,s*2.186,.043,-.531*s),
             R(2.91,.894,2.141,.239,1.033*s,.011),north='reeds')
     cut(p.hips,'pine',R(-5.491,4.276,.341,.122,-.686,-1.924,.37),
         R(2.913,2.361,.369,.131,-.126,-1.66),north='fronds')

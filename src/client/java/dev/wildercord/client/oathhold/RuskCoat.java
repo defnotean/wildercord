@@ -359,7 +359,7 @@ final class RuskCoat {
     // The last white tuft points back down towards the shoulder. Sample
     // the bend halfway between adjoining directions, even during a shake.
     private static final double[] ARC={-1.51,-1.59,-1.56,-1.2,-.88,-.37,-.03,.42,.89,1.44,2.01,2.49};
-    private static final double[] WIDTH={.122,.163,.192,.207,.21,.206,.217,.224,.227,.211,.177,.118,.019};
+    private static final double[] WIDTH={.122,.158,.18,.194,.206,.208,.213,.218,.222,.207,.18,.122,.023};
     private static double angle(int i,double t,double lift,double joy){
         return (ARC[i]+PI*.5)*lift+(.044+.153*joy)*sin(.367*t-.474*i);
     }
@@ -369,41 +369,43 @@ final class RuskCoat {
             .tip((1-lift)*.18).lean(.102*sin(.251*t)-PI*.5);
         fur.start(COAT,0,-.039,0,WIDTH[0],WIDTH[0]*.9);
         double x=0,y=0,a=angle(0,t,lift,joy);
-        double fleckX=0,fleckY=0,fleckAngle=0,peakX=0,peakY=0,peakAngle=0;
+        double prior=0;
         for(int i=0;i<ARC.length;i++){
             double next=i+1==ARC.length?a:angle(i+1,t,lift,joy);
-            x-=.115*sin(a);
-            y+=.115*cos(a);
             double mid=(a+next)*.5;
             int outer=i<5?COAT:i==5?LINEN:i<8?CREAM:BLAZE;
             int inside=i<5?COAT:i<7?MID:i==7?0x574156:i==8?0xa47775:i==9?LINEN:CREAM;
+            // The points are part of the skin. Ease the root of each
+            // lock outwards only, so the inner bend remains continuous
+            // when he rolls the tail back or straightens it to swim.
+            double lock=switch(i){
+                case 3->.021;
+                case 5->.036;
+                case 6->.018;
+                case 8->.043;
+                case 9->.026;
+                case 10->.054;
+                case 11->.019;
+                default->0;
+            };
+            if(lock>0){
+                double at=(i==5 || i==9)?.33:.655;
+                double tilt=prior+(mid-prior)*at;
+                double width=WIDTH[i]+(WIDTH[i+1]-WIDTH[i])*at;
+                double r=lock*(.37+.63*lift);
+                double u=x-.115*at*sin(a)+.5*r*cos(tilt);
+                double v=y+.115*at*cos(a)+.5*r*sin(tilt);
+                int crest=i==5?COAT:i==8?CREAM:i>=9?WHITE:outer;
+                fur.dye(crest).bend(u,v,width+r,.883*width+.25*r,tilt,inside);
+            }
+            x-=.115*sin(a);
+            y+=.115*cos(a);
             double width=WIDTH[i+1];
             fur.dye(outer).bend(x,y,width,.9*width,mid,inside);
-            if(i==8){
-                peakX=x;
-                peakY=y;
-                peakAngle=mid;
-            }
-            if(i==5){
-                fleckX=x;
-                fleckY=y;
-                fleckAngle=mid;
-            }
+            prior=mid;
             a=next;
         }
         fur.close();
-        d.push(peakX,peakY,0).lean(peakAngle);
-        fur.start(CREAM,.139,-.105,0,.017,.025)
-            .dye(BLAZE).to(.099,.003,0,.103,.085)
-            .end(.058,.098,.012,.087,.081);
-        d.pop();
-        d.push(fleckX,fleckY,0).lean(fleckAngle);
-        for(int s:BOTH){
-            fur.start(LINEN,.069,-.147,s*.05,.013,.019)
-                .dye(CREAM).to(.088,-.019,s*.042,.043,.072)
-                .end(.077,.047,s*.033,.046,.058);
-        }
-        d.pop();
         d.pop();
     }
 

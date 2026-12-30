@@ -12,9 +12,9 @@ def frost(p):
         'skin':'9c5252 e19a7c ffb28f ffd6ba ffe3c8',
         'brow':'352837 564052 694f61 94656b b98a85',
         'snow':'604f67 978799 c9bbca f0e4ea fff6f3',
-        'winter':'556380 8c98b7 b4c0dc d3d8e9 e1e0eb',
+        'winter':'596889 98a7ca c0cbea e3e6f8 f5f4fa',
         'fur':'aa98ac d8c7d1 f7e6e1 fff6e8 fffffd',
-        'lake':'192036 233258 37558e 4b74b0 86bde0',
+        'lake':'17213a 283e66 4566a2 6797d7 99ccff',
         'midnight':'0f0d1b 191726 282437 403a4b 655664',
         'sleet':'385582 608ac0 8ebee4 c1dff0 f4ffff',
         'boot':'201a22 322833 43343a 544344 745e62',
@@ -163,14 +163,14 @@ def winter_coat(p):
               R(-1.937,1.856,1.991,.451),R(.277,1.964,2.111,.467))
         bevel(a,'fur',.026*s,-4.469,.024,2.397,.51,2.287,rz=-s*9)
         for k in range(3):
-            x=.228+k*.418
+            x=.321+k*.398
             y=-1.343+k*.702
             for j in range(3):
                 z=-1.324+j*.918-k*.183
-                cut(a,'lake',R(y-1.515-j*.22-.17*(k%2),.148,.247,.061,s*(x+1.076+.121*(j%2)),z-.281,.47*s),
-                    R(y,1.484,1.311,.289,s*x,z,.087*s),north='shards')
+                cut(a,'lake',R(y-1.246-j*.161-.16*(k%2),.226,.335,.103,s*(x+1.077+.225*(j%2)),z-.281,.47*s),
+                    R(y,1.711,1.347,.333,s*x,z,.087*s),north='shards')
                 if j==0:
-                    cut(a,'lake',R(y-1.387,.286,.286,.091,s*(x+.964),z-.781,.209*s),
+                    cut(a,'lake',R(y-1.226,.438,.376,.141,s*(x+1.112),z-.781,.209*s),
                         R(y+.091,1.217,1.016,.286,s*x,z-.469),north='shards')
         for k in range(3):
             x=s*(.229+k*.521)
@@ -212,9 +212,10 @@ def winter_coat(p):
         y=-j*.615
         bead='lake' if j%3==0 else 'moon' if j%2 else 'sleet'
         width=.361 if j in (1,3,6) else .541
-        bevel(b,bead,-.458,y,.188,width,.601,width,rz=8*(-1)**j)
-        if bead=='lake':b.box('floe',-.559,y+.089,-.091,.124,.146,.105)
-    tassel(b,'moon','lake',-.459,-5.129,.186,2.791,.677)
+        z=-.131-j*.123
+        bevel(b,bead,-.458,y,z,width,.637,width,rz=8*(-1)**j)
+        if bead=='lake':b.box('floe',-.559,y+.089,z-.282,.124,.146,.105)
+    tassel(b,'moon','lake',-.459,-5.129,-1.122,2.736,.78)
 
 
 def skirt(p):
@@ -229,27 +230,27 @@ def skirt(p):
         strip(c,'moon',(0,-1.137,-2.359),(0,.361,-.836),.138,.177)
         # The front set of pleats follows the knee. The cape behind
         # trails the turn. The white mantle has two shorter levels.
-        cut(t,'winter',R(-13.377,5.718,.538,.186,s*2.068,1.214,-.466*s),
+        cut(t,'winter',R(-12.756,4.896,.573,.186,s*1.898,1.276,-.542*s),
             R(3.206,2.614,.421,.16,0,.027),south='running_ice0')
-        cut(a,'winter',R(-13.177,2.166,4.634,.622,s*3.214,.067,-.316*s),
+        cut(a,'winter',R(-12.534,1.857,4.172,.549,s*2.901,.139,-.267*s),
             R(3.579,.832,2.007,.287,s*.329,.166),north='running_ice0')
-        cut(a,'winter',R(-11.857,4.061,.437,.16,s*1.489,-2.369,-.809*s),
+        cut(a,'winter',R(-11.638,3.497,.447,.149,s*1.622,-2.233,-.76*s),
             R(3.561,1.471,.347,.121,.11*s,-1.372),north='running_ice1')
         # A short white sleet mantle sweeps outwards over the two
         # contrasting front skirts, leaving the bead string clear.
-        cut(a,'winter',R(-8.719,3.229,.569,.151,s*2.624,-2.338,1.181*s),
+        cut(a,'winter',R(-8.536,2.711,.541,.146,s*2.356,-2.267,1.013*s),
             R(3.477,.932,.481,.139,s*.184,-1.601),north='running_ice0')
-        y=-11.301 if s>0 else -10.422
-        cut(a,'winter',R(y,2.674,.439,.116,.118*s,-2.653,-.441*s),
+        y=-10.901 if s>0 else -9.352
+        cut(a,'winter',R(y,2.343,.439,.116,.279*s,-2.582,-.417*s),
             R(3.49,1.587,.383,.117,-.449*s,-1.617),north='frost_blue' if s>0 else 'running_ice1')
         for k in range(3):
-            y=-7.226+2.475*k
-            x=2.194-k*.559
+            y=(-5.481 if s>0 else -6.758)+2.221*k
+            x=1.966-k*.514
             z=-2.911-.067*k
             cut(a,'winter',R(y,2.324-k*.286,.374,.105,s*x,z,.916*s),
                 R(2.983+k*.116,1.14,.319,.122,.136*s,-1.814-.069*k),
                 north='overfall' if (s<0 and k==1) else 'mantilla')
-            strip(a,'snow',(s*(x-.783),y-.673,z-.209),(s*(x+.833),y+.802,z-.207),.167,.129)
+            strip(a,'snow',(s*(x-.744),y-.633,z-.209),(s*(x+.786),y+.744,z-.207),.167,.129)
         if s<0:
             cut(a,'winter',R(-6.757,1.427,.329,.137,-.461,-2.955,.654),
                 R(3.365,.692,.251,.107,.767,-1.951),north='running_ice1')

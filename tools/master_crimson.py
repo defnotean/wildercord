@@ -8,11 +8,11 @@ from master_tailor import gem
 
 def dyes(p):
     colours(p,{
-        'skin':'91392f b95e48 e79978 fcb793 ffe1b1',
+        'skin':'984642 c2725c f5ac85 ffd29f ffe6c8',
         'lip':'711628 851827 a51d26 d33131 f84a32',
         'raven':'0f0d17 1c131e 29202c 3d2e38 5b434e',
         'lacquer':'210f16 34131e 511927 772433 a23442',
-        'wine':'300d1a 561627 8c273a b93142 dd4851',
+        'wine':'391122 621f2a 90303e b53647 de5158',
         'scarlet':'51101c 851627 af2533 d7333e fd4843',
         'rose':'4c181c 8d3032 c24a44 f5715c ffbea0',
         'onyx':'130f19 201724 2b202d 40323e 60494f',
@@ -21,18 +21,18 @@ def dyes(p):
     })
     for i in range(2):
         a=Loom(p,'cloud'+str(i),38,42,'wine',2+i,14)
-        a.fill('lacquer',(3,0),(10,0),(17,40),(12,40),(6,39),v=2)
+        a.fill('lacquer',(3,0),(8,0),(15,36),(12,38),(6,39),v=2)
         a.fill('scarlet',(21,0),(24,0),(29,33),(26,31),(21,26),v=2)
         # The gold only follows the hem. On the longer tiers it
         # curls back into itself, once at each end of the border.
         a.line('gold',(0,39),(37,39),v=3,r=1)
         a.line('rose',(0,37),(37,37),v=2)
-        for x,y in [(9,29),(26,29)]:
+        for x,y in [(10,31),(27,28)]:
             a.line('gold',(x-9,38),(x-7,y+4),(x-7,y),(x-3,y-4),
                 (x+2,y-4),(x+6,y),(x+6,y+4),(x+3,y+7),
                 (x-1,y+7),(x-3,y+3),(x+2,y+1),v=3,r=1)
             a.line('gold',(x-6,y),(x-3,y-3),(x+2,y-3),v=4)
-        a.line('gold',(31,35),(37,30),v=3,r=1)
+        a.line('gold',(31,34),(35,29),(37,21),v=3,r=1)
         a.line('scarlet',(2,0),(2,29),v=3)
     a=Loom(p,'red_steel',26,15,'lacquer',2,14)
     a.fill('wine',(0,0),(13,0),(23,14),(14,14))
@@ -135,17 +135,17 @@ def blades(p):
             cut(a,'lacquer',R(-4.391,1.494,1.539,.371),R(.529,2.098,2.072,.441))
             for i in range(3):
                 y=-1.751+1.023*i
-                x=.378+.119*i
-                w=2.658+.286*i
+                x=.461+.122*i
+                w=2.764+.28*i
                 d=2.351+.296*i
-                bevel(a,'lacquer',x,y,0,w,1.283,d,.207,rz=-(37-6*i),north='red_steel')
+                bevel(a,'lacquer',x,y,0,w,1.387,d,.212,rz=-(36-3*i),north='red_steel')
                 # The raised scroll tips sit outside the edge of each scale.
                 strip(a,'wine',(x+.635,y-.319,-.313),(x+w*.672,y-1.031,-.027),
                       .789,d*.77,end=(.082,.39))
                 strip(a,'rose',(x-1.178,y+.882,-d*.531),(x+1.361,y-.268,-d*.533),.141,.172)
                 bevel(a,'gold',x-.377,y+.281,-d*.548,.246,.27,.204,rz=45)
-            strip(a,'wine',(.029,.551,-.116),(3.241,2.001,-.059),1.399,2.192,end=(.134,1.289))
-            strip(a,'rose',(.042,1.258,-1.18),(3.237,2.087,-.683),.19,.215,end=(.064,.131))
+            strip(a,'wine',(.029,.551,-.116),(3.113,1.841,-.059),1.58,2.239,end=(.247,1.358))
+            strip(a,'rose',(.042,1.258,-1.18),(3.12,1.946,-.681),.19,.215,end=(.064,.131))
             cut(f,'onyx',R(-4.447,.927,1.037,.218),R(.488,1.768,1.682,.336))
             bevel(f,'wine',.034,-.422,.067,2.139,.782,1.961,rz=8)
             bevel(f,'boot',0,-3.983,.016,1.08,.691,1.164)
@@ -156,15 +156,16 @@ def blades(p):
         bevel(p.hips,'scarlet',0,m.sash-.447+.86*j,-.08,3.439,.192,2.962,rz=4)
     bevel(p.hips,'wine',0,m.sash+.539,-.094,3.226,.348,2.713,rz=4)
     bevel(p.hips,'wine',0,m.sash-1.193,-.066,3.976,.709,3.119,rz=11)
-    bevel(p.hips,'gold',.536,m.sash,-1.479,.908,.816,.411,.141)
-    p.hips.box('wine',.534,m.sash,-1.708,.611,.522,.14)
-    p.hips.box('ruby',.536,m.sash,-1.833,.267,.329,.161,rz=45)
+    bevel(p.hips,'gold',.411,m.sash,-1.678,1.267,.976,.417,.151)
+    p.hips.box('wine',.41,m.sash,-1.948,.889,.574,.19)
+    p.hips.box('ruby',.425,m.sash,-2.082,.297,.381,.171,rz=45)
     r=p.ribbons
     for j in range(2):
         y=-4.917-2.779*j
         cut(r,'scarlet',R(y,.576+.391*j,.388,.173,.662-j*.688,-.354+j*.169,.213),
             R(-.318,.341,.337,.126,.552,.169*j))
-    gem(r,'gold','wine',.531,-1.921,-.551,.329)
+    strip(r,'wine',(.419,.024,-.082),(.497,-1.379,-.52),.528,.397)
+    gem(r,'gold','wine',.531,-1.673,-.66,.41)
 
 
 def train(p):
@@ -182,8 +183,8 @@ def train(p):
         # The back tails hang behind the moving legs. Only the left
         # edge of the trail is long. The right stocking remains visible.
         for j in range(3):
-            x=(1.273+j*.324) if s>0 else -2.432-j*1.239
-            y=-8.564-j*.743 if s>0 else -10.014-j*1.607
+            x=(1.273+j*.324) if s>0 else -2.221-j*1.122
+            y=-8.564-j*.743 if s>0 else -9.147-j*1.466
             cut(t,'wine',R(y,2.746,.60,.208,x,.973+j*.568,-s*.483),
                 R(2.167,1.531,.53,.171,s*.183,.448+j*.301),
                 north='cloud1' if j==0 else 'lacquer',south='cloud0')
@@ -192,12 +193,12 @@ def train(p):
                 R(1.951,1.469,2.677,.491,-s*.261,.16),north='cloud1' if j==0 else 'wine')
     # Split brocade. Dark facing shows between the independent flounces
     # when the knee bends. Keep the bottom band above the right boot.
-    for i,(x,y,w,z) in enumerate([(-2.648,-11.643,3.872,-1.454),
-            (-1.852,-7.924,4.377,-2.052),
-            (-1.437,-3.239,4.029,-2.473)]):
+    for i,(x,y,w,z) in enumerate([(-2.493,-11.001,3.343,-1.619),
+            (-2.077,-7.651,4.251,-2.253),
+            (-1.593,-3.157,3.841,-2.533)]):
         bone=p.hips if i==2 else p.leg_r
-        top=(-6.133,-2.163,1.872)[i]
-        root=(-1.397,-.315,.394)[i]
+        top=(-6.621,-2.984,1.833)[i]
+        root=(-1.113,-.551,.33)[i]
         depth=(-1.138,-1.471,-2.067)[i]
         cut(bone,'lacquer',R(y-.383,w-.031,.443,.144,x+.044,z+.097,.603),
             R(top,2.321,.384,.153,root,depth,.367))
@@ -207,9 +208,9 @@ def train(p):
         R(1.343,.817,.327,.126,.317,-1.48))
     strip(p.hips,'gold',(-.105,-7.312,-2.099),(1.632,-6.301,-2.108),.214,.169)
     # The knot carries a separate loose strip between the two flounces.
-    cut(p.hips,'scarlet',R(-8.616,.961,.311,.122,-1.18,-2.523,.213),
+    cut(p.hips,'scarlet',R(-7.817,.853,.312,.124,-.554,-2.944,.343),
         R(1.813,.619,.353,.109,.622,-2.048))
-    strip(p.hips,'wine',(-1.134,-8.46,-2.688),(.632,1.729,-2.231),.166,.132)
+    strip(p.hips,'wine',(-.588,-7.737,-3.134),(.632,1.729,-2.231),.166,.132)
 
 
 def robe(p):

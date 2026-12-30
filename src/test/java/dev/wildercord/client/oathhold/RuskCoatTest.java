@@ -125,9 +125,16 @@ class RuskCoatTest {
                 points.addAll(near);
                 linked++;
             }
-            // Decorative wisps can be separate. The main skin runs all
-            // the way around the bend, sharing at least ten full rings.
-            assertTrue(linked>=80,"split tail at "+tick);
+            // Every point in the coat, including both colours and the
+            // lifted tufts, must remain on a single closed surface.
+            assertTrue(linked>=80 && graph.isEmpty(),"split tail at "+tick);
+            for(int i=0;i<frame.vertices;i+=4){
+                var a=frame.mesh.get(i);
+                var b=frame.mesh.get(i+1).subtract(a);
+                var c=frame.mesh.get(i+2).subtract(a);
+                var d=frame.mesh.get(i+3).subtract(a);
+                assertTrue(b.cross(c).dot(c.cross(d))>0,"fold at "+tick+" "+i+" "+posture);
+            }
             assertEquals(0,paint.pos(0,0,0).length(),1e-6);
         }
     }

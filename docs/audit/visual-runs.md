@@ -2305,3 +2305,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | mastery-gallery | passed | 132 | `36f32fa4-8035-4214-b404-ea1d030d031f` |
 | `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | blade-rest | passed | 58 | `fac34105-1dad-4c88-88ad-40bedb6355c9` |
 | `08fb2c0f359f34270dfb58e5bbe58a01e05f644c` | copper-steps | passed | 169 | `37498aaa-8ed2-42e4-8da9-fd32acde6f22` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | blue-thread | passed | 313 | `e42504f1-2f25-47b2-95d4-598fcd9efdb6` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | third-pole | passed | 239 | `f1c09185-465f-4c00-b13b-752063cb9e89` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | head-down | passed | 104 | `b60ba5a5-bd26-4263-bfad-5621348131ba` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | bare-braid | passed | 298 | `be529121-5f92-4b73-aaf1-6fa5e9cb32fb` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | without-thread | passed | 211 | `c9c01ea8-ea0b-458f-a204-2bf61121d5e4` |
+| `ec1ba894a6c9032f5556fcce1bb406e30294d04d` | wrong-way-moon | passed | 161 | `138ae356-ce36-45c1-ae1f-6a26cef00215` |

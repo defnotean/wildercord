@@ -9,7 +9,7 @@ from master_needle import S,Loom,belt,stockings,torso,pad
 def forge(p):
     colours(p,{
         'void':'09080c 100d13 17131a 211c21 362a31',
-        'steel':'29202c 625467 8d8190 b3a3a5 e9d3c7',
+        'steel':'30252f 594e59 8a7a81 b4a6a4 ecd7c5',
         'coal':'18151d 271f29 372f39 56444b 766064',
         'plate':'271e29 493b4b 756571 a2929a d2bdbd',
         'rim':'533d44 8a747e bb9fa1 e2c8bf f7e5d7',
@@ -19,12 +19,16 @@ def forge(p):
         'buckle':'714327 a96532 d5914c f8bb69 ffdc8d',
         'wool':'181419 241b23 342831 49353b 695056'
     })
+    a=Loom(p,'face_iron',13,16,'steel',2,0)
+    a.fill('plate',(7,0),(12,0),(12,16),(9,16),v=2)
+    a.line('steel',(1,2),(1,12),(2,14),v=3)
+    a.line('coal',(1,0),(12,0),v=2)
     for i in range(3):
-        a=Loom(p,'anvil'+str(i),25,17,'plate',1+i,16)
+        a=Loom(p,'anvil'+str(i),25,17,'plate',1+i,0)
         a.fill('steel',(2,1),(8,1),(14,16),(6,16),v=i+1)
         a.fill('coal',(17,0),(24,0),(24,14),(21,14),v=1)
         a.line('rim',(0,1),(23,1),v=i+2)
-        a.line('rim',(2,1),(7,16),v=i+1)
+        a.line('steel',(2,1),(7,16),v=i+1)
         a.line('coal',(0,14),(24,14),v=1)
         a.line('rim',(0,16),(24,16),v=i+1)
     a=Loom(p,'mail',36,14,'coal',1,7)
@@ -50,12 +54,12 @@ def helm(p):
     for s in S:
         cut(h,'coal',R(-.693,1.148,3.661,.371,s*1.811,.101,-.223*s),
             R(2.897,1.067,4.089,.367,s*1.852,.143))
-        cut(h,'plate',R(-.189,1.379,.541,.173,s*.836,-1.77,.547*s),
-            R(1.562,1.243,.489,.179,s*.931,-1.961,.234*s),north='anvil1')
-        strip(h,'rim',(s*.206,-.393,-1.937),(s*.183,1.431,-2.246),.092,.112)
-        strip(h,'rim',(s*.243,1.344,-2.223),(s*1.58,1.68,-2.032),.131,.121)
-        h.box('rivet',s*.826,.91,-2.166,.189,.236,.197,rz=8*s)
-        h.box('chalk',s*.861,1.872,-1.973,.951,.169,.233,rz=8*s)
+        cut(h,'plate',R(-.172,1.518,.565,.197,s*.819,-1.896,.419*s),
+            R(1.453,1.462,.539,.171,s*.864,-2.053,.201*s),north='face_iron')
+        strip(h,'plate',(s*.153,-.464,-2.179),(s*.169,1.292,-2.351),.142,.131)
+        strip(h,'steel',(s*.191,1.323,-2.341),(s*1.572,1.606,-2.311),.127,.14)
+        h.box('rivet',s*1.302,1.171,-2.261,.151,.171,.106,rz=8*s)
+        h.box('chalk',s*.873,1.892,-2.031,1.071,.196,.227,rz=6*s)
         h.box('chalk',s*1.309,1.979,-1.821,.241,.122,.128,rz=s*16)
     # Each plane of the brim flows into the next. The underside
     # overhangs the opening above the eyes.
@@ -149,10 +153,10 @@ def pauldrons(p):
         for j in range(4 if s<0 else 3):
             wide=s<0
             x=(.367+j*.149)*s
-            y=.967-j*1.271 if wide else .094-j*.903
-            w=4.379-j*.446 if wide else 2.493-j*.178
+            y=1.031-j*1.291 if wide else .121-j*.892
+            w=4.567-j*.442 if wide else 2.47-j*.172
             d=4.826-j*.487 if wide else 3.082-j*.273
-            ang=-s*(36-j*2.67 if wide else 35-j*3)
+            ang=-s*(34-j*1.72 if wide else 35-j*2)
             co,si=cos(radians(ang)),sin(radians(ang))
             high=1.717 if wide else 1.266
             bevel(a,'plate',x,y,0,w,high,d,.193,rz=ang,north='anvil1' if j>1 else 'anvil2')
@@ -184,19 +188,24 @@ def pauldrons(p):
 
 def chain(p):
     a=p.ribbons
-    for i in range(4):
-        x=1.316+i*.847
-        y=-4.147-i*1.773
-        z=-1.122-i*.187
-        if i<3:
-            a.hoop('steel',x,y,z,.586,.269,.319,n=8)
-            a.hoop('rim',x,y,z-.116,.56,.123,.189,n=8)
-        else:
-            a.path('steel',[(x-.339,y-.527,z),(x-.536,y-.147,z),
-                         (x-.466,y+.446,z),(x+.079,y+.621,z),
-                         (x+.479,y+.319,z),(x+.581,y-.153,z),(x+.361,y-.461,z)],.231,.27)
-        strip(a,'steel',(x-.806,y+1.804,z+.089),(x,y,z-.066),.248,.226)
-        strip(a,'rim',(x-.811,y+1.831,z-.049),(x-.116,y+.419,z-.217),.101,.097)
+    # Broad oblong links alternate with edge-on ones. A turned
+    # link threads the hole above, the last link has a broken end.
+    for i in range(8):
+        x=.687+i*.464
+        y=-2.653-i*.947
+        z=-.819-i*.141
+        cross=.102 if i%2==0 else .417
+        depth=.371 if i%2==0 else .078
+        def bend(u,v):
+            return (x+.901*u*cross+.436*v,y+.436*u*cross-.901*v,z+depth*u-.117*v)
+        points=[bend(u,v) for u,v in ((-1,.393),(-1,-.393),(-.571,-.718),
+                                    (.571,-.718),(1,-.393),(1,.393),(.571,.718),(-.571,.718))]
+        if i<7:points.append(points[0])
+        for j,(start,end) in enumerate(zip(points,points[1:])):
+            strip(a,'steel' if j in (0,1,2,3) else 'plate',start,end,.272,.263)
+        if i%2:
+            strip(a,'rim',bend(-1.228,-.378),bend(-1.228,.388),.121,.279)
+    strip(a,'plate',(.216,-1.527,-.744),(.687,-2.428,-.786),.236,.242)
 
 
 def tassets(p):

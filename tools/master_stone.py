@@ -12,8 +12,8 @@ def dyes(p):
         'rock':'241923 47333a 60464a 826761 998078',
         'slate':'2e2730 43343f 76585a 916e6a b8a49a',
         'iron_edge':'281c21 47333a 765246 ac7962 c3ac8a',
-        'cord':'571f19 983e1a cb5823 e7893c ffc467',
-        'strata':'6e3218 a24b23 d27b37 f0a748 ffd781',
+        'cord':'5b2320 953618 b74622 e17538 ffaf4d',
+        'strata':'6e3218 ac4c19 e79032 ffbe4e ffe091',
         'vent':'942d13 c64c12 f3891c ffc648 ffffbd',
         'obsidian':'08070b 100b10 18131e 231924 413340',
         'plait':'18151c 302331 443440 655762 8a737e'
@@ -35,10 +35,13 @@ def dyes(p):
         a.line('strata',(1,y+1),(5,y-1),(8,y-5),(12,y-2),(16,y),v=3,r=1)
         a.line('strata',(6,y-3),(8,y-6),(12,y-3),v=4)
     for name in ('left_layer','right_layer'):
-        a=Loom(p,name,17,22,'rock',2,9)
-        a.fill('slate',(0,0),(3,0),(8,20),(0,20),v=2)
-        a.line('iron_edge',(0,17),(7,20),(16,16),v=1,r=1)
-        a.line('strata',(1,18),(7,21),(16,17),v=3,r=1)
+        a=Loom(p,name,17,22,'rock',1,9)
+        a.fill('slate',(0,2),(7,2),(5,13),(0,16),v=2)
+        a.fill('rock',(10,0),(16,0),(16,16),(13,15),(10,7),v=2)
+        a.line('iron_edge',(4,3),(2,13),(1,15),v=3)
+        a.line('obsidian',(0,15),(8,18),(16,14),v=3,r=1)
+        a.line('strata' if name=='left_layer' else 'iron_edge',(0,17),(8,20),(16,16),v=3,r=1)
+        if name=='left_layer':a.line('vent',(7,19),(11,17),(15,16),v=4)
     for name in ('cliff','mantle'):
         a=Loom(p,name,32,21,'rock',2,12)
         a.fill('slate',(1,0),(4,0),(18,20),(11,20),v=2)
@@ -181,40 +184,48 @@ def cinch(p):
 def greaves(p):
     m=p.measure
     for s,a,b,c,t in p.sides('leg','shin','foot','coat'):
-        bands(a,'rock',R(-m.thigh-.525,5.949,5.976,1.183,s*.478),R(-m.thigh+.319,5.617,5.709,1.158,s*.392),
+        bands(a,'rock',R(-m.thigh-.525,5.051,5.342,1.152,s*.427),R(-m.thigh+.319,5.103,5.364,1.135,s*.392),
               R(-3.696,4.697,4.962,.926,s*.241),R(1.768,3.854,4.829,.759))
-        bands(b,'rock',R(-m.calf+3.166,3.424,3.521,.616),R(-m.calf+3.776,4.893,4.751,.947),
-              R(-m.calf+5.399,5.971,6.077,1.211,s*.444),R(.581,5.799,5.918,1.152,s*.474))
-        cut(b,'obsidian',R(-m.calf-.519,2.128,2.317,.489),R(-m.calf+4.122,2.867,2.822,.617))
+        bands(b,'rock',R(-m.calf+3.547,3.424,3.521,.616),R(-m.calf+4.129,4.413,4.48,.947),
+              R(-m.calf+5.399,5.239,5.484,1.14,s*.391),R(.581,5.147,5.367,1.109,s*.42))
+        cut(b,'obsidian',R(-m.calf-.519,2.128,2.317,.489),R(-m.calf+4.216,2.867,2.822,.617))
         for i in range(2):
             w=2.856+.257*i
-            pad(b,'rock','slate',0,-m.calf+.615+2.076*i,.019,w,w+.15,.673,-s*6)
-            b.box('strata',-.237*s,-m.calf+.691+2.098*i,-w*.54,.722,.798,.386)
+            pad(b,'rock','slate',0,-m.calf+.665+2.236*i,.019,w,w+.15,.673,-s*6)
+            b.box('strata',-.237*s,-m.calf+.771+2.229*i,-w*.54,.722,.798,.386)
         shoe(p,c,s,'rock','obsidian','iron_edge')
         for j in (-1,0,1):
             c.box('slate',j*.711,-1.05,-2.007,.609,1.103,1.06,rx=13)
         # Overlapping flake armour separates at the knee. A darker
         # rear panel rolls away with the previous cut's momentum.
-        for row in range(6):
-            x=s*(1.189+row*.261)
-            y=1.286-1.476*row
-            z=-2.553-.11*row
-            cut(a,'rock',R(y-1.461,2.319,.528,.191,x,z,-.207*s),
-                R(y+.728,2.296,.44,.133,x-.422*s,z+.242),north='left_layer' if row%2 else 'right_layer')
-            if row<5:
-                bevel(a,'slate',x+.423*s,y-.066,z-.34,1.292,1.519,.497,rz=-s*(11+row*2))
-                strip(a,'iron_edge',(x-.52*s,y-1.102,z-.295),
-                      (x+.823*s,y-1.407,z-.532),.281,.271,end=(.337,.298))
-            if row in (2,5):
-                strip(a,'strata',(x+.211*s,y-1.289,z-.417),
-                      (x+1.128*s,y-1.506,z-.361),.311,.303)
-            cut(a,'rock',R(y-1.207,1.273,4.064,.449,x+1.029*s,.107,-s*.42),
-                R(y+.713,1.056,3.827,.422,x+.67*s,.16))
+        # The inner lip breaks forward past the cloth. Successive
+        # tiles have a visible undercut, not a continuous sheet.
+        for row in range(5):
+            x=s*(.687+row*.385)
+            y=1.418-1.733*row
+            z=-2.598-.161*row
+            cut(a,'obsidian',R(y-1.509,2.353,.543,.181,x,z,-.347*s),
+                R(y+.868,2.193,.477,.136,x-.462*s,z+.378))
+            cut(a,'rock',R(y-1.382,2.464,.499,.141,x-.053*s,z-.208,-.328*s),
+                R(y+.714,2.257,.39,.133,x-.419*s,z+.222),
+                north='left_layer' if row in (0,2,4) else 'right_layer')
+            # A narrower, higher outer lap leaves the centre ridge free.
+            cut(a,'slate',R(y-.946,1.263,.521,.145,x+.868*s,z-.448,-.273*s),
+                R(y+.811,1.071,.447,.147,x+.341*s,z+.084))
+            metal='strata' if row in (1,4) else 'iron_edge'
+            strip(a,metal,(x+.271*s,y-.794,z-.713),
+                (x+1.467*s,y-1.062,z-.677),.196,.211,end=(.235,.217))
+            strip(a,metal,(x-1.251*s,y-1.049,z-.463),
+                (x-.321*s,y-1.451,z-.506),.223,.201,end=(.272,.238))
+            strip(a,'slate',(x-.331*s,y-1.308,z-.501),
+                (x+.631*s,y-1.074,z-.513),.261,.214)
+            cut(a,'rock',R(y-1.207,1.221,4.137,.439,x+1.077*s,.064,-s*.398),
+                R(y+.887,1.032,3.839,.41,x+.699*s,.159))
         cut(t,'rock',R(-8.882,5.291,.568,.167,s*.781,1.452,-s*.399),R(2.594,3.162,.623,.182,0,.674),south='mantle')
-    cut(p.hips,'cord',R(-8.262,4.529,.512,.194,.041,-3.366),
+    cut(p.hips,'cord',R(-7.708,3.886,.496,.177,.039,-3.332),
         R(2.587,3.049,.395,.11,.149,-2.492),north='landfall')
-    cut(p.hips,'cord',R(-10.437,2.631,.549,.136,-.376,-2.988,.479),
-        R(-7.81,3.513,.502,.16,.026,-2.939))
+    cut(p.hips,'cord',R(-9.172,2.446,.549,.136,-.376,-2.977,.546),
+        R(-7.21,3.493,.502,.16,.026,-2.939))
 
 
 def robe(p):

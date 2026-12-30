@@ -10,34 +10,40 @@ def dyes(p):
     colours(p,{
         'skin':'532127 753222 984e2f b86b42 dd8d5b',
         'lip':'581f1c 6a261c 813322 9f4931 ad5c42',
-        'snow':'9c736f c1978a edd6d2 fff7eb fffefb',
+        'snow':'b77c66 d8aa92 f8e0d1 fff6eb fffffc',
         'cloud':'9a6f58 c38872 edc7ad ffeada fffbf4',
         'cream':'8d6044 b08362 d6ab7c edbb81 ffe5b2',
         'linen':'986f5b bf9274 f3ceae ffead9 fff8ed',
-        'gold':'984511 c97423 e89c36 ffbe57 ffe28e',
+        'gold':'ab5116 cf761e ed9735 ffba4d ffe097',
         'gold_light':'9b5110 ca7717 ee9c20 ffbd45 ffe298',
-        'sunset':'722016 9b3719 d25823 f57431 fda34c',
+        'sunset':'832918 b34626 e05825 f98233 ffb251',
         'sunrise':'8d3418 b44b18 eb651a f9962c ffd164'
     })
     a=Loom(p,'dawn',46,88,'linen',3,14)
-    for i in range(11):
-        phi=(i-5)*pi/10
-        a.line('gold',(23+17*sin(phi),57-17*cos(phi)),(23+28*sin(phi),57-28*cos(phi)),r=1)
-    a.dot('cream',23,57,4,18)
-    a.dot('sunrise',23,57,3,16)
-    a.dot('sunset',23,60,3,14)
-    a.fill('sunset',(0,56),(45,56),(45,88),(0,88),v=2)
-    # The clouds in front are opaque. Never run the sun's rays
-    # through the lower sky, even where the drape narrows.
-    for x,y,r in ((3,65,11),(19,69,12),(40,61,8),(36,73,9),(8,80,12),(24,84,11),(44,83,8)):
-        a.dot('sunrise',x,y,3,r)
-        a.arc('snow',x,y,r,r*.89,162,356,v=4,r=2)
-        a.line('snow',(x+r-1,y),(x+4,y),(x+2,y-2),(x+4,y-5),(x+7,y-4),r=1,v=4)
-        a.arc('gold_light',x,y,r*.658,r*.593,166,343,v=3,r=1)
-        a.line('snow',(x+1,y+3),(x+r+1,y+3),v=4)
-    a.outline('gold_light',2,4)
+    for i in range(9):
+        phi=(i-4)*pi/8
+        a.line('gold',(23+15*sin(phi),56-15*cos(phi)),(23+25*sin(phi),56-24*cos(phi)),r=1)
+    a.dot('gold_light',23,56,4,16)
+    a.dot('sunrise',23,56,3,14)
+    a.dot('sunset',23,59,3,13)
+    a.fill('sunset',(0,55),(45,55),(45,87),(0,87),v=2)
+    # The light runs out into a single bank with two hooked curls.
+    # Leave the half sun clear of the embroidered crest.
+    a.fill('sunrise',(0,56),(8,53),(20,57),(27,62),(38,57),(45,58),
+           (45,72),(36,76),(24,70),(9,69),(0,71),v=2)
+    a.line('gold_light',(1,57),(10,55),(18,57),(26,62),(29,66),r=2,v=4)
+    a.line('snow',(1,56),(10,54),(18,56),(26,61),(30,66),r=1,v=4)
+    a.line('gold_light',(27,60),(34,55),(42,54),(45,56),r=2,v=3)
+    a.line('snow',(27,60),(34,55),(42,54),(45,56),r=1,v=4)
+    a.line('snow',(1,64),(10,63),(17,64),(22,67),v=4,r=1)
+    a.line('gold_light',(1,80),(9,78),(14,72),(22,70),(27,65),(35,64),(39,67),(39,71),
+           (33,73),(31,70),(34,68),r=2,v=4)
+    a.line('snow',(1,80),(9,78),(14,72),(22,70),(27,65),(35,64),(39,67),(39,71),
+           (33,73),(31,70),(34,68),r=1,v=4)
+    a.line('snow',(18,77),(24,74),(32,78),(45,77),r=1,v=4)
+    a.outline('gold_light',1,4)
     a=Loom(p,'priest',25,41,'linen',3,9)
-    a.outline('gold',2)
+    a.outline('gold',1)
     a.line('gold_light',(4,38),(4,30),(12,30),(12,36),(9,36),(9,34),r=1)
     a=Loom(p,'robes',18,40,'sunset',2,10)
     a.fill('sunset',(6,0),(10,4),(11,39),(4,39),v=3)
@@ -139,6 +145,9 @@ def vestments(p):
     for s in S:
         bevel(a,'gold',.443*s,-4.131,-.367,.189,2.597,.243)
     bevel(a,'gold',0,-5.348,-.347,1.083,.268,.336)
+    bevel(p.hips,'gold',0,m.sash,-2.207,1.114,.973,.388)
+    p.hips.box('cream',0,m.sash,-2.422,.61,.51,.184)
+    a.box('linen',0,-4.069,-.441,.605,2.246,.163)
     for s,a,f,b in p.sides('arm','forearm','hand'):
         cut(a,'linen',R(-4.816,2.563,2.813,.578),R(.461,2.471,2.764,.527))
         # Overlapping flight feathers, with a short, rose-shadowed
@@ -150,15 +159,15 @@ def vestments(p):
             z=-1.68+i*.381
             bevel(a,'snow',s*.241,y-.749,.079,2.524,1.823,3.214,.279,rz=-s*12)
             for j in range(3):
-                x=s*(j*.873-.843)
-                d=.317*s*(1+j*.329)
+                x=s*(j*.925-.871)
+                d=.384*s*(1+j*.434)
                 h=y-.187*j
-                reach=2.023+j*.189
+                reach=1.978+j*.217+.172*((i+j)%2)
                 front=z-.638+j*.112
-                bands(a,'snow',R(h-reach,1.172,.716,.151,x+d,front-.051,-.271*s),
+                bands(a,'snow',R(h-reach,1.107,.682,.156,x+d,front-.129,-.386*s),
                       R(h-reach*.586,1.343,.789,.194,x+d*.794,front,-.102*s),
                       R(h+.166,1.294,.821,.262,x,front+.119),north='feather')
-                bevel(a,'cloud',x+d,h-reach+.072,front-.062,1.235,.19,.777,.229,rz=-s*13)
+                bevel(a,'cloud',x+d,h-reach+.072,front-.062,1.178,.181,.759,.217,rz=-s*21)
             cut(a,'snow',R(y-2.371,1.349,2.84,.411,1.896*s,-.044,-.296*s),
                 R(y,1.291,2.891,.462,s*.941,.014),north='feather')
         for j in range(3):
@@ -184,7 +193,7 @@ def robe_layers(p):
     for s,a,b,c,t in p.sides('leg','shin','foot','coat'):
         cut(a,'sunset',R(-m.thigh-.683,3.966,4.377,.78,.231*s,.093),
             R(2.471,2.771,3.867,.577),north='robes')
-        cut(b,'sunset',R(-m.calf-.879,4.653,4.629,.827,.059*s,.073),
+        cut(b,'sunset',R(-m.calf-.467,4.278,4.371,.791,.059*s,.073),
             R(.342,3.764,4.146,.742,.197*s,.082),north='robes')
         shoe(p,c,s,'linen','gold','gold_light')
         cut(t,'sunset',R(-14.011,4.081,.851,.251,s*1.497,1.006,-.126*s),
@@ -194,21 +203,21 @@ def robe_layers(p):
         for j in range(3):
             x=s*(j*1.145-1.161)
             z=-2.703+j*.231
-            y=-m.calf-.478-.294*(2-j)
+            y=-m.calf-.173-.241*(2-j)
             cut(b,'sunset',R(y,1.542,.391,.139,x,z,.133*s),
                 R(.572,1.203,.37,.118,x*.793,-2.103+j*.133),north='robes')
         for j in range(3):
-            x=s*(1.627+j*.849)
-            y=-5.713-2.762*j
+            x=s*(1.583+j*.768)
+            y=-5.541-2.889*j
             cut(a,'linen',R(y,2.762,3.792,.769,x,.261,.398*s),
                 R(2.961,1.212,3.114,.476,.316*s,.039),north='priest')
             cut(a,'linen',R(y+.521,2.653,.538,.162,x-.117*s,-2.585+j*.18,.317*s),
                 R(2.931,1.478,.427,.136,.281*s,-1.801+.091*j),north='priest')
         cut(a,'snow',R(-3.377,1.839,.422,.144,s*.638,-2.059,.43*s),
             R(3.217,.899,.472,.127,-s*.258,-1.74))
-    cut(p.hips,'sunset',R(-13.618,5.794,.559,.179,.12,-2.709),
+    cut(p.hips,'sunset',R(-13.346,5.656,.559,.177,.062,-2.674),
         R(2.609,2.778,.557,.156,.431,-1.846),north='robes')
-    cut(p.hips,'linen',R(-11.313,4.875,.456,.143,.064,-3.236,.162),
+    cut(p.hips,'linen',R(-10.828,4.662,.456,.143,.031,-3.117,.078),
         R(2.297,2.799,.461,.172,.211,-2.032),north='dawn')
 
 

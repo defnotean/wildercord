@@ -11,11 +11,11 @@ def dyes(p):
         'lip':'681d2f 8e282c ad352f be4439 d45946',
         'berry':'261029 3d1b46 6e317b 944598 b95fb4',
         'berry_shade':'150e1f 24122f 391d42 4f2858 733b79',
-        'orchid':'331538 562056 854193 a855a8 d88cc5',
+        'orchid':'361739 612462 954996 bf6cba ed9dd3',
         'plum':'1b0e1d 281229 381935 502448 763967',
         'lilac':'4a2448 774378 945a99 ba75b5 dc9ad0',
-        'linen':'a56153 cf906f f2c8a8 ffead0 fff3e3',
-        'damask':'945e58 b48468 d3a07d edc9a7 ffd6c6',
+        'linen':'be8470 e0ae89 f8d8b6 fff1d5 fffcf2',
+        'damask':'9e6657 bf8d6f dda987 f1c9a2 ffe7c8',
         'brass':'6a311b 8b3918 b05c20 e68e37 f5b451',
         'gold':'642912 a55619 d78526 f9b34a ffe07f',
         'glass':'0f5e78 188aab 34b7c9 56d3d8 9afae7',
@@ -31,6 +31,23 @@ def dyes(p):
         a.line('berry_shade',(0,21),(30,21))
         a.line('lilac',(0,23),(30,23),r=1,v=4)
         if j==1:a.line('lilac',(30,0),(30,23),r=1)
+    # Each enamel pulse sits in the exposed part of its own tier.
+    # Keep the top of the note below the next overlap.
+    for j in range(3):
+        h=(39,32,25)[j]
+        a=Loom(p,'chime'+str(j),29,h,'orchid',2,7)
+        a.fill('berry',(0,0),(9,0),(4,h-3),(0,h-2),v=2)
+        a.fill('lilac',(23,1),(28,1),(28,h-4),(22,h-2),v=3)
+        a.line('plum',(0,h-1),(28,h-1),v=3)
+        a.line('lilac',(0,h-2),(28,h-2),v=4)
+        if j!=1:
+            y=h-6
+            pts=[(0,y),(6,y),(8,y-2),(10,y),(11,y),(14,y-5),
+                 (16,y+1),(18,y-4),(20,y-1),(24,y-1),(27,y-3)]
+            a.line('glass',*[(x,z+1) for x,z in pts],v=3)
+            a.line('floe',*pts,v=2)
+        else:
+            a.line('berry_shade',(1,h-4),(15,h-4),(28,h-5),v=3)
     a=Loom(p,'pleats',21,22,'berry',2,7)
     a.line('lilac',(0,19),(20,19),v=3,r=1)
     a=Loom(p,'linen_trouser',17,32,'linen',3,11)
@@ -124,11 +141,11 @@ def shoulders(p):
             y=-.696-j*.569
             w=2.309+j*.402
             bevel(a,'berry_shade',x,y,.062,w,.677,2.661+j*.192,.266,rz=-s*(17+j*3))
-            bevel(a,'berry',x,y+.181,.015,w+.129,.531,2.721+j*.191,.287,rz=-s*(17+j*3))
+            bevel(a,'orchid' if j==0 else 'berry',x,y+.181,.015,w+.129,.531,2.721+j*.191,.287,rz=-s*(17+j*3))
             strip(a,'lilac',(x-s*w*.361,y+.397,-1.419-j*.103),(x+s*w*.399,y-.209,-1.422-j*.103),.141,.187)
         for j in range(3):
-            x=s*(-.566+j*1.061)
-            bell(a,x,-2.231-j*.288,-1.603+j*.212,1.143-j*.051)
+            x=s*(-.484+j*1.016)
+            bell(a,x,-2.327-j*.311,-1.547+j*.084,1.031-j*.037)
         cut(f,'skin',R(-4.396,.861,.968,.218),R(.378,1.397,1.272,.257))
         cut(f,'plum',R(-4.113,1.139,1.183,.248),R(-2.214,1.393,1.456,.357))
         for i in range(2):bevel(f,'gold',0,-3.769+1.521*i,0,1.221+.227*i,.233,1.294+.227*i,rz=-s*9)
@@ -154,13 +171,22 @@ def panels(p):
             R(-m.thigh+2.976,2.789,3.311,.676),R(2.083,2.213,2.491,.561))
         bands(b,'linen',R(-m.calf+2.576,2.41,2.671,.578),R(-m.calf+3.137,3.487,3.29,.714),
             R(-m.calf+4.088,4.117,4.069,.928,s*.151),R(.411,3.681,3.853,.872,s*.131))
-        bevel(b,'linen',0,-m.calf+2.841,0,2.713,.884,2.987,.209,rz=16*s)
+        bevel(b,'linen',0,-m.calf+2.964,0,2.593,.749,2.757,.229,rz=16*s)
         # Each trouser gathers in one long fold, with a diagonal
         # break across the cuff. Avoid stamping every short band.
         cut(b,'linen',R(-m.calf+3.131,2.182,.644,.141,-s*.192,-1.702,.374*s),
             R(.741,2.757,.662,.166,s*.163,-2.011,-.224*s),north='linen_trouser')
         cut(a,'linen',R(-m.thigh-.737,2.614,.559,.124,s*.044,-2.062,-.293*s),
             R(.634,1.644,.461,.132,-s*.396,-1.471),north='linen_trouser')
+        # Bias-cut gussets meet at the knee, then tuck in above the
+        # shoe. The inside crease runs the opposite way on the lead leg.
+        bias=.189 if s>0 else -.073
+        cut(a,'linen',R(-m.thigh-.603,1.043,.627,.186,s*1.078,-1.958,.461*s),
+            R(-2.174,.357,.42,.116,s*.068,-1.632),north='linen_trouser')
+        cut(b,'linen',R(-m.calf+3.122+bias,.734,.688,.193,s*.263,-1.689,.289*s),
+            R(.413,1.184,.738,.17,s*1.156,-1.967,.28*s),north='linen_trouser')
+        cut(b,'linen',R(-m.calf+2.729-bias,1.829,.976,.193,-s*.018,-1.378,-.489*s),
+            R(-m.calf+3.922,.567,.646,.159,-s*.849,-1.832),north='linen_trouser')
         cut(b,'boot',R(-m.calf-.333,1.221,1.293,.322),R(-m.calf+2.957,1.781,1.887,.414))
         for i in range(2):
             bevel(b,'gold' if i else 'berry_shade',0,-m.calf+.567+1.688*i,0,1.532+.233*i,.334,1.773+.217*i)
@@ -171,14 +197,14 @@ def panels(p):
         cut(a,'berry',R(-8.233,1.676,3.838,.498,s*2.562,.016,.359*s),
             R(2.536,.843,2.849,.381,s*.292,.171),north='voice2')
         for j in range(3 if s<0 else 2):
-            x=s*(1.861-.789*j)
-            y=-7.267+j*2.441+s*.233
-            z=-2.597-.192*j
+            x=s*(1.924-.693*j)
+            y=-8.456+j*2.983+s*.462+(1.172 if s>0 else 0)
+            z=-2.679-.181*j
             w=3.041-j*.248
-            cut(a,'plum',R(y-.53,w+.181,.543,.161,x+s*.08,z+.311,.259*s),
+            cut(a,'plum',R(y-.304,w+.178,.433,.144,x+s*.078,z+.295,.431*s),
                 R(2.337,1.377,.399,.121,-.158*s,-1.574),north='pleats')
-            cut(a,'orchid',R(y,w,.443,.129,x,z,.226*s),
-                R(2.647,1.391,.397,.132,-.171*s,-1.714-j*.103),north='voice'+str(2-j))
+            cut(a,'orchid',R(y,w,.426,.131,x,z,.407*s),
+                R(2.647,1.391,.397,.132,-.171*s,-1.714-j*.103),north='chime'+str(j))
         if s<0:
             cut(a,'berry_shade',R(.783,2.496,.411,.118,-.197,-2.452,-.12),
                 R(2.587,1.45,.513,.161,-.159,-1.821),north='pleats')
