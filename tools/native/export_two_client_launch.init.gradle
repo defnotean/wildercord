@@ -6,12 +6,12 @@ import java.security.MessageDigest
 gradle.projectsEvaluated {
     def p = gradle.rootProject
     def suite = p.findProperty('twoClientSuite')?.toString()
-    if (!(suite in ['cast-receipt', 'moon', 'stone-hinge-peer', 'social'])) throw new GradleException('Bounded export requires -PtwoClientSuite=cast-receipt, moon, stone-hinge-peer or social')
-    def maxTimeoutSeconds = suite == 'stone-hinge-peer' ? 300 : suite == 'moon' ? 180 : suite == 'social' ? 600 : 900
+    if (!(suite in ['cast-receipt', 'moon', 'stone-hinge-peer', 'social', 'quay'])) throw new GradleException('Bounded export requires -PtwoClientSuite=cast-receipt, moon, stone-hinge-peer, social or quay')
+    def maxTimeoutSeconds = suite == 'stone-hinge-peer' ? 300 : suite == 'moon' ? 180 : suite in ['social', 'quay'] ? 600 : 900
     def root = p.projectDir.canonicalFile
-    def expectedEntry = suite == 'social' ? 'dev.wildercord.gametest.WildercordSocialTwoClientsTest' : suite == 'stone-hinge-peer' ? 'dev.wildercord.aura.StoneHingePeerTransportTest' : suite == 'moon' ? 'dev.wildercord.client.combat.CrimsonMoonMultiplayerCaptureTest' : 'dev.wildercord.aura.world.ConnectedCastReceiptTest'
-    def contractPath = suite == 'social' ? 'src/gametest/resources/social-native-contract.json' : suite == 'stone-hinge-peer' ? 'src/gametest/resources/stone-hinge-peer-native-contract.json' : suite == 'moon' ? 'src/gametest/resources/crimson-moon-native-contract.json' : 'src/gametest/resources/cast-receipt-native-contract.json'
-    def expectedMixins = suite == 'social' ? [] : suite == 'stone-hinge-peer' ? ['stone-hinge-proof-gametest.mixins.json', 'stone-hinge-peer-gametest.mixins.json'] : suite == 'moon' ? ['crimson-moon-multiplayer-gametest.mixins.json'] : ['counter-peer-gametest.mixins.json']
+    def expectedEntry = suite == 'quay' ? 'dev.wildercord.world.sites.oathhold.SharedCounter' : suite == 'social' ? 'dev.wildercord.gametest.WildercordSocialTwoClientsTest' : suite == 'stone-hinge-peer' ? 'dev.wildercord.aura.StoneHingePeerTransportTest' : suite == 'moon' ? 'dev.wildercord.client.combat.CrimsonMoonMultiplayerCaptureTest' : 'dev.wildercord.aura.world.ConnectedCastReceiptTest'
+    def contractPath = suite == 'quay' ? 'src/gametest/resources/quay-native-contract.json' : suite == 'social' ? 'src/gametest/resources/social-native-contract.json' : suite == 'stone-hinge-peer' ? 'src/gametest/resources/stone-hinge-peer-native-contract.json' : suite == 'moon' ? 'src/gametest/resources/crimson-moon-native-contract.json' : 'src/gametest/resources/cast-receipt-native-contract.json'
+    def expectedMixins = suite in ['quay', 'social'] ? [] : suite == 'stone-hinge-peer' ? ['stone-hinge-proof-gametest.mixins.json', 'stone-hinge-peer-gametest.mixins.json'] : suite == 'moon' ? ['crimson-moon-multiplayer-gametest.mixins.json'] : ['counter-peer-gametest.mixins.json']
     // Match the supervisor's ordered roster, including every original case.
     def expectedCases = [
         'BREAK_CAST_HEALTH',
@@ -71,6 +71,25 @@ gradle.projectsEvaluated {
     ]
     if (suite == 'moon') expectedCases = ['articulated_netherite_funded_right_release']
     if (suite == 'social') expectedCases = ['coven', 'mentoring', 'coop_tribulation', 'arena']
+    if (suite == 'quay') {
+        expectedCases = ['two_readers', 'one_promise', 'return_to_curios']
+        // Only the bounded exporter may select the paired client. Never
+        // register an entry requiring a peer in the ordinary test catalog.
+        if (['ciSuite', 'focusedSuite', 'affectedSince'].any { p.hasProperty(it) }
+                || gradle.startParameter.taskNames != ['exportTwoClientLaunch'])
+            throw new GradleException('Run the quay export alone without single-client selectors')
+        p.tasks.named('processGametestResources').configure {
+            inputs.property('pairedQuay', true)
+            doLast {
+                def descriptor = new File(destinationDir, 'fabric.mod.json')
+                def data = new JsonSlurper().parse(descriptor)
+                if (!data.entrypoints['fabric-client-gametest'] || data.id != 'wildercord-gametest')
+                    throw new GradleException('Missing ordinary game test descriptor')
+                data.entrypoints['fabric-client-gametest'] = [expectedEntry]
+                descriptor.setText(JsonOutput.prettyPrint(JsonOutput.toJson(data)), 'UTF-8')
+            }
+        }
+    }
     def stoneTransparent = ['ORDINARY', 'RIGHT', 'LEFT', 'PARTIAL_RESISTANCE', 'ABSORPTION', 'WALL_CLIPPED',
         'REAR', 'FULL_RESISTANCE', 'ZERO_WOUND', 'INVULNERABLE', 'CALLER_KNOCKBACK', 'CLOSE_AURA',
         'INTERVENING_IMPULSE', 'FALLING_ORDINARY', 'FALLING_REFUSAL', 'NONZERO_RETENTION', 'NATURAL_MASTER']

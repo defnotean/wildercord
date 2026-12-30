@@ -168,14 +168,18 @@ def sweeper(p,f,*,custom=False):
               .687,1.123,end=(.974,1.321))
         # Cut back the outside edge on the pail side to clear the hoop.
         width,offset=(3.304,2.761) if s>0 else (4.523,3.394)
-        panel(p.skirt,A,(s*offset,10.566,-.003,width),(s*2.463,16.122,-.271,2.817),
-              d=5.281,fall=.191*s)
-        strip(p.skirt,F,(s*1.318,10.732,-2.621),(s*1.149,15.917,-2.849),
-              .371,.306,lap=.177)
+        if custom and not f.girl:
+            panel(p.skirt,A,(s*4.412,10.122+s*.338,.203,3.178),
+                  (s*2.618,16.122,-.271,2.691),d=4.991,fall=s*.176)
+        else:
+            panel(p.skirt,A,(s*offset,10.566,-.003,width),(s*2.463,16.122,-.271,2.817),
+                  d=5.281,fall=.191*s)
+            strip(p.skirt,F,(s*1.318,10.732,-2.621),(s*1.149,15.917,-2.849),
+                  .371,.306,lap=.177)
         x=s*f.shoulder
         bevel(p.fore[s],'wash',x,16.261,-.091,3.611,.763,3.716,.213,rz=4*s)
         bevel(p.fore[s],U,x,15.976,-.168,3.479,.653,3.842,.198,rz=7*s)
-        breeches='sable_ink' if custom and f.girl else 'coalcake' if custom else B
+        breeches='sable_ink' if custom and f.girl else 'marl' if custom else B
         bands(p.legs[s],breeches,R(6.917,3.356,3.816,.764,2.07*s),
               R(9.283,3.783,4.219,.913,2.07*s),R(13.128,3.541,3.961,.873,2.071*s))
         if not custom:
@@ -369,8 +373,22 @@ def longtrain(p,f):
         panel(q,F if i in (1,4) else A,(x,y,z,4.941),(u,24.543,v,3.679),
               d=3.971,fall=-.176,face=brocade if i in (5,6) else None,
               back=brocade if i%2 else None)
-    panel(q,A,(9.738,4.116,-1.899,6.234),(4.614,23.842,-.172,3.246),
-          d=2.941,fall=-.311,face=brocade)
+    if f.first:
+        # The embroidered edge is turned back over a darker, hanging
+        # fold. A second pleat fans out below the lifted elbow. Keep
+        # the narrow shoulder and leave the belt and raised hand free.
+        panel(q,F,(11.274,3.249,-.543,5.476),(7.476,19.129,-.669,3.889),
+              d=2.913,fall=-.418,lean=-.146)
+        panel(q,A,(10.774,4.029,-1.966,6.231),(7.518,19.739,-1.366,4.687),
+              d=2.969,fall=-.392,lean=.238,face=brocade)
+        panel(q,A,(9.011,6.298,-2.613,3.519),(5.147,22.124,-1.276,3.473),
+              d=1.467,fall=-.484,face=brocade)
+        strip(q,F,(11.943,3.826,-3.162),(8.619,17.244,-2.815),.537,.673)
+        panel(q,A,(-4.171,4.232,2.746,5.611),(-2.398,16.621,2.217,4.851),
+              d=1.657,fall=.206)
+    else:
+        panel(q,A,(9.738,4.116,-1.899,6.234),(4.614,23.842,-.172,3.246),
+              d=2.941,fall=-.311,face=brocade)
     ermine(q,(13.816,1.683,-3.693),(7.641,6.194,-3.861),2.936,2.441,4)
     ermine(q,(7.65,6.071,-3.833),(4.473,19.036,-1.91),2.681,2.186,6)
     ermine(q,(13.917,1.937,-3.26),(12.181,2.173,3.021),2.671,1.981,2)
@@ -387,8 +405,18 @@ def longtrain(p,f):
               d=1.373,face=brocade,fall=-.117*s)
         strip(a,F,(x-1.857*s,24.671,-1.527),(x+1.841*s,23.479,-1.127),
               .776,2.916,end=(.982,2.481))
+        if s>0 and f.first:
+            panel(a,A,(x+1.384,21.58,-2.563,3.691),(x-.271,24.633,-1.761,3.786),
+                  d=.896,fall=-.216,lean=.294)
+            strip(a,F,(x-.316,21.679,-3.022),(x+3.063,21.132,-2.882),.34,.377)
         if s<0:
-            ermine(a,(x-2.019,23.333,-2.148),(x+.207,23.466,-1.996),2.097,2.151,3)
+            if f.first:
+                # The cape turns over the shoulder. The inner part moves
+                # with the clasp while the outer edge follows the arm.
+                ermine(p.body,(-2.248,24.005,-1.361),(-4.777,23.241,-2.159),1.967,2.111,2)
+                ermine(a,(x-1.694,21.968,-2.522),(x+.603,22.879,-2.399),1.949,2.382,2)
+            else:
+                ermine(a,(x-2.019,23.333,-2.148),(x+.207,23.466,-1.996),2.097,2.151,3)
         wrist=p.fore[s]
         # The cane hand is raised. Its loose cuff hangs at the wrist
         # while the other sleeve, under the mantle, turns at the elbow.
@@ -396,7 +424,7 @@ def longtrain(p,f):
         cuff=(a if s>0 else wrist).joint('drape_'+side,x,h,.071)
         bottom=h-(8.106 if s>0 else 7.121)
         if s>0:
-            panel(cuff,A,(x+1.293,bottom,.839,5.117),(x+.431,h+1.329,-.119,4.259),
+            panel(cuff,A,(x+1.173,bottom,.839,5.047 if f.first else 4.671),(x+.431,h+1.329,-.119,4.259),
                   d=3.911,fall=-.319,face=brocade)
             ermine(cuff,(x-.877,bottom+.437,-1.872),(x-1.117,h+.532,-2.041),
                    1.617,1.836,4)
@@ -447,21 +475,30 @@ def noble(p,f):
     for s in S:
         panel(a,'mallet',(s*1.611,14.313,-1.891,3.738),(s*1.647,23.844,-1.803,3.624),
               d=1.914,fall=.263*s)
-        panel(a,'mallet',(s*2.947,11.044,-2.016,2.661),(s*1.536,17.526,-2.121,3.997),
+        panel(a,'mallet',(s*2.531,11.222,-1.958,2.132),(s*1.459,17.526,-2.138,3.472),
               d=1.843,fall=-.687*s)
         strip(a,'seam',(s*.819,18.214,-2.57),(s*3.059,24.161,-2.624),.479,.978)
-        strip(a,U,(s*.531,23.169,-2.071),(s*1.571,25.377,-1.183),.681,1.031)
-        panel(a,U,(s*.517,21.923,-2.967,.909),(s*.214,23.681,-2.427,.516),
+        strip(a,U,(s*.511,23.026,-1.988),(s*1.36,24.763,-1.147),.594,.953)
+        panel(a,U,(s*.539,21.174,-2.982,.766),(s*.213,23.416,-2.46,.413),
               d=.761,fall=.171*s)
+        if f.first:
+            strip(a,'cream',(s*.169,23.516,-2.633),(s*1.671,25.374,-1.569),
+                  .598,.483,end=(.938,.772))
+            panel(a,U,(s*.535,21.843,-3.08,.879),(s*.241,23.612,-2.923,.447),
+                  d=.538,fall=.261*s)
         brass(a,2.651*s,22.397,-3.337,.614,.257)
         strip(a,'links',(s*1.249,17.151,-3.088),(s*3.351,11.577,-2.936),.396,.427)
         strip(a,'gear',(s*1.504,20.813,-2.928),(s*1.583,16.188,-2.981),.463,.413)
-        strip(a,'cream',(s*.348,23.311,-2.876),(s*.483,21.451,-3.213),
+        strip(a,'cream',(s*.348,22.971,-2.876),(s*.483,20.965,-3.213),
               .579,.553,end=(.971,.492))
-        bevel(p.legs[s],'gear',2.094*s,8.321,-.017,2.933,3.271,3.163,.194,rz=4*s)
+        if f.first:
+            strip(p.legs[s],'gear',(s*2.136,7.238,-1.515),(s*2.552,13.609,-1.717),
+                  .487,.242,end=(.625,.219))
+        else:
+            bevel(p.legs[s],'gear',2.094*s,8.321,-.017,2.933,3.271,3.163,.194,rz=4*s)
         bevel(p.rig.joints['shin_'+('left' if s<0 else 'right')],G,
               2.073*s,5.136,-.176,2.761,.673,2.947,.223)
-    bevel(a,'wash',0,23.414,-2.896,1.081,.766,1.147,.215,rz=6)
+    bevel(a,'wash',0,23.054,-2.896,.993,.657,1.114,.215,rz=6)
     for n in range(2):
         for i in range(-4,5):
             x=i*.591
@@ -469,9 +506,13 @@ def noble(p,f):
             bevel(a,G if i%2 else 'marigold',x,y,-3.377,
                   .774,.559,.459,.224,rz=i*9)
     belt(p,f,L,D,.097,1.039,-9)
-    bevel(a,D,.063,17.023,-3.051,6.436,1.054,.627,.174,rz=-7)
+    bevel(a,D,.063,17.023,-3.051,6.286,.881,.627,.174,rz=-7)
     bevel(a,G,-.734,17.149,-3.339,1.708,1.041,.422,.183,rz=-7)
     bevel(a,D,-.734,17.149,-3.547,1.139,.613,.207,.169,rz=-7)
+    # Separate the two leaves and inlay the folded seam in gold.
+    for s in S:
+        strip(a,G,(s*.937,16.317,-3.079),(s*2.196,12.278,-2.934),.136,.167)
+        strip(a,'gear',(s*1.317,16.319,-3.114),(s*3.249,12.11,-2.901),.436,.207)
     eagle(p.grip[-1],-f.shoulder)
 
 

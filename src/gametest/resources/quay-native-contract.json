@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "suite": "quay",
+  "entrypoint": "dev.wildercord.world.sites.oathhold.SharedCounter",
+  "cases": [
+    "two_readers",
+    "one_promise",
+    "return_to_curios"
+  ],
+  "expectedCount": 3,
+  "limits": {
+    "maxJvms": 2,
+    "maxHeapMiBPerJvm": 2048,
+    "maxCases": 3,
+    "maxTimeoutSeconds": 600
+  },
+  "terminalWitnesses": [
+    "host-quay-passed.properties",
+    "peer-quay-passed.properties",
+    "peer-disconnected.properties"
+  ],
+  "profiles": {
+    "quay": {
+      "username": "WCAuraHost",
+      "offlineUuid": "de9c2fe8-3188-30b6-a721-9ed8940474eb"
+    }
+  },
+  "peerProfile": {
+    "username": "WCAuraPeer",
+    "offlineUuid": "315e5fc2-3894-3190-83b4-ab47825b72ac"
+  },
+  "coverage": "Two independent offline Fabric clients. One temporary dedicated test server bound to IPv4 loopback. Seed the host's returned letter, check the shop and the other reader, two simultaneous visitors at one drawing table and a return to the same shop across reconnect. No gameplay completion claim for the seeded errand."
+}

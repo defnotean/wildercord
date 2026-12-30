@@ -120,6 +120,16 @@ def hand_pose(f,s):
     if f.first and f.job==TAILOR:
         if s>0:return (4.996,16.986,-3.263),(1.212,.013,-.271),(17,-19,-25)
         return (-6.322,23.766,-4.526),(-.767,-1.764,.418),(3,-13,31)
+    if f.first and f.job==MASON:
+        # Rest one palm on the outside edge of the belt. The whole
+        # shaft should lean out from the leg with the mallet on stone.
+        if s>0:return (7.927,14.493,-1.497),(1,-.847,.173),(187,8,14.51)
+        return (-4.153,17.131,-2.981),(-1,.117,.259),(1,-11,16)
+    if f.first and f.job==NOBLE:
+        # Fold the free sleeve along the edge of the train. Keep the other
+        # wrist on the bird's head while the hand turns outward.
+        if s>0:return (4.074,17.119,-5.313),(1,-.332,.218),(-16,-31,-8)
+        return (-9.606,18.213,-5.978),(-1,-.98,.32),(2,9,6)
     if f.first and f.job==SCHOLAR:
         if s>0:return (5.694,17.471,-7.129),(1,-.674,.137),(-2,2,1)
         return (-6.411,21.618,-6.239),(-.833,-1.358,.326),(-4,-6,12)
@@ -155,6 +165,10 @@ def offsets(f):
             head=(11,22,-1)
         elif f.job==CLERIC:
             torso,head,stance=(1,-6,-2),(19,18,-3),(7.404,11,3.188,1)
+        elif f.job==MASON:
+            torso,head,stance=(1,-3,-1),(11,23,-6),(10.357,16,1.989,-1)
+        elif f.job==NOBLE:
+            torso,head,stance=(-2,5,-2),(17,22,-1),(6.962,18,1.835,1)
         elif f.job==SCHOLAR:
             torso,head,stance=(0,2,-1),(19,14,-5),(6.744,14,1.663,-1)
     if f.job==SAILOR and f.v:
@@ -690,6 +704,13 @@ def fit(p,f):
         else:set_pose(c,joint,render)
     for key,a in p.rig.clips.items():
         name=key.split('.')[-1]
+        if f.first and f.job in (MASON,NOBLE) and name in ('idle','work','walk','talk','greet'):
+            # Leave a little visible neck between the collar and chin.
+            y=.379 if f.job==MASON else .557
+            track=a.tracks.get('head',{}).get('position')
+            if track:
+                for xyz in track.values():xyz[1]=round(xyz[1]+y,5)
+            else:a.move('head',{0:(0,y,0),1:(0,y,0)})
         if name=='walk':
             from folk_street_walk import walking
             walking(a,f)

@@ -18,16 +18,16 @@ FINISH = {
     'rime':      '12274a 20497d 91bbdf effbff 333555 7188b0 d5f4ff 264786 0b85fa b3efff 4db2fa',
     'thunder':   '5f2409 d77308 ffc743 fff5d3 57251d b76a28 ffd277 202349 ffb10a fffff2 ffb214',
     'verdant':   '0d2722 195338 70963d b8d35a 422127 b97934 ffea89 316142 d9a445 ffea81 ff466c',
-    'hollow':    '190f22 3f2346 8d648e d3b1d2 2b1735 84628c f0c7ff 762c86 db4dfd ffc3ff d450ff',
+    'hollow':    '190f22 3f2346 8d648e d3b1d2 2b1735 84628c f0c7ff 772a94 e362ff ffcaff d450ff',
     'starlit':   '0e133e 15235a 5b62ac f6ce80 572928 bd7126 ffe7a0 244699 775dce fffbb9 ffaa28',
     'hourglass': '452425 855559 ceaa7d ffeacc 4a2722 b7631b ffd46b 6a3433 c1590a ffdf50 ff8b0a',
     'crimson':   '290e1b 541421 983342 e4afa1 280e23 974150 ffba8b 92182b 970d1a ff7048 fb1922',
     'tide':      '051236 004491 adc8e0 fffff5 442936 b97731 ffd393 235297 2571c3 63e8ff 1a88ee',
     'iron':      '221820 493c41 958383 e0d4cd 281d2d 886f73 e6d3c0 42323d 623e4a e3c2b9 cfae9a',
-    'dune':      '6c361f b45b21 db8540 ffe4a6 5c2b20 bd6928 ffda81 a01e26 ff810a ffd34b ff9525',
+    'dune':      '7a341d c9772d f4a948 fff3c6 591020 c77b3b ffda81 cf2437 ff810a ffd34b ff9525',
     'echo':      '0a1d23 174449 89a9ab c8e2e1 353143 728592 c1eaf5 203441 028779 77fff1 10ddbd',
-    'dawn':      '874720 d8883d eebc6a fff1cd 572519 b1641a fbd483 ac4a1d eb912a fff3b4 ff921c',
-    'venom':     '1e1121 4c2644 885171 d696b9 431f23 b9751e f9d768 652457 778907 c6fc12 b9ff12'
+    'dawn':      '874720 d8883d eebc6a fff1cd 572519 b1641a fbd483 b14321 f78e18 fff5c1 ff7117',
+    'venom':     '261327 512649 995880 f8ceee 401d29 da8a20 ffea82 652457 778907 c6fc12 b9ff12'
 }
 # Positions and tilt of the major reflected planes along the blade.
 POLISH = {

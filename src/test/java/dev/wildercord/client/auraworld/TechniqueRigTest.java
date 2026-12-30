@@ -34,8 +34,10 @@ class TechniqueRigTest {
         for(var form : SchoolForms.all()) combos.add(form.combo());
         var openers=new HashSet<Vector3f>();
         for(var combo : combos) {
-            for(int half=0;half<=combo.duration()*2;half++) {
-                var pose=TechniqueRig.sample(rig,idle,MasterAnimationRules.TECHNIQUE,combo.id(),half*.5F,
+            // A flung ribbon can brush the ground between keys. For Dune
+            // the lowest point in Buried Gate comes at tick 34 + 5/8.
+            for(int eighth=0;eighth<=combo.duration()*8;eighth++) {
+                var pose=TechniqueRig.sample(rig,idle,MasterAnimationRules.TECHNIQUE,combo.id(),eighth*.125F,
                     combo.lastImpact(),1,combo.recovery()-1);
                 for(int k=0;k<pose.q.length;k+=4) {
                     float norm=0;
@@ -47,14 +49,15 @@ class TechniqueRigTest {
                 var hilt=rig.matrices(pose)[rig.sword];
                 var adjusted=blade.contact(hilt);
                 assertEquals(hilt.m31(),adjusted.m31());
-                if(blade.lowest(adjusted)<-.001F)
-                    fail(combo.key()+" age "+half*.5F+" below by "+blade.lowest(adjusted));
-                if(half==2*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
+                float clearance=blade.lowest(adjusted);
+                if(!(clearance>=-.001F))
+                    fail(combo.key()+" age "+eighth*.125F+" lowest vertex "+clearance);
+                if(eighth==8*combo.impact(0) && combo.id()>=SchoolForms.FIRST && combo.id()%4==0) {
                     var tip=rig.matrices(pose)[rig.sword].transformPosition(new Vector3f(0,0,-blade.reach()));
                     assertTrue(tip.isFinite());
                     assertTrue(openers.add(tip),combo.key());
                 }
-                if(half==2*combo.duration()) assertSame(idle,pose);
+                if(eighth==8*combo.duration()) assertSame(idle,pose);
             }
         }
         assertEquals(16,openers.size());

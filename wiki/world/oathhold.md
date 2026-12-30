@@ -90,6 +90,16 @@ At **The First Strike**, look for the apprentice in the red kerchief. Listen for
 
 Use `/adventurer gifts visits off` for a quiet afternoon. Choose `rare`, `normal` or `often` to allow visits again. These settings also affect approaches elsewhere. The workshop stories at Minute Hand, The First Strike, Engine House and Wintering Ground have recorded voices. Other squares use captions.
 
+### Three nicks in the rail
+
+On the east bank of the central canal, find the little boat called **Stone Loach**. Its carpenter, **Matthias Aldric Ambercrest**, has found three cuts in a rail. To find out who left them, follow him ashore shortly before sunset. On a clear afternoon try the paving opposite the gangway around 17:00. Listen for **Corin Valemont** asking about the torn paper. If one is eating, ill or busy, give them another evening.
+
+Let Corin finish his story about the box. Use an empty hand on him and choose **May I join you?**. Matthias likes to know who’s asking. You can greet him on deck beforehand by crouching and using an empty hand. Regular use still opens his shop.
+
+Decide what to put in the corner, or keep walking. They’ll settle it between themselves if you leave them to it. When the carpenter has had a little uninterrupted time to work on deck, look for the two of them on the same stretch of paving on a later evening. Whoever helped can ask how the rubbing turned out and take the spare. Try looking down with it in your hand. You can hang it in an item frame at home.
+
+If your pack is full, Corin will hold the drawing for you. Ask him again when you have a slot free. If you miss their meeting, try his usual place at the landing.
+
 ### A free hour
 
 The sellers on the outer streets are on their way to work. Find one by a basket, a string of fish or a steaming teapot. Offer to take their round and watch what they do with a minute to themselves.

@@ -52,6 +52,7 @@ public final class FerryKnot {
     static void init(){
         Data.init();
         SlippingSteel.init();
+        LowBank.init();
         ServerTickEvents.END_SERVER_TICK.register(server->{
             for(var p:server.getPlayerList().getPlayers()){
                 var r=round(p);

@@ -26,20 +26,23 @@ public final class StreetSoundRoll implements AutoCloseable {
     }
     public StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client,
                            boolean observation){
-        this(client,observation,false);
+        this(client,observation,"");
     }
     public static StreetSoundRoll returnVisit(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
-        return new StreetSoundRoll(client,true,true);
+        return new StreetSoundRoll(client,true,"return");
+    }
+    public static StreetSoundRoll atWork(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client){
+        return new StreetSoundRoll(client,true,"work");
     }
     private StreetSoundRoll(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext client,
-                            boolean observation,boolean second){
+                            boolean observation,String scene){
         this.client=client;
         var c=System.getenv("ALSOFT_CONF");
         sound=c!=null && c.endsWith(".ini") && "wave".equals(System.getenv("ALSOFT_DRIVERS"))?
             Path.of(c.substring(0,c.length()-4)+".wav"):null;
-        bench=observation && sound!=null?new BenchRecording(second?
-            sound.resolveSibling(sound.getFileName()+".return"):sound):null;
-        if(sound!=null && second)System.out.println("SLEEVE next return");
+        bench=observation && sound!=null?new BenchRecording(scene.isEmpty()?sound:
+            sound.resolveSibling(sound.getFileName()+"."+scene)):null;
+        if(sound!=null && !scene.isEmpty())System.out.println("SLEEVE next "+scene);
         // Film can start before the first still in a fresh test client.
         if(sound!=null && bench==null)try{
             java.nio.file.Files.createDirectories(Path.of("screenshots"));

@@ -2678,6 +2678,30 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.world.sites.oathhold.ProofWalkTest"]
   },
+  "low-bank": {
+    "description": "Hear the story of the Stone Loach and collect a personal map after the carpenter returns.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.LowBankTest"]
+  },
+  "quiet-rail": {
+    "description": "Keep the secret, make room in a full pack and see the pencil copy survive a restart.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.QuietRailTest"]
+  },
+  "two-friends": {
+    "description": "Hear two neighbours decide privately and visit again without help from the player.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.TwoFriendsTest"]
+  },
+  "river-return": {
+    "description": "Leave both residents unloaded during the rubbing and come back three days later for the handoff.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.RiverReturnTest"]
+  },
   "proof-repair": {
     "description": "Miss a promised walk and meet again at the square to make amends.",
     "purpose": "area",

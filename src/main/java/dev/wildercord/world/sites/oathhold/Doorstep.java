@@ -24,6 +24,12 @@ final class Doorstep {
     private final OathholdCitizen me;
     private @Nullable Talk talk;
     private @Nullable TwoLoaves parcel;
+    @Nullable RailRubbing rubbing;
+    private int strokes;
+    private long packingUp;
+    private long lastStroke;
+    private boolean resumeStroke;
+    private boolean voice;
     private long quietUntil,offeredAt;
     private int recent;
     private static final int CHECK=5,MAX_LINE=135;
@@ -71,6 +77,10 @@ final class Doorstep {
     Doorstep(OathholdCitizen who){me=who;stroll=new ShortRoad(who);}
     void load(ValueInput in){
         stroll.load(in);
+        rubbing=in.read("RailDrawing",RailRubbing.CODEC).orElse(null);
+        strokes=in.getIntOr("GraphitePass",0);
+        lastStroke=in.getLongOr("GraphiteTime",0);
+        resumeStroke=rubbing!=null && strokes>0;
         parcel=in.read("BreakfastRound",TwoLoaves.CODEC).orElse(null);
         quietUntil=in.getLongOr("QuietDoor",0);
         recent=in.getIntOr("LastExchange",0);
@@ -80,6 +90,14 @@ final class Doorstep {
     }
     void save(ValueOutput out){
         stroll.save(out);
+        if(rubbing!=null){
+            out.store("RailDrawing",RailRubbing.CODEC,rubbing);
+            if(strokes>0 && strokes<LowBank.STROKES && rubbing.stage()==RailRubbing.AGREED &&
+               rubbing.artist().equals(me.getUUID()) && PostNews.atPost(me)){
+                out.putInt("GraphitePass",strokes);
+                out.putLong("GraphiteTime",lastStroke);
+            }
+        }
         if(parcel!=null)out.store("BreakfastRound",TwoLoaves.CODEC,parcel);
         if(quietUntil!=0)out.putLong("QuietDoor",quietUntil);
         if(recent!=0)out.putInt("LastExchange",recent);
@@ -117,6 +135,48 @@ final class Doorstep {
             Life.remember(me,old.other(),old.carrying()?REFUSED:FORGOT,"empty cloth",null,0);
         }
     }
+    boolean shore(Task task,long sky){
+        if(!RailRubbing.hour(sky) || !safe() || stroll.busy() || parcel!=null && parcel.active()
+            || me.day().fatigue()>=85 || task==Task.SLEEP || task.food() || task==Task.WASH ||
+            task==Task.DRESS || task==Task.SHELTER || task==Task.RECOVER && me.day().fatigue()>78)return false;
+        if(talk!=null)return talk.bank!=null;
+        if(now()<packingUp)return true;
+        boolean trip=rubbing==null || rubbing.belongs(me.day().home().post,me.getUUID())
+            && rubbing.nextVisit(sky) && (rubbing.stage()==RailRubbing.READY || me.day().home().post==RailRubbing.LANDING);
+        return trip && (me.day().road()!=0 || RailRubbing.canStart(sky));
+    }
+    boolean desk(Task task){
+        return rubbing!=null && rubbing.work(me.getUUID(),task,me.day().fatigue(),me.day().hunger())
+            && safe() && talk==null && !stroll.busy() && (parcel==null || !parcel.active());
+    }
+    private void sketch(long t){
+        if(rubbing==null || rubbing.stage()!=RailRubbing.AGREED || !rubbing.artist().equals(me.getUUID()))return;
+        // Strokes only count on deck with both hands free. An elapsed
+        // day alone never supplies the drawing or fulfils a promise.
+        // Wait for the first path and ground sample after reloading.
+        // Never infer a walk, a visit or knowledge of the return.
+        if(resumeStroke && me.tickCount<=3 && !me.onGround())return;
+        boolean resume=resumeStroke;
+        resumeStroke=false;
+        if(talk!=null || !safe() || !me.freeForWork() || !LowBank.isCrew(me)
+            || !PostNews.atPost(me) || !me.onGround() || !resume && me.day().goal()!=Task.DUTY){
+            if(strokes>0 && LowBank.paper(me)>2)LowBank.paper(me,0);
+            strokes=0;
+            return;
+        }
+        if(resume)strokes=rubbing.continued(me.getUUID(),strokes,lastStroke,t);
+        else if(lastStroke!=t-1)strokes=0;
+        if(me.day().goal()!=Task.DUTY && strokes!=LowBank.STROKES-1){strokes=0;return;}
+        strokes++;
+        lastStroke=t;
+        if(strokes<LowBank.STROKES && (strokes==1 || resume))LowBank.paper(me,LowBank.pass(t-strokes+1,rubbing.box()));
+        if(strokes==LowBank.STROKES){
+            LowBank.paper(me,0);
+            strokes=0;
+            rubbing=rubbing.drawn(me.getUUID());
+            Life.remember(me,rubbing.owner(),TRAINED,rubbing.subject(),null,0);
+        }
+    }
     Task adjust(Task ordinary,long sky){
         if(parcel==null || !parcel.active())return ordinary;
         refresh(sky);
@@ -130,6 +190,7 @@ final class Doorstep {
         final UUID out,home;
         final long ticket,started,meet;
         final int topic,span;
+        @Nullable LowBank bank;
         int part;
         long next;
         UUID seat;
@@ -164,8 +225,9 @@ final class Doorstep {
     }
     long stamp(){
         if(stroll.busy())return stroll.signature();
-        if(talk!=null)return talk.ticket^(31L*talk.part);
-        return parcel==null?0:parcel.ticket()^(113L*parcel.state());
+        if(talk!=null)return talk.ticket^(31L*talk.part)^(talk.bank==null?0:talk.bank.stamp());
+        long sketch=rubbing==null?0:rubbing.ticket()^(73L*rubbing.stage());
+        return parcel==null?sketch:sketch^parcel.ticket()^(113L*parcel.state());
     }
     void arrive(OathholdCitizen host){
         if(!safe() || !host.ordinary() || me.day().hours()==null || host.day().hours()==null)return;
@@ -182,10 +244,28 @@ final class Doorstep {
             }
             return;
         }
-        if(t<quietUntil || t<door.quietUntil || !me.freeForWork() || !host.freeForWork())return;
+        if(!me.freeForWork() || !host.freeForWork())return;
+        boolean promised=rubbing!=null && rubbing.display(me.getUUID(),host.getUUID(),door.rubbing,sky);
+        if((t<quietUntil || t<door.quietUntil) && !promised)return;
         var clock=me.day().hours();
         var mood=Life.toward(me,host.getUUID());
         if(mood.fear()>15 || mood.resentment()>12 || Life.toward(host,me.getUUID()).resentment()>12)return;
+        // A passing greeting while the host is walking back must not
+        // spend the conversation slot for the next four minutes.
+        if(RailRubbing.canStart(sky) && (promised || rubbing==null && door.rubbing==null)
+            && LowBank.pair(me,host) && !host.day().waitingAtRail())return;
+        if(RailRubbing.address(me.day().home().post) && me.day().goal()==Task.VISIT && host.day().goal()==Task.DUTY
+            && !bound(sky) && !door.bound(sky) && PostNews.atPost(host)){
+            long key=me.getRandom().nextLong();
+            var bank=LowBank.begin(me,host,key,sky);
+            if(bank!=null){
+                talk=door.talk=new Talk(me.getUUID(),host.getUUID(),key,t,-1,3,0);
+                talk.bank=bank;
+                quietUntil=door.quietUntil=t+2100;
+                return;
+            }
+        }
+        if(promised)return;
         int span=TwoLoaves.allowance(me.day().home().visit.last());
         long meet=bound(sky) || door.bound(sky)?-1:TwoLoaves.fit(clock,host.day().hours(),sky,span);
         int salt=CityHours.mix(clock.salt(sky)^host.getUUID().hashCode());
@@ -202,13 +282,27 @@ final class Doorstep {
         return last==job*3+a+1?1-a:a;
     }
 
+    private void park(){
+        if(voice && Utterance.speaking(me))Utterance.stop(me);
+        voice=false;
+        LowBank.paper(me,0);
+    }
     private void end(@Nullable Doorstep other){
+        if(talk!=null && talk.bank!=null){
+            park();
+            if(other!=null && other.talk==talk)other.park();
+        }
         release(other);
         if(other!=null && other.talk==talk)other.talk=null;
         talk=null;
     }
     void tick(ServerLevel l){
         long t=now();
+        if(voice){
+            Utterance.tick(me);
+            if(!Utterance.speaking(me))voice=false;
+        }
+        if(rubbing!=null)sketch(t);
         if(stroll.busy()){
             stroll.check(l);
             if(stroll.busy())return;
@@ -248,6 +342,10 @@ final class Doorstep {
         face(other);
         pal.face(me);
         if(t<a.next || Utterance.speaking(me) || Utterance.speaking(other))return;
+        if(a.bank!=null){
+            turn(l,pal,a,t);
+            return;
+        }
         if(a.part==4){
             if(a.topic==2){
                 if(agree(pal,a,LifeHistory.NONE)){
@@ -267,6 +365,84 @@ final class Doorstep {
         pair(speaker,listener,false,t);
         speak(speaker,listener,words);
         a.next=t+clamp(words.length()+29,64,MAX_LINE);
+    }
+    private void turn(ServerLevel l,Doorstep pal,Talk a,long tick){
+        var bank=a.bank;
+        if(bank==null)return;
+        if(a.part==bank.length()){
+            if(bank.returning && bank.deliver(me,pal.me)){
+                // Lay both copies out for a moment. A player looking
+                // at the work shouldn't have to chase a departing pair.
+                packingUp=pal.packingUp=tick+247;
+            }
+            end(pal);
+            return;
+        }
+        if(bank.question(a.part) && !bank.commit(me,pal.me,null,false)){end(pal);return;}
+        var visitor=LowBank.witness(l,pal.me);
+        var id=bank.part(a.part++,visitor!=null);
+        boolean maker=LowBank.carpenter(id);
+        var speaker=maker?this:pal;
+        var listener=maker?pal:this;
+        pair(speaker.me,listener.me,false,tick);
+        LowBank.paper(me,bank.prop()?2:1);
+        int length=LowBank.read(id,speaker.me,listener.me,visitor,Utterance.QUIET);
+        if(length>0)speaker.voice=true;
+        else{
+            String line=LowBank.words(id);
+            speak(speaker.me,listener.me,line);
+            length=clamp(line.length()+29,64,MAX_LINE);
+        }
+        a.next=tick+length+(bank.question(a.part)?234:10);
+    }
+    boolean chooseDrawing(ServerPlayer p){return seated(p) && talk.bank!=null && talk.bank.question(talk.part);}
+    String chooseDrawing(ServerPlayer p,boolean box){
+        var pal=partner(p);
+        if(pal==null || !chooseDrawing(p))return "Let's come back to that when we're both here.";
+        var guest=talk.out.equals(me.getUUID())?this:pal;
+        var host=guest==this?pal:this;
+        if(!talk.bank.commit(guest.me,host.me,p,box))return "We've decided how to do it already.";
+        left(p);
+        return (box?"The little box goes in.":"Just the marks on the rail.")+
+            " Come back here tomorrow before sunset. We'll have a spare for you.";
+    }
+    boolean hasDrawing(ServerPlayer p){
+        return rubbing!=null && LowBank.isCrew(me) && rubbing.helped(p.getUUID())
+            && rubbing.belongs(me.day().home().post,me.getUUID());
+    }
+    // Corin keeps the spare. While the two are still together Matthias
+    // can take it from him. They check the very same copy at handoff.
+    private @Nullable Doorstep keeper(ServerPlayer p){
+        if(!hasDrawing(p) || talk!=null)return null;
+        if(rubbing.offer(me.getUUID(),p.getUUID()))return this;
+        if(!rubbing.artist().equals(me.getUUID()) || rubbing.stage()!=RailRubbing.SEEN)return null;
+        var owner=find(rubbing.owner());
+        if(owner==null || !LowBank.pair(me,owner) || me.distanceToSqr(owner)>6.25 ||
+            !owner.hasLineOfSight(me) || !p.hasLineOfSight(owner) || !owner.freeForWork())return null;
+        var other=owner.day().door();
+        return other!=null && other.talk==null && other.openTo(p) && other.hasDrawing(p)
+            && rubbing.matches(other.rubbing) && other.rubbing.offer(owner.getUUID(),p.getUUID())?other:null;
+    }
+    boolean canShare(ServerPlayer p){return keeper(p)!=null;}
+    String drawing(ServerPlayer p,boolean take){
+        if(!hasDrawing(p))return "We were talking about the flood.";
+        if(!take)return rubbing.news(me.getUUID());
+        var keeper=keeper(p);
+        if(keeper==null)return "Corin took the papers with him. You'll find him at the landing.";
+        if(!openTo(p) || !p.hasLineOfSight(me) || !me.hasLineOfSight(p) ||
+            p.level()!=me.level() || p.distanceToSqr(me)>36 || p.isInvisible() || !(me.level() instanceof ServerLevel level))
+            return "Come closer and I'll pass you the drawing.";
+        if(!RailPortrait.give(level,me.getBlockX(),me.getBlockZ(),rubbing.box(),p.getInventory()))
+            return "Make room for the paper. I'll keep it flat for you.";
+        keeper.rubbing=keeper.rubbing.given(keeper.me.getUUID(),p.getUUID());
+        Life.remember(p,me,GIFT,rubbing.subject());
+        Life.remember(keeper.me,p,RETURN,rubbing.subject());
+        String key=keeper==this?"unfold":"thanks";
+        voice=LowBank.read(key,me,p,null,Utterance.PRIVATE)>0;
+        var neighbour=level.getEntity(rubbing.artist());
+        if(neighbour instanceof OathholdCitizen artist && artist.distanceToSqr(me)<9 &&
+            (artist==me || artist.hasLineOfSight(me)))Life.remember(artist,p,RETURN,rubbing.subject());
+        return LowBank.words(key);
     }
     static String roundLine(int i,int hunger,int pride){
         return switch(i){
@@ -327,11 +503,14 @@ final class Doorstep {
     String ask(ServerPlayer p){
         var b=partner(p);
         if(b==null)return "They've had to move on. Ask again when we're together.";
+        if(talk.bank!=null && !talk.bank.question(talk.part))
+            return talk.bank.returning?"Here, let us lay it out first.":"A moment. Let us finish the story.";
         var rel=Life.toward(b.me,p.getUUID());
         if(rel.fear()>8 || rel.resentment()>10 ||
             Life.trait(b.me,INDEPENDENCE)>83 && rel.familiarity()==0 && talk.topic!=2)
             return "Could you leave us to it? You can find me at work later.";
         talk.seat=p.getUUID();talk.until=now()+587;
+        if(talk.bank!=null)return "Corin stood on a box when they marked his height on the old rail. Should we show the box on the copy?";
         if(talk.topic==2){
             var host=talk.home.equals(me.getUUID())?me:b.me;
             var courier=host==me?b.me:me;

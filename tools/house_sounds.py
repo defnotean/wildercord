@@ -8,6 +8,8 @@ import foley
 
 BANK = "house"
 SOURCE = {
+    "bank_canaledge": "e485c721ce4652502e0a9082953cf5c7d82435e8ea919ba4891c20ef4e9a1620",
+    "bank_graphitedesk": "996fa6d76eb25982ffab84315b609297f7d1047502714078bb92a17f87311653",
     "filing": "8be7a27d120df0d73d94cab6c884468786e5b09a350d1086b35a7b588d0997e0",
     "board": "80948211b32f857c94a5969c71648202fc3589b450603c5369a7f297eeaf40fa",
     "whittle": "45514c2b8066faf7e26581f14c6641cd139436e2246831f2fc07eee9e61bb312",
@@ -43,6 +45,13 @@ CUES = {
     "rig": ("Hawser creaks", 15, [("mooring", 0, 303)]),
     "block": ("Pulley taps the mast", 15, [("mooring", 344, 458), ("mooring", 529, 581)]),
     "hull": ("Hull groans", 17, [("mooring", 640, 923)]),
+    # Record the water at the piles separately from a ferry's wake.
+    "lapping": ("Water laps against a quay", 17, [
+        ("bank_canaledge", 7, 563), ("bank_canaledge", 643, 1276), ("bank_canaledge", 1331, 1910)]),
+    "graphite": ("Pencil rubs across paper", 7, [
+        ("bank_graphitedesk", 20, 189), ("bank_graphitedesk", 257, 429)]),
+    "crease": ("Paper folds", 7, [
+        ("bank_graphitedesk", 544, 676), ("bank_graphitedesk", 948, 1080)]),
     "wake": ("Water laps at the pier", 10, [("mooring", 1371, 1578)]),
     "oar": ("Oar dips", 14, [("mooring", 1593, 1890), ("mooring", 1980, 2212)]),
     "billet": ("Hammer strikes iron", 15, [("smith", 0, 82), ("smith", 320, 514)]),
@@ -92,7 +101,7 @@ CUES = {
 }
 
 
-CUES = foley.Cuts(CUES, "roll pestle file spring chip brush fan windlass land broom chalk billet bellows rasp tongs flue stir lid cups chop pour token snip knock stairs shutter hinge toll chit unlatch shut turn write coin heavy sheet ring quench hone".split())
+CUES = foley.Cuts(CUES, "graphite crease roll pestle file spring chip brush fan windlass land broom chalk billet bellows rasp tongs flue stir lid cups chop pour token snip knock stairs shutter hinge toll chit unlatch shut turn write coin heavy sheet ring quench hone".split())
 
 LABELS = {
     "title": "Wildercord sound",

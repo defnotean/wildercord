@@ -496,11 +496,17 @@ def hollow(f):
     for s in (-1,1):
         f.barb(s*5,4,s*7.24,2,1.2)
         f.barb(s*3.24,3,s*3,1.19,.68)
-        for j in (0,1,2):
-            y = 6.89+j*8.71
-            f.trim([(-2.21,y+1.02,.17,.2),(-.13,y+2.84,.23,.26),
-                    (1.08,y+4.24,.22,.21),(2.05,y+6.8,.03,.05)],
-                   [BEVEL,RUNE,HOT,RUNE],s*1.17)
+        # A violet seam follows each ridge on both broad faces.
+        # Narrow it at the slanted fracture. Only the solid thread
+        # already in the steel list crosses the breaks.
+        for j in range(4):
+            y=6.89+j*8.71
+            f.loft([(y+1.04,-1.304,.047,.102,s*.839),
+                    (y+1.723,-.685,.286,.162,s*1.232),
+                    (y+3.724,0,.371,.146,s*1.312),
+                    (y+5.876,1.048,.194,.177,s*.989),
+                    (y+6.8,1.497 if j<3 else .936,.025,.052,s*.682)],
+                   RIDGE,[RUNE,HOT,HOT,RUNE])
 
 
 def starlit(f):
@@ -669,15 +675,33 @@ def dune(f):
              (42,.72,1.22,.74),(44,-.51,.67,.43),(45.6,-1.77,.025,.03)],
             [EDGE,BEVEL,FACE,DARK,BEVEL,FACE,EDGE])
     f.stop = len(f.faces)
-    f.trim([(-6.28,1.6,.05,.06),(-6.41,3.56,.93,.8),(-5.49,5.21,1.27,1.12),
-            (-3.78,4.58,1.08,1.09),(0,3.87,.73,.79),(3.31,2.98,1.07,1.07),
-            (5.15,3.18,1.11,1.2),(6.1,4.39,.83,.86),(5.87,6.08,.03,.05)])
-    # Two different lengths of wind-tossed cloth, red outside gold.
+    # A ram's horn guard. The two turned tips sit above the leather
+    # collar. Two independent ends fall from the knot behind the wrist.
+    horn=[(0,3.83,.97,1.25),(1.72,4.42,.94,1.209),(3.39,4.154,.849,1.103),
+          (4.634,3.71,.821,1.137),(5.754,3.857,1.116,1.28),
+          (6.441,4.68,.84,.989),(6.454,5.671,.516,.614),(5.732,6.706,.058,.091)]
+    f.pair(horn,[GOLD,METAL,BLACK,GOLD])
     for s in (-1,1):
-        f.trim([(1,2.14,.74,.27),(2.77,.86,1.11,.31),(5.61,-1.99,1.27,.38),
-                (6.51,-3.21,1.36,.39),(6.63+s*.46,-4.82,1.27,.41),
-                (5.91+s*.78,-6.22,1.03,.38),(5.56+s*.91,-8.47+s,.06,.09)],
-               [METAL,GRIP,GRIP,GOLD],s*.71)
+        f.barb(s*4.97,3.813,s*6.952,1.691,.986,[GOLD,METAL,BLACK,GOLD])
+        f.barb(s*2.381,4.372,s*4.946,5.417,.769,[EDGE,METAL,GOLD,EDGE])
+    # The short tail passes the longer one and twists toward the light.
+    # Give each fold thickness and a dark underside separated by air.
+    short=[(2.211,1.168,.858,.22,.47),(1.279,2.951,1.084,.227,.782),
+           (.727,5.711,1.138,.284,.679),(.046,7.117,.983,.256,.593),
+           (-1.116,8.211,.813,.237,.388),(-2.257,8.303,.921,.226,.062),
+           (-3.403,7.69,.846,.202,-.239),(-4.374,7.32,.343,.107,-.283),
+           (-5.027,7.547,.052,.066,-.244)]
+    long=[(2.033,1.315,.671,.272,-.61),(.839,2.854,.994,.263,-.439),
+          (-.517,4.137,1.261,.286,-.268),(-1.625,4.863,1.23,.273,.031),
+          (-2.428,4.984,1.114,.231,.317),(-3.687,4.746,.819,.244,.43),
+          (-4.977,4.529,.987,.268,.487),(-6.006,4.783,.952,.249,.386),
+          (-7.352,5.703,.716,.189,-.064),(-8.827,6.202,.05,.086,-.428)]
+    for i,path in enumerate((short,long)):
+        f.loft(path,[(-1,0),(-.83,.653),(-.28,1),(.184,.383),(.764,.654),(1,0)],
+               [FACE,GRIP,BLACK if i else GRIP,GRIP,METAL],curve=True)
+    for s in (-1,1):
+        f.trim([(1.038,2.284,.686,.441),(2.004,1.943,.721,.518),
+                (2.621,1.154,.459,.373)],[BLACK,GRIP,GRIP,METAL],s*.904)
         for j,x in enumerate([.24,2.9,4.52,4.45]):
             y=8+j*6.31
             f.trim([(x-1.94,y,.08,.11),(x+.81,y+2.21,.29,.23),
@@ -714,7 +738,15 @@ def dawn(f):
                       (6.14,.82,.98),(4.87,-1.16,1.02),(2.14,-.34,.67)]:
             f.barb(s*1.31,3.74,s*x,y,w,[GOLD,METAL,GOLD,EDGE],swell=.24)
         f.circle(0,3.77,2.42,.56,1.32*s,count=16)
-        f.stone(0,3.76,1.389,1.476,.473,2.727*s,[STONE,HOT,HOT,STONE])
+        f.stone(0,3.76,1.679,1.824,.526,2.747*s,[STONE,HOT,HOT,STONE])
+        f.circle(0,3.767,1.754,.269,2.687*s,[RUNE,STONE,GOLD,EDGE],count=18)
+        f.stone(-.437,4.298,.486,.549,.146,3.149*s,[HOT,HOT,HOT,EDGE])
+        # Deep, warm fuller between the two pale flutes. The stop at
+        # the base of the spearhead is visible from the other side.
+        f.loft([(7.12,0,.52,.214,1.04*s),(12.27,0,.397,.234,.934*s),
+                (15.916,0,.362,.151,.852*s),(34.914,0,.329,.149,.719*s),
+                (35.293,0,.416,.174,.871*s),(39.684,0,.267,.116,.773*s),
+                (42.461,0,.036,.115,.429*s)],RIDGE,[RUNE,GOLD,HOT,RUNE])
         f.trim([(s*2.69,8.19,.11,.19),(s*1.22,6.36,.54,.69),
                 (s*.99,4.76,.24,.28)],FRAME,1.31)
 
@@ -732,11 +764,12 @@ def venom(f):
     # Wind the tail *around* the grip. The serpent's brow, jaws, slit
     # pupils and fangs are deliberately readable from both broadsides.
     tail=[]
-    for i in range(18):
-        a=i*math.pi*.236-1.48
-        r=1.35+.018*i
-        tail.append((-6.24+i*.57,r*math.cos(a),.22+.036*i,.32+.032*i,r*math.sin(a)))
-    f.loft(tail,RIDGE,[GOLD,METAL,GOLD,BLACK])
+    for i in range(35):
+        a=i*math.pi*.118-1.48
+        r=1.344+.011*i
+        tail.append((-6.24+i*.285,r*math.cos(a),.292+.0162*i,.354+.0178*i,r*math.sin(a)))
+    f.loft(tail,[(-1,0),(-.72,.64),(-.27,.932),(.15,.979),(.76,.691),(1,0)],
+           [BLACK,METAL,GOLD,METAL,GOLD],curve=True)
     f.trim([(1.48,3.38,1.09,.94),(-1.48,3.78,1.13,.97),(-3.97,3.53,1.29,1.15),
             (-5.83,4.06,1.31,1.28),(-6.74,5.49,1.39,1.27),(-6.91,7.12,1.41,1.33),
             (-6.29,8.57,1.44,1.29),(-5.21,9.35,1.22,1.07),(-4.18,9.45,.92,.97)])

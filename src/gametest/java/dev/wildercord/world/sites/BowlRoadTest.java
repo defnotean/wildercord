@@ -19,11 +19,43 @@ public final class BowlRoadTest extends CrewWalkTest {
     private final HashMap<Integer,Double> min=new HashMap<>(),max=new HashMap<>();
     private final HashMap<Integer,String> detail=new HashMap<>();
     private int xp;
+    private boolean passing,photographed;
+    private int clear;
+    private double nearest=Double.POSITIVE_INFINITY;
+    private void besideBakery(OathholdCitizen bearer){
+        if(Math.abs(bearer.getX()+114.5)>1.65)return;
+        var post=net.minecraft.core.BlockPos.containing(pos(-115,1,-11));
+        for(var a:level.getEntitiesOfClass(OathholdCitizen.class,new AABB(post).inflate(1.86),
+                c->c.workplace().equals(post))){
+            if(a.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(post))>.09)continue;
+            // Check body clearance when both are present. A day off
+            // must never keep an empty post occupied for this test.
+            double dx=Math.abs(a.getX()-bearer.getX()),dz=Math.abs(a.getZ()-bearer.getZ());
+            nearest=Math.min(nearest,Math.max(dx,dz));
+            check(!a.getBoundingBox().intersects(bearer.getBoundingBox()),"pushing "+a.getName().getString());
+            if(dx<.57 && dz>.7){clear++;passing=true;}
+        }
+    }
+    private boolean complete(int first,int last){
+        for(int i=first;i<=last;i++)if(!moved.contains(i) || i<last && !passed.contains(i))return false;
+        return true;
+    }
+    private String state(OathholdCitizen c){
+        if(c==null)return "not loaded";
+        return c.runner().name()+" "+c.position()+" working="+c.onBowlRoad()+" pass="+c.lastExchange();
+    }
     @Override protected int distance(){return 11;}
     private void visit(int first,int last){
         long start=world.getServer().computeOnServer(s->level.getGameTime());
-        for(int j=0;j<47;j++){
-            client.waitTicks(12);
+        // Count a lap by the bearers' server clock. When a late arrival
+        // misses the first change, watch the next one without moving
+        // the runners or advancing time. A scheduled beat is not a pass.
+        long observed=start;
+        var delayed=new HashMap<Integer,Long>();
+        for(int j=0;j<140 && observed-start<4L*BowlRoad.HALF+116;j++){
+            if(observed-start>=2L*BowlRoad.HALF+104 && complete(first,last))break;
+            int tick=Math.floorMod(observed,BowlRoad.HALF);
+            client.waitTicks(tick<42?4:12);
             server(()->{
                 var runners=new HashMap<Integer,OathholdCitizen>();
                 var bounds=new AABB(pos(-171,-4,-94),pos(96,24,118));
@@ -36,6 +68,7 @@ public final class BowlRoadTest extends CrewWalkTest {
                     var a=runners.get(i);
                     if(a==null)continue;
                     var r=a.runner();
+                    if(i==19)besideBakery(a);
                     double along=(a.getX()-.5-r.from().x())*r.dx()+(a.getZ()-.5-r.from().z())*r.dz();
                     min.merge(i,along,Math::min);
                     max.merge(i,along,Math::max);
@@ -52,13 +85,25 @@ public final class BowlRoadTest extends CrewWalkTest {
                         check(a.distanceTo(b)<1.812,"not a handoff "+i);
                     }
                     var t=level.getGameTime();
-                    if(r.beat(t).local()<44)detail.put(i,"x "+Math.round(a.getX()*10)/10.+
+                    var beat=r.beat(t);
+                    long change=t-(long)beat.local()+BowlRoad.MEET;
+                    if(i<last && !beat.up() && change>=start && t>=change+2
+                            && beat.local()<BowlRoad.END && (at!=change || b==null || b.lastExchange()!=change)
+                            && delayed.getOrDefault(i,-1L)!=change){
+                        delayed.put(i,change);
+                        System.out.println("BOWL missed change "+i+" at "+change+" check "+t+
+                            " from "+state(a)+" to "+state(b)+" sight="+(b!=null && a.hasLineOfSight(b)));
+                    }
+                    if(beat.local()<44)detail.put(i,"x "+Math.round(a.getX()*10)/10.+
                         " y "+Math.round((a.getY()-169)*10)/10.+" z "+Math.round(a.getZ()*10)/10.+
                         " lane "+min.get(i)+" "+max.get(i)+" working "+a.onBowlRoad()+
                         " last "+a.lastExchange()+" target "+r.beat(t));
                 }
             });
+            if(passing && !photographed){picture("bakery");photographed=true;}
+            observed=world.getServer().computeOnServer(s->level.getGameTime());
         }
+        System.out.println("BOWL ticks "+(observed-start)+" delayed "+delayed);
         System.out.println("BOWL "+first+"-"+last+" covered "+moved+" passes "+passed);
         for(int i=first;i<=last;i++)if(!moved.contains(i)||i<last && !passed.contains(i))
             System.out.println("BOWL check "+i+" "+detail.get(i));
@@ -108,7 +153,9 @@ public final class BowlRoadTest extends CrewWalkTest {
         view("boats",-24,2.8,34,-26,2.62,18);
         view("west",-96,3.8,-15,-130,4,-11);
         loaded(-130,16,-56);
+        view("flour",-112.12,2.98,-14.48,-114.5,2.12,-10);
         visit(13,25);
+        System.out.println("BOWL beside baker "+clear+" clear, smallest axis separation "+nearest);
         view("stairs",-132,3.1,-26,-130,11,-43);
         view("plateau",-127,11.23,-40,-130,10.4,-39);
         view("above",-128,19.2,-51,-130,19,-73);

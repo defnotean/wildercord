@@ -40,7 +40,7 @@ final class AfterWork extends Goal {
     private long checkAt,dated=Long.MIN_VALUE,lastTick;
     private RoutePause pause=RoutePause.CLEAR;
     private int meals,spent,hunger=19,fatigue=13;
-    private boolean resting,interrupted;
+    private boolean resting,interrupted,landing;
     private int mealTokens=3;
     private long conversation;
     private @Nullable BedRest rest;
@@ -298,6 +298,19 @@ final class AfterWork extends Goal {
             if(next==leftEarly && dated==clock.date(sky))next=RECOVER;
             else leftEarly=null;
         }
+        boolean onBank=false;
+        landing=false;
+        if(relief==null && market==null && RailRubbing.address(home.post) && LowBank.isCrew(actor)
+            && actor.ordinary() && !hurt && !appointment(sky)){
+            if(call().desk(next)){
+                onBank=true;
+                next=DUTY;
+            }else if(call().shore(next,sky)){
+                onBank=true;
+                landing=home.post==RailRubbing.LANDING;
+                next=landing?DUTY:VISIT;
+            }
+        }
         if(relief!=null)next=relief.task(actor);
         else if(step!=null){
             if(next==VISIT && step.avoid(sky))next=STROLL;
@@ -324,7 +337,7 @@ final class AfterWork extends Goal {
         }
         if(later!=null && (later.remaining(now,sky,next)==0 || marketDate!=clock.date(sky)
                 || relief!=null || rain || hurt || appointment(sky)))later=null;
-        if(market==null && road==0 && relief==null && clock.commute().personal() &&
+        if(!onBank && market==null && road==0 && relief==null && clock.commute().personal() &&
                 (marketDate<clock.date(sky) || later!=null) && !appointment(sky)){
             boolean first=later==null;
             int time=first?MarketHours.room(clock,sky,next,actor.archetype().merchant):later.chance(now,sky,next);
@@ -340,13 +353,19 @@ final class AfterWork extends Goal {
         }
     }
     @Override public boolean requiresUpdateEveryTick(){return true;}
+    boolean waitingAtRail(){
+        if(!landing || road!=0 || plan!=DUTY)return false;
+        var post=actor.workplace();
+        return RailRubbing.room(actor.getX()-post.getX()-.5,actor.getY()-post.getY(),actor.getZ()-post.getZ()-.5);
+    }
     private boolean wanted(){
         if(home==null || actor.isSleeping() || !actor.freeForWork() || !actor.isAlive())return false;
         schedule();
         long now=actor.level().getGameTime();
         plan(now);
         if(market!=null || step!=null && step.stroll.busy())return true;
-        if(road==0 && (plan==DUTY || appointment(actor.level().getOverworldClockTime())))return false;
+        if(road==0 && (plan==DUTY || appointment(actor.level().getOverworldClockTime())))
+            return landing && plan==DUTY && !appointment(actor.level().getOverworldClockTime());
         return true;
     }
     @Override public boolean canUse(){return wanted();}
@@ -428,6 +447,11 @@ final class AfterWork extends Goal {
             return;
         }
         int next=urgent?0:trip();
+        // Complete the return to the host's side of the rail. The
+        // broad "at work" tolerance also includes the guest's place.
+        // Reuse the walked path and its normal blocked-route handling.
+        if(!urgent && road==0 && landing && plan==DUTY && !waitingAtRail()
+            && !pause.waitHere(4,0,now))takeRoad(4);
         if(waiting!=null){
             if(road==1 && next==1 && plan==SLEEP && relief==null){
                 var show=waiting.waitForRoom(this,home,base,clock.speed(),now);
@@ -614,7 +638,8 @@ final class AfterWork extends Goal {
                         }
                     }
                     if(actor.ordinary() && other.ordinary() && plan==VISIT){
-                        if(CounterRelief.offer(actor,other)){signal(TALK);return;}
+                        if(!(RailRubbing.address(home.post) && LowBank.pair(actor,other) && RailRubbing.hour(actor.level().getOverworldClockTime()))
+                        && CounterRelief.offer(actor,other)){signal(TALK);return;}
                         other.day().call();
                         call().arrive(other);
                     }

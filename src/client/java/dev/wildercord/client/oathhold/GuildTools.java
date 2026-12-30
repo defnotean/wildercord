@@ -101,9 +101,11 @@ final class GuildTools {
                     z+=lead?1.316+v*.278:.719+listen*1.609;
                 }else if(f.duty()==1 && f.craft()==Trade.DROP){
                     double ring=w*(.5+.5*cos(a*.64));
-                    x=lead?3.217+.823*ring:5.687-.578*ring;
-                    y+=lead?1.179+.788*v:5.321+1.539*ring;
-                    z+=lead?1.451+.376*c:.176-.739*ring;
+                    // The hammer crosses the centre of the apron below the chin.
+                    // Keep the face clear of the cap during the inspection.
+                    x=lead?-.649-.474*ring:6.093-.363*ring;
+                    y+=lead?2.858+.442*v:6.452+1.137*ring;
+                    z+=lead?1.196+.247*c:.552-.739*ring;
                 }else{x=lead?2.37+v*1.181:3.921;y+=lead?2.477+.578*c:.23;z+=lead?-.537:-.17;}
             }
             case 3 -> {x=lead?4.386+v:3.381;y+=lead?1.725+r*2.118:-.436;z+=lead?-.99*c:.27;}
@@ -328,7 +330,7 @@ final class GuildTools {
     /** One handle, two independently swinging brass knockers. The loops
      * start at the off hand. The small turned pin hammer is in the other. */
     private static void knockers(FairPaint d,Vector3f h,Vector3f b,int s,double a,double w,boolean fine){
-        d.push(h.x,h.y,h.z).lean(s*(.386+.182*w*cos(.64*a))).tip(-.084);
+        d.push(h.x,h.y,h.z).lean(s*(.343+.093*w*cos(.64*a))).tip(-.198);
         turn(d,6,RUSSET,-1.823,.294,-1.354,.372,3.798,.289);
         rim(d,-1.514,.391,.266,.067,GOLD,6);
         d.push(0,3.668,0).lean(PI/2);

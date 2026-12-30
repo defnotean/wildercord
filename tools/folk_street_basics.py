@@ -55,6 +55,10 @@ def boot(p,f,s,side):
     if cutname in ('chime','striker'):
         hem,shaft,width,tip,trouser=4.641,4.427,2.338,3.967,'saddle'
     if cutname=='satchel':trouser='sable_ink'
+    if j==NOBLE and f.first:
+        # The charcoal line of the breeches continues over the knees.
+        trouser='mallet'
+        shaft=3.177
     x=s*X
     upper=p.legs[s]
     lower=p.rig.joints['shin_'+side]
@@ -63,6 +67,7 @@ def boot(p,f,s,side):
     bare=j==SAILOR and f.girl
     hose=H if j in (SWEEP,HERALD) or bare else trouser if j==TAILOR else 'gear'
     if cutname in ('chime','striker'):hose='saddle'
+    if j==NOBLE and f.first:hose=trouser
     def r(h,w,z=0):return R(h,w,w*1.144,.195*w,x,z)
     if cutname=='chime':wide=1.908
     bands(upper,trouser,r(6.473,wide*.887),r(9.411,wide),r(13.724,wide*1.051),
@@ -83,6 +88,7 @@ def boot(p,f,s,side):
             strip(shoe,sandal,(x,1.981,-2.533),(x+k*1.364,1.181,-1.636),.589,.974)
         return
     leather='links' if j==WATCH else 'suede' if j in (NOBLE,TAILOR,BANKER,MASTER) else 'cocoa'
+    if j==NOBLE and f.first:leather='stout'
     toe=width*1.12
     bevel(shoe,'stout',x,.318,-.714,toe+.157,.623,tip,.171)
     cut(shoe,leather,R(.417,toe+.118,tip-.037,.567,x,-.737),
@@ -170,6 +176,20 @@ def sleeve(p,f,s,side):
         hue=A if j==MARKET else U
         y=20.121 if j in (SMITH,MASON,SAILOR) else 18.794
         q=d+(1.109 if j==SMITH else 1.437)
+        if getattr(f,'workshop','')=='striker':
+            # Two layers of a turned cuff roll across one another. The
+            # inside fold ends early so the elbow can bend freely.
+            bands(b,A,r(19.035,2.711),r(19.919,3.106,.079,-.091,.19),
+                  r(20.436,2.781,-.063,.162,-.16),r(22.634,3.219,.059,.247),
+                  r(23.914,2.99,.142,.394),r(24.793,1.762,.13,.731,-.14))
+            bands(b,['wash','cream','pique'],
+                  r(18.331,2.916,-.061,-.09,-.092),r(18.719,3.386,.038,-.083,.101),
+                  r(19.331,3.473,.044,.011,.189),r(19.58,3.093,.013,.026,.146))
+            bands(b,['cream','wash'],r(19.067,3.396,-.033,.021,-.193),
+                  r(19.531,3.62,-.081,.099,-.227),r(19.869,3.175,.01,.034,-.124))
+            strip(b,'olive',(x+.948*s,22.828,-1.187),(x-.916*s,21.066,-1.182),
+                  .389,.56,end=(.223,.444))
+            return
         if hasattr(f,'workshop'):
             q=d+(.943 if f.girl else .752)
         bands(b,hue,r(y-.262,q*.984),r(y+.614,q*1.066,.094,.182),

@@ -23,12 +23,12 @@ SHAPES=(
     (6.287,4.447,25.512,-3,1.083,1.718,.18),
     (6.872,4.729,25.379,4,.877,1.726,.241),
     (6.913,4.796,25.294,-5,.951,2.518,.327),
-    (6.327,4.287,25.61,13,.847,1.892,.147),
+    (6.176,3.933,25.62,12,.693,2.112,.243),
     (7.028,4.824,25.137,-9,.529,1.792,.083),
     (6.626,4.936,25.329,14,.669,1.817,-.163),
     (6.131,4.092,25.604,-14,1.178,1.987,.203),
     (7.031,4.938,25.331,-5,1.092,2.236,.324),
-    (6.237,4.526,25.328,4,.624,1.911,.071),
+    (6.143,3.964,25.537,6,.497,2.017,.127),
 )
 
 
@@ -73,7 +73,13 @@ def portrait(p,f):
     r2=R(26.217,jaw*.527+w*.497,5.56,.782,0,-.418)
     r3=R(27.293,w,6.109,.716,0,-.264)
     r4=R(30.677,w+.251,6.672,.811,0,.008)
-    if j in (HERB,TAILOR,SCHOLAR,WATCH) or hasattr(f,'workshop'):
+    if j==NOBLE and f.first:
+        # Hard lower edge running back from the chin to a high jaw hinge.
+        # Leave the front lip surface and eye plane fixed for speech.
+        bands(h,H,R(25.522,3.682,3.174,.297,0,-1.681),
+              R(25.777,4.164,3.859,.487,0,-1.337),
+              R(26.436,5.169,5.512,.782,0,-.493),r3,north='shell_light')
+    elif j in (HERB,TAILOR,SCHOLAR,WATCH,MASON,NOBLE) or hasattr(f,'workshop'):
         # Keep the exact cheek surface for the sockets, eyelids and
         # lips. Taper the underside in two stages toward the neck.
         bottom=R(chin-.068,jaw*.711,3.567,.878,0,-.697)
@@ -131,7 +137,16 @@ def expression(p,f,w,slope,lid,mouth,rise):
         # The forge portrait has one eye screwed shut beside the raised
         # hammer. Both eye shapes belong to the replaceable eye joint.
         wink=j==SMITH and f.first
-        if j==WATCH and f.first:
+        if j in (NOBLE,MASON) and f.first:
+            # Closely set ink lashes, with a strip of iris underneath.
+            # The mason glances toward the hand carrying the mallet.
+            t=-.164 if j==MASON else -.067
+            eyes.box('white',x,y-.036,-3.364,1.437,lid+.024,.126,north='vellum')
+            eyes.box(E,x+t,y-.041,-3.456,.866,lid-.019,.139,north='shine')
+            eyes.box('hairline',x+t-.083,y+.047,-3.537,.57,lid*.698,.116)
+            eyes.box('hairline',x+s*.053,y+lid*.488,-3.539,1.379,.129,.104,rz=s*3)
+            eyes.box('white',x+t+.071,y+.117,-3.611,.144,.139,.089)
+        elif j==WATCH and f.first:
             eyes.box('white',x,y-.033,-3.379,1.443,.511,.149,north='vellum')
             eyes.box(E,x-.177,y-.021,-3.481,.852,.597,.149,north='shine')
             eyes.box('hairline',x-.199,y,-3.573,.487,.472,.083)
@@ -171,6 +186,11 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if j==WATCH and f.first:
             high-=.277
             thick=.417
+        if j==NOBLE and f.first:
+            high-=.232
+            thick=.421
+        if j==MASON and f.first:
+            high-=.181
         if j==CLERIC and f.first:
             high-=.169
             thick=.711
@@ -191,6 +211,12 @@ def expression(p,f,w,slope,lid,mouth,rise):
         bevel(face,H,0,27.643,-3.857,1.006,.493,.881,.143)
         for s in S:
             bevel(face,H,s*.518,27.573,-3.501,.521,.443,.509,.133)
+    elif j==NOBLE and f.first:
+        # Long dry bridge with a wedge under the tip.
+        cut(face,H,R(27.572,.658,.781,.078,0,-3.629),
+            R(28.754,.392,.396,.077,0,-3.341))
+        bevel(face,H,.038,27.584,-3.809,.693,.263,.558,.067)
+        face.box(H,0,27.457,-3.695,.582,.074,.645,north='ear')
     elif j in (HERB,SCHOLAR,TAILOR) and f.first:
         bevel(face,H,0,27.703,-3.369,.446,.421,.47,.128)
     else:
@@ -213,6 +239,12 @@ def expression(p,f,w,slope,lid,mouth,rise):
         m.box('white',0,27.046 if grin else 27.111,-3.594,mouth*.819,
               .339 if grin else .174,.129,north='vellum')
         if h>.68:m.box('blossom',-.078,26.556,-3.601,mouth*.432,.16,.136)
+    elif j in (MASON,NOBLE) and f.first:
+        m.box('lip',0,26.97,-3.298,mouth*.706,.136,.217)
+        for s in S:
+            lift=(.026 if s==-1 else .114) if j==NOBLE else (.206 if s==-1 else .056)
+            m.box('lip',s*mouth*.428,26.97+lift*.493,-3.31,mouth*.318,.141,.214,rz=s*lift*125)
+        return
     elif j in (HERB,SCHOLAR,TAILOR) and f.first:
         # Keep the corners in the cheek plane. The lower edge stays under
         # the moving jaw so a raised chin doesn't reveal a floating smile.
@@ -497,16 +529,24 @@ def coiffure(p,f,w):
                 lock(k,3.157,29.147,3.897,3.919,2.141,2.827,21,14)
                 lock(k,4.766,28.341,4.512,2.637,1.684,2.367,-11,16)
         elif j==NOBLE:
-            lock(k,part*.663,32.067,-2.435,2.597,2.327,3.128,21*part,22*part,-16)
+            # Parted waves over the crown and tightly curled temples.
+            # Pull the lowest forelock up from the raised brow.
+            lock(k,part*.663,32.067,-2.119,2.598,2.113,3.128,21*part,22*part,-16)
             lock(k,-part*1.36,32.541,-2.214,2.041,1.773,3.341,-11*part,-23*part,13)
-            lock(k,-part*1.233,31.004,-3.187,3.126,1.418,1.823,27*part)
+            lock(k,-part*1.233,31.526,-3.078,3.126,1.281,1.721,27*part)
             for s in S:
                 lock(k,s*3.294,29.371,-1.663,2.272,1.527,2.738,-s*17,14)
                 coil(k,s*3.379,30.827,-1.737,1.367,s*13)
                 coil(k,s*3.791,29.971,.746,1.476,s*27)
-                lock(k,s*4.194,29.712,2.713,2.666,1.713,2.734,-s*21,11,-6)
-                lock(k,s*3.742,28.569,3.482,2.961,1.918,2.858,s*16,23,9)
-                lock(k,s*2.582,27.167,3.394,2.651,1.711,2.619,-s*12,18,-11)
+                if f.first:
+                    # An upswept roll behind the ear, clear of the mantle.
+                    lock(k,s*3.988,29.83,2.416,2.143,1.57,2.197,s*24,7,-17)
+                    lock(k,s*3.619,28.892,2.982,1.912,1.443,2.268,-s*13,19,8)
+                    lock(k,s*2.488,27.463,2.945,2.186,1.376,2.117,-s*11,7,14)
+                else:
+                    lock(k,s*4.194,29.712,2.713,2.666,1.713,2.734,-s*21,11,-6)
+                    lock(k,s*3.742,28.569,3.482,2.961,1.918,2.858,s*16,23,9)
+                    lock(k,s*2.582,27.167,3.394,2.651,1.711,2.619,-s*12,18,-11)
     else:
         for i in range(5):
             x=(i-2)*1.274

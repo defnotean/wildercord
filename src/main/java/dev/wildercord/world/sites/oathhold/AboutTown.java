@@ -20,7 +20,8 @@ public final class AboutTown implements FolkTalk.Speaker {
     private static final int TODAY=1,DREAM=2,WHY=3,VISIT=4,SHARE=5,CONFIRM=6,ASK=7,PAY=8,
         YES=9,NO=10,LAUGH=11,BACK=12,FOLLOW=13,SORRY=14,HISTORY=15,PEOPLE=16,PERSON=17,
         PASS_WORD=PERSON+PostNews.LIMIT,CHECK_IN=PASS_WORD+PostNews.LIMIT,
-        BREAK=CHECK_IN+1,LONGER=BREAK+1,SHORTER=LONGER+1,UPSTAIRS=SHORTER+1;
+        BREAK=CHECK_IN+1,LONGER=BREAK+1,SHORTER=LONGER+1,UPSTAIRS=SHORTER+1,
+        BOX=UPSTAIRS+1,RAIL=BOX+1,SKETCH=RAIL+1,TAKE=SKETCH+1;
     AboutTown(OathholdCitizen who){me=who;day=me.day();}
     @Override public String key(){return "street/"+me.getUUID();}
     @Override public Component place(){return text(me.archetype().title);}
@@ -185,9 +186,19 @@ public final class AboutTown implements FolkTalk.Speaker {
             case WHY->tell(DayBook.temperament(Life.identity(me),Life.history(me).nature()),again());
             case HISTORY->tell(last(p,tie),ask("How are things today?",TODAY),again());
             case FOLLOW->tell(news(p),ask("Where do you work?",VISIT),again());
+            case BOX,RAIL->tell(door.chooseDrawing(p,number==BOX),again());
+            case SKETCH,TAKE->{
+                String words=door.drawing(p,number==TAKE);
+                if(number==SKETCH && door.canShare(p))
+                    yield tell(words,ask("May I keep the spare copy?",TAKE),again());
+                yield tell(words,again());
+            }
             case ASK->{
                 var words=door.ask(p);
                 if(!door.seated(p))yield tell(words,again());
+                if(door.chooseDrawing(p))yield tell(words,
+                    ask("Draw a tiny box in the corner.",BOX),ask("Keep the secret. Just the marks.",RAIL),
+                    ask("It's between you two.",INTRO));
                 if(door.offer(p))yield tell(words,
                     ask("Send the loaf in my hand.",PAY),ask("Agree on the time.",YES),
                     ask("Let each look after their own.",NO),ask("I'll leave you to it.",INTRO));
@@ -237,6 +248,7 @@ public final class AboutTown implements FolkTalk.Speaker {
                 var menu=new java.util.ArrayList<Choice>();
                 if(message!=null)menu.add(ask("I wanted to see how you were.",CHECK_IN));
                 if(door.talking())menu.add(ask("May I join you?",ASK));
+                else if(door.hasDrawing(p))menu.add(ask("How did the rubbing turn out?",SKETCH));
                 if(together)menu.add(ask(regular==null?MarketTalk.question(walk.venue()):regular.question(),BREAK));
                 if(advised)menu.add(ask("What about the loaf?",UPSTAIRS));
                 if(door.arrangement()!=null)menu.add(ask("How did breakfast go?",FOLLOW));

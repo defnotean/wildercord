@@ -13,6 +13,7 @@ import dev.wildercord.client.oathhold.OrchardAct;
 import dev.wildercord.folk.HarborPerson;
 import dev.wildercord.ocean.BrineMerchant;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.LowBank;
 import dev.wildercord.world.sites.oathhold.Procession;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.Maying;
@@ -202,7 +203,7 @@ public final class FolkPortrait {
                 if(v.nameTagAttachment!=null)v.nameTagAttachment=v.nameTagAttachment.add(0,.42*snap.scale,0);
                 v.setData(KEY,snap);return;
             }
-            if((citizen.outing()!=0 || citizen.doorstep()!=0) && !citizen.atOars() && !citizen.isPassenger()){
+            if((citizen.outing()!=0 || citizen.doorstep()!=0 || LowBank.atWork(citizen)) && !citizen.atOars() && !citizen.isPassenger()){
                 var h=LaneHands.between(citizen,v,partial);
                 var off=new Frame(snap.role,snap.dye,snap.scale,snap.yaw,snap.age,h==null?null:h.motion(),
                     h==null?0:h.sec(),h==null?0:h.mix(),h==null?.963F:.287F,"unarmed",snap.palette,null);

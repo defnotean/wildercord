@@ -17,6 +17,27 @@ else:
 
 
 class StreetCourtTest(TestCase):
+    def test_mason_hangs_the_hammer_outside_the_elbow(self):
+        for at in frames(Walk('city_artisan_1', 'idle')):
+            side = relative(at('body', (1, 0, 0)), at('body'))
+            shoulder = at('arm_right')
+            elbow = at('fore_right')
+            hand = at('grip_right')
+            self.assertGreater(dot(side, relative(hand, shoulder)), 3.55)
+            self.assertGreater(dot(side, relative(hand, elbow)), 1.35)
+            self.assertLess(hand[1], elbow[1] - 3.75)
+
+    def test_noble_lifts_his_chin_while_mason_cocks_her_head(self):
+        # Compare axes in the chest frame so breathing can move both.
+        mason = frames(Walk('city_artisan_1', 'idle'))
+        noble = frames(Walk('city_noble', 'idle'))
+        def elevation(at, axis):
+            up = relative(at('body', (0, 1, 0)), at('body'))
+            return dot(up, relative(at('head', axis), at('head')))
+        for a, b in zip(mason, noble):
+            self.assertGreater(elevation(b, (0, 0, -1)), elevation(a, (0, 0, -1)) + .032)
+            self.assertLess(elevation(a, (1, 0, 0)), elevation(b, (1, 0, 0)) - .039)
+
     def test_scholar_shows_the_bindings_below_the_chin(self):
         for name in cuts('scholar'):
             points = vertices(model(name), 'grip_right', 'head')

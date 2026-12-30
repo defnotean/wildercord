@@ -41,6 +41,30 @@ class BowlRoadTest {
         assertTrue(CarryBowl.footing(road,-49,170,-11));
     }
 
+    @Test void luteKeepsBothShouldersOffTheBakersPostAndBothAppointments(){
+        var r=link(19);
+        var shop=ParadeCast.ALL.stream().filter(a->a.lz()==r.from().z() && a.lx()==r.from().x()+r.dx()*2)
+            .findFirst().orElseThrow();
+        assertEquals("Lute Aster",r.name());
+        assertEquals(OathholdCitizenRules.Archetype.BAKER_COOK,shop.archetype());
+        double reach=0;
+        for(int i=0;i<8*2*HALF;i++){
+            var beat=r.beat(i/8.);
+            double dx=Math.abs(beat.x()-shop.lx()),dz=Math.abs(beat.z()-shop.lz());
+            // Both body boxes and the extra horizontal push margin.
+            assertTrue(Math.max(dx,dz)>.805,"against the baker "+beat);
+            reach=Math.max(reach,dz);
+            var reverse=r.beat(2*HALF+REST-i/8.);
+            assertEquals(beat.x(),reverse.x(),1e-6);
+            assertEquals(beat.z(),reverse.z(),1e-6);
+        }
+        assertTrue(reach>.95 && reach<1.04);
+        for(int i=0;i<=END;i++){
+            assertEquals(-11,r.beat(i).z(),1e-6);
+            assertEquals(-11,r.beat(i+HALF).z(),1e-6);
+        }
+    }
+
     @Test void theRoadIsContinuousAndAllPairsHaveSixMatchingLids(){
         var names=new HashSet<String>();
         var posts=new HashSet<String>();

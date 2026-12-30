@@ -42,6 +42,26 @@ def artisan(v=1):
     m.arms(a,-1,{.4:hold(16,44,11,out=19,reach=23),.62:hold(3,33,0,out=21)})
     m.turn(a,'head',{.14:(-13,-13,3),.32:(3,-31,-7),.51:(-3,-26,9),
                      .73:(-14,-21,7),.85:(-7,21,-4)})
+    # The page rests on the left palm. Work the graphite in short
+    # strokes, lift the point, sight along the edge and re-seat it.
+    r=m.work(4.8,'rubbing')
+    support=hold(25,61,-9,out=5,reach=16)
+    m.arms(r,-1,{0:support,.31:hold(26,62,-8,out=5,reach=16),
+                 .68:hold(26,61,-9,out=4,reach=15),
+                 .85:hold(29,63,-7,out=4,reach=15),1:support})
+    high=hold(27,74,-13,out=3,reach=28,roll=-21)
+    near=hold(31,71,-16,out=2,reach=34,roll=-29)
+    far=hold(24,71,-12,out=4,reach=22,roll=-11)
+    m.arms(r,1,{0:high,.05:near,.12:far,.18:near,.24:far,.295:near,.36:far,
+                .402:hold(27,79,-9,out=4,reach=31,roll=-23),
+                .46:near,.537:far,.606:near,.66:far,.72:near,
+                .809:hold(29,85,-9,out=7,reach=20,roll=-6),
+                .917:hold(27,77,-9,out=6,reach=26,roll=-7),1:high})
+    m.turn(r,'head',{0:(-19,4,3),.22:(-17,-3,-2),.422:(-22,8,7),
+                     .669:(-16,-6,1),.83:(-5,5,-4),1:(-19,4,3)})
+    m.turn(r,'body',{0:(-9,-2,1),.43:(-12,1,1),.7:(-10,-3,3),
+                     .867:(-4,-1,-2),1:(-9,-2,1)})
+    m.soften(r)
     return finish(p,m,a)
 
 

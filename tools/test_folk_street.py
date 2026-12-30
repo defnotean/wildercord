@@ -206,3 +206,23 @@ class StreetRigTest(TestCase):
                 # Preserve the two original work beats and positions.
                 for phase, target in ((.34, (9.598, 9.565, -14.174)), (.69, (9.961, 10.995, -14.831))):
                     self.assertLess(dist(hammer(clip['animation_length'] * phase), target), .15)
+
+    def test_the_carpenter_follows_the_page_with_separate_hands(self):
+        for rig in cuts('artisan'):
+            parts=model(rig)
+            clip=actions(rig)['rubbing']
+            self.assertEqual(4.8,clip['animation_length'])
+            def grip(side, t):
+                return world_point(parts,clip,'grip_'+side,t)
+            def span(t):
+                return dist(grip('right',t),grip('left',t))
+            for t in frames(clip):
+                self.assertGreater(span(t),2.86,rig)
+                self.assertLess(span(t),5.27,rig)
+                self.assertGreater(grip('right',t)[1],grip('left',t)[1]+.29,rig)
+                self.assertLess(grip('left',t)[2],-6.0,rig)
+            for side in ('left','right'):
+                self.assertLess(dist(grip(side,0),grip(side,4.8)),.06,rig)
+            for t0,t1 in ((.05,.12),(.18,.24),(.295,.36),(.46,.537),(.606,.66)):
+                self.assertGreater(grip('right',4.8*t1)[0]-grip('right',4.8*t0)[0],1.32,rig)
+                self.assertLess(dist(grip('left',4.8*t0),grip('left',4.8*t1)),.3,rig)

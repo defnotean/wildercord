@@ -181,14 +181,17 @@ public final class RoadInnTest extends BuildingGallery {
         var target=close.position().add(0,1.1,0);
         if(both)target=target.lerp((close==cook?courier:cook).position().add(0,1.1,0),.36);
         // Only stage the visitor, on free walkable tiles in the same room.
-        for(int n:new int[]{3,2,1}){
-            var from=close.blockPosition();
+        // A walking courier can be half a block above the floor during
+        // a jump. Find the visitor's support independently on either side
+        // of the step. Keep the full body, distance and sight checks.
+        for(int dy:new int[]{0,-1,1,-2})for(int n:new int[]{3,2,1}){
+            var from=close.blockPosition().offset(0,dy,0);
             for(var tile:BlockPos.betweenClosed(from.offset(-n,0,-n),from.offset(n,0,n))){
-                var at=Vec3.atBottomCenterOf(tile);
+                double y=RoadHand.feet(level,tile);
+                var at=new Vec3(tile.getX()+.5,y,tile.getZ()+.5);
                 double d=at.distanceToSqr(close.position());
                 if(d<1.06 || d>11.6 || d<(n-.6)*(n-.6)
                         || !level.getBlockState(tile.below()).isFaceSturdy(level,tile.below(),Direction.UP))continue;
-                double y=RoadHand.feet(level,tile);
                 var p=user();
                 if(!level.noCollision(p,p.getBoundingBox().move(at.x-p.getX(),y-p.getY(),at.z-p.getZ())))continue;
                 var eye=new Vec3(at.x,y+p.getEyeHeight(),at.z);
@@ -201,7 +204,9 @@ public final class RoadInnTest extends BuildingGallery {
                 if(p.hasLineOfSight(courier) && (!both || p.hasLineOfSight(cook) && p.distanceToSqr(cook)<42))return;
             }
         }
-        throw new AssertionError("No safe view from "+close.position()+" to "+target);
+        throw new AssertionError("No safe view of "+close.position()+" to "+target+
+            " from "+user().position()+" floor "+level.getBlockState(close.blockPosition().below())+
+            " grounded "+close.onGround()+" host "+cook.position());
     }
 
     private boolean visible(Vec3 eye,Mob who){

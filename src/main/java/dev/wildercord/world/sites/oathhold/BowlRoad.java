@@ -96,17 +96,37 @@ public record BowlRoad(int number,String name,Mark from,Mark to,PlannedSpawn pos
         boolean corner=neighbor!=null && (neighbor.dx()!=i || neighbor.dz()!=k);
         double at=.728;
         double t=travel((local-REST)/(HALF-REST));
-        double d=at+(length()-2*at)*(up?t:1-t);
+        // Lute's street crosses the baker's post two blocks beyond
+        // Vesta. Turn towards the open half of the road first. Account
+        // for the arc in the stride clock on BOTH legs of the journey.
+        boolean bakery=number==19;
+        double r=.985,extra=bakery?r*(PI/2-1):0;
+        double d=at+(length()-2*at+extra)*(up?t:1-t);
+        double along=d,side=0;
         // Straight exchanges look down the road. On a corner each
         // actor looks diagonally across at their actual neighbour.
         double facing=atan2(-sign*i,sign*k);
         double angle=corner?atan2(sign*(neighbor.dx()+i),-sign*(neighbor.dz()+k)):facing+PI;
+        if(bakery){
+            if(d-at<r*PI/2){
+                double bend=(d-at)/r;
+                along=at+r*(1-cos(bend));
+                side=r*sin(bend);
+                facing+=bend-PI/2;
+            }else{
+                along=d-extra;
+                // Clear both shoulders before easing back to the line.
+                double join=clamp((along-2.91)/3.21,0,1);
+                side=r*(1-join*join*(3-2*join));
+                facing+=atan(6*r*join*(1-join)/3.21);
+            }
+        }
         double j=clamp(local/11.,0,1)-clamp((local-41)/13.,0,1);
         double spin=atan2(sin(angle-facing),cos(angle-facing));
         if(abs(spin)>PI-.001)spin=number%2==0?PI:-PI;
         // On arrival the actor is still facing their old direction.
         double start=atan2(sin(angle-facing-PI),cos(angle-facing-PI));
         double look=local<11?facing+PI+start*j:facing+spin*j;
-        return new Beat(from.x+i*d,from.z+k*d,toDegrees(look),d,up,local,pot);
+        return new Beat(from.x+i*along+k*side,from.z+k*along-i*side,toDegrees(look),d,up,local,pot);
     }
 }

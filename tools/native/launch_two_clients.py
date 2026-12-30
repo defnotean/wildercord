@@ -1,4 +1,4 @@
-"""Bounded two-JVM cast-receipt/Moon gates; no arbitrary commands or suite selectors.
+"""Bounded two-JVM cast-receipt, Moon and quay gates; no arbitrary commands or suite selectors.
 
 First export with -I tools/native/export_two_client_launch.init.gradle
 exportTwoClientLaunch -PtwoClientSuite=cast-receipt. Then launch that exact export
@@ -135,7 +135,18 @@ MOON_CASE_WITNESSES = ("case-00-ready.properties", *MOON_CLOCK_WITNESSES, "case-
                        "host-case-00-observed.properties", "peer-case-00-observed.properties", "case-00-passed.properties")
 
 
+QUAY = "quay"
+QUAY_CASES = ("two_readers", "one_promise", "return_to_curios")
+QUAY_TERMINALS = {"host-quay-passed.properties": "host", "peer-quay-passed.properties": "peer",
+                  "peer-disconnected.properties": "peer"}
+
+
 def selection(suite=SUITE, profile="aura", case=None, observer_angle=None):
+    if suite == QUAY:
+        require(profile == QUAY and case is None and observer_angle is None, "Quay requires both readers and the complete route")
+        return {"suite": QUAY, "profile": QUAY, "contract": "src/gametest/resources/quay-native-contract.json",
+                "entrypoint": "dev.wildercord.world.sites.oathhold.SharedCounter", "cases": list(QUAY_CASES),
+                "profiles": PROFILES, "terminals": QUAY_TERMINALS, "mixins": (), "maxTimeoutSeconds": 600}
     if suite == SUITE:
         require(profile in ("aura", *COUNTER_PROFILES) and case is None and observer_angle is None,
                 "Cast receipts require a fixed aura profile and the complete 54-case roster")
@@ -192,6 +203,12 @@ def output_path(path, root):
 def digest(path):
     """Shared with the Gradle exporter: sorted relative name, NUL, file hash, LF."""
     path = Path(path)
+    # The same local Gradle cache can exceed MAX_PATH for some artifacts.
+    # Use extended names only for disk I/O. The signed launch paths, root
+    # containment checks and relative names in directory hashes stay unchanged.
+    if os.name == "nt" and path.is_absolute() and re.fullmatch(r"[A-Za-z]:", path.drive):
+        require(".." not in path.parts, "Unnormalized input")
+        path = Path("\\\\?\\" + str(path))
     require(not path.is_symlink(), "Symlink runtime input: " + str(path))
     result = hashlib.sha256()
     if path.is_dir():
@@ -316,6 +333,7 @@ def load_contract(root, selected=None):
             and contract.get("entrypoint") == selected["entrypoint"], "Unexpected source-controlled suite contract")
     cases = contract.get("cases")
     require(cases == selected["cases"] and contract.get("expectedCount") == len(cases),
+            "Quay requires both readers, one promise and the return" if selected["suite"] == QUAY else
             "Cast contract requires the exact ordered 54-case roster" if selected["suite"] == SUITE
             else "Moon contract requires the one exact fixed release case")
     require(contract.get("limits") == {"maxJvms": 2, "maxHeapMiBPerJvm": 2048, "maxCases": len(cases), "maxTimeoutSeconds": selected["maxTimeoutSeconds"]},
@@ -325,6 +343,8 @@ def load_contract(root, selected=None):
                  **{key: {"username": value[0], "offlineUuid": value[1], "expectedSkin": value[2]} for key, value in COUNTER_PROFILES.items()}}
                 if selected["suite"] == SUITE else
                 {key: {"username": value[0], "offlineUuid": value[1], "skin": value[2]} for key, value in MOON_PROFILES.items()})
+    if selected["suite"] == QUAY:
+        profiles = {QUAY: {"username": PROFILES["host"][0], "offlineUuid": PROFILES["host"][1]}}
     require(contract.get("profiles") == profiles, "Invalid fixed host profiles")
     require(contract.get("peerProfile") == {"username": PROFILES["peer"][0], "offlineUuid": PROFILES["peer"][1]}, "Invalid fixed peer profile")
     if selected["suite"] == SUITE:
@@ -362,6 +382,8 @@ def validate_launch(launch, path, root, selected=None):
     require(descriptor.name == "fabric.mod.json" and digest(descriptor) == launch["descriptorSha256"], "Generated descriptor changed after export")
     descriptor_data = json.loads(descriptor.read_text())
     require(descriptor_data["entrypoints"]["fabric-client-gametest"] == [selected["entrypoint"]], "Descriptor must select exactly the supervised fixture")
+    if selected["suite"] == QUAY:
+        require(launch.get("maxTimeoutSeconds") == 600, "Quay export must bind the 600-second ceiling")
     if selected["suite"] == MOON_SUITE:
         require(launch.get("maxTimeoutSeconds") == MOON_MAX_TIMEOUT, "Moon export must bind the 180-second ceiling")
         require("crimson-moon-owner-gametest.mixins.json" not in descriptor_data.get("mixins", []), "Paired Moon hooks must not be injected twice")
@@ -459,13 +481,51 @@ def validate_witnesses(ipc, identity, cases, jobs, selected=None):
         values = read_properties(ipc / filename)
         for key, value in {**identity, "role": role, "pid": str(pids[role]), "cases": ",".join(cases)}.items():
             require(values.get(key) == value, filename + " has mismatched " + key)
-    if selected["suite"] == MOON_SUITE:
+    if selected["suite"] == QUAY:
+        validate_quay(ipc, identity, pids)
+    elif selected["suite"] == MOON_SUITE:
         validate_moon_evidence(ipc, identity, pids)
     else:
         require(cases == list(CASES), "Terminal evidence must cover the exact ordered 54-case roster")
         validate_life_witnesses(ipc, identity, pids)
         validate_counter_witnesses(ipc, identity, pids, selected)
     return list(selected["terminals"])
+
+
+def validate_quay(ipc, identity, pids):
+    """Each image belongs to a particular connected viewer and meeting."""
+    host, peer = (identity[key] for key in ("hostUuid", "peerUuid"))
+    require(host != peer, "Need two readers")
+    prior = 0
+    frames = set()
+    for index, case in enumerate(QUAY_CASES):
+        snapshots = []
+        for role, actor, other in (("host", host, peer), ("peer", peer, host)):
+            name = role + "-" + case
+            proof = read_properties(ipc / (name + ".properties"))
+            expected = {**identity, "pid": str(pids[role]), "role": role, "case": case,
+                        "viewer": actor, "other": other, "ownLetter": str(role == "host").lower(),
+                        "otherLetter": "false", "actors": "2", "link": str(1 + int(index == 2))}
+            for key, value in expected.items():
+                require(proof.get(key) == value, name + " has mismatched " + key)
+            require(re.fullmatch(r"[1-9][0-9]{0,9}", proof.get("tick", "")), name + " has no shared tick")
+            tick = int(proof["tick"])
+            require(tick > prior, "Stale paired capture")
+            snapshots.append(tick)
+            if index > 0:
+                require(proof.get("promised") == host and proof.get("rejected") == peer, "Wrong promise owner")
+            frame = ipc / (name + ".png")
+            require(not frame.is_symlink() and frame.is_file() and 4096 < frame.stat().st_size < 8*1024*1024,
+                    "Expected a bounded screenshot for " + name)
+            with frame.open("rb") as stream:
+                head = stream.read(24)
+            require(head[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" and int.from_bytes(head[16:20], "big") >= 640
+                    and int.from_bytes(head[20:24], "big") >= 360, "Invalid quay capture")
+            value = digest(frame)
+            require(value == proof.get("picture") and value not in frames, "Changed or duplicate capture for " + name)
+            frames.add(value)
+        require(snapshots[0] == snapshots[1], "Clients did not acknowledge the same server rendezvous")
+        prior = snapshots[0]
 
 
 def witness(ipc, filename, role, identity, pids):
@@ -1401,7 +1461,10 @@ def run(options, root=ROOT, *, already_locked=False):
                     break
                 time.sleep(.25)
             report["witnesses"] = validate_witnesses(ipc, identity, contract["cases"], jobs, selected)
-            if selected["suite"] == MOON_SUITE:
+            if selected["suite"] == QUAY:
+                report.update(sharedServer=True, seededLetter=True, twoClientScreens=True, pixelQualityReviewed=False,
+                              proofScope="dedicated loopback with two development players and a reconnect")
+            elif selected["suite"] == MOON_SUITE:
                 report.update(releaseImageDamageOrderVerified=True, serverReleaseFrameCorrespondenceVerified=False,
                               pixelQualityReviewed=False, proofScope="rendered ACTIVE and causal release/image/damage interval")
             else:
@@ -1443,11 +1506,11 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("launch", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--suite", choices=(SUITE, MOON_SUITE), required=True)
-    parser.add_argument("--profile", choices=("aura", *COUNTER_PROFILES, *MOON_PROFILES), required=True)
+    parser.add_argument("--suite", choices=(SUITE, MOON_SUITE, QUAY), required=True)
+    parser.add_argument("--profile", choices=("aura", *COUNTER_PROFILES, *MOON_PROFILES, QUAY), required=True)
     parser.add_argument("--case", choices=(MOON_CASE,))
     parser.add_argument("--observer-angle", choices=MOON_ANGLES)
-    parser.add_argument("--timeout", type=int, help="Seconds; default and ceiling: cast-receipt 900, moon 180")
+    parser.add_argument("--timeout", type=int, help="Seconds; default and ceiling: cast-receipt 900, moon 180, quay 600")
     parser.add_argument("--accepted-eula", type=Path)
     options = parser.parse_args(argv)
     try:

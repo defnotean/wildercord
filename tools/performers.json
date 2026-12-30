@@ -3790,6 +3790,241 @@
           "end": 9.55
         }
       ]
+    },
+    "brasspin": {
+      "scene": "tilt",
+      "name": "Matthias Aldric Ambercrest",
+      "pronounce": "Pronounce muh THY us, ALL drik, AM ber krest",
+      "direction": "The carpenter works slowly. He is warm, deliberate and scratchy, with an amused intake of breath just before he makes a joke.",
+      "voice": "voice_vc_e73ffe29789c_735bd5eddc09440caf043c07451aee5c",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 separate takes kept from a dry 17.6 s reading.",
+      "source": "d8e3fdd98f2f3d617940af82c103100f0c2d633e2a689d323af49b7995803f02",
+      "takes": [
+        {
+          "key": "graphite",
+          "cue": "patiently explaining what was on the rail",
+          "text": "Those are on the wood. I rubbed the side of a pencil over it.",
+          "start": 0.52,
+          "end": 4.77
+        },
+        {
+          "key": "height",
+          "cue": "incredulous, the pitch lifts on tall",
+          "text": "You were that tall?",
+          "start": 5.64,
+          "end": 7.94
+        },
+        {
+          "key": "sly",
+          "cue": "warm and teasing him, almost a laugh",
+          "text": "Then I'd better draw the box as well.",
+          "start": 8.81,
+          "end": 11.91
+        },
+        {
+          "key": "spare",
+          "cue": "quietly offering to make something",
+          "text": "I'll have a spare copy for you next time I come ashore.",
+          "start": 12.78,
+          "end": 16.73
+        }
+      ]
+    },
+    "tatters": {
+      "scene": "tilt",
+      "name": "Matthias Aldric Ambercrest",
+      "pronounce": "Pronounce muh THY us, ALL drik, AM ber krest",
+      "direction": "The carpenter works slowly. He is warm, deliberate and scratchy, with an amused intake of breath just before he makes a joke.",
+      "voice": "voice_vc_e73ffe29789c_735bd5eddc09440caf043c07451aee5c",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 separate takes kept from a dry 16.5 s reading.",
+      "source": "256a1ba3a78092cf13549c40f840929074c40beb699773bf66b0daa2a0fa1c51",
+      "takes": [
+        {
+          "key": "lid",
+          "cue": "a proud grin as he unfolds the new paper",
+          "text": "There you are. I put a little hinge on the lid.",
+          "start": 0.52,
+          "end": 4.22
+        },
+        {
+          "key": "nail",
+          "cue": "tender and proud",
+          "text": "Every mark is in its place. Even that bent nail.",
+          "start": 5.09,
+          "end": 8.93
+        },
+        {
+          "key": "stand",
+          "cue": "giving a joke a little room to land",
+          "text": "Try standing on the drawing.",
+          "start": 9.8,
+          "end": 12.25
+        },
+        {
+          "key": "old",
+          "cue": "teasing an old friend",
+          "text": "We could measure you again.",
+          "start": 13.12,
+          "end": 15.62
+        }
+      ]
+    },
+    "lamplight": {
+      "scene": "tilt",
+      "name": "Matthias Aldric Ambercrest",
+      "pronounce": "Pronounce muh THY us, ALL drik, AM ber krest",
+      "direction": "The carpenter works slowly. He is warm, deliberate and scratchy, with an amused intake of breath just before he makes a joke.",
+      "voice": "voice_vc_e73ffe29789c_735bd5eddc09440caf043c07451aee5c",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 3 separate takes kept from a dry 13 s reading.",
+      "source": "e26ae33d4c1bd8364d6a6fcf46f3771bfe847e9cdf3368b4b4cd05dce41acdcd",
+      "takes": [
+        {
+          "key": "box",
+          "cue": "conspiratorial",
+          "text": "A very small box, low in the corner.",
+          "start": 0.52,
+          "end": 3.82
+        },
+        {
+          "key": "leave",
+          "cue": "agreeing quietly",
+          "text": "The rail by itself, then.",
+          "start": 4.69,
+          "end": 7.18
+        },
+        {
+          "key": "thanks",
+          "cue": "offering the sheet",
+          "text": "Here, keep this one. You helped me with the drawing.",
+          "start": 8.05,
+          "end": 12.13
+        }
+      ]
+    },
+    "quilltip": {
+      "scene": "tilt",
+      "name": "Corin Valemont",
+      "pronounce": "KOR in, VAL uh mont",
+      "direction": "Careful enunciation behind a neat, wry manner. A private show of pride gives way to embarrassed laughter. The patrician takes the joke well.",
+      "voice": "voice_vc_e73ffe29789c_591c09b26d414a3c9b099bd17d7b58db",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 7 separate takes kept from a dry 54.9 s reading.",
+      "source": "9c5dcfd34dbeda3d6d51843b95f7ceb56276190245de0ced0cb2c7a9e4ab1254",
+      "takes": [
+        {
+          "key": "line",
+          "cue": "quiet puzzle",
+          "text": "You've got a row of little cuts here. Did the paper tear?",
+          "start": 0.52,
+          "end": 4.72
+        },
+        {
+          "key": "mine",
+          "cue": "a soft surprised intake, a memory suddenly obvious",
+          "text": "Oh. Those are heights. That one's mine, just under the bolt.",
+          "start": 5.59,
+          "end": 10.1
+        },
+        {
+          "key": "crate",
+          "cue": "admitting this in a low amused rush",
+          "text": "I was standing on a box. Nobody thought to check.",
+          "start": 10.97,
+          "end": 14.79
+        },
+        {
+          "key": "secret",
+          "cue": "embarrassed but quite enjoying it",
+          "text": "Oh, be fair. I've kept that quiet for years.",
+          "start": 15.66,
+          "end": 19.43
+        },
+        {
+          "key": "bring",
+          "cue": "a private request, gently earnest",
+          "text": "Bring it here when you're done. Let me see it first.",
+          "start": 20.3,
+          "end": 23.96
+        },
+        {
+          "key": "yes",
+          "cue": "recognition breaks into a delighted laugh",
+          "text": "You even put the hinge on the wrong side. That's my box!",
+          "start": 24.83,
+          "end": 29.04
+        },
+        {
+          "key": "grin",
+          "cue": "relief, a lowering of the voice",
+          "text": "You left the box out. Thank you.",
+          "start": 29.91,
+          "end": 32.87,
+          "out": 33.32
+        }
+      ]
+    },
+    "ink": {
+      "scene": "tilt",
+      "name": "Corin Valemont",
+      "pronounce": "KOR in, VAL uh mont",
+      "direction": "Careful enunciation behind a neat, wry manner. A private show of pride gives way to embarrassed laughter. The patrician takes the joke well.",
+      "voice": "voice_vc_e73ffe29789c_591c09b26d414a3c9b099bd17d7b58db",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 2 separate takes kept from a dry 17 s reading.",
+      "source": "81aaeb02d10ce67d3d5056a25cddbce97de7c5a5601d6e781c1461e36ed11a57",
+      "takes": [
+        {
+          "key": "step",
+          "cue": "gladly playing the fool",
+          "text": "I refuse to stand still for either of you.",
+          "start": 9.43,
+          "end": 12.62,
+          "in": 8.94
+        },
+        {
+          "key": "shoe",
+          "cue": "a wry comeback",
+          "text": "Let me find my tall shoes first.",
+          "start": 13.49,
+          "end": 16.13
+        }
+      ]
+    },
+    "trace": {
+      "scene": "tilt",
+      "name": "Corin Valemont",
+      "pronounce": "KOR in, VAL uh mont",
+      "direction": "Careful enunciation behind a neat, wry manner. A private show of pride gives way to embarrassed laughter. The patrician takes the joke well.",
+      "voice": "voice_vc_e73ffe29789c_591c09b26d414a3c9b099bd17d7b58db",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 3 separate takes kept from a dry 14.1 s reading.",
+      "source": "1cb3475c55fb201796c1e6a1e788eb57d23169a26b341b539b5b62fc0cefc926",
+      "takes": [
+        {
+          "key": "push",
+          "cue": "a nervous bargain",
+          "text": "One little box. No arrows pointing to it.",
+          "start": 0.52,
+          "end": 4.36
+        },
+        {
+          "key": "relief",
+          "cue": "exhales, grateful",
+          "text": "You've spared me a great deal of explaining.",
+          "start": 5.23,
+          "end": 8.68
+        },
+        {
+          "key": "unfold",
+          "cue": "holding out a folded piece of paper",
+          "text": "I've got something for you. Go on, open it.",
+          "start": 9.55,
+          "end": 13.24
+        }
+      ]
     }
   }
 }

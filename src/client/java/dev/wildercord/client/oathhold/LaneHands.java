@@ -5,6 +5,7 @@ import dev.wildercord.Wildercord;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.LaneTrip;
 import dev.wildercord.world.sites.oathhold.BreadPass;
+import dev.wildercord.world.sites.oathhold.LowBank;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -33,6 +34,12 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         float t=BreadPass.age(cue,actor.level().getGameTime())+p;
         var role=BreadPass.turn(cue);
         if(!BreadPass.passing(cue)){
+            int picture=LowBank.paper(actor);
+            if(picture>0){
+                var hands=new LaneHands(READ,"study_standing",t/20%6.21F,1,-picture-1,null);
+                v.setData(KIT,hands);
+                return hands;
+            }
             boolean voice=role==BreadPass.Turn.SPEAK && t<61;
             return new LaneHands(REST,voice?"answer":"attend",voice?t/20:t/20%3.2F,
                 clamp(t/5,0,1)*(voice?1:.804F),0,null);
@@ -51,6 +58,13 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         if(actor.doorstep()!=0){
             var meeting=doorstep(actor,v,p,actor.doorstep());
             if(meeting!=null)return meeting;
+        }
+        if(LowBank.atWork(actor)){
+            int mark=LowBank.paper(actor);
+            float t=LowBank.elapsed(mark,actor.level().getGameTime())+p;
+            var h=new LaneHands(READ,"rubbing",t*.05F,1,(mark&7)==4?-5:-4,null);
+            v.setData(KIT,h);
+            return h;
         }
         var duty=actor.activity();
         float t=max(0,actor.level().getGameTime()-(actor.outing()>>>6)+p);
@@ -166,6 +180,10 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
             default->true;
         })return;
         Matrix4f a=mesh.posedSocket("grip_right",carrying,base,time,action,sec,weight);
+        if(f.pose==READ && f.tone<=-4){
+            f.pencil(view,stack,out,a,mesh.posedSocket("grip_left",carrying,base,time,action,sec,weight));
+            return;
+        }
         double x=a.m30(),y=a.m31(),z=a.m32(),bank=0,turn=0;
         if(f.pose==LOAF || f.pose==PARCEL || f.pose==READ || f.pose==HANDOFF || f.pose==COLLECT){
             Matrix4f b=mesh.posedSocket("grip_left",carrying,base,time,action,sec,weight);
@@ -236,7 +254,59 @@ public record LaneHands(Act pose,String motion,float sec,float mix,int tone,Parc
         }
         d.pop();
     }
+    private void pencil(LivingEntityRenderState view,PoseStack stack,SubmitNodeCollector out,
+                        Matrix4f writing,Matrix4f holding){
+        // Follow both sampled wrists. The page is pinned under the left
+        // thumb. Convert the moving right grip to the page's own axes.
+        double tilt=.319;
+        double x=(writing.m30()-holding.m30())/16.-.137;
+        double h=(writing.m31()-holding.m31())/16.+.011;
+        double u=(writing.m32()-holding.m32())/16.+.042;
+        double y=h*cos(tilt)+u*sin(tilt),z=u*cos(tilt)-h*sin(tilt);
+        double lift=.044*max(0,1-abs(sec-1.929)/.31)+.057*max(0,1-abs(sec-3.98)/.54);
+        double px=clamp(x-.079,-.181,.139),py=.026+lift,pz=clamp(z-.057,-.135,.117);
+        double tx=x+.083,ty=y+.077,tz=z+.084;
+        int light=view.lightCoords;
+        stack.pushPose();
+        stack.translate(holding.m30(),holding.m31(),holding.m32());
+        stack.scale(16,16,16);
+        out.order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(WHITE),(pose,ink)->{
+            var d=new FairPaint(pose,ink);
+            d.lit(light);
+            d.push(.137,-.011,-.042).tip(tilt);
+            drawing(d,tone==-5);
+            d.stroke(px,py,pz,x,y,z,.016,0x553a23);
+            d.stroke(px,py,pz,px+(x-px)*.19,py+(y-py)*.19,pz+(z-pz)*.19,.009,0x2d2430);
+            d.stroke(x,y,z,tx,ty,tz,.016,0xd98932);
+            d.box(tx,ty,tz,.023,.021,.022,0xf8cb65);
+            d.pop();
+        });
+        stack.popPose();
+    }
+    private static void rubbing(FairPaint d,boolean hinge){
+        d.push(0,.023,-.082).tip(.733);
+        drawing(d,hinge);
+        d.pop();
+    }
+    private static void drawing(FairPaint d,boolean hinge){
+        d.box(0,0,0,.483,.014,.393,0xe3bf88);
+        d.box(.012,.007,-.009,.454,.009,.368,0xffe2a8);
+        d.box(-.059,.014,-.057,.053,.006,.218,0xd18541);
+        d.box(0,.021,-.039,.419,.007,.049,0x9b5229);
+        for(int i=0;i<3;i++)d.box(-.057,.021,-.088-i*.024,.021,.006,.009,0x612913);
+        d.box(-.106,.017,.118,.155,.006,.02,0x703422);
+        d.box(-.097,.017,.089,.097,.006,.034,0xdb8c3b);
+        if(hinge){
+            d.box(.115,.014,.091,.142,.011,.108,0xa95c28);
+            d.box(.115,.021,.069,.141,.006,.012,0x5f2e24);
+            d.box(.114,.025,.082,.025,.006,.037,0xffc54b);
+        }else{
+            d.push(.112,.016,.087).yaw(.58).box(0,0,0,.131,.007,.019,0x653322);
+            d.pop();
+        }
+    }
     private void prop(FairPaint d,double sway){
+        if(pose==READ && tone<BREAKFAST){rubbing(d,tone==-3);return;}
         if(tone==BREAKFAST && (pose==HANDOFF || pose==COLLECT)){bread(d);return;}
         switch(pose){
             case LOAF->{

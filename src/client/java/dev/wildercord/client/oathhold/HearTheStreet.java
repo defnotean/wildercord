@@ -5,6 +5,7 @@ import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.folk.RoadCompany;
 import dev.wildercord.folk.RoadHand;
 import dev.wildercord.world.sites.oathhold.CityHours;
+import dev.wildercord.world.sites.oathhold.LowBank;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.Teahouse;
 import java.util.ArrayList;
@@ -78,9 +79,14 @@ public final class HearTheStreet {
             String sound=actor instanceof SectMember m?school(m,now):
                 actor instanceof OathholdCitizen a?town(a,now,seed):road(actor,now);
             if(sound==null)continue;
-            due.put(actor.getId(),now+24+Math.floorMod(seed+now,31));
+            boolean paper=sound.equals("graphite") || sound.equals("crease");
+            due.put(actor.getId(),paper?now+22:now+24+Math.floorMod(seed+now,31));
             Vec3 at=actor.position().add(0,actor.getBbHeight()*.53,0);
             float gain=.45F,pitch=.892F+.013F*(seed%12)+.005F*Math.floorMod(now,7);
+            if(paper){
+                at=at.add(actor.getForward().scale(.31)).add(0,.07,0);
+                gain=sound.equals("graphite")?.322F:.256F;
+            }
             if(sound.equals("toll") && actor instanceof OathholdCitizen founder){
                 at=WorkshopSound.bell(founder,now);
                 if(at==null)continue;
@@ -137,10 +143,13 @@ public final class HearTheStreet {
         return e.position().distanceToSqr(e.xo,e.yo,e.zo)>.0008;
     }
     private static String town(OathholdCitizen a,long now,int seed){
-        if(a.atOars() || a.isPassenger() || a.guardCue()!=0 || a.offDuty() || a.line()!=0)return null;
+        if(a.atOars() || a.isPassenger() || a.guardCue()!=0 || a.isTrading())return null;
+        // The special drawing replaces both tools and the looping job cue.
+        if(LowBank.atWork(a))return BerthSound.paper(LowBank.paper(a),now);
+        if(a.offDuty() || a.line()!=0)return null;
         // These workers sway at their bench. A small displacement here
         // is part of the stroke, not a commute through the shop.
-        if(a.isTrading() || now-dev.wildercord.folk.LocalFolk.greeting(a)<88)return null;
+        if(now-dev.wildercord.folk.LocalFolk.greeting(a)<88)return null;
         var f=a.atSill();
         if(f!=null)return a.lighting()?CounterSound.at(f,now):null;
         long t=now-(a.outing()>>>6);

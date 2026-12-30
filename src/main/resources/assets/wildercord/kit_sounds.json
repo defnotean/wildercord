@@ -1815,6 +1815,9 @@
     "house_behind_coin": {
       "part": "house"
     },
+    "house_behind_crease": {
+      "part": "house"
+    },
     "house_behind_cups": {
       "part": "house"
     },
@@ -1825,6 +1828,9 @@
       "part": "house"
     },
     "house_behind_flue": {
+      "part": "house"
+    },
+    "house_behind_graphite": {
       "part": "house"
     },
     "house_behind_heavy": {
@@ -1953,6 +1959,9 @@
     "house_count": {
       "part": "house"
     },
+    "house_crease": {
+      "part": "house"
+    },
     "house_cups": {
       "part": "house"
     },
@@ -1969,6 +1978,9 @@
       "part": "house"
     },
     "house_flue": {
+      "part": "house"
+    },
+    "house_graphite": {
       "part": "house"
     },
     "house_gull": {
@@ -2001,6 +2013,9 @@
     "house_hall_coin": {
       "part": "house"
     },
+    "house_hall_crease": {
+      "part": "house"
+    },
     "house_hall_cups": {
       "part": "house"
     },
@@ -2011,6 +2026,9 @@
       "part": "house"
     },
     "house_hall_flue": {
+      "part": "house"
+    },
+    "house_hall_graphite": {
       "part": "house"
     },
     "house_hall_heavy": {
@@ -2107,6 +2125,9 @@
       "part": "house"
     },
     "house_land": {
+      "part": "house"
+    },
+    "house_lapping": {
       "part": "house"
     },
     "house_latch": {
@@ -4582,6 +4603,75 @@
       "part": "voice"
     },
     "voice_slate_wrist": {
+      "part": "voice"
+    },
+    "voice_tilt_box": {
+      "part": "voice"
+    },
+    "voice_tilt_bring": {
+      "part": "voice"
+    },
+    "voice_tilt_crate": {
+      "part": "voice"
+    },
+    "voice_tilt_graphite": {
+      "part": "voice"
+    },
+    "voice_tilt_grin": {
+      "part": "voice"
+    },
+    "voice_tilt_height": {
+      "part": "voice"
+    },
+    "voice_tilt_leave": {
+      "part": "voice"
+    },
+    "voice_tilt_lid": {
+      "part": "voice"
+    },
+    "voice_tilt_line": {
+      "part": "voice"
+    },
+    "voice_tilt_mine": {
+      "part": "voice"
+    },
+    "voice_tilt_nail": {
+      "part": "voice"
+    },
+    "voice_tilt_old": {
+      "part": "voice"
+    },
+    "voice_tilt_push": {
+      "part": "voice"
+    },
+    "voice_tilt_relief": {
+      "part": "voice"
+    },
+    "voice_tilt_secret": {
+      "part": "voice"
+    },
+    "voice_tilt_shoe": {
+      "part": "voice"
+    },
+    "voice_tilt_sly": {
+      "part": "voice"
+    },
+    "voice_tilt_spare": {
+      "part": "voice"
+    },
+    "voice_tilt_stand": {
+      "part": "voice"
+    },
+    "voice_tilt_step": {
+      "part": "voice"
+    },
+    "voice_tilt_thanks": {
+      "part": "voice"
+    },
+    "voice_tilt_unfold": {
+      "part": "voice"
+    },
+    "voice_tilt_yes": {
       "part": "voice"
     },
     "voice_tyne_closer": {

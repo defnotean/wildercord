@@ -87,6 +87,12 @@ final class WeatherSound {
             var boat=harbor(room,eye,near,wind,day);
             if(boat!=null)return boat;
         }
+        if((wind&1)==0){
+            var rail=BerthSound.rail(room,eye.blockPosition(),wind>>>1);
+            if(rail!=null && RoomSound.outside(room,BlockPos.containing(rail)))
+                return new Cue("lapping",rail,room.isRainingAt(BlockPos.containing(rail))?.42F:.367F,
+                    .939F+.01F*Math.floorMod(wind,12));
+        }
         // Twelve short columns around the listener. Weather can
         // reach an orchard or a field even if no worker is loaded.
         // Never advance the game's random source for a mix choice.

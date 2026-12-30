@@ -99,6 +99,46 @@ final class RoomSoundTest {
         assertEquals(SEALED,RoomSound.between(room,ear,tree,true));
     }
 
+    @Test void aBankNeedsRealOpenWaterAndAStandingChainOrBollard(){
+        for(var facing:Direction.Plane.HORIZONTAL){
+            var room=new Room();
+            var eye=new BlockPos(-122,104,307);
+            var lip=eye.relative(facing,7);
+            room.cells.put(lip,Blocks.IRON_CHAIN.defaultBlockState());
+            room.cells.put(lip.below(),Blocks.STONE.defaultBlockState());
+            var water=lip.relative(facing).below(2);
+            for(int i=-1;i<=1;i++)room.cells.put(water.relative(facing.getClockWise(),i),Blocks.WATER.defaultBlockState());
+            var source=BerthSound.rail(room,eye,-13);
+            assertNotNull(source);
+            assertTrue(source.distanceToSqr(Vec3.atBottomCenterOf(lip))<.4);
+            assertEquals(OPEN,RoomSound.between(room,Vec3.atCenterOf(eye).add(0,1.12,0),source,false));
+            room.cells.put(water.above(),Blocks.OAK_PLANKS.defaultBlockState());
+            assertNull(BerthSound.rail(room,eye,51));
+            room.cells.remove(water.above());
+            room.cells.remove(lip);
+            assertNull(BerthSound.rail(room,eye,14));
+            room.cells.put(lip,Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState());
+            assertNotNull(BerthSound.rail(room,eye,5));
+            room.cells.remove(water.relative(facing.getCounterClockWise()));
+            assertNull(BerthSound.rail(room,eye,4));
+        }
+    }
+    @Test void twoStrokesFollowedByThePaperTurningAndNothingOnEitherLift(){
+        long start=65526;
+        int paper=((int)start<<3)|4;
+        int graphite=0,crease=0;
+        for(int i=-3;i<121;i++){
+            assertNull(BerthSound.paper(1,start+i));
+            var accent=BerthSound.paper(paper,start+i);
+            if("graphite".equals(accent))graphite++;
+            if("crease".equals(accent))crease++;
+            if(i<0 || i>90 || i>=33 && i<43 || i>=69 && i<78)assertNull(accent);
+        }
+        assertEquals(10,graphite);
+        assertEquals(4,crease);
+        assertTrue(CounterSound.cooldown("house_graphite")<40);
+        assertTrue(CounterSound.cooldown("house_lapping")>6.33*20);
+    }
     @Test void environmentalAttemptsAreSparseAndIndependentOfTheLevelRng(){
         var winds=new HashSet<Integer>();
         var gaps=new HashSet<Integer>();
