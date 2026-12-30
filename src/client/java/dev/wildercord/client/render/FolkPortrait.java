@@ -277,6 +277,8 @@ public final class FolkPortrait {
                     snap=new Frame(snap.role,"",snap.scale,snap.yaw,snap.age,null,0,0,1,"unarmed",snap.palette,null);
                 }
             }
+            if(!citizen.atOars() && line==0 && event==0 && !citizen.isPassenger())
+                VisitorGaze.capture(citizen,v,partial);
         }else{
             var local=LocalFolk.look(entity);
             var visitor=HarborPerson.look(entity);
@@ -585,6 +587,8 @@ public final class FolkPortrait {
             // The bed and the boat both set their passenger's bearing.
             float bearing="sleep".equals(s.gesture) || "row".equals(s.gesture)
                 || "cast".equals(s.gesture) || "round".equals(s.gesture)?s.yaw:v.bodyRot;
+            var guest=v.getData(VisitorGaze.KEY);
+            if(guest!=null)bearing=guest.bearing();
             RenderCompat.rotateDegrees(stack,Axis.YP,180-bearing);
             if("covered".equals(s.kit)){
                 dev.wildercord.client.oathhold.Sickroom.submit(v,stack,collector);
@@ -614,8 +618,12 @@ public final class FolkPortrait {
                 if(carrying==null && s.role.startsWith("city_cleric") && "".equals(s.kit))
                     dev.wildercord.client.trials.AbbeySmoke.draw(stack,collector,mesh,base,age,action,seconds,weight,
                         yaw,pitch,s.age,v.walkAnimationSpeed,v.distanceToCameraSq,light);
+                var attention=guest==null?null:guest.aim(
+                    mesh.posedSocket("head",carrying,base,age,action,seconds,weight),unit,yaw,pitch,mesh.civicEyes());
                 collector.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(skin),
-                    (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,yaw,pitch,s.kit,s.palette,pose,buffer,light,overlay));
+                    (pose,buffer)->mesh.carryingResident(carrying,base,age,action,seconds,weight,
+                    attention==null?yaw:attention.yaw(),attention==null?pitch:attention.pitch(),
+                    s.kit,s.palette,pose,buffer,light,overlay,attention==null?null:attention.eyes()));
             }
         }finally{
             stack.popPose();

@@ -474,6 +474,9 @@ public class OathholdCitizen extends WanderingTrader {
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> ON_DOORSTEP =
         SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> STREET_GLANCE =
+        SynchedEntityData.defineId(OathholdCitizen.class,EntityDataSerializers.LONG);
+    public long streetGlance(){return entityData.get(STREET_GLANCE);}
     public long doorstep(){return entityData.get(ON_DOORSTEP);}
     void doorstep(long role){entityData.set(ON_DOORSTEP,role);}
     private WatchPatrol response;
@@ -551,6 +554,7 @@ public class OathholdCitizen extends WanderingTrader {
 		builder.define(OUTING,0L);
         builder.define(ON_GUARD,0L);
         builder.define(ON_DOORSTEP,0L);
+        builder.define(STREET_GLANCE,0L);
 		builder.define(DATA_WAVE_TICK, 0);
 		builder.define(DATA_AT_OARS, false);
 		builder.define(SPECTATOR, 0L);
@@ -626,9 +630,27 @@ public class OathholdCitizen extends WanderingTrader {
             && !isTrading() && !isPassenger() && !isSleeping() && !isBaby();
     }
 
+    private void turnToVisitor(ServerPlayer p){
+        var act=LaneTrip.act(walkAbout());
+        boolean seated=act.seated() && act!=LaneTrip.Act.RISE;
+        if(seated && waveTick()>0)entityData.set(DATA_WAVE_TICK,0);
+        float yaw=yBodyRot;
+        var market=away.market;
+        if(seated && market!=null && market.atStop() && market.venue()!=null){
+            var seat=market.venue().place().toward();
+            if(seat!=null)yaw=(float)Math.toDegrees(Math.atan2(-seat.getStepX(),seat.getStepZ()));
+        }
+        entityData.set(STREET_GLANCE,StreetGlance.start(p.getId(),level().getGameTime(),yaw,seated));
+    }
+
+    private void endVisit(){
+        neighbour=null;
+        if(streetGlance()!=0)entityData.set(STREET_GLANCE,0L);
+    }
+
     void listenAtWindow(ServerPlayer p,boolean first,boolean done){
         if(done){
-            if(p.getUUID().equals(neighbour))neighbour=null;
+            if(p.getUUID().equals(neighbour))endVisit();
         }else if(willing(p)){
             if(first && (games!=null || club!=null || sand!=null || party!=null)){
                 attention=null;
@@ -636,9 +658,10 @@ public class OathholdCitizen extends WanderingTrader {
                 if(games!=null)games.interrupt();
                 if(sand!=null)sand.interrupt();
             }
+            if(first && ordinary() && line()==0)turnToVisitor(p);
             neighbour=p.getUUID();
             listeningUntil=level().getGameTime()+dev.wildercord.folk.FolkTalk.TIMEOUT;
-            if(first && line()==0)triggerWorkSwing();
+            if(first && line()==0 && !StreetGlance.seated(streetGlance()))triggerWorkSwing();
             dev.wildercord.folk.LocalFolk.greet(this,first);
             getNavigation().stop();
         }
@@ -651,7 +674,7 @@ public class OathholdCitizen extends WanderingTrader {
             if(now>=listeningUntil || !(visitor instanceof ServerPlayer guest) || !guest.isAlive()
                     || guest.isSpectator() || distanceToSqr(guest)>36 || !willing(guest)
                     || !dev.wildercord.folk.FolkTalk.listening(guest,this)){
-                neighbour=null;
+                endVisit();
                 courier=null;
                 supperGuest=null;
                 caller=null;
@@ -659,6 +682,12 @@ public class OathholdCitizen extends WanderingTrader {
             }
             getNavigation().stop();
             getLookControl().setLookAt(guest,34,28);
+            if(StreetGlance.seated(streetGlance()) && LaneTrip.act(walkAbout()).seated()){
+                // Stay on the bench. A visitor beside a reader gets a glance, never a spinning seat.
+                setYRot(net.minecraft.util.Mth.wrapDegrees(StreetGlance.bearing(streetGlance())));
+                setYBodyRot(getYRot());
+                return;
+            }
             if(workingBesideGuest())return;
             if(round!=null && round.role.seller())return;
             float to=(float)Math.toDegrees(Math.atan2(getX()-guest.getX(),guest.getZ()-getZ()));
@@ -952,7 +981,7 @@ public class OathholdCitizen extends WanderingTrader {
 			server.sendOverlayMessage(Component.literal("Stay aboard for the opposite pier. Sneak to step off into the water."));
 			return InteractionResult.SUCCESS;
 		}
-		entityData.set(DATA_WAVE_TICK, 24);
+		if(!LaneTrip.act(walkAbout()).seated())entityData.set(DATA_WAVE_TICK, 24);
 		OathholdCitizenRules.Archetype role = archetype();
 
 		if (OathholdQuests.tryDeliverToCitizen(server, this)) {

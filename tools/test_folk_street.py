@@ -73,6 +73,27 @@ class StreetRigTest(TestCase):
                 blink=actions(name)['sleep']['bones']['blink']
                 self.assertLess(dist(sample(blink,'position',0),(0,-1.3*.539,-1.13*.539)),.0002)
 
+    def test_eyes_travel_beneath_the_lids_with_a_stationary_white(self):
+        tracks = 0
+        for path in (ROOT / 'models/entity/folk').glob('city_*.geo.json'):
+            name = path.name.removesuffix('.geo.json')
+            with self.subTest(name=name):
+                bones = model(name)
+                track = bones.get('iris_track')
+                white = bones['still_eyes']
+                if track is None:
+                    # Two creased eyes, no iris to move.
+                    self.assertEqual(8, len(white['cubes']))
+                    continue
+                tracks += 1
+                self.assertEqual('still_eyes', track['parent'])
+                self.assertEqual(white['pivot'], track['pivot'])
+                self.assertIn(len(track['cubes']), (3, 6))
+                self.assertIn(len(white['cubes']), (2, 4, 5))
+                for part in track['cubes']:
+                    self.assertLess(part['origin'][2], 0)
+        self.assertGreaterEqual(tracks, 94)
+
     def test_each_cut_has_the_same_joint_chain_as_the_contact_solver(self):
         files = sorted((ROOT / 'models/entity/folk').glob('city_*.geo.json'))
         self.assertGreaterEqual(len(files), 64)

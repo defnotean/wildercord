@@ -2333,3 +2333,6 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `737a146df057d293eb5008059010e39ead1e8a66` | reading-break | passed | 166 | `a9067291-7a7a-4694-95d6-92da668ff620` |
 | `737a146df057d293eb5008059010e39ead1e8a66` | shutter-round | passed | 105 | `f16d35ae-68f2-447d-92a0-1f4d6a49140d` |
 | `737a146df057d293eb5008059010e39ead1e8a66` | market-break | passed | 131 | `0ee5e64d-2a76-4aa5-86a7-140a1a13fe15` |
+| `ce5a8359648e0a65245d8e37f367e9c45314fc40` | yard-voices | passed | 116 | `a6881574-f0df-45d6-99dc-9207b6109065` |
+| `ce5a8359648e0a65245d8e37f367e9c45314fc40` | under-silk | passed | 122 | `ac553b89-c533-4322-92de-d887ef1a7cdd` |
+| `ce5a8359648e0a65245d8e37f367e9c45314fc40` | gentle-turn | passed | 91 | `7c231e2a-36df-4690-9d71-ea38746b7d8f` |

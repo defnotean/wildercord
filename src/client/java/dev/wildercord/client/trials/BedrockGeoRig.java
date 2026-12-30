@@ -171,7 +171,9 @@ public final class BedrockGeoRig {
 	private final int headIndex;
     private boolean schoolFrame;
     private PracticeAdjustment practice;
-    private float civicShoulder,civicHip;
+    private float civicShoulder,civicHip,civicEyes=3.23F;
+    /** Height of the eye line above the neck on this particular cut. */
+    public float civicEyes(){return civicEyes;}
     /** Distance in model units from the centre to the actual civic sleeve socket. */
     public float civicShoulder(){return civicShoulder;}
     private FencerFit.Pose fitted;
@@ -332,6 +334,16 @@ public final class BedrockGeoRig {
             // cut once, then retain it for all procedural occupations.
             mesh.civicShoulder=Math.abs(rawPivots.get("arm_right")[0]);
             mesh.civicHip=Math.abs(rawPivots.get("leg_right")[0]);
+            // Use the baked whites. Workshop faces can be half the usual scale.
+            var eye=boneQuads.get("still_eyes");
+            if(eye!=null && eye.length>0 && mesh.headIndex>=0){
+                float bottom=Float.POSITIVE_INFINITY,top=Float.NEGATIVE_INFINITY;
+                for(var q:eye){
+                    bottom=Math.min(bottom,Math.min(Math.min(q.y0,q.y1),Math.min(q.y2,q.y3)));
+                    top=Math.max(top,Math.max(Math.max(q.y0,q.y1),Math.max(q.y2,q.y3)));
+                }
+                mesh.civicEyes=(bottom+top)*.5F+rawPivots.get("still_eyes")[1]-rawPivots.get("head")[1];
+            }
         }
         mesh.schoolFrame=mesh.civicShoulder==0 && !path.startsWith("animations/entity/folk/sill_")
             && !path.startsWith("animations/entity/folk/road_") && indices.containsKey("body") && indices.containsKey("hand_right") && indices.containsKey("shin_left")
@@ -761,6 +773,17 @@ public final class BedrockGeoRig {
             return socket(name,base,time,action,seconds,weight);
         } finally {
             joints=null;
+        }
+    }
+    public synchronized void carryingResident(Map<String,Quaternionf> local,
+            String base,float time,String action,float seconds,float weight,float yaw,float pitch,String kit,int shades,
+            PoseStack.Pose root,VertexConsumer consumer,int light,int overlay,Shift eyes){
+        var previous=shape;
+        if(eyes!=null)shape=eyes;
+        try {
+            carryingResident(local,base,time,action,seconds,weight,yaw,pitch,kit,shades,root,consumer,light,overlay);
+        } finally {
+            shape=previous;
         }
     }
     public synchronized void carryingResident(Map<String,Quaternionf> local,

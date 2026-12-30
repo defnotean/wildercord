@@ -81,6 +81,16 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
     private String page(){
         return client.computeOnClient(mc->((ConversationScreen)mc.gui.screen()).getNarrationMessage().getString());
     }
+    private void attentive(boolean seated){
+        int[] entity={0};
+        server(()->{
+            check(StreetGlance.visitor(reader.streetGlance())==user().getId()
+                && StreetGlance.seated(reader.streetGlance())==seated,"no glance "+reader.streetGlance());
+            entity[0]=reader.getId();
+        });
+        client.runOnClient(mc->dev.wildercord.client.render.VisitorSight.check(
+            (OathholdCitizen)mc.level.getEntity(entity[0]),mc.player,seated));
+    }
     private void acrossTheBook(){
         server(()->{
             var p=user();
@@ -106,6 +116,7 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
         });
         client.waitForScreen(ConversationScreen.class);
         waitForSpeech(8);
+        attentive(true);
         picture("page_greeting");
     }
     @Override protected void record(){
@@ -152,6 +163,7 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
             pick(0);
             check(page().contains("shoes"),page());
             picture("page_response");
+            attentive(true);
             server(()->{
                 var m=reader.day().market;
                 check(m!=null && !m.join(user(),2),"stale reading response "+report());
@@ -160,7 +172,10 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
                 System.out.println("SPARE PAGE read "+entry.subject());
             });
             leave();
-            server(()->prior=reader.position());
+            server(()->{
+                check(reader.streetGlance()==0,"still addressing a spectator");
+                prior=reader.position();
+            });
             until(950,"did not return",()->reader.day().market==null && PostNews.atPost(reader));
             server(()->{
                 check(moved>4 && passed.size()>=3 && reader.walkAbout()==0 && reader.day().tookReadingBreak(),report());
@@ -183,6 +198,7 @@ public final class ReadingBreakGameTest extends CrewWalkTest {
                 System.out.println("SPARE PAGE reloaded "+report());
             });
             meet("sweeper","page_memory",m->id.equals(m.getUUID()),true);
+            attentive(false);
             check(page().contains("note in the margin") && page().contains("shoes"),page());
             System.out.println("SPARE PAGE recognised "+page());
             leave();

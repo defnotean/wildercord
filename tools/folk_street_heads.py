@@ -128,9 +128,13 @@ def portrait(p,f):
 def expression(p,f,w,slope,lid,mouth,rise):
     face=p.face
     eyes=p.rig.joints['still_eyes']
+    # Only the iris, pupil and catchlight travel. Lashes, whites and
+    # closed smiles stay in place. The blink still covers the entire eye.
     j=f.job
     close=f.first and j in (SMITH,BAKER,TAILOR,SAILOR,HERALD)
     if f.v==2 and j in (HERB,NOBLE):close=True
+    # The smith has one eye open. Both eyes are creased shut on a broad smile.
+    iris=None if close and j!=SMITH else eyes.joint('iris_track',0,25.19,0)
     for s in S:
         x=s*1.49
         y=28.42
@@ -142,37 +146,37 @@ def expression(p,f,w,slope,lid,mouth,rise):
             # The mason glances toward the hand carrying the mallet.
             t=-.164 if j==MASON else -.067
             eyes.box('white',x,y-.036,-3.364,1.437,lid+.024,.126,north='vellum')
-            eyes.box(E,x+t,y-.041,-3.456,.866,lid-.019,.139,north='shine')
-            eyes.box('hairline',x+t-.083,y+.047,-3.537,.57,lid*.698,.116)
+            iris.box(E,x+t,y-.041,-3.456,.866,lid-.019,.139,north='shine')
+            iris.box('hairline',x+t-.083,y+.047,-3.537,.57,lid*.698,.116)
             eyes.box('hairline',x+s*.053,y+lid*.488,-3.539,1.379,.129,.104,rz=s*3)
-            eyes.box('white',x+t+.071,y+.117,-3.611,.144,.139,.089)
+            iris.box('white',x+t+.071,y+.117,-3.611,.144,.139,.089)
         elif j==WATCH and f.first:
             eyes.box('white',x,y-.033,-3.379,1.443,.511,.149,north='vellum')
-            eyes.box(E,x-.177,y-.021,-3.481,.852,.597,.149,north='shine')
-            eyes.box('hairline',x-.199,y,-3.573,.487,.472,.083)
-            eyes.box('white',x-.004,y+.125,-3.625,.137,.113,.064)
+            iris.box(E,x-.177,y-.021,-3.481,.852,.597,.149,north='shine')
+            iris.box('hairline',x-.199,y,-3.573,.487,.472,.083)
+            iris.box('white',x-.004,y+.125,-3.625,.137,.113,.064)
         elif j==CLERIC and f.first:
             # A narrow, high glance under a pair of snowy brows.
             eyes.box('white',x,y-.014,-3.37,1.397,lid*.67,.146,north='vellum')
-            eyes.box(E,x-.12,y+.033,-3.463,1.149,lid,.137,north='shine')
-            eyes.box('hairline',x-.213,y+.149,-3.543,.817,.431,.101)
-            eyes.box('white',x+.036,y+.094,-3.614,.167,.122,.079)
+            iris.box(E,x-.12,y+.033,-3.463,1.149,lid,.137,north='shine')
+            iris.box('hairline',x-.213,y+.149,-3.543,.817,.431,.101)
+            iris.box('white',x+.036,y+.094,-3.614,.167,.122,.079)
         elif j==HERB and f.first:
             # Keep her gaze on the flower to the right in the still.
             # The animation and speech overlays take over in motion.
             eyes.box('white',x,y,-3.354,1.394,lid*.882,.137,north='vellum')
-            eyes.box(E,x-.247,y+.086,-3.442,.894,lid*.937,.125,north='shine')
-            eyes.box('hairline',x-.297,y+.121,-3.509,.581,lid*.706,.083)
-            eyes.box('white',x-.121,y+.29,-3.563,.173,.154,.074,north='vellum')
+            iris.box(E,x-.247,y+.086,-3.442,.894,lid*.937,.125,north='shine')
+            iris.box('hairline',x-.297,y+.121,-3.509,.581,lid*.706,.083)
+            iris.box('white',x-.121,y+.29,-3.563,.173,.154,.074,north='vellum')
         elif close and (not wink or s==1):
             for sign in (-1,1):
                 eyes.box(E,x+sign*.323,y-.127,-3.452,.784,.388,.171,rz=-sign*19,north='shine')
                 eyes.box('hairline',x+sign*.328,y-.106,-3.567,.748,.264,.144,rz=-sign*19)
         else:
             eyes.box('white',x,y,-3.36,1.507,lid,.136,north='vellum')
-            eyes.box(E,x-s*.114,y,-3.455,.937,lid+.046,.127,north='shine')
-            eyes.box('hairline',x-s*.108,y+.067,-3.536,.577,lid*.729,.079)
-            eyes.box('white',x-s*.16+.197,y+.206,-3.611,.219,.226,.092,north='vellum')
+            iris.box(E,x-s*.114,y,-3.455,.937,lid+.046,.127,north='shine')
+            iris.box('hairline',x-s*.108,y+.067,-3.536,.577,lid*.729,.079)
+            iris.box('white',x-s*.16+.197,y+.206,-3.611,.219,.226,.092,north='vellum')
             face.box('hairline',x,y+lid*.498,-3.552,1.568,.224,.175,rz=s*slope*.353)
         if f.girl:
             face.box('hairline',x+s*.776,y+(-.164 if close else lid*.514),-3.509,.448,.191,.144,rz=s*18)
