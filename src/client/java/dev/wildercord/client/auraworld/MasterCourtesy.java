@@ -41,21 +41,21 @@ final class MasterCourtesy {
     static Rest ease(String id) {
         return switch(id) {
             case "ember" -> new Rest(-17, 1, 2,9, 19,20,18,17);
-            case "gale" -> new Rest(-20,-2,-2,3, 14,14,19,8);
-            case "stone" -> new Rest(-5,0,0,9, 23,20,23,18);
-            case "rime" -> new Rest(-18,1,-1,5, 17,14,17,9);
+            case "gale" -> new Rest(-23,-2,-2,3, 11,13,17,7);
+            case "stone" -> new Rest(-7,0,-1,10, 21,22,24,17);
+            case "rime" -> new Rest(-25,1,-1,5, 16,21,17,8);
             case "thunder" -> new Rest(-17,-2,2,6, 21,16,18,11);
-            case "verdant" -> new Rest(-19,1,-3,6, 22,74,17,66);
+            case "verdant" -> new Rest(-21,1,-3,6, 14,52,19,53);
             case "hollow" -> new Rest(-23,-2,-3,4, 19,13,19,8);
-            case "starlit" -> new Rest(-11,0,2,7, 12,13,20,157);
+            case "starlit" -> new Rest(-15,0,3,6, 13,15,21,145);
             case "hourglass" -> new Rest(-19,-1,4,5, 18,14,19,22);
-            case "crimson" -> new Rest(-17,1,1,4, 21,16,19,15);
-            case "tide" -> new Rest(-13,1,3,9, 19,11,21,16);
-            case "iron" -> new Rest(-8,-1,-1,10, 18,15,17,12);
+            case "crimson" -> new Rest(-24,0,2,4, 23,11,15,14);
+            case "tide" -> new Rest(-17,1,3,9, 17,17,23,11);
+            case "iron" -> new Rest(-12,-1,-1,11, 19,22,16,13);
             case "dune" -> new Rest(-16,-1,1,7, 18,17,16,11);
-            case "echo" -> new Rest(-15,1,-2,7, 22,12,19,11);
+            case "echo" -> new Rest(-16,0,-2,8, 20,17,21,14);
             case "dawn" -> new Rest(-7,0,-4,4, 19,52,20,49);
-            case "venom" -> new Rest(-14,1,-3,7, 17,16,21,16);
+            case "venom" -> new Rest(-16,1,-4,8, 20,19,24,11);
             default -> throw new IllegalArgumentException(id);
         };
     }
@@ -87,9 +87,9 @@ final class MasterCourtesy {
                 SchoolGuard.set(pose,rig.index("arm_l"),new Quaternionf()
                         .rotateZ((shoulder-r.lean)*rad).rotateX(-.087f));
                 SchoolGuard.set(pose,rig.index("forearm_l"),new Quaternionf()
-                        .rotateZ(-.648f).rotateX(bent*rad));
+                        .rotateZ(-.508f).rotateX(bent*rad));
                 SchoolGuard.set(pose,rig.index("hand_l"),new Quaternionf()
-                        .rotateX(-.407f).rotateY(-.751f).rotateZ(.227f));
+                        .rotateX(-.582f).rotateY(-1.177f).rotateZ(.119f));
             }
             if(school.equals("dawn")){
                 // The priest turns both hands outward from under the
@@ -109,7 +109,7 @@ final class MasterCourtesy {
                 SchoolGuard.set(pose,rig.index("forearm"+end),new Quaternionf()
                         .rotateZ(-i*.184f).rotateY(-i*.384f).rotateX(bent*rad));
                 SchoolGuard.set(pose,rig.index("hand"+end),new Quaternionf()
-                        .rotateZ(i*.637f).rotateX(-.617f).rotateY(i*.517f));
+                        .rotateZ(i*.702f).rotateX(-.392f).rotateY(i*.741f));
             }
             SchoolGuard.set(pose,rig.index("leg"+end),new Quaternionf().rotateZ(spread*i));
             SchoolGuard.set(pose,rig.index("shin"+end),new Quaternionf());

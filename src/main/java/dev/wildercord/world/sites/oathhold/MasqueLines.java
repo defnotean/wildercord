@@ -20,7 +20,22 @@ record MasqueLines(String first,String second,String third,String last) {
         "Your son’s getting closer.",
         "He’s been aiming for my nose all week.",
         "Stop turning your head. Let the little lad win.");
-    boolean startsLeft(int beat){return ((beat&1)==0)!=(this==SWEET);}
+    static final MasqueLines COPPERS=new MasqueLines(
+        "How's that? Sound like the harbour?",
+        "Sounds like you dropped your change.",
+        "My niece wants the sound the boats made the morning they came home.",
+        "Then give it a breath. First you heard the chain. Then the latch.");
+    static final MasqueLines HARBOUR=new MasqueLines(
+        "Oh, do that again.",
+        "That little wait in the middle. You remembered it right.",
+        "I held my breath in case I missed the second one.",
+        "Me too. I never knew you were up on that wall.");
+    static final MasqueLines STEPS=new MasqueLines(
+        "That's too quick for the latch.",
+        "She says it's the sound of running down the steps.",
+        "Oh! In those awful wooden shoes?",
+        "She wore them to bed the night before.");
+    boolean startsLeft(int beat){return ((beat&1)==0)!=(this==SWEET || this==HARBOUR || this==STEPS);}
     String words(int beat){
         return switch(beat){
             case 0->first; case 1->second; case 2->third; case 3->last;
@@ -30,10 +45,14 @@ record MasqueLines(String first,String second,String third,String last) {
     private static final String[][] VOICES={
         {"tyne/weight","nash/pincers","tyne/ferry","nash/wrap"},
         {"tyne/hand","nash/bite","tyne/thumb","nash/sweets"},
-        {"nash/pink","tyne/closer","nash/nose","tyne/win"}
+        {"nash/pink","tyne/closer","nash/nose","tyne/win"},
+        {"dio/harbour","ada/change","dio/home","ada/breath"},
+        {"ada/again","dio/wait","ada/second","dio/wall"},
+        {"ada/quick","dio/steps","ada/shoes","dio/bed"}
     };
     @Nullable String key(int beat){
-        int row=this==NAIL?0:this==TRIAL?1:this==SWEET?2:-1;
+        int row=this==NAIL?0:this==TRIAL?1:this==SWEET?2:this==COPPERS?3:
+            this==HARBOUR?4:this==STEPS?5:-1;
         return row<0?null:VOICES[row][beat];
     }
 
@@ -64,10 +83,7 @@ record MasqueLines(String first,String second,String third,String last) {
             "I can hear him from the fountain. What's he selling?",
             "Nothing. He thinks if he gets to ten I owe him a sweet.",
             "Give him two. You've eaten enough of his."),
-        new MasqueLines("If I move my coins up here, will Linn hear them?",
-            "From the abbey? Only if the whole market shuts up.",
-            "Tell her I'll be here at first light.",
-            "I'll bring her down before the stalls open."),
+        COPPERS,
         new MasqueLines("Will, where's the join? I'm trying to show somebody.",
             "Follow the yellow thread. Where does it take you?",
             "Back to my own sleeve.",

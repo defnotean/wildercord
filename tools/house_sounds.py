@@ -8,6 +8,7 @@ import foley
 
 BANK = "house"
 SOURCE = {
+    "marigold_boltcopper": "cf150d064740ab5acddbc90daaf1883d44e23881bca00eaae46c4d4e1c4e6aff",
     "bank_canaledge": "e485c721ce4652502e0a9082953cf5c7d82435e8ea919ba4891c20ef4e9a1620",
     "bank_graphitedesk": "996fa6d76eb25982ffab84315b609297f7d1047502714078bb92a17f87311653",
     "filing": "8be7a27d120df0d73d94cab6c884468786e5b09a350d1086b35a7b588d0997e0",
@@ -29,6 +30,10 @@ SOURCE = {
 }
 # Subtitle, audible radius and mutually exclusive alternatives.
 CUES = {
+    "copper_low": ("Copper taps wood", 10, [
+        ("marigold_boltcopper", 18, 104), ("marigold_boltcopper", 579, 668)]),
+    "copper_high": ("Coins touch", 10, [
+        ("marigold_boltcopper", 197, 260), ("marigold_boltcopper", 387, 458)]),
     "roll": ("Pin rolls over the board", 7, [("crafts", 0, 89), ("board", 5, 128)]),
     "pestle": ("Pestle taps the bowl", 7, [("crafts", 956, 1019), ("board", 977, 1062), ("board", 1619, 1712)]),
     "file": ("File scrapes brass", 9, [("crafts", 1288, 1368), ("filing", 3, 66), ("filing", 315, 381), ("filing", 636, 726), ("filing", 957, 1029)]),
@@ -101,7 +106,7 @@ CUES = {
 }
 
 
-CUES = foley.Cuts(CUES, "graphite crease roll pestle file spring chip brush fan windlass land broom chalk billet bellows rasp tongs flue stir lid cups chop pour token snip knock stairs shutter hinge toll chit unlatch shut turn write coin heavy sheet ring quench hone".split())
+CUES = foley.Cuts(CUES, "copper_high copper_low graphite crease roll pestle file spring chip brush fan windlass land broom chalk billet bellows rasp tongs flue stir lid cups chop pour token snip knock stairs shutter hinge toll chit unlatch shut turn write coin heavy sheet ring quench hone".split())
 
 LABELS = {
     "title": "Wildercord sound",

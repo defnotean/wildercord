@@ -169,7 +169,7 @@ def stonework(p,a):
     worn=p.rig.texture('plaster_fleck',26,29,dust)
     tools=a
     a=a.joint('work_apron',0,16.473,-3.093)
-    panel(a,A,(.109,5.337,-4.131,8.368),(0,16.624,-3.097,6.971),
+    panel(a,A,(.083,5.361,-4.163,10.384),(0,16.624,-3.097,6.872),
           d=.968,face=worn,fall=.053)
     # Leather roll with a folded lip. Separate chisel slots are recessed
     # behind it. The tools move with the chest as she lifts the stone.
@@ -179,8 +179,16 @@ def stonework(p,a):
         panel(a,A,(u,11.023,-4.084,1.551),(u-.109,15.704,-3.848,1.593),d=.625,fall=.09)
     bevel(a,'cocoa',-.086,15.881,-3.821,6.581,.971,1.394,.163,rz=4)
     bevel(a,L,-.086,15.932,-3.961,6.713,.713,1.313,.163,rz=4)
-    strip(a,L,(-2.977,15.55,-3.974),(-3.794,5.913,-4.543),.387,.392)
-    strip(a,L,(2.768,15.936,-3.912),(3.813,5.814,-4.533),.384,.401)
+    strip(a,L,(-2.977,15.55,-3.974),(-4.851,5.677,-4.543),.369,.392,end=(.437,.346))
+    strip(a,L,(2.768,15.936,-3.912),(4.938,5.52,-4.533),.378,.401,end=(.428,.334))
+    for s in S:
+        # A softer return at the side, with the lining just showing
+        # beside the thigh. Fold the top of the pocket behind the belt.
+        panel(a,L,(4.363*s,5.663+.22*s,-3.986,2.418),(2.862*s,15.414,-3.149,1.436),
+              d=1.061,fall=.233*s)
+        panel(a,D,(4.173*s,6.074+.166*s,-4.352,.697),(2.876*s,13.352,-3.817,.254),
+              d=.431,fall=.201*s)
+        strip(a,D,(s*2.803,7.146,-4.46),(s*3.152,10.573,-4.112),.132,.272,end=(.178,.209))
     for s in S:
         bevel(a,'marigold',s*2.614,15.86+s*.141,-4.329,.341,.368,.197,.134)
     # Two chisels, mallet and a brass square. The cutout is open.

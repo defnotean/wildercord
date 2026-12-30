@@ -4025,6 +4025,413 @@
           "end": 13.24
         }
       ]
+    },
+    "dio": {
+      "name": "Dio Chess",
+      "pronounce": "DEE oh Chess",
+      "direction": "He is a jeweller who listens with his whole attention. A tentative beginning, a change to a softer voice when he thinks of the boats and a delighted, dry smile at the end.",
+      "voice": "voice_vc_e73ffe29789c_73ae458a11ba407e94b447e09bcf7995",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. Six replies from a dry 27.3 s reading. Local gain rides on pauses and quiet delivery.",
+      "source": "f62b1a306b1440ae01d52d818ff63c8d60a437c2a09b74f88d2d0c520eab5db6",
+      "takes": [
+        {
+          "key": "harbour",
+          "cue": "slightly tentative, testing a sound",
+          "text": "How's that? Sound like the harbour?",
+          "start": 0.5,
+          "end": 3.1
+        },
+        {
+          "key": "home",
+          "cue": "explains quietly, almost embarrassed",
+          "text": "My niece wants the sound the boats made the morning they came home.",
+          "start": 4,
+          "end": 8.7
+        },
+        {
+          "key": "wait",
+          "cue": "realising with pleasure",
+          "text": "That little wait in the middle. You remembered it right.",
+          "start": 9.6,
+          "end": 13.5
+        },
+        {
+          "key": "wall",
+          "cue": "surprised, friendly",
+          "text": "Me too. I never knew you were up on that wall.",
+          "start": 14.4,
+          "end": 18
+        },
+        {
+          "key": "steps",
+          "cue": "amused, in defence of his niece",
+          "text": "She says it's the sound of running down the steps.",
+          "start": 18.9,
+          "end": 22.4
+        },
+        {
+          "key": "bed",
+          "cue": "the punch line, smiling",
+          "text": "She wore them to bed the night before.",
+          "start": 23.3,
+          "end": 26.2
+        }
+      ]
+    },
+    "ada": {
+      "name": "Ada Rivet",
+      "pronounce": "AY duh RIV it",
+      "direction": "She is a blacksmith and singer, bright and direct, a little sharp when she smiles. Listen for the pause as she remembers a quiet morning many years ago.",
+      "voice": "voice_vc_e73ffe29789c_8093f31a0e82493a95f36691e6f4d6ef",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. Six replies from a dry 23.9 s reading. Local gain rides on pauses and quiet delivery.",
+      "source": "80ae15432653567a019fdbb2dd4d57aabadcb25755ad527139b5b6159cb7efc7",
+      "takes": [
+        {
+          "key": "change",
+          "cue": "wry tease",
+          "text": "Sounds like you dropped your change.",
+          "start": 0.5,
+          "end": 2.9
+        },
+        {
+          "key": "breath",
+          "cue": "softly remembering, two clear pauses",
+          "text": "Then give it a breath. First you heard the chain. Then the latch.",
+          "start": 3.8,
+          "end": 8.7
+        },
+        {
+          "key": "again",
+          "cue": "quiet surprise",
+          "text": "Oh, do that again.",
+          "start": 9.6,
+          "end": 11.4
+        },
+        {
+          "key": "second",
+          "cue": "confiding, slowing down",
+          "text": "I held my breath in case I missed the second one.",
+          "start": 12.3,
+          "end": 16.1
+        },
+        {
+          "key": "quick",
+          "cue": "a dry, careful correction",
+          "text": "That's too quick for the latch.",
+          "start": 17,
+          "end": 19.4
+        },
+        {
+          "key": "shoes",
+          "cue": "laugh in the voice, eyebrows up",
+          "text": "Oh! In those awful wooden shoes?",
+          "start": 20.3,
+          "end": 22.8
+        }
+      ]
+    },
+    "chess": {
+      "scene": "dio",
+      "name": "Dio Chess",
+      "pronounce": "DEE oh Chess",
+      "direction": "A warm, steady speaking voice in relaxed everyday American English. Try to hear the reply from your friend. Stay close to the microphone and speak all the consonants clearly. There's a little amusement and nostalgia in the last few lines.",
+      "voice": "voice_vc_e73ffe29789c_73ae458a11ba407e94b447e09bcf7995",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 replies from a 36.1 s dry reading.",
+      "source": "34daba80e2e36951b10b9360edf5d4025937133faae9b983d3352c14b447b3fa",
+      "takes": [
+        {
+          "key": "scale",
+          "cue": "softly, glancing up at the silk",
+          "text": "I found two thin copper pieces sewn inside a scale. Each has a little hole on one edge.",
+          "start": 0.5,
+          "end": 7.2
+        },
+        {
+          "key": "niece",
+          "cue": "he smiles, then slows as he remembers",
+          "text": "I put them on a string for my niece. She gave them back. Said she wanted the sound those two coins made on the morning the boats came home.",
+          "start": 8.1,
+          "end": 18.3
+        },
+        {
+          "key": "hush",
+          "cue": "quiet and intent",
+          "text": "Hush. When we turn, the coins touch under the silk.",
+          "start": 19.2,
+          "end": 23.1
+        },
+        {
+          "key": "hear",
+          "cue": "asking a real question",
+          "text": "My niece had just turned six when the boats came home. She wants to hear that morning again. Two old coins and a bit of cord. What would you try?",
+          "start": 24,
+          "end": 35
+        }
+      ]
+    },
+    "cord": {
+      "scene": "dio",
+      "name": "Dio Chess",
+      "pronounce": "DEE oh Chess",
+      "direction": "A warm, steady speaking voice in relaxed everyday American English. Try to hear the reply from your friend. Stay close to the microphone and speak all the consonants clearly. There's a little amusement and nostalgia in the last few lines.",
+      "voice": "voice_vc_e73ffe29789c_73ae458a11ba407e94b447e09bcf7995",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 replies from a 26.3 s dry reading.",
+      "source": "1d8704fedfa8267567d4ad158a64646973c0091fec62591b8366edf9ef7c98f3",
+      "takes": [
+        {
+          "key": "right",
+          "cue": "enthusiastically taking the suggestion",
+          "text": "I'll leave a long cord on the right, like you said. Come hear it on our next shift.",
+          "start": 0.5,
+          "end": 6.7
+        },
+        {
+          "key": "left",
+          "cue": "briskly, smiling",
+          "text": "Two short cords, just like you said. We'll try them on the next shift.",
+          "start": 7.6,
+          "end": 13
+        },
+        {
+          "key": "rattle",
+          "cue": "in anticipation",
+          "text": "I've left a little space for the chain to rattle. Ada hasn't heard it yet.",
+          "start": 13.9,
+          "end": 19
+        },
+        {
+          "key": "close",
+          "cue": "anticipating his friend's reaction",
+          "text": "I've tied them close together. I'll play them for Ada when she gets here.",
+          "start": 19.9,
+          "end": 25.2
+        }
+      ]
+    },
+    "daybreak": {
+      "scene": "dio",
+      "name": "Dio Chess",
+      "pronounce": "DEE oh Chess",
+      "direction": "He is a jeweller who listens with his whole attention. A tentative beginning, a change to a softer voice when he thinks of the boats and a delighted, dry smile at the end.",
+      "voice": "voice_vc_e73ffe29789c_73ae458a11ba407e94b447e09bcf7995",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 replies from a 40.4 s dry reading.",
+      "source": "dc943a67cdd11d2db79e4968ca01215ce2dda639055a2be3fce5bbe5d29021cc",
+      "takes": [
+        {
+          "key": "pause",
+          "cue": "grateful, remembering his own fear",
+          "text": "You got the pause just right. Ada was there that morning too. On the same wall, holding her breath just like me.",
+          "start": 0.5,
+          "end": 9
+        },
+        {
+          "key": "breathing",
+          "cue": "surprised at what he learnt",
+          "text": "I left a pause for the latch. Ada was there that morning too. On the same wall, holding her breath just like me.",
+          "start": 9.9,
+          "end": 18.8
+        },
+        {
+          "key": "yoursteps",
+          "cue": "amused confidence",
+          "text": "That quick double tap of yours! Ada recognised my niece's shoes. She used to sleep in them so she could run down to the boats.",
+          "start": 19.7,
+          "end": 29
+        },
+        {
+          "key": "hersteps",
+          "cue": "delighted, tapping his shoe",
+          "text": "Hear how quick those two are? Ada recognised my niece's shoes. She used to sleep in them so she could run down to the boats.",
+          "start": 29.9,
+          "end": 39.3
+        }
+      ]
+    },
+    "rivet": {
+      "scene": "ada",
+      "name": "Ada Rivet",
+      "pronounce": "AY duh RIV it",
+      "direction": "She is a blacksmith and singer, bright and direct, a little sharp when she smiles. Listen for the pause as she remembers a quiet morning many years ago.",
+      "voice": "voice_vc_e73ffe29789c_8093f31a0e82493a95f36691e6f4d6ef",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 replies from a 30.5 s dry reading.",
+      "source": "7241417007998f348927b62fe7a525e5e9840b54b5853bb78e6385ea0a25ef87",
+      "takes": [
+        {
+          "key": "blue",
+          "cue": "teasing, a smile on her lips",
+          "text": "I used to dance under the blue one. So many people called me by my sister's name that we changed sides.",
+          "start": 0.5,
+          "end": 7.8
+        },
+        {
+          "key": "fifth",
+          "cue": "proud of her sister",
+          "text": "By the abbey, singing the fifth hour. We still have the same voice. I take her high notes from this end of town.",
+          "start": 8.7,
+          "end": 16.9
+        },
+        {
+          "key": "north",
+          "cue": "asking a favour",
+          "text": "If you're going north, tell Linn I can manage the whole verse again.",
+          "start": 17.8,
+          "end": 22.6
+        },
+        {
+          "key": "turn",
+          "cue": "low and confidential",
+          "text": "Stand near his pole when we turn. Listen for the little click after the first knock.",
+          "start": 23.5,
+          "end": 29.4
+        }
+      ]
+    },
+    "ears": {
+      "scene": "ada",
+      "name": "Ada Rivet",
+      "pronounce": "AY duh RIV it",
+      "direction": "She is a blacksmith and singer, bright and direct, a little sharp when she smiles. Listen for the pause as she remembers a quiet morning many years ago.",
+      "voice": "voice_vc_e73ffe29789c_8093f31a0e82493a95f36691e6f4d6ef",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 4 replies from a 38.4 s dry reading.",
+      "source": "944cf0b9138da63c5256b0f5ff0d1d12ee43abde2eda469e3e12e9555ddfb20a",
+      "takes": [
+        {
+          "key": "stones",
+          "cue": "a vivid remembered sensation",
+          "text": "He left a space in the middle. I could almost feel the stones of that wall under my feet.",
+          "start": 0.5,
+          "end": 7.8
+        },
+        {
+          "key": "clogs",
+          "cue": "embarrassed at her own behaviour",
+          "text": "I did a terrible thing. I laughed about her clogs. Turns out she went to bed in them so she'd be first down to the boats.",
+          "start": 8.7,
+          "end": 18.2
+        },
+        {
+          "key": "question",
+          "cue": "gentle, slightly awkward near the end",
+          "text": "I bet Wil's still making faces. When I was ill he tapped on my windowsill till I could breathe in time. Will you take something to Linn? Just words.",
+          "start": 19.1,
+          "end": 30.1
+        },
+        {
+          "key": "pass",
+          "cue": "amused, no offence taken",
+          "text": "Fair enough. We can keep the joke. You should see the one he does with his ears.",
+          "start": 31,
+          "end": 37.3
+        }
+      ]
+    },
+    "verse": {
+      "scene": "ada",
+      "name": "Ada Rivet",
+      "pronounce": "AY duh RIV it",
+      "direction": "She is a blacksmith and singer, bright and direct, a little sharp when she smiles. Listen for the pause as she remembers a quiet morning many years ago.",
+      "voice": "voice_vc_e73ffe29789c_8093f31a0e82493a95f36691e6f4d6ef",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 5 replies from a 37.7 s dry reading.",
+      "source": "267bf3f77b97493efe72da8151eb2512cae8670163b14c2c802f7179454d8f24",
+      "takes": [
+        {
+          "key": "answer",
+          "cue": "excited to carry the high part again",
+          "text": "Tell her I can hold the whole verse now. She can take a breath on the last note. Fifth singer on the abbey steps.",
+          "start": 0.5,
+          "end": 9.3
+        },
+        {
+          "key": "stool",
+          "cue": "incredulous and delighted by a childhood memory",
+          "text": "The low part! When we were little she used to stand on a stool for that. Said it gave the note further to fall.",
+          "start": 10.2,
+          "end": 19
+        },
+        {
+          "key": "laugh",
+          "cue": "reassuring",
+          "text": "Fifth singer at the abbey. Don't worry if she starts laughing before you've finished.",
+          "start": 19.9,
+          "end": 25.2
+        },
+        {
+          "key": "secret",
+          "cue": "conspiratorial, almost whispering",
+          "text": "Our secret. If Wil asks, you know nothing about the ears.",
+          "start": 26.1,
+          "end": 30.3
+        },
+        {
+          "key": "hear",
+          "cue": "warm, affectionate recollection",
+          "text": "I heard the low part this morning. I could almost see that little stool.",
+          "start": 31.2,
+          "end": 36.6
+        }
+      ]
+    },
+    "linn": {
+      "scene": "linn",
+      "name": "Linn Rivet",
+      "pronounce": "Lin RIV it",
+      "direction": "Speaking with a friend, naturally and spontaneously. Start with the soft smile of someone remembering. Let the delight at the good news break through mid-sentence. Keep a clear natural resonance and varied pitch throughout, never read off a list.",
+      "voice": "voice_vc_e73ffe29789c_c69773a15a9c42f5813bfa496681390f",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines. 6 replies from a 40.1 s dry reading.",
+      "source": "46b947c0f0fed29df57de9ba016a49fd894bddf55bca964b912eb6cd196d9456",
+      "takes": [
+        {
+          "key": "high",
+          "cue": "calling a friend's attention to a sound",
+          "text": "There's a voice in the high part that travels a long way to get here.",
+          "start": 0.5,
+          "end": 5.2
+        },
+        {
+          "key": "winter",
+          "cue": "patient explanation and a long-awaited relief",
+          "text": "My sister Ada. She lost her breath for almost a year after the winter. I left a hole for her every morning. One day it filled up again.",
+          "start": 6.1,
+          "end": 14.9
+        },
+        {
+          "key": "sharp",
+          "cue": "a smile in the voice",
+          "text": "Listen. She goes a little sharp when she smiles.",
+          "start": 15.8,
+          "end": 19
+        },
+        {
+          "key": "message",
+          "cue": "quiet delight at the good news",
+          "text": "The whole verse? I've been sneaking a breath halfway through for a year. Tell her I'll take the low part. She'll know why.",
+          "start": 19.9,
+          "end": 28
+        },
+        {
+          "key": "dragon",
+          "cue": "gently reminding",
+          "text": "Take my answer back to Ada. The low part. She's under the red dragon, eighth pole.",
+          "start": 28.9,
+          "end": 34.3
+        },
+        {
+          "key": "once",
+          "cue": "dry humour, relaxed",
+          "text": "Did she tell you about the stool? It only gave way once.",
+          "start": 35.2,
+          "end": 39
+        }
+      ]
     }
   }
 }

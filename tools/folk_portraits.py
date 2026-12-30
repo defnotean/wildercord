@@ -145,7 +145,7 @@ class Citizen(Person):
             super().bend_knees()
 
 
-def figure(name,i,v,swatches,*,rain=False,workshop=None):
+def figure(name,i,v,swatches,*,rain=False,workshop=None,stage=0):
     cloth=Cut(i,v)
     shades=LIVERY[i]
     if rain:
@@ -168,8 +168,14 @@ def figure(name,i,v,swatches,*,rain=False,workshop=None):
         prepare(cloth,swatches,workshop)
         name+='_'+workshop
     role='city_'+name+('_'+str(v) if v else '')
+    stage_dyes={}
+    if stage:
+        from folk_masques import measure, PAINT
+        measure(cloth,stage,swatches)
+        role='city_masque_'+str(stage)
+        stage_dyes=PAINT
     p=Citizen(role,3,K,A,'linen','suede',bald=True,eye=E,
-              dyes={**DYES,**{k:m[1][0] for k,m in swatches.items()}})
+              dyes={**DYES,**stage_dyes,**{k:m[1][0] for k,m in swatches.items()}})
     p.swatches=swatches
     p.trade=i
     p.fold=p.cut=v
@@ -178,6 +184,10 @@ def figure(name,i,v,swatches,*,rain=False,workshop=None):
     from folk_street_heads import portrait
     from folk_street_basics import body
     portrait(p,cloth)
+    if stage:
+        from folk_masques import dress
+        dress(p,cloth)
+        return p
     body(p,cloth)
     if i<=HERB:
         from folk_street_guild import guild

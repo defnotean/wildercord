@@ -58,6 +58,67 @@ class MasterDressTest {
         }
     }
 
+    private static float outerEdge(float[] mesh,int plane,double angle){
+        float high=Float.NEGATIVE_INFINITY;
+        float x=(float)Math.cos(angle),y=(float)Math.sin(angle);
+        for(int q=0;q<mesh.length;q+=MasterRig.QUAD){
+            for(int corner=q;corner<q+20;corner+=5){
+                high=Math.max(high,x*mesh[corner+plane]+y*mesh[corner+1]);
+            }
+        }
+        return high;
+    }
+
+    @Test void headOutlinesSurviveTheWalkAcrossTheCourtyard() throws Exception {
+        var rig=MasterRig.get();
+        var lost=new java.util.ArrayList<String>();
+        for(int i=0;i<MastersRules.SCHOOLS;i++){
+            String id=MastersRules.schoolId(i);
+            var suit=MasterDress.read(rig,id);
+            int head=rig.index("head");
+            // Head-on and side silhouette at every 11.25 degrees,
+            // including the halo, hair, trident, horns and star tips.
+            float change=0;
+            for(int axis:new int[]{0,2})for(int j=0;j<32;j++){
+                double a=j*Math.PI/16;
+                change=Math.max(change,Math.abs(outerEdge(suit.figure[head],axis,a)-
+                    outerEdge(suit.distant[head],axis,a)));
+            }
+            if(change>.49F)lost.add(id+" "+change);
+        }
+        assertTrue(lost.isEmpty(),"outline moved by more than half a model pixel "+lost);
+    }
+
+    @Test void distantClothKeepsHandsAndAllPanelsFaceOut() throws Exception {
+        var rig=MasterRig.get();
+        for(int i=0;i<MastersRules.SCHOOLS;i++){
+            var id=MastersRules.schoolId(i);
+            var suit=MasterDress.read(rig,id);
+            for(String end:new String[]{"hand_l","hand_r"}){
+                int hand=rig.index(end);
+                assertArrayEquals(suit.figure[hand],suit.distant[hand],id+" "+end);
+            }
+            int close=0,distant=0;
+            for(int bone=0;bone<rig.bones.length;bone++){
+                float[] mesh=suit.distant[bone];
+                close+=suit.figure[bone].length/MasterRig.QUAD;
+                distant+=mesh.length/MasterRig.QUAD;
+                assertEquals(0,mesh.length%MasterRig.QUAD);
+                for(int q=0;q<mesh.length;q+=MasterRig.QUAD){
+                    var origin=new Vector3f(mesh[q],mesh[q+1],mesh[q+2]);
+                    var side=new Vector3f(mesh[q+5],mesh[q+6],mesh[q+7]).sub(origin);
+                    var diagonal=new Vector3f(mesh[q+10],mesh[q+11],mesh[q+12]).sub(origin);
+                    var end=new Vector3f(mesh[q+15],mesh[q+16],mesh[q+17]).sub(origin);
+                    var normal=new Vector3f(mesh[q+20],mesh[q+21],mesh[q+22]);
+                    if(!(normal.dot(side.cross(diagonal).normalize())>.999f &&
+                            normal.dot(diagonal.cross(end))>0))
+                        fail(id+" folded "+rig.bones[bone].name()+" at "+q/MasterRig.QUAD);
+                }
+            }
+            assertTrue(distant*2<close,id+" "+distant+"/"+close);
+        }
+    }
+
     @Test void fittedTeacherMeetsTheExistingMovingHiltAndBothFeet() throws Exception {
         var rig=MasterRig.get();
         for(int i=0;i<MastersRules.SCHOOLS;i++){

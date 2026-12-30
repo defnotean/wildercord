@@ -61,10 +61,77 @@ class Loom:
         return self
 
 
+# Lid opening, iris width, outer lift, upper lash thickness, brow rise.
+# The dawn teacher smiles with closed eyes. Iron, Hollow and Venom
+# have their own helmet, recess and mask respectively.
+LOOK={
+    'ember':(.308,.316,.098,.093,.348),
+    'tide':(.397,.384,.071,.079,.468),
+    'stone':(.298,.311,.115,.123,.326),
+    'gale':(.359,.351,.073,.089,.426),
+    'rime':(.381,.389,.019,.081,.397),
+    'thunder':(.281,.292,.138,.112,.304),
+    'verdant':(.5,.481,-.033,.079,.549),
+    'starlit':(.489,.436,-.016,.081,.541),
+    'hourglass':(.304,.316,.021,.093,.352),
+    'crimson':(.311,.338,.142,.098,.351),
+    'dune':(.364,.397,.082,.105,.414),
+    'echo':(.494,.501,.015,.098,.609),
+}
+
+
+def eyelids(p,s,x,y,z,width,gaze=0):
+    h=p.head
+    high,span,lift,lash,_=LOOK[p.school]
+    start=len(h.boxes)
+    dx=lift*s
+    u=x+gaze-s*.032
+    v=y+.012
+    # Taper the white toward the lower lid. Keep it just inside
+    # the lashes and let the upper arc obscure the top of the iris.
+    cut(h,'tooth',R(y-high*.43,width*.74,.101,.034,x-s*.018,z-.038,dx*.233),
+        R(y+high*.438,width,.121,.033,x,z-.041,dx))
+    cut(h,p.eye,R(v-high*.445,span*.744,.072,.024,u,z-.116,dx*.201),
+        R(v+high*.417,span,.083,.026,u,z-.117,dx*.544))
+    h.box('pupil',u,v+high*.062,z-.169,span*.456,high*.673,.058)
+    h.box(p.eye,u,v-high*.349,z-.174,span*.594,high*.156,.047)
+    h.box('glint',u-.079,v+.072,z-.216,.113,.112,.051)
+    if p.school in ('echo','verdant','starlit','tide'):
+        h.box('glint',u+.074,v-.082,z-.204,.054,.055,.033)
+    inx=x-s*width*.547
+    out=x+s*width*.506
+    ridge=y+.479*high
+    strip(h,'raven',(inx,ridge-lift*.537-.023,z-.156),
+          (x+s*.085,ridge+.059,z-.206),.067,.108,end=(lash+.026,.109))
+    strip(h,'raven',(x+s*.064,ridge+.059,z-.207),
+          (out,ridge+lift*.432,z-.154),lash+.031,.101,end=(lash,.081))
+    if p.school in ('crimson','verdant','rime','gale','starlit','echo'):
+        strip(h,'raven',(out-s*.092,ridge+.032,z-.173),
+              (out+s*.137,ridge+lift*.517+.123,z-.142),lash,.093,end=(.031,.045))
+    p.eyes(*h.boxes[start:])
+    h.box('raven',x,y-.068,z-.109,width*.96,.102,.109,rz=-s*8)
+    p.lids(h.boxes[-1])
+
+
 def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=False,
-           blush=False,ear=True,roundeye=False,gaze=0,smile=0,shade='skin',arch=0):
-    """Short planes at the jaw, clean space under the fringe for the
-    eyebrows and open, half-covered or closed eye layers."""
+           blush=False,ear=True,gaze=0,smile=0,shade='skin',arch=0):
+    """Short facet rows at the jaw, with separate socket, lip and brow
+    profiles. The cheek planes share the temple's front light."""
+    pupils={
+        'stone':'6a2c13 b76717 eb8c28 ffc052 ffe590',
+        'rime':'1d294e 304c85 3979ad 62bbe9 a2e7fc',
+        'crimson':'6e0e2a 9e0e34 c92042 f04247 ff7969',
+        'dune':'2f1820 4e2924 734235 9c6949 c39463',
+        'echo':'233558 2f6095 3098ca 49d4ef 9ef9ff',
+        'verdant':'452418 672f1f b15d24 e89628 ffd27c',
+        'thunder':'4f251a 743320 ab5a21 cd8221 f1bb54',
+        'starlit':'1f1634 272453 274694 4281c8 8bbbed',
+        'hourglass':'1d1012 3e2525 5a332b 6d4134 9e6951',
+        'tide':'23333c 274853 3a806e 469d89 69cdb2',
+        'gale':'352019 483123 825330 b08545 c59651'}
+    if p.school in pupils:
+        colours(p,{'iris_paint':pupils[p.school]})
+        p.eye='iris_paint'
     h=p.head
     w=p.hx
     nose=-1.486
@@ -74,9 +141,20 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
             '2333333343333332','2333333343333332','3333333343333333','3333333333333333',
             '3333333333333333','3333333333333333','3333333333333333','3333333333333333',
             '3333333333333333','2333333333333332','2333333333333332','2233333333333322'])
-    cut(h,shade,R(.015,w*jaw,1.92,.341,0,-.249),
-        R(.588,w*.865,2.594,.36,0,-.113))
-    cut(h,shade,R(.588,w*.865,2.594,.36,0,-.113),R(1.258,w,2.894,.342,0,-.05))
+    # A heavier lower jaw on the two smiths, a smaller turning
+    # plane at the lip on the younger teachers, and a deeper oval
+    # on the winter coat. Keep the neck anchor below the chin.
+    plane,base,depth={
+        'rime':(.731,.547,2.41),'starlit':(.821,.52,2.539),
+        'echo':(.807,.47,2.43),'crimson':(.747,.472,2.48),
+        'verdant':(.841,.52,2.473),'thunder':(.902,.587,2.7),
+        'gale':(.803,.476,2.586),'tide':(.887,.524,2.61)
+    }.get(p.school,(.865,.588,2.594))
+    low=R(.015,w*jaw,1.984,.348,0,-.243)
+    cheek=R(base,w*plane,depth,.346,0,-1.431+depth*.5)
+    crest=R(1.258,w,2.894,.342,0,-.05)
+    cut(h,shade,low,cheek)
+    cut(h,shade,cheek,crest,north='cheeks' if shade=='skin' else shade)
     cut(h,shade,R(1.258,w,2.894,.342,0,-.05),R(y+1.71,w*1.047,3.077,.392),
         north='cheeks' if shade=='skin' else shade)
     for s in S:
@@ -85,36 +163,42 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
             bevel(h,shade,s*w*.499,1.32,-.21,.452,.665,.724,rz=-s*11)
             h.box('lip',s*w*.521,1.367,-.542,.236,.346,.103)
             h.box(shade,s*w*.521,1.253,-.601,.208,.211,.077)
-        h.box(p.hair,x,y+.416+s*arch,nose-.139,.912,brows,.159,rz=s*bend)
-        h.box(p.hair,x+s*.348,y+.464+s*arch,nose-.157,.304,.093,.117,rz=-s*17)
+        if p.school!='dawn':
+            rise=y+LOOK[p.school][4]+s*arch
+            # Feathered outer tip and a heavier inner edge on the
+            # stern brows. Softer faces lift over the pupil.
+            angle=sin(bend*pi/180)
+            mid=x+s*.139
+            arc=.104 if p.school in ('echo','verdant','starlit') else .047
+            strip(h,p.hair,(x-s*.398,rise-.337*angle,nose-.147),
+                (mid,rise+.19*angle+arc,nose-.163),brows,.138,end=(brows*.829,.136))
+            strip(h,p.hair,(mid,rise+.19*angle+arc,nose-.163),
+                (x+s*.564,rise+.262*angle-.033,nose-.109),brows*.826,.121,end=(.031,.056))
         if old:
             h.box('seam',x+s*.373,y-.219,nose-.058,.231,.077,.071,rz=s*18)
             h.box('paper',x+s*.334,y-.311,nose-.079,.263,.081,.102,rz=s*8)
-        k=len(h.boxes)
         if p.school=='dawn':
-            h.box('raven',x+s*.171,y+.037,nose-.132,.463,.105,.104,rz=-s*19)
-            h.box('raven',x-s*.181,y+.042,nose-.132,.425,.108,.104,rz=s*14)
+            h.box('raven',x+s*.171,y+.037,nose-.132,.463,.112,.104,rz=-s*19)
+            h.box('raven',x-s*.181,y+.042,nose-.132,.425,.111,.104,rz=s*14)
+            p.eyes(*h.boxes[-2:])
+            h.box('raven',x,y-.09,nose-.129,.862,.096,.114,rz=-s*9)
+            p.lids(h.boxes[-1])
         else:
-            tall=.461 if roundeye else .334
-            iris=tall*1.076
-            h.box('glint',x,y,nose-.092,eye,tall,.106,rz=s*bend*.65)
-            h.box(p.eye,x+gaze-s*.051,y,nose-.164,iris,iris,.083,rz=s*bend*.49)
-            h.box('pupil',x+gaze-s*.049,y+.036,nose-.221,iris*.679,iris*.834,.065)
-            h.box('glint',x+gaze+.048-s*.037,y+.113,nose-.261,.108,.102,.049)
-            h.box('raven',x+s*.043,y+tall*.518,nose-.233,eye+.137,.094,.082,rz=s*bend*.57)
-            h.box('raven',x+s*eye*.506,y+tall*.53+.069,nose-.22,.284,.076,.083,rz=s*24)
-        p.eyes(*h.boxes[k:])
-        h.box('raven',x,y-.09,nose-.129,.862,.096,.114,rz=-s*9)
-        p.lids(h.boxes[-1])
+            eyelids(p,s,x,y,nose-.061,eye,gaze)
         if blush:
             h.box('blossom',x+s*.171,y-.336,nose-.069,.274,.088,.056,rz=s*9)
         if not covered:
-            h.box('lip',x*.463,.746+mouth,nose+.012,.469,.082,.121,rz=s*smile)
-            if smile>0:h.box('lip',s*.552,.762+mouth+smile*.003,nose+.038,.147,.096,.091,rz=s*smile)
+            outer=.436 if smile<0 else .564
+            strip(h,'lip',(x*.197,.726+mouth,nose-.038),
+                  (s*outer,.734+mouth+smile*.0093,nose+.031),
+                  .068,.106,end=(.042,.073))
     if not covered:
-        h.box(shade,.014,1.275,nose-.096,.244,.238,.228)
-        h.box('lip',.009,.711+mouth,nose-.033,.447,.092,.093)
-        if smile>9:h.box('tooth',.031,.782+mouth,nose-.081,.695,.067,.079,rz=4)
+        if p.school not in ('starlit','tide','echo','crimson','verdant'):
+            strip(h,shade,(.049,1.16,nose-.159),(-.013,1.382,nose-.019),
+                  .203,.173,end=(.14,.151))
+        h.box('lip',.009,.721+mouth,nose-.041,.361,.079,.081)
+        if smile>9 and p.school!='echo':
+            h.box('tooth',.031,.779+mouth,nose-.081,.653,.068,.071,rz=4)
 
 
 def cap(p,material=None,w=3.68,high=4.48):

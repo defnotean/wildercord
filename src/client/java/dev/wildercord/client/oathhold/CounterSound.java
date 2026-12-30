@@ -16,6 +16,7 @@ final class CounterSound {
             case "house_gull"->673;
             case "house_lapping"->181;
             case "house_graphite"->35;
+            case "house_copper_low","house_copper_high"->15;
             case "house_crease"->80;
             case "house_shutter","house_hull"->236;
             case "house_wake","house_leaf","house_rig","house_silk"->128;

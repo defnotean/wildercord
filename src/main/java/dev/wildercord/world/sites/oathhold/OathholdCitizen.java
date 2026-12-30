@@ -310,7 +310,7 @@ public class OathholdCitizen extends WanderingTrader {
         if(finished && gallery!=null && p.getUUID().equals(courier) && p.getUUID().equals(neighbour)
                 && p.distanceToSqr(this)<=36 && willing(p)){
             long t=level().getGameTime();
-            if(flight()==0 || t-(flight()>>>5)>=198){
+            if(Listener.returned(flight(),t)){
                 entityData.set(FLIGHT,(t+9)<<5|gallery.id());
                 level().playSound(null,blockPosition(),house("turn",SoundEvents.BOOK_PAGE_TURN),SoundSource.NEUTRAL,.53F,1.045F);
             }
@@ -323,8 +323,35 @@ public class OathholdCitizen extends WanderingTrader {
     // from the same performer's journal and only needs two bits.
     public @Nullable Mummer mask(){return Mummer.part(entityData.get(MASK)&63);}
     public int masqueWrap(){return (entityData.get(MASK)>>>6)&3;}
+    // One bit announces a change of pose. Keep it out of the
+    // 21-bit clock, including when the chime is re-tied mid-reply.
+    static final int RAISED=1<<30;
+    private float maskFrom,maskTo;
+    static int pole(int packed){return (packed&(RAISED-1))>>>6;}
+    public int poleState(){return pole(entityData.get(MASK));}
+    public float uncovered(float fraction){
+        float z=maskFrom+(maskTo-maskFrom)*Math.clamp(fraction,0,1);
+        return z*z*(3-2*z);
+    }
+    static float hinge(float at,boolean up){
+        return Math.clamp(at+(up?.167F:-.095F),0,1);
+    }
+    private void stageMask(){
+        int pose=entityData.get(MASK);
+        if(level().isClientSide()){
+            maskFrom=maskTo;
+            maskTo=hinge(maskTo,(pose&RAISED)!=0);
+        }else if(company!=null && !company.choir()){
+            boolean open=neighbour!=null || day().stage().conversing();
+            if(open!=((pose&RAISED)!=0))entityData.set(MASK,open?pose|RAISED:pose&~RAISED);
+        }
+    }
+    void chime(int tie,long first){
+        if(CopperSwing.player(company))
+            entityData.set(MASK,(entityData.get(MASK)&RAISED)|company.id()|(CopperSwing.pack(tie,first)<<6));
+    }
     void masqueWrap(int braid){
-        if(company!=null)entityData.set(MASK,(company.id()&63)|((braid&3)<<6));
+        if(company!=null)entityData.set(MASK,(entityData.get(MASK)&RAISED)|(company.id()&63)|((braid&3)<<6));
     }
     private void join(@Nullable Mummer act){
         if(dancing!=null)goalSelector.removeGoal(dancing);
@@ -815,6 +842,11 @@ public class OathholdCitizen extends WanderingTrader {
 	@Override
 	public void tick() {
 		super.tick();
+        if(company!=null || level().isClientSide() && (entityData.get(MASK)!=0 || maskFrom>0))stageMask();
+        // A second courier must be able to distinguish a new departure
+        // from an old return, even if the seat stayed loaded all night.
+        if(gallery!=null && flight()!=0 && level() instanceof ServerLevel desk
+                && Listener.returned(flight(),desk.getGameTime()))entityData.set(FLIGHT,0L);
         if(!temporaryCrew && hasHome && level() instanceof ServerLevel server){
             away.visitClock(server);
             if(pursuitTargetId!=null && tickCount%13==0){
@@ -1216,6 +1248,13 @@ public class OathholdCitizen extends WanderingTrader {
 		}
 		duty(SwanFolk.read(input.getIntOr("SwanStreet",0),role));
         seat(Listener.read(input.getIntOr("ClockListener",0),role));
+        // The old fifth-hour stand-in carried Ada's full name in both fields.
+        // Keep this person's UUID, coat, home, history and any player name tag.
+        if(gallery!=null && gallery.id()==5 && givenName.equals("Ada Rivet")){
+            if(Component.literal(givenName).equals(getCustomName()))
+                setCustomName(Component.literal(gallery.name()));
+            givenName=gallery.name();
+        }
         assignTable(CrewSeat.read(input.getIntOr("LongTable",0),role));
         runBetween(BowlRoad.read(input.getIntOr("BowlRoad",0),role));
         setRound(BarrowFolk.read(input.getIntOr("StreetCart",0),role));

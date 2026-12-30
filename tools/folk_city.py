@@ -40,7 +40,7 @@ def choices(color,opts):
     return tuple(SWATCH[k] for k in names[:4])
 
 
-def citizen(i,v,*,rain=False,workshop=None):
+def citizen(i,v,*,rain=False,workshop=None,stage=0):
     from folk_portraits import figure
     name,dye,body,face=CLOTH[i]
     if v>1:
@@ -68,7 +68,7 @@ def citizen(i,v,*,rain=False,workshop=None):
                            ('indigo','mist','violet','moss'))),
         E:(8,choices('chestnut',('sea','blue','brass')))
     }
-    return figure(name,i,v,swatches,rain=rain,workshop=workshop)
+    return figure(name,i,v,swatches,rain=rain,workshop=workshop,stage=stage)
 
 
 def finish(p,m,a):

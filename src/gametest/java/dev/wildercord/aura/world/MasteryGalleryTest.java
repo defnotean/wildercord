@@ -46,7 +46,9 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,-10),block.defaultBlockState());
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(10,y,x),block.defaultBlockState());
                     level.setBlockAndUpdate(BlockPos.containing(origin).offset(-10,y,x),block.defaultBlockState());
-                    level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,10),block.defaultBlockState());
+                    // Leave the spectator's sightline clear beyond the rail.
+                    if(Math.abs(x)>2 || y>4)
+                        level.setBlockAndUpdate(BlockPos.containing(origin).offset(x,y,10),block.defaultBlockState());
                 }
                 camera(observer,0);
             });
@@ -91,6 +93,44 @@ public final class MasteryGalleryTest implements FabricClientGameTest {
                         throw new AssertionError(key+" posed fitting");
                 });
                 c.takeScreenshot(TestScreenshotOptions.of("robe_"+key).disableCounterPrefix());
+                // Leave the front and guard comparisons at their historical FOV.
+                // The fitted angle keeps the shoulder, the near ear and the
+                // mouth of the scabbard visible at the same time.
+                int angle=switch(key) {
+                    case "stone","dawn","thunder" -> -5;
+                    case "gale","crimson","ember","iron" -> -18;
+                    case "echo","verdant","hollow","venom" -> -11;
+                    default -> -14;
+                };
+                c.runOnClient(mc->mc.options.fov().set(33));
+                world.getServer().runOnServer(server->camera(server.getPlayerList().getPlayers().getFirst(),
+                        angle,4.23,1.125));
+                c.waitTicks(6);
+                c.takeScreenshot(TestScreenshotOptions.of("cut_"+key).disableCounterPrefix());
+                world.getServer().runOnServer(server->camera(server.getPlayerList().getPlayers().getFirst(),
+                        angle,1.762,1.763));
+                c.waitTicks(6);
+                c.runOnClient(mc->{
+                    if(!(mc.level.getEntity(master.getId()) instanceof SwordMaster face)
+                            || !face.method().id().equals(key) || face.state(AuraFighter.DRAWN))
+                        throw new AssertionError(key+" changed during close view");
+                });
+                c.takeScreenshot(TestScreenshotOptions.of("brow_"+key).disableCounterPrefix());
+                // Straddle the real 24 block change in detail. The camera,
+                // distance test and fitted skin are the ordinary game ones.
+                for(boolean far:new boolean[]{false,true}){
+                    world.getServer().runOnServer(server->camera(server.getPlayerList().getPlayers().getFirst(),
+                            0,far?24.76:23.22,1.119));
+                    c.waitTicks(6);
+                    c.runOnClient(mc->{
+                        if(!(mc.level.getEntity(master.getId()) instanceof SwordMaster shown)
+                                || !shown.method().id().equals(key)
+                                || (mc.player.getEyePosition().distanceToSqr(shown.position())>24*24)!=far)
+                            throw new AssertionError(key+" wrong viewing distance");
+                    });
+                    c.takeScreenshot(TestScreenshotOptions.of((far?"beyond_":"within_")+key).disableCounterPrefix());
+                }
+                c.runOnClient(mc->mc.options.fov().set(43));
                 world.getServer().runOnServer(server->{
                     master.holdPose(AuraFighter.BOW | AuraFighter.DRAWN);
                     camera(server.getPlayerList().getPlayers().getFirst(),-13,6.79,1.91);

@@ -1815,6 +1815,12 @@
     "house_behind_coin": {
       "part": "house"
     },
+    "house_behind_copper_high": {
+      "part": "house"
+    },
+    "house_behind_copper_low": {
+      "part": "house"
+    },
     "house_behind_crease": {
       "part": "house"
     },
@@ -1956,6 +1962,12 @@
     "house_coin": {
       "part": "house"
     },
+    "house_copper_high": {
+      "part": "house"
+    },
+    "house_copper_low": {
+      "part": "house"
+    },
     "house_count": {
       "part": "house"
     },
@@ -2011,6 +2023,12 @@
       "part": "house"
     },
     "house_hall_coin": {
+      "part": "house"
+    },
+    "house_hall_copper_high": {
+      "part": "house"
+    },
+    "house_hall_copper_low": {
       "part": "house"
     },
     "house_hall_crease": {
@@ -3408,6 +3426,63 @@
     "vaelkhor_rise": {
       "part": "monster"
     },
+    "voice_ada_again": {
+      "part": "voice"
+    },
+    "voice_ada_answer": {
+      "part": "voice"
+    },
+    "voice_ada_blue": {
+      "part": "voice"
+    },
+    "voice_ada_breath": {
+      "part": "voice"
+    },
+    "voice_ada_change": {
+      "part": "voice"
+    },
+    "voice_ada_clogs": {
+      "part": "voice"
+    },
+    "voice_ada_fifth": {
+      "part": "voice"
+    },
+    "voice_ada_hear": {
+      "part": "voice"
+    },
+    "voice_ada_laugh": {
+      "part": "voice"
+    },
+    "voice_ada_north": {
+      "part": "voice"
+    },
+    "voice_ada_pass": {
+      "part": "voice"
+    },
+    "voice_ada_question": {
+      "part": "voice"
+    },
+    "voice_ada_quick": {
+      "part": "voice"
+    },
+    "voice_ada_second": {
+      "part": "voice"
+    },
+    "voice_ada_secret": {
+      "part": "voice"
+    },
+    "voice_ada_shoes": {
+      "part": "voice"
+    },
+    "voice_ada_stones": {
+      "part": "voice"
+    },
+    "voice_ada_stool": {
+      "part": "voice"
+    },
+    "voice_ada_turn": {
+      "part": "voice"
+    },
     "voice_alix_come": {
       "part": "voice"
     },
@@ -3532,6 +3607,60 @@
       "part": "voice"
     },
     "voice_cuff_wrap": {
+      "part": "voice"
+    },
+    "voice_dio_bed": {
+      "part": "voice"
+    },
+    "voice_dio_breathing": {
+      "part": "voice"
+    },
+    "voice_dio_close": {
+      "part": "voice"
+    },
+    "voice_dio_harbour": {
+      "part": "voice"
+    },
+    "voice_dio_hear": {
+      "part": "voice"
+    },
+    "voice_dio_hersteps": {
+      "part": "voice"
+    },
+    "voice_dio_home": {
+      "part": "voice"
+    },
+    "voice_dio_hush": {
+      "part": "voice"
+    },
+    "voice_dio_left": {
+      "part": "voice"
+    },
+    "voice_dio_niece": {
+      "part": "voice"
+    },
+    "voice_dio_pause": {
+      "part": "voice"
+    },
+    "voice_dio_rattle": {
+      "part": "voice"
+    },
+    "voice_dio_right": {
+      "part": "voice"
+    },
+    "voice_dio_scale": {
+      "part": "voice"
+    },
+    "voice_dio_steps": {
+      "part": "voice"
+    },
+    "voice_dio_wait": {
+      "part": "voice"
+    },
+    "voice_dio_wall": {
+      "part": "voice"
+    },
+    "voice_dio_yoursteps": {
       "part": "voice"
     },
     "voice_esme_alone": {
@@ -4147,6 +4276,24 @@
       "part": "voice"
     },
     "voice_leonid_shell": {
+      "part": "voice"
+    },
+    "voice_linn_dragon": {
+      "part": "voice"
+    },
+    "voice_linn_high": {
+      "part": "voice"
+    },
+    "voice_linn_message": {
+      "part": "voice"
+    },
+    "voice_linn_once": {
+      "part": "voice"
+    },
+    "voice_linn_sharp": {
+      "part": "voice"
+    },
+    "voice_linn_winter": {
       "part": "voice"
     },
     "voice_nash_bite": {

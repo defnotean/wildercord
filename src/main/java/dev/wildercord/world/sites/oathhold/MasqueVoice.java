@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.folk.FolkTalk;
+import dev.wildercord.folk.Utterance;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.VisitorBook;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ import static dev.wildercord.world.sites.oathhold.GlassVoice.next;
 
 public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
     private Mummer role(){return actor.company;}
-    @Override public String key(){return "masque/"+role().code();}
+    @Override public String key(){return RivetNote.address(role());}
     @Override public Component place(){
         var f=role();
         String part=switch(f.place()){
@@ -23,17 +24,22 @@ public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         return Component.literal(f.choir()?"Abbey Steps   ·   Hour "+(1+f.place()):
             (f.side()<0?"Marigold":"Raincoat")+"   ·   "+part);
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){
+        if(done)Utterance.privateLine(actor,p,null);
+        actor.listenAtWindow(p,first,done);
+    }
     @Override public long context(){return actor.day().stage().context();}
     @Override public Page page(ServerPlayer p,int n,VisitorBook h){
         if(!actor.willing(p) || !SeventhPane.valid(p))
             return new Page(Component.literal("Walk with me for a moment. I must get back in step."),0);
         var talk=actor.day().stage();
-        if(n>=MasqueTalk.ASK)return talk.answer(p,n);
-        var page=menu(n,h,n==3?RunningSilk.offer(p,role()):RunningSilk.page(p));
-        return n==0?talk.invite(page):page;
+        var basic=n>=MasqueTalk.ASK?talk.answer(p,n):
+            menu(n,h,n==3?RunningSilk.offer(p,role()):RunningSilk.page(p));
+        var result=n>=MasqueTalk.ASK?basic:RivetNote.visit(role(),n,h,n==0?talk.invite(basic):basic);
+        Utterance.privateLine(actor,p,RivetNote.recording(role(),result));
+        return result;
     }
-    @Override public Page page(int n,VisitorBook h){return menu(n,h,0);}
+    @Override public Page page(int n,VisitorBook h){return RivetNote.visit(role(),n,h,menu(n,h,0));}
     private Page menu(int n,VisitorBook h,int bits){
         var f=role();
         var line=MasqueLetters.row(f);

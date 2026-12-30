@@ -88,19 +88,43 @@ def prepare(p):
     # A thumb or the face of a tiny link has no room for four dark
     # borders. Keep adjacent tiles in the same family of values.
     bank=p.r.skin
+    # Use the spare cloth atlas for the narrow metal bands, braids
+    # and facial planes. Hand-stitched motifs keep their own charts.
+    bank.density=3.7
+    dark={'char','raven','black','walnut','sable','midnight','plum','trouser','obsidian','boot','void'}
+    metals={'gold','brass','rim','rivets','rivet','steel','buckle','gold_light','bronze','ore','sundial',
+            'border','vent','glare','strata','canopy','glacier','iron_edge','sleet','blade','chain'}
+    hair={'raven','pine','mint','beard','snow','hair','berry','plait','obsidian','midnight'}
     def weave(ink,x,y,w,h):
         k=bank.order[ink]
         if ink in bank.lights:return ink,4 if (x+y+k)%4 else 3
-        edge=x==0 or y==0
         salt=(13*(x//2)+19*(y//3)+k*7+x*y*5)%31
-        v=3 if y*4<3*h else 2
-        if y==h-1 and h>4:v-=1
-        if x==w-1 and w>4:v-=1
-        if salt==3 or salt==1 and edge:v+=1
-        if salt>29 and not edge:v-=1
-        if ink in ('char','raven','black','walnut','sable','midnight','plum','trouser'):
-            v-=int(salt%5!=1 or not edge)
-        return ink,max(0,min(4,v))
+        if min(w,h)<=2:
+            return ink,(2 if ink in dark else 3)+int(y==0 and x==0 and ink in metals)
+        u,v=x/(w-1),y/(h-1)
+        # The dark far edge joins shaded faces at a seam. Use clusters of
+        # light on hammered metal and longer strokes in hair and thread.
+        base=3-int(v>.74)-int(u>.84)
+        if ink in ('skin','peach','nail','shadow','lip'):
+            base=3-int(v>.78)-int(u>.88 or u<.09)
+            if .22<=u<.46 and .07<=v<=.33 and h>4:base+=1
+        elif ink in metals:
+            stripe=(x+y//3+k)%max(5,w//2+1)
+            base=2+int(u<.61 and v<.68)+int(stripe<2)
+            if y==0:base=4
+            elif y==h-1 or x==w-1:base=1+int(stripe==1)
+        elif ink in hair:
+            grain=(x+(y+2)//5+k)%7
+            base-=int(ink in dark)
+            if v<.48 and grain in (1,2):base+=1
+            elif grain==5 and v>.34:base-=1
+        else:
+            base-=int(ink in dark)
+            if (x+y//7+k)%7==2 and u<.78 and v<.5:base+=1
+            if (x+y//5+k)%8==0 and v>.49:base-=1
+            if y==0:base+=1
+            if salt==1 and x>0 and y>0:base-=1
+        return ink,max(0,min(4,base))
     bank.sample=weave
     colours(p,{'nail':'97544b bd7f70 d99680 f0aa8b f7c49d',
                'seam':'251b29 3a2938 56393b 715047 9b7361',

@@ -2057,6 +2057,24 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.ForgeBellowsTest"]
   },
+  "two-coppers": {
+    "description": "Hear Dio and Ada under the dragon, choose the harbour latch and return after reloading the street.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.CopperMarketTest"]
+  },
+  "copper-steps": {
+    "description": "Suggest a quick double knock. Hear Ada and Dio remember the wooden shoes on their next shift.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.CopperStepsTest"]
+  },
+  "copper-wall": {
+    "description": "Leave the coins to the two dancers. Their next shift remembers their own decision without crediting the listener.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.CopperWallTest"]
+  },
   "marigold-grip": {
     "description": "Carry thread to Tyne and Nash in the market, see what they make of it and come back after the next performance.",
     "purpose": "area",

@@ -17,15 +17,20 @@ import static dev.wildercord.world.sites.oathhold.SilkRoad.*;
 final class ClockChoir {
     private ClockChoir(){}
     private static final int MIDNIGHT=0x0c1244,NAVY=0x1b328c,CREAM=0xffedc7,WARM=0xe9a04c;
+    // The singers stand on the step one block above the dial's origin.
+    // Both side balconies project over a music stand. Leave the tallest
+    // head and the space a visitor looks through clear of the lower bowls.
+    static double height(int side){return side==0?5.229:4.467;}
+    static double size(int side){return side==0?1.264:.91;}
     static void play(FairPaint d,double t,long day,int bits,boolean fine,boolean night){
         int seam=first(bits);
         int pick=dragon(bits);
-        d.push(0,11.173,1.033);
+        d.push(0,12.454,1.033);
         dial(d,t,day,fine,night);
         d.pop();
         for(int s:SIDE){
             pipes(d,t,s,fine,night);
-            balcony(d,t,s*5.571,2.959,s,fine);
+            balcony(d,t,s*5.571,s,fine);
             bird(d,t,s,fine);
             belfry(d,t,s,fine,night);
             for(int x:new int[]{26,31}){
@@ -41,7 +46,7 @@ final class ClockChoir {
                 d.stallLight(night);
             }
         }
-        balcony(d,t,0,3.948,0,fine);
+        balcony(d,t,0,0,fine);
         for(int s=-1;s<=1;s++){
             int ink=s==0?GOLD:s<0?VERMILION:SKY;
             boolean bright=pick!=0 || (s==0?knot(bits):s==seam);
@@ -227,8 +232,16 @@ final class ClockChoir {
         d.pop();
     }
     private static final int TOAST=0xeaac5d;
-    private static void balcony(FairPaint d,double t,double x,double y,int s,boolean fine){
-        d.push(x,y,2.114).scale(s==0?1.264:.91);
+    private static void balcony(FairPaint d,double t,double x,int s,boolean fine){
+        double y=height(s);
+        // Twin gilded consoles return into the case behind the singers.
+        for(int sign:SIDE){
+            double u=x+sign*size(s)*.917;
+            rod(d,BRASS,.171,u,2.768,1.376,u,y-.126,2.263);
+            rod(d,GOLD,.082,u,2.721,1.432,u,y-.194,2.339);
+            d.box(u,2.896,1.528,.381,.256,.332,HONEY);
+        }
+        d.push(x,y,2.114).scale(size(s));
         // A recessed niche, an arch of voussoirs and a brass railing.
         d.box(0,1.253,-.539,3.558,2.401,.431,MIDNIGHT);
         d.push(0,2.397,-.537).tip(PI/2);

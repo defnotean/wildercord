@@ -90,7 +90,8 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             };
         }
         if(!(actor instanceof OathholdCitizen citizen))return false;
-        if(line.key().startsWith("tyne/") || line.key().startsWith("nash/") || citizen.mask()!=null)
+        if(line.key().startsWith("tyne/") || line.key().startsWith("nash/")
+                || line.key().startsWith("ada/") || line.key().startsWith("dio/") || line.key().startsWith("linn/") || citizen.mask()!=null)
             return MasqueTalk.voice(citizen,line.key());
         if(line.key().startsWith("june/") || line.key().startsWith("willow/") || GroundDance.actor(citizen.chorus()))
             return GroundDance.voice(citizen,line.key());
@@ -118,7 +119,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         return 3+line.ticks();
     }
     /** One visitor turning a page must not cut off another visitor's line. */
-    static boolean privateLine(LivingEntity actor,ServerPlayer visitor,@Nullable String key){
+    public static boolean privateLine(LivingEntity actor,ServerPlayer visitor,@Nullable String key){
         var take=actor.getAttached(Data.CURRENT);
         if(take!=null && actor.level().getGameTime()<take.until && take.owner!=null
                 && !take.owner.equals(visitor.getUUID()))return false;
@@ -127,6 +128,12 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             return false;
         }
         return begin(actor,visitor,null,key,PRIVATE)>0;
+    }
+    /** A dancer's street partner may notice an interruption a tick after
+     * the visitor has already received their first private reply. */
+    public static void stopStreet(LivingEntity actor){
+        var take=actor.getAttached(Data.CURRENT);
+        if(take!=null && take.line.volume()==STREET)stop(actor);
     }
     public static void stop(LivingEntity actor){
         if(!(actor.level() instanceof ServerLevel level))return;

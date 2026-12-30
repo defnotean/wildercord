@@ -4,6 +4,7 @@ import dev.wildercord.folk.Aside;
 import dev.wildercord.folk.FolkTalk;
 import dev.wildercord.folk.FolkTalk.Page;
 import dev.wildercord.folk.Life;
+import dev.wildercord.folk.Temperament.Trait;
 import dev.wildercord.folk.Utterance;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -29,14 +30,22 @@ import static java.lang.Math.*;
  * singleton or particular stage location is required to have a life. */
 public final class MasqueTalk {
     private static final Mummer TYNE=Mummer.of(-1,5), NASH=Mummer.of(-1,6);
-    static final int ASK=20;
+    private static final Mummer DIO=Mummer.of(-1,7), ADA=RivetNote.ADA;
+    static final int ASK=20,TRY=25;
     public static boolean voice(OathholdCitizen citizen,String key){return voice(citizen.mask(),key);}
     static boolean voice(@Nullable Mummer role,String key){
-        return role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/");
+        return role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/")
+            || role==DIO && key.startsWith("dio/") || role==ADA && key.startsWith("ada/")
+            || role==RivetNote.LINN && key.startsWith("linn/");
     }
     private final OathholdCitizen actor;
     private @Nullable FerryGrip grip;
     private int heard;
+    private @Nullable TwoCoppers pair;
+    private int copperHeard;
+    private long tapping=-1;
+    @Nullable TwoCoppers coppers(){return pair;}
+    int echo(){return copperHeard;}
     private long quiet,previous=Long.MIN_VALUE;
     private @Nullable Turn live;
     private float look;
@@ -44,6 +53,7 @@ public final class MasqueTalk {
     @Nullable FerryGrip grip(){return grip;}
     @Nullable MasqueLines lines(){return live==null?null:live.lines;}
     int beat(){return live==null?0:live.beat;}
+    boolean conversing(){return live!=null && !live.paused;}
     private static final class Turn {
         final UUID left,right;
         final MasqueLines lines;
@@ -59,15 +69,32 @@ public final class MasqueTalk {
         previous=in.getLongOr("LastRefrain",Long.MIN_VALUE);
         quiet=in.getLongOr("BetweenVerses",0);
         if(actor.company==TYNE)in.read("FerryGrip",FerryGrip.CODEC).filter(FerryGrip::valid).ifPresent(this::wrap);
+        if(actor.company==DIO)in.read("TwoCoppers",TwoCoppers.CODEC).filter(TwoCoppers::valid).ifPresent(this::hang);
+        if(actor.company==ADA)copperHeard=clamp(in.getIntOr("HeardCoppers",0),0,3);
         if(actor.company==NASH)heard=clamp(in.getIntOr("SawFerryGrip",0),0,2);
     }
     void save(ValueOutput out){
         if(previous!=Long.MIN_VALUE)out.putLong("LastRefrain",previous);
         if(quiet>actor.level().getGameTime())out.putLong("BetweenVerses",quiet);
         if(grip!=null && actor.company==TYNE)out.store("FerryGrip",FerryGrip.CODEC,grip);
+        if(pair!=null && actor.company==DIO)out.store("TwoCoppers",TwoCoppers.CODEC,pair);
+        if(copperHeard>0 && actor.company==ADA)out.putInt("HeardCoppers",copperHeard);
         if(heard>0 && actor.company==NASH)out.putInt("SawFerryGrip",heard);
     }
     private void wrap(FerryGrip next){grip=next;actor.masqueWrap(next.braid());}
+    private void hang(TwoCoppers next){
+        pair=next;
+        actor.chime(next.tie(),tapping);
+    }
+    private void knock(long now){
+        tapping=now+7;
+        actor.chime(pair==null?TwoCoppers.LOOSE:pair.tie(),tapping);
+    }
+    private void stopKnock(){
+        if(tapping<0)return;
+        tapping=-1;
+        actor.chime(pair==null?TwoCoppers.LOOSE:pair.tie(),-1);
+    }
     private long day(){return floorDiv(actor.level().getOverworldClockTime(),CityHours.DAY);}
     private boolean working(){
         return actor.company!=null && actor.day().road()==0 && actor.day().goal()==CityHours.Task.DUTY
@@ -100,6 +127,7 @@ public final class MasqueTalk {
         Utterance.tick(actor);
         var role=actor.company;
         long now=level.getGameTime();
+        if(tapping>=0 && (now>tapping+27 || now<tapping-7))stopKnock();
         if(live!=null){
             if(live.left.equals(actor.getUUID()))advance(level,now,live);
             else if(now-live.checked>3 || now<live.checked)end(now,live,false);
@@ -109,7 +137,9 @@ public final class MasqueTalk {
         int seed=actor.getUUID().hashCode();
         // Other pairs have a personal lead-in. A torn glove needs a
         // quicker answer than a joke, particularly after returning to work.
-        boolean urgent=role==TYNE && (grip==null || !grip.tried() && day()>grip.opened());
+        boolean testing=role==DIO && pair!=null && !pair.played() && day()>pair.day();
+        boolean urgent=role==TYNE && (grip==null || !grip.tried() && day()>grip.opened()) || testing;
+        if(role==DIO && pair!=null && !testing)return;
         if(actor.tickCount<(urgent?22:125+floorMod(seed,654))
                 || floorMod(now+seed,urgent?13:47)!=0 || !working() || !actor.freeForWork())return;
         if(!urgent && previous!=Long.MIN_VALUE && day()<=previous+1)return;
@@ -124,10 +154,20 @@ public final class MasqueTalk {
         }
         if(right==null)return;
         var words=choose(role,grip,right.getUUID(),day(),previous);
+        if(testing){
+            if(!pair.tomorrow(right.getUUID(),day()))return;
+            hang(pair.ready(right.getUUID(),day(),Life.trait(actor,Trait.PATIENCE),Life.trait(actor,Trait.PLAYFULNESS)));
+            words=pair.tie()==TwoCoppers.LATCH?HARBOUR:STEPS;
+        }
         if(words==null)return;
         if(words==TRIAL)wrap(grip.prepare(right.getUUID(),day()));
         live=new Turn(actor.getUUID(),right.getUUID(),words,now);
         right.day().stage().live=live;
+        if(role==DIO){
+            // Hear both pieces before anyone answers.
+            knock(now);
+            live.next=tapping+CopperSwing.gap(actor.poleState())+9;
+        }
         advance(level,now,live);
     }
     private void advance(ServerLevel level,long now,Turn turn){
@@ -137,7 +177,9 @@ public final class MasqueTalk {
         var other=right.day().stage();
         boolean available=actor.freeForWork() && right.freeForWork();
         if(now<turn.checked || now-turn.checked>3 || !working() || !together(right,false)
-                || turn.lines==TRIAL && !grip.nextShift(right.getUUID(),day())){
+                || turn.lines==TRIAL && !grip.nextShift(right.getUUID(),day())
+                || (turn.lines==HARBOUR || turn.lines==STEPS) &&
+                    (pair==null || !pair.tomorrow(right.getUUID(),day()))){
             end(now,turn,false);other.end(now,turn,false);return;
         }
         turn.checked=now;
@@ -147,6 +189,7 @@ public final class MasqueTalk {
                 // Someone joined. Leave room for a question, then
                 // resume the very line they interrupted.
                 hush(right,turn);
+                stopKnock();
                 if(turn.beat>0 && now<turn.next-9)turn.beat--;
                 turn.paused=true;turn.next=now+240;
             }else if(now>=turn.next){
@@ -154,10 +197,24 @@ public final class MasqueTalk {
             }
             return;
         }
-        if(turn.paused){turn.paused=false;turn.next=now+18;}
+        if(turn.paused){
+            turn.paused=false;turn.next=now+18;
+            if(actor.company==DIO && turn.beat==0){
+                knock(now);
+                turn.next=tapping+CopperSwing.gap(actor.poleState())+9;
+            }
+        }
         if(now<turn.next)return;
         if(turn.beat==4){
             if(turn.lines==NAIL)agree(right);
+            if(turn.lines==COPPERS)share(right);
+            if(turn.lines==HARBOUR || turn.lines==STEPS){
+                hang(pair.play(right.getUUID(),day()));
+                other.copperHeard=1+pair.tie();
+                String what=turn.lines==HARBOUR?"holding our breath on the harbour wall":"the shoes she wore to bed";
+                Life.remember(actor,right,SHARED,what);
+                Life.remember(right,actor,SHARED,what);
+            }
             if(turn.lines==TRIAL){
                 wrap(grip.test(right.getUUID(),day()));
                 other.heard=2;
@@ -209,18 +266,29 @@ public final class MasqueTalk {
         return Mth.rotLerp(.24F,actor.getYHeadRot(),yaw+turn);
     }
     private void hush(OathholdCitizen right,Turn turn){
-        if(turn.spoken && turn.beat>0)Utterance.stop(turn.lines.startsLeft(turn.beat-1)?actor:right);
+        if(turn.spoken && turn.beat>0)Utterance.stopStreet(turn.lines.startsLeft(turn.beat-1)?actor:right);
         turn.spoken=false;
     }
     private void end(long now,Turn turn,boolean completed){
         if(!completed && turn.spoken && turn.beat>0 &&
-                turn.lines.startsLeft(turn.beat-1)==turn.left.equals(actor.getUUID()))Utterance.stop(actor);
+                turn.lines.startsLeft(turn.beat-1)==turn.left.equals(actor.getUUID()))Utterance.stopStreet(actor);
+        if(!completed)stopKnock();
         live=null;
         quiet=now+(completed?910+floorMod(actor.getUUID().hashCode(),247):119);
     }
 
+    private void share(OathholdCitizen ada){
+        if(pair!=null)return;
+        hang(TwoCoppers.remember(ada.getUUID(),day()));
+        ada.day().stage().copperHeard=1;
+        Life.remember(actor,ada,SHARED,"the morning the boats came home");
+        Life.remember(ada,actor,CONFIDENCE,"the sound his niece wanted to keep");
+    }
+    private boolean ringing(){return live!=null && live.lines==COPPERS && live.started;}
     private boolean snagged(){return live!=null && live.lines==NAIL && live.started;}
     long context(){
+        if(actor.company==DIO)return pair!=null?10+pair.tie()+(pair.played()?4:0):ringing()?9:0;
+        if(actor.company==ADA)return copperHeard>0?copperHeard:ringing()?4:0;
         if(actor.company==NASH)return heard>0?heard:snagged()?3:0;
         return grip!=null?2+grip.braid()+(grip.tried()?4:0):snagged()?1:0;
     }
@@ -229,7 +297,11 @@ public final class MasqueTalk {
         var choices=new ArrayList<>(greeting.menu());
         String words=actor.company==NASH?"How’s Tyne’s hand?":grip!=null && grip.braid()!=BARE?
             "How did the grip turn out?":"Can I ask about your glove?";
-        choices.add(ask(words,ASK));
+        if(actor.company==DIO || actor.company==ADA){
+            words=actor.company==ADA?"What did you hear in the coins?":
+                pair!=null && pair.tie()!=TwoCoppers.LOOSE?"How do the coins sound now?":"Can I listen to the coins?";
+            choices.add(ask(words,TRY));
+        }else choices.add(ask(words,ASK));
         return new Page(greeting.words(),java.util.List.copyOf(choices),greeting.remember());
     }
     private boolean join(){
@@ -248,6 +320,7 @@ public final class MasqueTalk {
     Page answer(ServerPlayer p,int route){
         if(!working() || !Knock.peaceful(p) || p.distanceToSqr(actor)>36 || !p.hasLineOfSight(actor))
             return next("Another time. I need to find my place.",0);
+        if(actor.company==DIO || actor.company==ADA)return coins(p,route);
         if(actor.company==NASH)return next(heard==2?
             "She took the full weight on that turn. Didn’t flinch. She kept the nail, too.":
             "Old iron’s gone through her glove. Ask Tyne before you try to help. That pole’s hers.",1);
@@ -268,6 +341,40 @@ public final class MasqueTalk {
             method==STRING?"string for the ferry nail":"folding my old cuff over the ferry nail",null,method==STRING?1:0);
         Life.remember(p,actor,HELP,"a wrap for Tyne’s pole");
         return next(grip.answer(p.getUUID()),1);
+    }
+    private Page coins(ServerPlayer p,int route){
+        if(actor.company==ADA)return next(switch(copperHeard){
+            case 2->"He left a space in the middle. I could almost feel the stones of that wall under my feet.";
+            case 3->"I did a terrible thing. I laughed about her clogs. Turns out she went to bed in them so she'd be first down to the boats.";
+            default->"Stand near his pole when we turn. Listen for the little click after the first knock.";
+        },0);
+        if(pair==null && route==TRY && ringing() && actor.level() instanceof ServerLevel level
+                && level.getEntity(live.right) instanceof OathholdCitizen ada && together(ada,false)
+                && ada.freeForWork() && ada.day().stage().live==live){
+            var exchange=live;
+            hush(ada,exchange);
+            stopKnock();
+            share(ada);
+            end(level.getGameTime(),exchange,true);
+            ada.day().stage().end(level.getGameTime(),exchange,true);
+        }
+        if(pair==null || route<TRY || route>TRY+TwoCoppers.SHOES)
+            return next("Give me a moment. We're coming round the bend.",0);
+        if(route==TRY && tapping<0 && live==null)knock(actor.level().getGameTime());
+        if(pair.tie()!=TwoCoppers.LOOSE)return next(pair.result(p.getUUID()),0);
+        if(route==TRY)return new Page(Component.literal(
+            "My niece had just turned six when the boats came home. She wants to hear that morning again. Two old coins and a bit of cord. What would you try?"),0,
+            ask("Leave a breath between them. Like the chain and latch.",TRY+TwoCoppers.LATCH),
+            ask("Two quick taps. Like feet running to the boats.",TRY+TwoCoppers.SHOES),
+            ask("I'll leave it to you and Ada.",0));
+        var tied=pair.suggest(p.getUUID(),route-TRY);
+        if(tied==pair)return next(pair.result(p.getUUID()),0);
+        stopKnock();
+        hang(tied);
+        String memory=tied.tie()==TwoCoppers.LATCH?"a pause between the chain and latch":"two quick steps to the boats";
+        Life.remember(actor,p,HELP,memory);
+        Life.remember(p,actor,SHARED,memory);
+        return next(tied.result(p.getUUID()),0);
     }
     private static boolean giveString(ServerPlayer p){
         var bag=p.getInventory();

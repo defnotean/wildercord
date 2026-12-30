@@ -61,7 +61,7 @@ final class MasterDress {
                 var parts=new ArrayList<Piece>();
                 boolean eyes=false, fingers=false;
                 for(var box:entry.getValue().getAsJsonArray()){
-                    var piece=bake(box.getAsJsonArray());
+                    var piece=bake(box.getAsJsonArray(),bone==rig.head);
                     parts.add(piece);
                     eyes|=(piece.flags&(OPEN|CLOSED))!=0;
                     fingers|=(piece.flags&HOLD)!=0;
@@ -116,34 +116,55 @@ final class MasterDress {
         return beat<3 || (school.equals("echo") || school.equals("gale")) && beat>=8 && beat<10;
     }
 
-    private record Piece(int flags,float[] data) {}
+    private record Piece(int flags,float[] data,float[] distant) {
+        Piece(int flags,float[] data){this(flags,data,data);}
+        float[] panels(int omit){return (omit&SMALL)==0 ? data : distant;}
+    }
 
     private static float[] flatten(List<Piece> parts,int omit,boolean lit){
         int length=0;
-        for(var p:parts)if((p.flags&omit)==0 && (!lit || (p.flags&LIT)!=0))length+=p.data.length;
+        for(var p:parts)if((p.flags&omit)==0 && (!lit || (p.flags&LIT)!=0))length+=p.panels(omit).length;
         float[] out=new float[length];
         int offset=0;
         for(var p:parts){
             if((p.flags&omit)!=0 || lit && (p.flags&LIT)==0)continue;
-            System.arraycopy(p.data,0,out,offset,p.data.length);
-            offset+=p.data.length;
+            float[] mesh=p.panels(omit);
+            System.arraycopy(mesh,0,out,offset,mesh.length);
+            offset+=mesh.length;
         }
         return out;
     }
 
     /** One flag byte, lower corner, dimensions, rotation around the
      * centre and six UV rectangles in north, south, east, west, up, down order. */
-    private static Piece bake(JsonArray cube) throws IOException {
+    private static Piece bake(JsonArray cube,boolean head) throws IOException {
         if(cube.size()!=34 && cube.size()!=48)throw new IOException("Invalid fitting");
         int flags=cube.get(0).getAsInt();
         var origin=read(cube,1);
         var size=read(cube,4);
         if (Math.min(size.x,Math.min(size.y,size.z))<=0)throw new IOException("Zero area");
-        if(size.x*size.y*size.z<.91 && (flags&(LIT|OPEN))==0)flags|=SMALL;
+        // A relaxed finger occupies less volume than a stud. Treat the
+        // articulated hand as a unit so fingers never disappear at range.
+        // The rim of a floating nimbus consists of many small links.
+        // Preserve those links and the beard, braids, downturned
+        // horns and cheek plates beyond the skull. Interior trim
+        // still uses the ordinary detail threshold.
+        boolean outline=head && (origin.y+size.y>=3.79F || origin.y<=0F ||
+            Math.max(-origin.x,origin.x+size.x)>=2.35F ||
+            Math.max(-origin.z,origin.z+size.z)>=2.13F);
+        if(size.x*size.y*size.z<(outline?.029F:.91F) && (flags&(LIT|OPEN|RELAX|HOLD))==0)flags|=SMALL;
         var angle=read(cube,7).mul((float)Math.PI/180);
         var spin=new Quaternionf().rotationZYX(angle.z,angle.y,angle.x);
         var center=new Vector3f(size).mul(.5f).add(origin);
-        if(cube.size()==48)return new Piece(flags,MasterCarving.bake(cube,center,size.y,spin));
+        if(cube.size()==48){
+            var full=MasterCarving.bake(cube,center,size.y,spin);
+            // Keep emissive overlays exactly coincident and preserve the
+            // full silhouette on the wide facets of a head, limb or boot.
+            if((flags&(SMALL|LIT|CLOSED|HOLD|RELAX))!=0 ||
+                    Math.max(cube.get(38).getAsFloat(),cube.get(45).getAsFloat())>(head?.49F:.71F))
+                return new Piece(flags,full);
+            return new Piece(flags,full,MasterCarving.distant(cube,center,size.y,spin));
+        }
         var v=new Vector3f[8];
         for(int i=0;i<8;i++){
             v[i]=new Vector3f((i&1)==0?0:size.x,(i&2)==0?0:size.y,(i&4)==0?0:size.z)

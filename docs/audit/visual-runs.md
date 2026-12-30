@@ -2279,3 +2279,12 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `a006ec21a587a10ba2b28f2d107fe6801619bd01` | supper-journey | passed | 156 | `dd183a3d-38ac-40f4-9e2a-1513a1450ed3` |
 | `a006ec21a587a10ba2b28f2d107fe6801619bd01` | bowls-road | failed | 213 | `067a03e3-fabb-46ec-a9ae-ba9059bb2023` |
 | `a006ec21a587a10ba2b28f2d107fe6801619bd01` | other-ending | passed | 230 | `9442ec23-3d79-4c9a-9df6-3190a6383eac` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | low-bank | passed | 321 | `fadba018-8084-476f-80c8-d39422fe7724` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | bowls-road | passed | 393 | `439eb0d3-2bb8-4de6-96d3-845332d6471d` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | river-return | passed | 218 | `9755496c-e177-4f18-afcf-be4dd13f86bf` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | road-inn | passed | 71 | `531d6520-0930-43ed-8ad8-6895ee21b57d` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | quiet-rail | passed | 192 | `53b69644-bf8b-4050-8c66-c8f9ec5d292d` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | clock-foot | passed | 295 | `b9ed6d4b-7c4d-43b3-9c86-be8b027dd3e7` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | cart-calls | passed | 318 | `84aac3aa-6980-4852-911d-2c1eeccffb19` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | two-friends | passed | 191 | `857e1251-d3d9-478c-bf94-94636103bdaa` |
+| `bb6cacb1cbb03c232ae32494d009949e478f7d19` | city-portraits | passed | 356 | `fe31837c-77ea-4214-ad83-ade5a6c1fcbb` |

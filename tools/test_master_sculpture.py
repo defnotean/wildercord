@@ -2,7 +2,7 @@
 Run from the checkout with python tools/test_master_sculpture.py.
 """
 import json
-from math import isfinite
+from math import isfinite, dist
 from pathlib import Path
 import unittest
 from PIL import Image
@@ -64,6 +64,21 @@ class FittedTeacherTest(unittest.TestCase):
                 if name!='iron':
                     self.assertTrue(any(r[0]&1 for r in suit['head']))
                     self.assertTrue(any(r[0]&2 for r in suit['head']))
+
+    def test_dune_has_no_free_floating_ribbon_tips(self):
+        # The three strips start together at the knot. Capsule lengths
+        # already include the overlap, so every tip must belong to the
+        # same connected set, even before the wind rotates that bone.
+        ribbon=self.bodies['dune'].pack()['band_tails']
+        centers=[[a+w*.5 for a,w in zip(box[1:4],box[4:7])] for box in ribbon]
+        connected={0}
+        while True:
+            reached={j for j,row in enumerate(ribbon) if any(
+                dist(centers[i],centers[j]) <= (row[5]+ribbon[i][5])*.5+.01
+                for i in connected)}
+            if reached==connected:break
+            connected=reached
+        self.assertEqual(set(range(len(ribbon))),connected)
 
     def test_closed_surfaces(self):
         for name,body in self.bodies.items():

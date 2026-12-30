@@ -61,6 +61,7 @@ class Skin:
         self.paint=paint
         self.textures={name:Image.new('RGBA',(W,W)) for name in ('skin',*sorted(set(lights.values())))}
         self.shelves=[]
+        self.density=1.3
         self.tiles={}
 
     def place(self,w,h):
@@ -107,8 +108,8 @@ class Skin:
 
     def tile(self,mat,w,h,pattern=None):
         # Preserve pixel density even on a half-pixel bevel.
-        w=max(2,min(46,int(ceil(w*1.3))))
-        h=max(2,min(46,int(ceil(h*1.3))))
+        w=max(2,min(46,int(ceil(w*self.density))))
+        h=max(2,min(46,int(ceil(h*self.density))))
         if pattern:
             w,h,_=self.paint[pattern]
         key=mat,w,h,pattern

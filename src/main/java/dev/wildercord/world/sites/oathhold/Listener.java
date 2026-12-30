@@ -31,6 +31,8 @@ public record Listener(int side,int hour,PlannedSpawn post){
         }
         ALL=List.copyOf(both);
     }
+    static final int FLIGHT_COOLDOWN=198;
+    static boolean returned(long trip,long now){return trip==0 || now-(trip>>>5)>=FLIGHT_COOLDOWN;}
     public int id(){return hour+1+(side>0?12:0);}
     public Listener other(){return ALL.get(hour+(side>0?0:12));}
     public String name(){return Echoes.of(this).name();}

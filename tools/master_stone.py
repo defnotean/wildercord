@@ -8,17 +8,28 @@ from master_tailor import gem
 
 def dyes(p):
     colours(p,{
-        'skin':'452029 6e3023 944b2d b6653b d78958',
-        'rock':'1c161e 32272e 48323c 5b4646 94776b',
-        'slate':'27222b 362939 504049 765957 b09075',
-        'iron_edge':'211922 3b2b34 594144 866854 b19677',
-        'cord':'421b1b 712823 a54021 e27730 ffad4a',
+        'skin':'4d1f21 824332 c16e51 e09169 fdb481',
+        'rock':'241923 47333a 60464a 826761 998078',
+        'slate':'2e2730 43343f 76585a 916e6a b8a49a',
+        'iron_edge':'281c21 47333a 765246 ac7962 c3ac8a',
+        'cord':'571f19 983e1a cb5823 e7893c ffc467',
         'strata':'6e3218 a24b23 d27b37 f0a748 ffd781',
         'vent':'942d13 c64c12 f3891c ffc648 ffffbd',
         'obsidian':'08070b 100b10 18131e 231924 413340',
-        'plait':'120f16 1e1821 312434 412f3d 614557'
+        'plait':'18151c 302331 443440 655762 8a737e'
     })
-    a=Loom(p,'landfall',18,36,'cord',2,5)
+    # A ridge of light follows the twist, with the dark under-strand
+    # visible between turns even at the far end of the practice terrace.
+    coil=Loom(p,'twist',8,11,'plait',2,0)
+    coil.fill('obsidian',(0,0),(3,4),(1,9),(0,10),v=3)
+    coil.line('plait',(2,1),(4,3),(5,7),(3,9),v=3,r=1)
+    coil.line('plait',(3,2),(5,4),v=4)
+    for i in range(4):
+        band=Loom(p,'fault'+str(i),22,12,'slate',2,8+i)
+        band.line('iron_edge',(0,1),(13,0),(21,1),v=3)
+        band.line('rock',(0,9),(15,10),(21,9),v=1,r=1)
+        band.line('slate',(3,2),(12,3),v=3)
+    a=Loom(p,'landfall',18,36,'cord',2,0)
     a.outline('strata',1,3)
     for y in (21,29):
         a.line('strata',(1,y+1),(5,y-1),(8,y-5),(12,y-2),(16,y),v=3,r=1)
@@ -66,14 +77,19 @@ def crown(p):
         bevel(h,'strata',s*2.237,.764,-1.694,.667,.681,.79)
         h.box('obsidian',s*2.383,.316,-1.75,.911,.771,.916,rz=s*22)
         for j in range(10):
-            x=s*(2.536-.063*j+.136*(-1)**j)
+            x=s*(2.276-.046*j+.098*(-1)**j)
             y=6.062-.611*j
-            z=-2.421-.853*min(j/3,1)
+            z=-2.216-1.176*min(j/3,1)
             a=p.chest
             a.box('obsidian',x,y,z,1.027,1.016,.977,rz=s*(29 if j%2 else -32))
-            a.box('plait',x+s*.192*(-1)**j,y-.171,z-.416,.626,.689,.467,rz=-s*33)
+            direction=s*(-1)**j
+            bevel(a,'plait',x+direction*.172,y-.04,z-.441,.796,.868,.532,.267,
+                  rz=-direction*33,north='twist')
+            if j in (1,2,5,6,7):
+                strip(a,'plait',(x-.28*direction,y-.412,z-.648),
+                      (x+.47*direction,y+.123,z-.713),.186,.156,end=(.119,.108))
             if j in (4,8):
-                bevel(a,'strata',x,y-.111,z-.104,1.171,.716,1.311)
+                bevel(a,'strata',x,y-.111,z-.164,1.209,.708,1.389)
                 a.box('vent',x-.071*s,y-.001,z-.826,.509,.411,.148)
         p.chest.box('obsidian',s*1.988,.098,-3.119,.871,1.284,.816,rz=-s*16)
     for s in S:
@@ -99,22 +115,29 @@ def armour(p):
               R(-2.607,2.944,2.873,.659),R(-.417,3.064,3.104,.711),R(.77,2.317,2.661,.491))
         cut(a,'skin',R(-3.627,1.839,.816,.28,-.091*s,-.977),
             R(-1.927,2.333,1.62,.42,.063*s,-.964))
+        # The arm already flares out at rest. Counter its lean so
+        # the four close-fitting plates form one sweeping shoulder.
         for i in range(4):
-            d=4.69-i*.347
-            w=3.91-i*.327
-            x=(1.127-i*.325)*s
-            y=-2.139+i*.924
-            a0=-s*(46-i*1.62)
+            d=4.288-i*.209
+            w=3.292-i*.151
+            x=(.972-i*.331)*s
+            y=-2.177+i*1.176
+            a0=-s*(38-i*1.91)
             plate='cliff' if s>0 else 'mantle'
-            bevel(a,'rock',x,y,0,w,1.719,d,corner=.179,rz=a0,
-                  north=plate if i==1 else 'slate',south=plate if i==2 else 'rock')
-            pad(a,'slate','iron_edge',x-.03*s,y+.171,.031,w+.057,d+.043,.793,a0)
-            if i==1:
-                path=[(-1.483,.866),(-.696,.591),(-.538,.931),(.527,.163),
-                      (.344,-.316),(.677,-1.001),(1.552,-1.726)]
-                a.path('vent',[(x+u*s,y+v,-d*.538) for u,v in path],.239,.293)
-                a.path('strata',[(x+u*s,y+v,-d*.553) for u,v in path[2:]],.123,.211)
-                a.path('sun',[(x+u*s,y+v,-d*.584) for u,v in path[2:5]],.101,.169)
+            bevel(a,'rock',x,y,0,w,1.827,d,corner=.174,rz=a0,
+                  north='fault'+str(i),south=plate if i==2 else 'rock')
+            pad(a,'slate','iron_edge',x+s*.234,y+.306,0,w+.067,d+.076,.758,a0)
+            if i in (1,2):
+                # Branches meet the fault in the lower plate.
+                path=[(-1.393,.731),(-.437,.256),(-.517,.59),(.297,.076),
+                      (.201,-.387),(.741,-.83),(1.433,-1.065)]
+                z=-d*.524
+                if i==2:
+                    path=[(-.146,-.687),(.663,-.412),(1.051,-.752),(1.506,-.931)]
+                a.path('strata',[(x+u*s,y+v,z) for u,v in path],.293,.349)
+                a.path('vent',[(x+u*s,y+v,z-.122) for u,v in path],.174,.188)
+                if i==1:
+                    a.path('sun',[(x+u*s,y+v,z-.178) for u,v in path[2:5]],.097,.122)
         cut(f,'skin',R(-m.reach+.541,1.692,1.889,.477),R(.463,2.228,2.431,.521))
         cut(f,'rock',R(-4.329,2.107,2.057,.391),R(-.311,3.096,3.024,.64))
         for j in range(3):
@@ -139,6 +162,11 @@ def cinch(p):
         x=.097+i*.301
         a.path('cord',[(x-1.162,y-.736,-2.519),(x-.681,y+.446,-2.944),(x+.377,y+.52,-3.192),
                        (x+1.002,y-.261,-3.19),(x-.238,y-.823,-3.282),(x-.727,y-1.697,-3.486)],.489,.548)
+    for k in range(6):
+        x=-1.952+.686*k
+        bevel(a,'cord',x,y+.283,-2.871,.777,.971,.682,.296,rz=32)
+        strip(a,'strata',(x-.28,y+.22,-3.193),(x+.064,y+.659,-3.167),
+              .119,.159,end=(.087,.089))
     b=p.ribbons
     for k in range(2):
         x=.872+k*1.237
@@ -170,11 +198,16 @@ def greaves(p):
         for row in range(6):
             x=s*(1.189+row*.261)
             y=1.286-1.476*row
-            z=-2.314-.117*row
+            z=-2.553-.11*row
             cut(a,'rock',R(y-1.461,2.319,.528,.191,x,z,-.207*s),
                 R(y+.728,2.296,.44,.133,x-.422*s,z+.242),north='left_layer' if row%2 else 'right_layer')
             if row<5:
-                bevel(a,'slate',x+.423*s,y-.099,z-.323,1.157,1.597,.387,rz=-s*(11+row*2))
+                bevel(a,'slate',x+.423*s,y-.066,z-.34,1.292,1.519,.497,rz=-s*(11+row*2))
+                strip(a,'iron_edge',(x-.52*s,y-1.102,z-.295),
+                      (x+.823*s,y-1.407,z-.532),.281,.271,end=(.337,.298))
+            if row in (2,5):
+                strip(a,'strata',(x+.211*s,y-1.289,z-.417),
+                      (x+1.128*s,y-1.506,z-.361),.311,.303)
             cut(a,'rock',R(y-1.207,1.273,4.064,.449,x+1.029*s,.107,-s*.42),
                 R(y+.713,1.056,3.827,.422,x+.67*s,.16))
         cut(t,'rock',R(-8.882,5.291,.568,.167,s*.781,1.452,-s*.399),R(2.594,3.162,.623,.182,0,.674),south='mantle')

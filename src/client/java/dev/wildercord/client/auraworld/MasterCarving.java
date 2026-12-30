@@ -15,8 +15,8 @@ final class MasterCarving {
     private static final float[] EDGE={0,.21F,.79F,1};
 
     static float[] bake(JsonArray cube,Vector3f center,float height,Quaternionf rotation) throws IOException {
-        var low=ring(cube,34,center,-height*.5F,rotation);
-        var high=ring(cube,41,center,height*.5F,rotation);
+        var low=ring(cube,34,center,-height*.5F,rotation,false);
+        var high=ring(cube,41,center,height*.5F,rotation,false);
         float[] mesh=new float[14*MasterRig.QUAD];
         for(int i=0;i<8;i++){
             int n=(i+1)&7;
@@ -33,14 +33,38 @@ final class MasterCarving {
         return mesh;
     }
 
-    private static Vector3f[] ring(JsonArray values,int i,Vector3f center,float y,Quaternionf turn) throws IOException {
+    /**
+     * At a distance only the narrow bevels can disappear. Keep both ends
+     * of the taper, the fabric grain, the tilt of the edges and all six
+     * charts. A box around the whole panel loses the cut of the cloth.
+     */
+    static float[] distant(JsonArray cube,Vector3f center,float height,Quaternionf rotation) throws IOException {
+        var low=ring(cube,34,center,-height*.5F,rotation,true);
+        var high=ring(cube,41,center,height*.5F,rotation,true);
+        float[] mesh=new float[6*MasterRig.QUAD];
+        for(int i=0;i<4;i++){
+            int n=(i+1)&3;
+            panel(cube,mesh,i,SIDE[i],0,0,1,1,low[i],high[i],high[n],low[n]);
+        }
+        panel(cube,mesh,4,4,0,0,1,1,high[0],high[3],high[2],high[1]);
+        panel(cube,mesh,5,5,0,0,1,1,low[3],low[0],low[1],low[2]);
+        return mesh;
+    }
+
+    private static Vector3f[] ring(JsonArray values,int i,Vector3f center,float y,
+                                   Quaternionf turn,boolean distant) throws IOException {
         float x=values.get(i).getAsFloat(),z=values.get(i+1).getAsFloat();
         float w=values.get(i+2).getAsFloat()*.5F,d=values.get(i+3).getAsFloat()*.5F;
         float r=values.get(i+4).getAsFloat();
         float rise=values.get(i+5).getAsFloat(),fall=values.get(i+6).getAsFloat();
         if(!(w>r && d>r && r>0 && Float.isFinite(x+y+z+w+d+rise+fall)))
             throw new IOException("Invalid Swordmaster section");
-        var section=new Vector3f[]{
+        // Split the silhouette error between the broad sides and the
+        // diagonal corner. Each side recedes by r / (2 + sqrt(2)).
+        float u=w-r*.29289322F,v=d-r*.29289322F;
+        var section=distant ? new Vector3f[]{
+            new Vector3f(-u,0,-v),new Vector3f(u,0,-v),new Vector3f(u,0,v),new Vector3f(-u,0,v)
+        } : new Vector3f[]{
             new Vector3f(r-w,0,-d),new Vector3f(w-r,0,-d),new Vector3f(w,0,r-d),new Vector3f(w,0,d-r),
             new Vector3f(w-r,0,d),new Vector3f(r-w,0,d),new Vector3f(-w,0,d-r),new Vector3f(-w,0,r-d)
         };

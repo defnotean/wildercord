@@ -90,6 +90,18 @@ At **The First Strike**, look for the apprentice in the red kerchief. Listen for
 
 Use `/adventurer gifts visits off` for a quiet afternoon. Choose `rare`, `normal` or `often` to allow visits again. These settings also affect approaches elsewhere. The workshop stories at Minute Hand, The First Strike, Engine House and Wintering Ground have recorded voices. Other squares use captions.
 
+### Two coins under Marigold
+
+Find the two silk dragons by the Exchange. Follow the **red** one to its seventh pole. Look for **Dio Chess**, with a round eyeglass and two coins on a crosspiece. Stand where you can see him and **Ada Rivet** at the next pole. Try the morning after the street has filled. Let them finish talking about the boats.
+
+Use an empty hand on Dio and ask **Can I listen to the coins?** You can leave a breath between the knocks, try two quick steps, or leave the decision to the dancers. Come back on another day and let them take the floor together. Watch the coins swing before you ask either dancer what they heard. If you passed by without choosing, Dio can work out a rhythm himself.
+
+### The low part
+
+At the north galleries, find **Tess Pike** on one side of the fifth hour and **Wil Rivet** on the other. On a visit after dusk, take a message from one to the other. Choose the reply about the message on the far side and let the bird finish its flight. Back under Marigold, tell Ada about Wil and Tess. The eighth pole has a story of its own.
+
+If you accept her message, find **Linn**, the fifth singer on the abbey steps. Give her Ada’s words and listen for the answer to take back. You can also agree to keep the joke between yourselves. Other players have to meet the sisters themselves.
+
 ### Three nicks in the rail
 
 On the east bank of the central canal, find the little boat called **Stone Loach**. Its carpenter, **Matthias Aldric Ambercrest**, has found three cuts in a rail. To find out who left them, follow him ashore shortly before sunset. On a clear afternoon try the paving opposite the gangway around 17:00. Listen for **Corin Valemont** asking about the torn paper. If one is eating, ill or busy, give them another evening.

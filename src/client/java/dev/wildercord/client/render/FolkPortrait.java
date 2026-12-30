@@ -186,7 +186,8 @@ public final class FolkPortrait {
             var witness=citizen.portrait();
             snap=witness!=null
                 ?resident(citizen,v,witness.rig(),witness.scale(),witness.seconds(),since,citizen.isTrading(),0,0)
-                :resident(citizen,v,citizen.atSill()!=null?citizen.atSill().rig(style):QuayOilskin.rig(citizen,job,style),
+                :resident(citizen,v,citizen.mask()!=null?MasquePose.costume(citizen.mask()):
+                    citizen.atSill()!=null?citizen.atSill().rig(style):QuayOilskin.rig(citizen,job,style),
                 CityDress.height(job,style),CityDress.seconds(job),
                 since,citizen.isTrading(),citizen.atSill()!=null?citizen.atSill().palette(citizen.skinTone(),style)
                     :CityDress.palette(citizen.skinTone(),style),job==Archetype.CARPENTER_MASON?citizen.waveTick():0);

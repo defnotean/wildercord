@@ -1,18 +1,13 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.client.ConversationScreen;
-import dev.wildercord.client.oathhold.MasquePose;
 import dev.wildercord.client.oathhold.StreetVoices;
 import dev.wildercord.folk.Life;
 import dev.wildercord.folk.Speech;
-import dev.wildercord.world.sites.CrewWalkTest;
 import dev.wildercord.world.sites.StreetSoundRoll;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -24,7 +19,7 @@ import static dev.wildercord.world.sites.oathhold.MasqueLines.*;
  * on the existing dancer menu, another turn with the dragon, and the
  * same hand and visitor after a real save and reload. The clock skips
  * overnight. No one calls the script or forces a performer into place. */
-public final class MarigoldTest extends CrewWalkTest {
+public final class MarigoldTest extends DragonShift {
     private OathholdCitizen tyne,nash;
     private UUID guest;
     private int frames;
@@ -52,16 +47,6 @@ public final class MarigoldTest extends CrewWalkTest {
         }
     }
 
-    private OathholdCitizen cast(Mummer role){
-        var home=role.home();
-        var post=BlockPos.containing(pos(home.lx(),home.ly(),home.lz()));
-        var m=OathholdContent.CITIZEN.create(level,EntitySpawnReason.STRUCTURE);
-        m.configure(home.archetype(),home.lx(),home.ly(),home.lz(),post,home.tether());
-        m.snapTo(post.getX()+.5,post.getY(),post.getZ()+.5,home.yaw(),0);
-        m.finalizeSpawn(level,level.getCurrentDifficultyAt(post),EntitySpawnReason.STRUCTURE,null);
-        check(m.mask()==role && level.addFreshEntity(m),"missing performer "+role.title());
-        return m;
-    }
     private String detail(){
         return tyne.position()+" "+tyne.day().goal()+" "+tyne.day().stage().beat()+" / "+
             nash.position()+" "+nash.day().goal()+" sight "+tyne.hasLineOfSight(nash)+
@@ -73,12 +58,6 @@ public final class MarigoldTest extends CrewWalkTest {
             client.waitTicks(4);
         }
         server(()->check(ready.getAsBoolean(),what+" "+detail()));
-    }
-    private static float stride(OathholdCitizen actor){
-        var state=new LivingEntityRenderState();
-        MasquePose.capture(actor,state,.5F);
-        var pose=MasquePose.read(state);
-        return pose==null?-1:pose.stride();
     }
     private void planted(){
         int id=tyne.getId();
@@ -141,14 +120,7 @@ public final class MarigoldTest extends CrewWalkTest {
             Life.history(nash).last(tyne.getUUID(),HELP)!=null && Life.history(tyne).last(guest,GIFT)!=null,"missing memories");
     }
     @Override protected void record(){
-        place("marigold",-67,607,-19,649,c->{
-            OathholdTerrain.prepareChunk(c);
-            OathholdFortifications.build(c);
-            OathholdInnerCore.build(c);
-            OathholdOuterLandmarks.build(c);
-            OathholdOuterWards.build(c);
-            OathholdSectorPiece.homes(c);
-        });
+        square();
         time(1980);
         audience("street");
         loaded(-44,0,628);

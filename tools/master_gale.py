@@ -24,14 +24,20 @@ def dyes(p):
             a.fill('ivory',(x,y),(x+4*s,y-3),(x+3*s,y-8),(x+s,y-6))
         a.line('ivory',(2,39),(8,37),(14,31),(14,25),(8,19),(10,12),(17,8),(17,4))
         a.line('ivory',(3,39),(9,37),(15,31),(15,25),(9,19),(11,12),v=4)
-    feather=Loom(p,'quill',10,24,'plume',3,0)
-    feather.fill('plume',(0,0),(0,23),(3,23),(4,4),v=2)
-    feather.line('plume',(5,3),(5,18),(6,23),v=4)
+    feather=Loom(p,'quill',12,32,'plume',3,0)
+    feather.fill('plume',(0,0),(0,31),(4,31),(5,5),v=2)
+    for j in (4,11,19):
+        feather.line('plume',(1,j),(5,j+6),(6,j+6),(11,j+2),v=4)
+    feather.line('plume',(5,1),(5,19),(7,31),v=4)
+    plait=Loom(p,'twist',10,13,'raven',1,0)
+    plait.fill('raven',(0,2),(3,0),(9,3),(9,11),(3,10),v=2)
+    plait.line('raven',(1,3),(3,2),(7,4),(9,7),v=3,r=1)
+    plait.line('raven',(2,2),(5,3),v=4)
 
 
 def rainhat(p):
     h=p.head
-    cheeks(p,1.699,.784,.177,13,covered=True,gaze=.018)
+    cheeks(p,1.699,.797,.138,9,covered=True,gaze=.018)
     cap(p,w=3.63,high=4.11)
     for s in S:
         for j in range(3):
@@ -51,44 +57,61 @@ def rainhat(p):
     cut(h,'canopy',R(2.552,10.884,10.869,3.087,0,.019,-.02,-.058),
         R(3.034,10.909,10.886,3.17,0,.049,-.02,-.058))
     cut(h,'sea_glass',R(3.011,10.713,10.672,3.094,0,.049,-.02,-.058),
-        R(5.617,1.18,1.193,.322))
+        R(6.18,1.18,1.193,.322))
     cut(h,'silver',R(2.79,11.103,11.019,3.143,0,.033,-.02,-.058),
         R(3.177,11.173,11.054,3.163,0,.029,-.02,-.058))
     for i in range(8):
         phi=(i+.5)*pi*.25
         x=5.921*sin(phi)
         z=5.921*cos(phi)
-        strip(h,'silver' if i%2 else 'canopy',(x,3.225-x*.02-z*.058,z),
-              (.63*sin(phi),5.621,.63*cos(phi)),.379,.416,end=(.182,.221))
+        strip(h,'silver' if i%2 else 'canopy',(x,3.334-x*.02-z*.058,z),
+              (.63*sin(phi),6.293,.63*cos(phi)),.435,.49,end=(.246,.285))
         h.box('silver',x,3.07-x*.02-z*.058,z,.76,.78,.82,ry=45*i)
-    for y,r,mat in [(5.47,2.068,'silver'),(5.882,1.512,'pine'),(6.147,1.673,'silver'),(6.513,.819,'steel')]:
+    for y,r,mat in [(5.825,2.202,'silver'),(6.218,1.682,'pine'),(6.53,1.76,'silver'),(6.878,.885,'steel')]:
         bevel(h,mat,0,y,0,r,.343,r,corner=.315)
+    bevel(h,'silver',0,7.097,0,1.082,.274,1.082,corner=.31)
+    for i in range(8):
+        u,v=sin(i*pi/4),cos(i*pi/4)
+        strip(h,'canopy',(u*5.376,3.196-u*.105-v*.304,v*5.376),(u,5.986,v),.184,.239)
     # Long, jointed twist of hair on the wearer's right.
     a=p.ponytail
-    for i in range(18):
-        x=-.714-min(i*.533,3.963)-i*.073
-        y=-3.36-i*.731
-        z=-2.96-min(1.117,i*.101)
-        w=1.493-i*.038
-        a.box('raven',x,y,z,w,1.224,w,rz=27 if i%2 else -27)
-        a.box('raven',x+.46*(-1)**i,y-.25,z-.131-w*.393,.718,.925,.671,rz=31*(-1)**i)
-        if i==5 or i==13:bevel(a,'gold',x,y,z,w+.16,.438,w+.251,rz=11)
-    a.box('raven',-5.927,-16.481,-4.079,.683,1.511,.871,rz=-7)
+    for i in range(17):
+        x=-.784-min(i*.636,4.337)-i*.078
+        y=-3.33-i*.742
+        z=-2.898-min(1.186,i*.128)
+        w=1.527-i*.042
+        s=(-1)**i
+        bevel(a,'raven',x,y,z,w,1.318,w,rz=-22*s)
+        bevel(a,'raven',x+s*w*.308,y-.152,z-w*.438,w*.778,1.149,.701,
+              north='twist',rz=37*s)
+        if i in (4,11,16):
+            bevel(a,'gold',x,y-.169,z-.078,w+.354,.525,w+.393,rz=14)
+            bevel(a,'canopy',x,y+.087,z-.102,w+.311,.139,w+.41,rz=14)
+    cut(a,'raven',R(-16.899,.481,.535,.158,-6.269,-4.059),
+        R(-15.451,.825,.851,.271,-6.429,-4.163),north='twist')
     a=p.band_tails
     for k,path in enumerate([
         [(.421,.264,-3.3),(3.59,-.57,-3.05),(5.13,-.534,-2.413),(6.019,-1.121,-1.671),(7.464,-.791,-1.523)],
         [(.211,.298,-3.32),(3.393,-.918,-2.941),(5.51,-1.831,-2.34),(6.05,-3.746,-1.87),(7.08,-4.372,-2.16)],
         [(1.927,-1.89,-3.78),(3.827,-4.12,-3.61),(4.43,-6.617,-3.403),(5.588,-8.314,-3.018),(5.009,-10.348,-2.73)]]):
-        a.path('ribbon',path,.41+k*.164,.298,.114)
+        a.path('ribbon',path,.502+k*.18,.25,.069)
+        x,y,z=path[-1]
+        strip(a,'ribbon',(x,y,z),(x+1.156-.646*k,y+.395-.901*k,z+.56),.56+.17*k,.28,end=(.12,.142))
 
 
-def feathers(a,x,y,z,w,n,sign=-1):
+def feather(a,x,y,z,w,reach,drift):
+    # Broad vanes change their cant from root to tip, with a rolled outer edge.
+    bands(a,'plume',R(y-reach,.216,.283,.073,x+drift,z-.37,.16),
+          R(y-reach*.614,w*.827,.558,.178,x+drift*.513,z-.345,.313),
+          R(y-reach*.282,w,.658,.216,x+drift*.188,z-.16,.182),
+          R(y,w*.53,.427,.118,x,z),north='quill')
+
+
+def feathers(a,x,y,z,w,n):
     for i in range(n):
-        t=(i-(n-1)*.5)
-        side=x+t*.824
-        reach=2.694+(.361 if i%2 else 0)-.256*t
-        cut(a,'plume',R(y-reach,.288,.47,.111,side+sign*(.836-.181*t),z-.23-.224*(i%2),.32*sign),
-              R(y,w,.79,.209,side,z+.023*i,.21*sign),north='quill')
+        t=i-(n-1)*.5
+        feather(a,x+t*.751,y+t*.204,z+.051*i,w,
+                2.428+(.356 if i%2 else 0)-.228*t,-1.181+.241*t)
 
 
 def costume(p):
@@ -109,23 +132,18 @@ def costume(p):
     for s,a,f,b in p.sides('arm','forearm','hand'):
         limb(p,a,f,b,s,size=.978)
         if s<0:
-            bevel(a,'plume',0,-1.346,0,1.781,.593,1.86,rz=-12)
+            bevel(a,'plume',0,-1.346,0,1.804,.72,1.91,rz=-12)
             for j in range(3):
-                feathers(a,-.073-j*.053,-3.688+j*1.25,-.75-j*.13,1.261,3)
+                feathers(a,-.062-j*.019,-3.78+j*1.172,-.628-j*.269,1.519,3)
             for j in range(2):
-                feathers(f,-.138,-2.174+j*1.476,-.833-j*.209,1.278,4)
+                feathers(f,-.154,-2.19+j*1.454,-.883-j*.261,1.482,3)
+            # Three longer, swept primaries trail under the little finger.
             for k in range(3):
-                z=-.747+k*.411
-                x=-2.491+k*.499
-                y=-8.223-k*.574
-                cut(f,'plume',R(y,.23,.296,.094,x,z,.33),
-                    R(-2.534,1.096,.941,.291,x+1.189,z+.14),north='quill')
-                cut(f,'plume',R(y+2.11,.24,.286,.091,x-.074,z-.37,.14),
-                    R(-2.88,1.17,.948,.253,x+.611,z-.161),north='quill')
-            cut(f,'plume',R(-10.128,.249,.38,.09,-.33,.629),
-                R(-2.391,2.461,1.588,.376,-.776,.946,.321),north='quill')
-            cut(f,'plume',R(-8.101,.154,.28,.042,.49,.783),
-                R(-2.575,1.532,.845,.306,-.393,.84),north='quill')
+                feather(f,-1.393+k*.46,-2.413,-.581+k*.475,1.436,
+                        5.18+k*.966,-1.437+k*.794)
+                feather(f,-1.278+k*.492,-2.35,-.812+k*.267,1.42,
+                        3.874+.521*k,-1.181+k*.411)
+            feather(f,-.46,-1.652,1.057,1.766,6.652,.975)
         else:
             for i in range(5):
                 w=1.06+i*.069
@@ -133,6 +151,10 @@ def costume(p):
             bevel(f,'pine',0,-4.163,0,1.113,.39,1.218)
     for s,a,b,c,t in p.sides('leg','shin','foot','coat'):
         stockings(p,a,b,c,s,'depth','depth','ivory','canopy',size=.93)
+        bands(a,'pine',R(-m.thigh-.021,1.537,1.627,.327),
+              R(-m.thigh+1.587,2.05,2.158,.521,s*.125),
+              R(-1.913,1.986,1.978,.463))
+        cut(b,'pine',R(-3.087,1.315,1.592,.397),R(-.086,1.618,1.758,.416))
         strip(a,'pine_light',(0,-m.thigh,-.73),(s*.079,-2.946,-1.03),.202,.271)
         b.path('canopy',[(s*.173,-4.083,-.684),(-s*.456,-3.715,-.727),(s*.43,-3.103,-.863),
                           (-s*.373,-2.573,-.862),(-s*.533,-2.752,-.86)],.114,.122)

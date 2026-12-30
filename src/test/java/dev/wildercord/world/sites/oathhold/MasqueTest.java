@@ -1,5 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
+import dev.wildercord.folk.VisitorBook;
+import static dev.wildercord.world.sites.oathhold.RivetNote.*;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -12,6 +14,80 @@ import static java.lang.Math.*;
 
 class MasqueTest {
     @BeforeAll static void setup(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
+    @Test void aMaskCanReverseMidTurnWithoutDisturbingAPendingKnock(){
+        float x=0;
+        for(int n=0;n<3;n++)x=OathholdCitizen.hinge(x,true);
+        assertTrue(x>.49 && x<.51);
+        float y=OathholdCitizen.hinge(x,false);
+        assertTrue(y<x && y>x-.11);
+        for(int i=0;i<7;i++)x=OathholdCitizen.hinge(x,true);
+        assertEquals(1,x);
+        for(int i=0;i<12;i++)x=OathholdCitizen.hinge(x,false);
+        assertEquals(0,x);
+        for(long tick:new long[]{0,12,CopperSwing.CLOCK-2,CopperSwing.CLOCK+8}){
+            int swing=CopperSwing.pack(1,tick);
+            int full=8|(swing<<6)|OathholdCitizen.RAISED;
+            assertEquals(swing,OathholdCitizen.pole(full));
+            assertEquals(2,CopperSwing.contact(OathholdCitizen.pole(full),tick+13));
+        }
+    }
+    @Test void aFlightRestsAfterTheFullReturnEvenAcrossATickGap(){
+        long left=2_967_013_626L;
+        for(var seat:Listener.ALL){
+            long note=left<<5|seat.id();
+            assertFalse(Listener.returned(note,left-9));
+            assertFalse(Listener.returned(note,left+197));
+            assertTrue(Listener.returned(note,left+198));
+            assertTrue(Listener.returned(note,left+30_000));
+        }
+        assertTrue(Listener.returned(0,0));
+    }
+    @Test void theFifthHourIsAChoiceAndBothSistersRememberIt(){
+        var ordinary=GlassVoice.next("Tell me about your dance.",0);
+        var stranger=VisitorBook.EMPTY.with("echo/5",1);
+        var first=stranger.with("echo/17",2);
+        var other=VisitorBook.EMPTY.with("echo/17",1).with("echo/5",2);
+        assertTrue(oldJoke(first));
+        assertTrue(oldJoke(other));
+        assertFalse(oldJoke(stranger));
+        assertEquals(0,visit(ADA,JOKE,stranger,ordinary).remember());
+        assertEquals(0,visit(LINN,TELL,first,ordinary).remember());
+        assertEquals(0,visit(ADA,ACCEPT,first,ordinary).remember());
+        assertEquals(JOKE,visit(ADA,0,other,ordinary).menu().getLast().next());
+        var proposal=visit(ADA,JOKE,first,ordinary);
+        assertEquals("ada/question",recording(ADA,proposal));
+        assertNull(recording(LINN,proposal));
+        var asked=first.with(address(ADA),proposal.remember());
+        var refused=visit(ADA,PASS,asked,ordinary);
+        assertEquals("ada/pass",recording(ADA,refused));
+        var quiet=asked.with(address(ADA),refused.remember());
+        assertEquals("ada/secret",recording(ADA,visit(ADA,0,quiet,ordinary)));
+        assertEquals(ordinary.menu(),visit(LINN,0,quiet,ordinary).menu());
+        assertEquals(0,visit(ADA,JOKE,quiet,ordinary).remember());
+        var accepted=visit(ADA,ACCEPT,asked,ordinary);
+        assertEquals("ada/answer",recording(ADA,accepted));
+        var out=asked.with(address(ADA),accepted.remember());
+        assertEquals("ada/laugh",recording(ADA,visit(ADA,0,out,ordinary)));
+        assertEquals(0,visit(ADA,RETURN,out,ordinary).remember());
+        assertEquals(TELL,visit(LINN,0,out,ordinary).menu().getLast().next());
+        var news=visit(LINN,TELL,out,ordinary);
+        assertEquals("linn/message",recording(LINN,news));
+        var back=out.with(address(LINN),news.remember());
+        assertEquals("linn/dragon",recording(LINN,visit(LINN,0,back,ordinary)));
+        assertEquals(0,visit(LINN,TELL,back,ordinary).remember());
+        assertEquals(RETURN,visit(ADA,0,back,ordinary).menu().getLast().next());
+        var answer=visit(ADA,RETURN,back,ordinary);
+        assertEquals("ada/stool",recording(ADA,answer));
+        var read=back.with(address(ADA),answer.remember());
+        assertEquals("ada/hear",recording(ADA,visit(ADA,0,read,ordinary)));
+        assertEquals("linn/once",recording(LINN,visit(LINN,0,read,ordinary)));
+        assertEquals(0,visit(ADA,RETURN,read,ordinary).remember());
+        for(var actor:new Mummer[]{ADA,LINN})
+            assertEquals(read.find(address(actor)),visit(actor,1,read,GlassVoice.next("Trade",1)).remember());
+        assertEquals(ordinary.menu(),visit(ADA,0,stranger,ordinary).menu());
+        assertEquals(0,other.find(address(ADA)));
+    }
+
     @Test void twoCompanyWalksAndTheThreeStops(){
         BlockPos h=new BlockPos(34,120,-4794);
         for(int order:new int[]{1,-1}){

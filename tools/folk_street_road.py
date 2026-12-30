@@ -323,18 +323,36 @@ def market(p,f):
     basket(p,f,False)
 
 def ermine(b,start,finish,w,d,count):
+    # A continuous turned strip, with a narrow shaded seam on the
+    # outside. The dark ermine tails follow that strip all the way round
+    # the curved corner rather than making a string of separate cuffs.
     x,y,z=start
     u,v,q=finish
-    strip(b,U,start,finish,w,d,end=(w*.811,d*.943))
+    dx,dy,dz=u-x,v-y,q-z
+    span=max(.001,(dx*dx+dy*dy)**.5)
+    nx,ny=dy/span,-dx/span
+    def at(t,r=0,depth=0):
+        return (x+dx*t+r*nx*w,y+dy*t+r*ny*w,z+dz*t-depth*d)
+    strip(b,'pique',at(0,0,.158),at(1,0,.164),w,d*1.113,
+          end=(w*.941,d*1.084),lap=.267)
+    if abs(dz)>span:
+        return
+    strip(b,'cream',at(.023,-.397,.3),at(.99,-.408,.29),w*.211,d*.733,
+          end=(w*.148,d*.681),lap=.142)
     for i in range(count):
-        t=(i+.5)/count
-        h=.237*w*cos(3.03*i)
-        xx=x+(u-x)*t
-        yy=y+(v-y)*t
-        zz=z+(q-z)*t
-        bevel(b,'pique' if i%2 else U,xx-h*.347,yy,zz-d*.279,
-              w*.916,w*.814,d*.747,.227,rz=13*sin(i*7))
-        bevel(b,'gear',xx+h,yy,zz-d*.706,w*.223,w*.394,.311,.146,rz=12*cos(i*4))
+        t=(i+.51)/count
+        h=.18*cos(2.99*i)+.043*sin(x)
+        # Dark leathers are stitched into the pale fur in two ranks.
+        k=.064/count
+        strip(b,'gear',at(t-k*1.6,h,.715),at(t+k*1.31,h-.012,.715),
+              w*.152,.218,end=(w*.212,.263),lap=.073)
+        if count>2:
+            strip(b,'gear',at(t+k,h,.721),at(t+2.13*k,h+.055,.701),
+                  w*.157,.206,end=(w*.061,.193),lap=.046)
+        if i%2==1:
+            u0=.39 if i%4==1 else -.411
+            strip(b,'pique',at(t-k*3,u0,.435),at(t+k*1.87,u0*.908,.423),
+                  .317,.438,end=(.453,.523))
 
 
 def longtrain(p,f):
@@ -390,7 +408,8 @@ def longtrain(p,f):
         panel(q,A,(9.738,4.116,-1.899,6.234),(4.614,23.842,-.172,3.246),
               d=2.941,fall=-.311,face=brocade)
     ermine(q,(13.816,1.683,-3.693),(7.641,6.194,-3.861),2.936,2.441,4)
-    ermine(q,(7.65,6.071,-3.833),(4.473,19.036,-1.91),2.681,2.186,6)
+    ermine(q,(7.61,6.119,-3.817),(6.125,12.942,-2.911),2.739,2.121,4)
+    ermine(q,(6.125,12.817,-2.911),(4.563,19.036,-1.973),2.571,2.127,3)
     ermine(q,(13.917,1.937,-3.26),(12.181,2.173,3.021),2.671,1.981,2)
     # Narrow shoulders under the mantle. Leave the chain and the front
     # of the tailoring visible between the two turned-back sleeves.
@@ -451,20 +470,34 @@ def eagle(b,x):
               .988+.131*n,.192)
     bevel(b,'bellmetal',x,Y-2.04,z,1.911,2.409,1.737,.221,rz=12)
     bevel(b,G,x+.853,Y-1.317,z,2.291,1.631,1.913,.291,rz=16)
-    strip(b,G,(x+1.394,Y-1.694,z),(x+2.416,Y-2.131,z),1.339,1.486,end=(.926,1.176))
-    strip(b,'marigold',(x+2.406,Y-2.109,z),(x+2.723,Y-2.986,z),.938,1.133,end=(.448,.369))
+    # The bird looks along the line of the knuckles. A tapered hook
+    # leaves air beneath the upper mandible and above the brass collars.
+    strip(b,'bellmetal',(x+1.171,Y-1.682,z),(x+2.414,Y-2.331,z-.122),
+          1.109,1.38,end=(.578,.802))
+    strip(b,G,(x+1.219,Y-1.476,z),(x+2.462,Y-1.909,z-.159),
+          .922,1.385,end=(.83,1.074))
+    strip(b,G,(x+2.375,Y-1.876,z-.173),(x+2.984,Y-2.483,z-.219),
+          .884,1.078,end=(.502,.604))
+    strip(b,'marigold',(x+2.963,Y-2.465,z-.219),(x+3.096,Y-2.911,z-.253),
+          .527,.681,end=(.182,.244))
+    strip(b,'light',(x+1.958,Y-1.589,z-.494),(x+2.704,Y-2.027,z-.551),
+          .171,.244,end=(.124,.141))
     for s in S:
-        bevel(b,'ink',x+.933,Y-1.494,z+s*.946,.432,.539,.237,.216,rz=13)
+        bevel(b,'links',x+1.111,Y-1.534,z+s*.94,.656,.549,.237,.216,rz=13)
+        bevel(b,'ink',x+1.124,Y-1.532,z+s*1.056,.411,.427,.164,.219,rz=13)
+        bevel(b,'pique',x+1.213,Y-1.462,z+s*1.15,.116,.141,.044)
+        strip(b,'light',(x+.118,Y-2.349,z+.798*s),(x+1.304,Y-1.851,z+.914*s),.291,.217,
+              end=(.198,.159))
         strip(b,G,(x+.002,Y-.866,z+s*.817),(x+1.423,Y-1.131,z+s*.988),.324,.344)
     strip(b,G,(x-1.196,Y-.541,z),(x+.281,Y-.391,z),1.223,1.373)
     h=b.joint('eagle_rest',x,Y,z)
-    bevel(h,'skin',x-.339,Y+.284,z+.14,2.291,1.431,2.019,.211,rz=-7)
+    bevel(h,'skin',x-.539,Y+.194,z+.061,2.287,1.397,2.117,.214,rz=-11)
     for n in range(4):
-        u=x-.951+n*.526
-        down=Y-.614+.156*abs(1.437-n)
-        strip(h,'skin',(u,Y+.483,z+.311),(u-.117,Y+.124,z-1.136),
+        u=x-1.241+n*.519
+        down=Y-1.058+.184*abs(1.437-n)
+        strip(h,'skin',(u,Y+.483,z+.311),(u-.167,Y+.071,z-1.281),
               .592,.694,end=(.466,.676))
-        strip(h,'skin',(u-.117,Y+.124,z-1.136),(u-.149,down,z-1.074),
+        strip(h,'skin',(u-.167,Y+.071,z-1.281),(u-.236,down,z-1.237),
               .493,.583,end=(.423,.491))
     strip(h,'skin',(x+.749,Y+.437,z+.266),(x+1.318,Y-.233,z-.414),.726,.774)
 

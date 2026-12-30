@@ -180,3 +180,5 @@ def write(g):
     from folk_workshop import CUTS
     for alias,(i,v,*_) in CUTS.items():
         save(PEOPLE[i](v,workshop=alias),i,v)
+    from folk_masques import write as stage
+    stage(g)

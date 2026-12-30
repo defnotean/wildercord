@@ -5,6 +5,7 @@ import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.folk.RoadCompany;
 import dev.wildercord.folk.RoadHand;
 import dev.wildercord.world.sites.oathhold.CityHours;
+import dev.wildercord.world.sites.oathhold.CopperSwing;
 import dev.wildercord.world.sites.oathhold.LowBank;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import dev.wildercord.world.sites.oathhold.Teahouse;
@@ -65,6 +66,21 @@ public final class HearTheStreet {
             near.addAll(sources.subList(0,Math.min(sources.size(),CAP)));
             due.values().removeIf(t->t+140<now);
             last.entrySet().removeIf(e->e.getValue()+CounterSound.cooldown(e.getKey())<=now);
+        }
+        // A paired beat belongs to a specific pole on the shared game
+        // clock. A stall's long cooldown must not suppress the second hit.
+        for(var actor:near)if(actor instanceof OathholdCitizen who && CopperSwing.player(who.mask())){
+            int beat=CopperSwing.contact(who.poleState(),now);
+            if(beat==0 || who.level()!=room || who.isRemoved() || !who.isAlive() || who.isSleeping()
+                    || who.isPassenger() || who.isSilent() || who.isInvisibleTo(mc.player)
+                    || who.distanceToSqr(eye)>100 || who.hurtTime>0)continue;
+            var point=MasquePose.measure(who,1).striker();
+            var at=who.position().add(point.x,point.y,point.z);
+            if(emit(eye,at,beat==1?"house_copper_low":"house_copper_high",.726F,
+                    beat==1?.94F:1.051F,now)){
+                release=now+7;
+                return;
+            }
         }
         if(now<release)return;
         int start=near.isEmpty()?0:Math.floorMod(sequence++,near.size());

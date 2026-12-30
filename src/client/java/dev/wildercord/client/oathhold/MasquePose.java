@@ -16,6 +16,7 @@ import dev.wildercord.aura.world.FighterRig;
 import dev.wildercord.client.compat.RenderCompat;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.sites.oathhold.CityDress;
+import dev.wildercord.world.sites.oathhold.CopperSwing;
 import dev.wildercord.world.sites.oathhold.Mummer;
 import dev.wildercord.world.sites.oathhold.OathholdCitizen;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -36,13 +37,14 @@ import org.joml.Vector3f;
  * on a straight line all the way up to the joint inside the silk. */
 public record MasquePose(Mummer part,double time,float yaw,float size,float lift,
         double rock,double angle,double sway,double lead,double pitch,float bob,
-        int braid,float glance,@Nullable SpeakingPose speaking,double load,float stride){
+        int braid,float glance,@Nullable SpeakingPose speaking,double load,float stride,float unveiled){
     private static final RenderStateDataKey<MasquePose> KEY=RenderStateDataKey.create(()->"wildercord:masque");
     private static final Identifier ATLAS=Wildercord.id("textures/entity/aura/haze.png");
     private static final int DARK_RED=0xa01622;
     // Carry on the high hand's side. The lower hand comes across the
     // chest and the free shoulder pitches forward to meet it.
     private static final double POLE_X=1.807;
+    public static String costume(Mummer part){return "city_masque_"+part.id();}
     private static final double BRACE=.437;
 
     public static void capture(OathholdCitizen who,LivingEntityRenderState v,float f){
@@ -50,20 +52,32 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
             v.setData(KEY,measure(who,f));
     }
     public static MasquePose read(LivingEntityRenderState v){return v.getData(KEY);}
+    static boolean articulated(Mummer role){
+        return role.side()==-1 && role.place()>=5 && role.place()<=8 || role==Mummer.of(0,4);
+    }
     static MasquePose measure(OathholdCitizen who,float f){
         float size=CityDress.height(who.archetype(),who.style());
         float y=Mth.rotLerp(f,who.yBodyRotO,who.yBodyRot);
         double t=who.level().getGameTime()+f;
         var role=who.mask();
+        float unveiled=who.uncovered(f);
+        float pace=Mth.clamp(9*who.walkAnimation.speed(f)-.054F,0,1);
+        float stride=pace*pace*(3-2*pace);
+        // While the feet are planted, vanilla body yaw can be several
+        // steps behind the server turn. Turn the ribs and the pole
+        // together with the greeting as the mask clears the face.
+        if(!role.choir())y=greeting(y,who.getYRot(f),unveiled,stride);
         float glance=Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(f,who.yHeadRotO,who.yHeadRot)-y),-50,50);
-        boolean pair=role==Mummer.of(-1,5) || role==Mummer.of(-1,6);
+        boolean pair=articulated(role);
         var acting=pair?StreetVoices.pose(who,y,role.id()):null;
         var voice=acting==null?null:StreetVoices.current(who.getId());
         double load=voice==null?0:weight(role,voice.line.key(),acting.cue());
         // A dancer stopping to answer the player is no longer keeping
         // pace with the other feet. Let the last heel settle gradually.
-        float pace=Mth.clamp(9*who.walkAnimation.speed(f)-.054F,0,1);
-        return at(role,t,y,size,who.masqueWrap(),glance,acting,load,pace*pace*(3-2*pace));
+        return at(role,t,y,size,who.poleState(),glance,acting,load,stride,unveiled);
+    }
+    static float greeting(float body,float turn,float revealed,float moving){
+        return Mth.rotLerp(revealed*(1-moving),body,turn);
     }
     static MasquePose at(Mummer role,double t,float yaw,float size){
         return at(role,t,yaw,size,0,0,null,0);
@@ -85,19 +99,32 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     }
     static MasquePose at(Mummer role,double t,float yaw,float size,int braid,float glance,
                                  @Nullable SpeakingPose speaking,double load,float stride){
+        return at(role,t,yaw,size,braid,glance,speaking,load,stride,speaking==null?0:1);
+    }
+    static MasquePose at(Mummer role,double t,float yaw,float size,int braid,float glance,
+                                 @Nullable SpeakingPose speaking,double load,float stride,float unveiled){
         double q=Mummer.phase(t);
         int i=role.place(),s=role.side();
         double phase=10*q-i*.97+s;
+        // The hand tightens before the knock. The entire pole follows it,
+        // including the two palms and the dragon's attachment point.
+        if(CopperSwing.player(role)){
+            double first=CopperSwing.arc(braid,-1,t),second=CopperSwing.arc(braid,1,t);
+            load+=.112*(first-second);
+        }
         double feet=60*q-i*.916+s*.487;
         boolean choir=role.choir();
         double hop=abs(sin(feet));
         float lift=(float)(choir?-.478-.313*cos(phase*.5):-.52+stride*(-1.254+1.051*hop));
         double movement=choir?1:.34+.66*stride;
         float bob=(float)(movement*(.668*cos(phase)+.317*sin(13*q+i))+1.34*load);
+        // As the feet settle under a load, roll the shaft outward
+        // through both palms. The silk and the sound follow the same axis.
+        double brace=unveiled*(1-stride);
         return new MasquePose(role,t,yaw,size,lift,
             (choir?.051:.112)*sin(phase),choir?.025:-.098+.079*cos(phase),
-            choir?.014:.17+.035*cos(phase*.6+i),choir?0:.29+.036*sin(phase),
-            choir?0:.103*cos(phase+.831),bob,braid,glance,speaking,load,stride);
+            choir?.014:.17+.035*cos(phase*.6+i),choir?0:.29+.036*sin(phase)+.078*brace,
+            choir?0:.103*cos(phase+.831)*(1-.73*brace),bob,braid,glance,speaking,load,stride,unveiled);
     }
     private Vector3f palm(int sign){
         double y=20.4+bob+lift;
@@ -114,6 +141,11 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     private double height(){return part.lift(time)+.32*load;}
     private double grip(){return (20.4+bob+lift)*size/16.;}
     private double fore(){return -5.106*size/16.;}
+    Vector3f striker(){
+        double h=HarbourCoins.HEIGHT;
+        return new Vector3f((float)(offset()+lead*h+HarbourCoins.ARM),(float)(grip()+h-.238),
+            (float)(fore()+pitch*h+HarbourCoins.BACK)).rotateY((float)toRadians(180-yaw));
+    }
     Vector3f top(){
         double h=height()-grip();
         return new Vector3f((float)(offset()+lead*h),(float)height(),(float)(fore()+pitch*h))
@@ -129,9 +161,13 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
             (float)(rock+turn*.193-toRadians(glance)*.716),part.choir()?(float)(-.26+.246*cos(q*6+part.place())):.191F+bob*.181F,
             (float)(turn*.054F-.078*load));
         all.put("head",new Quaternionf(body).conjugate().mul(speaking==null?head:speaking.head(head)));
-        all.put("cape",new Quaternionf().rotationX((float)(-.186+rock*1.37)));
-        all.put("hem",new Quaternionf().rotationY((float)(rock*1.341)));
-        all.put("mouth",new Quaternionf().rotationX(part.choir()?(float)(.176*(1+sin(q*24+part.place()))):0));
+        double flutter=sin(q*23+part.id()*.764);
+        all.put("cape",new Quaternionf().rotationYXZ((float)(rock*.94),
+            part.choir()?-.06F:(float)(-.071-.19*stride+flutter*(.032+.084*stride)),
+            (float)(flutter*(part.choir()?.022:.074))));
+        all.put("hem",new Quaternionf().rotationYXZ((float)(rock*1.341),
+            (float)(part.choir()?0:-.173*stride), (float)(-.054*stride*flutter)));
+        // Silent mouths rest. The recorded voice owns all lip motion.
         for(int s:SIDE){
             FighterRig.reach(all,body,lift,s,wrist(s));
             if(part.choir()){
@@ -156,7 +192,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
     public void submit(PoseStack stack,SubmitNodeCollector collector,BedrockGeoRig mesh,Identifier skin,
             int palette,int light,int overlay,double distance){
         var links=joints();
-        boolean close=(part==Mummer.of(-1,5) || part==Mummer.of(-1,6)) && distance<24*24;
+        boolean close=articulated(part) && distance<24*24;
         stack.pushPose();
         RenderCompat.rotateDegrees(stack,Axis.YP,180-yaw);
         stack.pushPose();
@@ -169,26 +205,30 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
             var d=new FairPaint(pose,ink,true);
             d.lit(light);
             trim(d,distance<28*28);
-            if(!part.choir() && distance<28*28)features(d,links,palette,close,distance<14*14);
+            if((!part.choir() || close) && distance<28*28)features(d,links,palette,close,distance<14*14);
         });
         stack.popPose();
     }
 
     void trim(FairPaint d,boolean fine){
-        int colour=part.side()<0?DARK_RED:part.side()==0?INDIGO:PEACOCK;
-        int thread=part.side()<0?CORAL:part.side()==0?BLUE:JADE;
-        double q=Mummer.phase(time);
-        double a=part.place()*.928+q*7;
         if(!part.choir()){
             double h=height()-grip(),off=grip()-.272;
             d.push(offset(),0,0);
-            rod(d,0x42192a,.069,-lead*off,.272,fore()-pitch*off,lead*h,height(),fore()+pitch*h);
+            int lacquer=part.side()<0?0x891d20:0x153b54;
+            rod(d,lacquer,.069,-lead*off,.272,fore()-pitch*off,lead*h,height(),fore()+pitch*h);
+            if(fine)rod(d,part.side()<0?0xdb4b2c:0x2e868f,.012,-lead*off+.013,.272,
+                fore()-pitch*off-.031,lead*h+.013,height(),fore()+pitch*h-.031);
             for(double h1:new double[]{-.622,-.204,.234,h-.651}){
                 if(grip()+h1<.272)continue;
                 rod(d,HONEY,.077,h1*lead,grip()+h1,fore()+h1*pitch,
                     (h1+.035)*lead,grip()+h1+.035,fore()+(h1+.035)*pitch);
             }
-            if(braid!=0)binding(d,fine);
+            if(CopperSwing.player(part)){
+                double y=HarbourCoins.HEIGHT;
+                d.push(y*lead,grip()+y,fore()+y*pitch);
+                HarbourCoins.draw(d,braid,time,fine);
+                d.pop();
+            }else if(braid!=0)binding(d,fine);
             ring(d,h-.847,fine);
             d.pop();
         }else{
@@ -210,28 +250,7 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
             d.box(0,-.083,-.071,.034,.519,.036,CORAL);
             d.pop();
         }
-        d.push(0,size*(11.4+lift)/16,0).scale(size).yaw(shoulders()).tip(angle).lean(sway);
-        d.box(0,.114,0,.562,.179,.398,colour);
-        d.box(0,.132,0,.568,.035,.404,HONEY);
-        d.push(-.125,.134,-.219).yaw(PI);
-        stone(d,thread,0,0,0,.146,.163);
-        d.pop();
-        for(int s:SIDE){
-            d.push(.224*s,.131,.107).lean(-.236*s).tip(-.29+sin(a)*.216);
-            plume(d,colour,HONEY,0,0,0,s*.201,-.463,.317,.218,-s*.143,fine);
-            if(!part.choir()){
-                plume(d,thread,GOLD,0,0,0,.086*s,-.286,.635,.146,.174*s,fine);
-                d.push(.238*s,.522,.031);
-                tassel(d,thread,0,0,0,.361,cos(a*.8)*.104);
-                d.pop();
-            }
-            d.pop();
-            if(fine){
-                rod(d,thread,.046,.21*s,.691,-.191,.033*s,.486,-.207);
-                rod(d,GOLD,.021,.205*s,.658,-.211,.029*s,.461,-.229);
-            }
-        }
-        d.pop();
+
     }
     void features(FairPaint d,Map<String,Quaternionf> pose,int palette,boolean close,boolean fine){
         boolean tyne=part==Mummer.of(-1,5);
@@ -246,21 +265,67 @@ public record MasquePose(Mummer part,double time,float yaw,float size,float lift
                 new StreetFace(palette&3,palette>>>8&3,Speech.Mouth.CLOSED,tyne?.062:.29,tyne?.18:.04,0,.022,
                     clamp(-glance/83.+.111*cos(time*.054+part.id()),-.85,.85),-.19,0,.37);
             d.faceLight(true);
-            face.atLamp(d,tyne,time,fine?2:1);
+            if(part.choir() || part.place()>=7)face.byLantern(d,part.id(),palette,time,fine?2:1);
+            else face.atLamp(d,tyne,time,fine?2:1);
             d.faceLight(false);
             if(!tyne)fingerTone=face.palm();
         }
         // Keep the mask on the same pivot as the forehead. Following
         // the old belt pivot put its chin over the eyes on the city rig.
+        if(part.choir()){
+            d.pop();d.pop();
+            // The open score dictates the grip and leaves only the
+            // fingertips and thumb visible on either side of the spine.
+            for(int s:SIDE){
+                var page=palm(s);
+                d.push(page.x*size/16.,page.y*size/16.,page.z*size/16.).scale(size/16.).tip(.713).yaw(-s*.377);
+                for(int j=0;j<(fine?4:2);j++){
+                    double y=fine?.323*j-.484:.633*j-.318;
+                    d.box(-s*.241,y,-.363,.557,fine?.302:.612,.311,fingerTone);
+                }
+                d.push(-s*.64,.256,.027).lean(-s*.56);
+                d.box(0,0,0,.847,.408,.451,fingerTone);
+                d.pop();d.pop();
+            }
+            return;
+        }
         int colour=part.side()<0?DARK_RED:PEACOCK,thread=part.side()<0?CORAL:JADE;
-        d.push(1.26*((part.place()%3)-1),7.32,-3.94).scale(15.6).yaw(PI).lean(.1*turnSign());
-        oval(d,SNOWCAP,0,0,0,.183,.151,.073,8);
+        // The headband pivots beside the temple. Sweep the mask out past
+        // spectacles and high cheekbones on the way to the raised position.
+        int pattern=part.place()%4;
+        double arc=sin(PI*unveiled);
+        double x=.64*((part.place()%3)-1)*unveiled;
+        double y=3.349+4.427*unveiled;
+        double z=-4.417+.758*unveiled-.946*arc;
         for(int s:SIDE){
-            plume(d,SNOWCAP,GOLD,.094*s,.064,0,.158*s,.205,0,.113,-.21*s,false);
-            rod(d,LEAD,.026,s*.05,.018,.073,s*.115,.048,.058);
+            rod(d,colour,.193,s*3.17,4.928,-1.351,s*2.369+x,y+.491,z+.346);
+            if(fine)rod(d,HONEY,.098,s*3.19,4.963,-1.461,s*2.372+x,y+.542,z+.278);
+        }
+        d.push(x,y,z).scale(16.41+.92*(1-unveiled)).yaw(PI).tip(-.368*unveiled).lean(.069*turnSign()*unveiled);
+        int lacquer=pattern==3?HONEY:SNOWCAP;
+        oval(d,LEAD,0,.008,-.006,.192,.158,.074,10);
+        oval(d,lacquer,0,0,0,.183,.151,.073,10);
+        for(int s:SIDE){
+            plume(d,lacquer,GOLD,.094*s,.064,0,.158*s,.205,0,.113,-.21*s,false);
+            if(fine){
+                plume(d,colour,thread,.107*s,.097,.037,.151*s,.178,.019,.064,-.21*s,false);
+                oval(d,pattern==1?PEACOCK:colour,.074*s,.018,.059,.059,.038,.017,7);
+                rod(d,pattern==2?LEAD:thread,.018,s*.061,-.053,.065,s*.121,-.034,.06);
+                rod(d,GOLD,.013,s*.011,.098,.055,s*.071,.054,.071);
+            }
+            rod(d,LEAD,.027,s*.045,.018,.079,s*.118,.048,.071);
+            if(fine && unveiled<.8){
+                oval(d,LEAD,.074*s,.012,.081,.043,.021,.011,7);
+                oval(d,0xffedcc,.079*s,.015,.092,.013,.006,.004,6);
+            }
             rod(d,thread,.03,s*.068,-.036,.074,s*.113,-.023,.064);
         }
-        d.box(0,-.036,.082,.043,.021,.024,colour);
+        d.box(0,-.033,.079,.044,.028,.026,LEAD);
+        d.box(0,.069,.075,.028,.061,.015,colour);
+        if(fine)for(int s:SIDE){
+            rod(d,colour,.014,0,-.064,.069,s*.027,-.089,.064);
+            rod(d,LEAD,.013,s*.027,-.089,.064,s*.054,-.071,.06);
+        }
         d.pop();d.pop();d.pop();
         if(close)for(int s:SIDE)fingers(d,s,fingerTone,fine);
     }

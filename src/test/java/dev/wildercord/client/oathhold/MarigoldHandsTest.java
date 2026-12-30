@@ -64,9 +64,9 @@ class MarigoldHandsTest {
         // Project the inside of the pole against the eye at the actual
         // lamp-face pivot. A simple offset from the belly misses occlusion
         // when the shoulders roll under a high rib.
-        for(int t=0;t<Mummer.CYCLE;t++)for(var actor:new Mummer[]{TYNE,NASH})
+        for(int t=0;t<Mummer.CYCLE;t++)for(var actor:new Mummer[]{TYNE,NASH,Mummer.of(-1,7),Mummer.of(-1,8)})
         for(float load:new float[]{-1,0,1})for(float stride:new float[]{0,1}){
-            var p=MasquePose.at(actor,t,180,.922F,2,0,null,load,stride);
+            var p=MasquePose.at(actor,t,180,.922F,2,0,null,load,stride,1-stride);
             var joints=p.joints();
             var spine=joints.get("body");
             var neck=new Vector3f(0,11.01F,0).rotate(spine).add(0,14.18F+p.lift(),0);
@@ -95,6 +95,14 @@ class MarigoldHandsTest {
         }
     }
 
+    @Test void theRaisedMaskFollowsTheVisitorsBearingWhenTheFeetStop(){
+        assertEquals(167,MasquePose.greeting(167,-179,0,0),.001);
+        assertEquals(167,MasquePose.greeting(167,-179,1,1),.001);
+        assertEquals(174,MasquePose.greeting(167,-179,.5F,0),.001);
+        assertEquals(181,MasquePose.greeting(167,-179,1,0),.001);
+        assertEquals(-166,MasquePose.greeting(-123,-166,1,0),.001);
+        assertEquals(-148,MasquePose.greeting(-123,-173,1,.5F),.001);
+    }
     @Test void bothFeetSettleWhileSpeakingWithAVisitor(){
         var still=MasquePose.at(TYNE,0,180,1,0,0,null,0,0).joints();
         for(int t=0;t<Mummer.CYCLE;t+=5){
