@@ -2344,3 +2344,9 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | bram-at-rest | passed | 85 | `950a77f3-9011-4fc4-a5e0-688fb3630d88` |
 | `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | counter-relief | passed | 99 | `b6fa7df4-7c0a-4f21-b9e0-373d1700e221` |
 | `fd4f27b1a87922e4cee27ee94037cf4774ba7d41` | city-crossings | passed | 199 | `98fc5812-dfb0-4e3d-8493-8ef0e31bcb10` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | reading-break | passed | 180 | `7f4b6d35-a391-40af-80b4-136f5e54e3e5` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | market-break | passed | 205 | `203fcefc-29d4-4c1b-8943-87c16d128e69` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | reading | passed | 90 | `dfbb1d21-f69e-47f9-a9c2-8cad72d3b9a4` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | speaker-arrival | passed | 36 | `2fdd78b5-facf-4b84-9529-c7658de0a1da` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | two-friends | passed | 168 | `4f9491a9-1caf-48c8-ad62-e86431bace79` |
+| `41ef0525ad6052ce844195bb82e6020edf4e7582` | wrong-way-moon | passed | 144 | `1a6c4991-44b8-4388-b812-e2a29437388d` |

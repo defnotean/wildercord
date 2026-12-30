@@ -110,8 +110,19 @@ def hand_pose(f,s):
     if f.first and f.job==MASTER and s>0:
         return (9.888,18.813,-5.617),(1,-.788,.19),(0,11,-5.9)
     if f.first and f.job==SMITH:
-        if s>0:return (4.84,22.78,-5.83),(1,-.77,.32),(29,30,-35)
-        return (-7.892,16.551,-3.638),(-1,-.15,.371),(1,3,-12)
+        # The haft sits in the notch ahead of the shoulder. Fold the free
+        # elbow back and let the glove touch the outside of the hip belt.
+        if s>0:return (4.836,22.394,-5.563),(1.42,-.911,.137),(23,53,-34)
+        return (-7.087,15.931,-2.789),(-1,.143,.022),(1,3,-12)
+    if f.first and f.job==SWEEP and not getattr(f,'onstage',False) and not hasattr(f,'workshop'):
+        if s>0:return (8.821,15.758,-2.711),(1,-1,.21),(0,4,0)
+        # On the ground, carry the fan outside the near boot. The
+        # floor solver still sights the lowest twig on every frame.
+        return (-7.511,22.343,-5.276),(-1,-.81,.23),(3,-8,-2)
+    if f.first and f.job==HERALD and s>0:
+        # Reach past the cordon with an upturned palm. These exposed
+        # fingers follow the forearm rather than the trumpet socket.
+        return (11.761,23.173,-5.572),(.331,-1,.554),(9,-8,-13)
     if f.first and f.job==HERB:
         # The mortar sits across the forearm. Present the bloom high
         # enough to study, with the elbow out of the hanging spray.
@@ -154,7 +165,11 @@ def offsets(f):
         elif f.job==MASTER:
             torso,head,stance=(0,-7,0),(13,17,-1),(10.671,17,1.33,-1)
         elif f.job==SMITH:
-            torso,head,stance=(0,1,-2),(12,13,-4),(12.257,18,1.21,1)
+            torso,head,stance=(0,6,-2),(16,17,-5),(11.899,18,1.563,1)
+        elif f.job==SWEEP and not getattr(f,'onstage',False) and not hasattr(f,'workshop'):
+            torso,head,stance=(0,-3,-3),(12,27,-5),(7.612,18,3.516,1)
+        elif f.job==HERALD:
+            torso,head,stance=(1,3,0),(17,12,1),(9.337,23,2.511,1)
         elif f.job==HERB:
             torso,head,stance=(1,6,-1),(13,14,-9),(6.26,13,1.071,1)
         elif f.job==TAILOR:
@@ -434,11 +449,18 @@ CALL=(
     (.817,2.773,5,17,6),(1,2.171,4,14,-7))
 
 
-def announce(a,t,name):
+def announce(a,t,name,open_call=False):
     if name=='work':
         distance,*tool=interpolate(t,CALL)
     else:
         distance,*tool=CALL[0][1:]
+    if open_call:
+        # Angle the opening out towards the listeners without breaking
+        # the axis where the bell meets the mouthpiece on a turn.
+        take=1-min(1,min(t,1-t)/.143) if name=='work' else 1
+        tool[1]-=30.2*take
+        tool[2]-=1.7*take
+        distance-=.293*take
     lip=apply(matrix(shift(a,'head',t)),(-.856,1.435,-3.81))
     # Extend the bore to the mouth and recover the handle from it.
     along=apply(matrix(HORN_AXIS),(0,-HORN_THROAT-distance,0))
@@ -542,7 +564,7 @@ def direct(a,f,s,side,name,aside):
         times.update(float(t)/a.seconds for t in a.tracks[hanging]['rotation'])
     for t in sorted(times):
         v=write(t,rest) if writing and s<0 else interpolate(t,frames)
-        if trumpet:v=announce(a,t,name)
+        if trumpet:v=announce(a,t,name,f.first)
         palm=v[:3]
         orient=v[3:]
         if cargo:

@@ -32,6 +32,11 @@ SHAPES=(
 )
 
 
+def street_cut(f,job):
+    """Keep actors in costume and the workshop casts on their own face charts."""
+    return f.job==job and f.first and not hasattr(f,'workshop') and not getattr(f,'onstage',False)
+
+
 def portrait(p,f):
     j=f.job
     h=p.head
@@ -48,6 +53,12 @@ def portrait(p,f):
     swatch(p,'ear',H,['2222','2112','2122','2222','2332'])
     swatch(p,'shine',E,['00000','00000','11111','11222','22222','23332'])
     w,jaw,chin,brows,lid,mouth,tilt=SHAPES[j]
+    if street_cut(f,SWEEP):
+        w,jaw,chin,brows,lid,mouth,tilt=6.537,4.138,25.121,-11,.699,2.328,.219
+    if street_cut(f,SMITH):
+        brows,lid,mouth,tilt=-7,.834,2.913,.309
+    if street_cut(f,HERALD):
+        brows,mouth,tilt=-8,2.927,.364
     if not f.first:
         w+=(-.157,-.343,.22,-.119)[f.v]
         jaw+=(.173,-.251,.292,-.219)[f.v]
@@ -75,7 +86,13 @@ def portrait(p,f):
     r4=R(30.677,w+.251,6.672,.811,0,.008)
     # The top ring stays on the cheeks as the lower jaw opens.
     mandible=h.joint('speaking_jaw',0,27.293,-.264)
-    if j==NOBLE and f.first:
+    if street_cut(f,SWEEP):
+        # The chin projects under the smile. Step back into the jaw in
+        # profile, keeping the cheek seam and lip positions fixed.
+        bands(mandible,H,R(chin,jaw,3.219,.371,0,-1.681),
+              R(25.417,4.399,4.316,.432,0,-1.148),
+              R(26.499,5.427,5.743,.748,0,-.451),r3,north='shell_light')
+    elif j==NOBLE and f.first:
         # Hard lower edge running back from the chin to a high jaw hinge.
         # Leave the front lip surface and eye plane fixed for speech.
         bands(mandible,H,R(25.522,3.682,3.174,.297,0,-1.681),
@@ -143,7 +160,26 @@ def expression(p,f,w,slope,lid,mouth,rise):
         # The forge portrait has one eye screwed shut beside the raised
         # hammer. Both eye shapes belong to the replaceable eye joint.
         wink=j==SMITH and f.first
-        if j in (NOBLE,MASON) and f.first:
+        if street_cut(f,SWEEP):
+            # A small dark glance under one raised brow. The tip of
+            # the eyelid stays on the cheek when the iris tracks a guest.
+            t=-.151-.034*s
+            eyes.box('white',x,y-.032,-3.375,1.283,lid,.124,north='vellum',rz=4*s)
+            eyes.box('hairline',x+.028*s,y+.287,-3.551,1.317,.167,.147,rz=s*4)
+            iris.box(E,x+t,y-.016,-3.458,.731,lid,.132,north='shine')
+            iris.box('hairline',x+t-.057,y+.021,-3.543,.532,lid*.819,.123)
+            iris.box('white',x+t+.062,y+.121,-3.622,.126,.135,.079)
+        elif street_cut(f,SMITH) and s<0:
+            # A raised cheek closes the right eye in a wink. The
+            # other is still fixed on the visitor past the hammer haft.
+            t=-.124
+            h=lid
+            eyes.box('white',x,y-.033,-3.349,1.343,h,.133,north='vellum')
+            face.box('hairline',x+s*.038,y+h*.394,-3.556,1.539,.217,.163,rz=s*6)
+            iris.box(E,x+t,y-.021,-3.464,.933,h+.036,.137,north='shine')
+            iris.box('hairline',x+t,y+.046,-3.541,.663,h*.906,.079)
+            iris.box('white',x+t+.114,y+.021,-3.634,.139,.109,.08)
+        elif j in (NOBLE,MASON) and f.first:
             # Closely set ink lashes, with a strip of iris underneath.
             # The mason glances toward the hand carrying the mallet.
             t=-.164 if j==MASON else -.067
@@ -186,7 +222,14 @@ def expression(p,f,w,slope,lid,mouth,rise):
         if j==SAILOR and f.girl:thick=.376
         if j==BAKER and f.first:thick=.358
         high=1.197+.149*(s==1 and j in (BANKER,MASON,HERALD,SWEEP))
-        if wink:
+        if street_cut(f,SWEEP):
+            high-=.232 if s<0 else .109
+            thick=.427
+        if street_cut(f,SMITH):
+            high-=.361 if s>0 else .189
+            thick=.481
+            face.box('chestnut',x,y+high-.123,-3.642,1.717,.379,.198,rz=s*(slope+6))
+        elif wink:
             high+=.156 if s<0 else -.053
             face.box('chestnut',x,y+high-.089,-3.674,1.961,.504,.213,rz=s*(slope+4))
         if j==WATCH and f.first:
@@ -207,14 +250,24 @@ def expression(p,f,w,slope,lid,mouth,rise):
         p.lids.box('hairline',x,y+.783,-2.792,1.938,.179,.179)
         if j in (DESK,MASON,SWEEP) or f.alt or j==SAILOR and f.v==1:
             cheek=face.joint('cheek_right' if s==1 else 'cheek_left',x,27.615,-3.354)
-            for k in range(3):
-                cheek.box(H,s*(1.16+.361*k),27.615+.19*(k%2),-3.354,.162,.142,.114,north='ear')
+            if street_cut(f,SWEEP):
+                for a,z,r in ((1.067,.085,.12),(1.412,-.051,.153),(1.731,.127,.135),
+                              (2.141,-.017,.149),(2.386,.223,.108)):
+                    if a==2.141 and s<0:continue
+                    cheek.box(H,s*a,27.591+z+s*.037,-3.358,r,r*.842,.126,north='ear')
+            else:
+                for k in range(3):
+                    cheek.box(H,s*(1.16+.361*k),27.615+.19*(k%2),-3.354,.162,.142,.114,north='ear')
         if j==SAILOR and f.v==3 and s>0:
             face.box(K,2.479,27.467,-3.391,.296,.296,.171,rz=12)
         if f.senior:
             face.box(H,x+s*.733,y-.563,-3.397,.441,.113,.16,rz=-17*s,north='ear')
     width=.833 if f.stocky or f.senior else .586
-    if j==CLERIC and f.first:
+    if street_cut(f,SWEEP):
+        cut(face,H,R(27.604,.634,.784,.13,0,-3.614),R(28.598,.34,.294,.076,0,-3.345))
+        bevel(face,H,-.043,27.628,-3.879,.689,.349,.547,.109)
+        face.box(H,-.041,27.469,-3.756,.543,.113,.491,north='ear')
+    elif j==CLERIC and f.first:
         cut(face,H,R(27.543,.911,.884,.18,0,-3.673),R(28.931,.467,.391,.107,0,-3.263))
         bevel(face,H,0,27.643,-3.857,1.006,.493,.881,.143)
         for s in S:
@@ -231,6 +284,31 @@ def expression(p,f,w,slope,lid,mouth,rise):
         bevel(face,H,0,27.726,-3.541,width,.641,.849,.174)
         face.box(H,0,27.482,-3.656,width,.194,.742,north='ear')
     m=p.mouth
+    if street_cut(f,SMITH):
+        # Keep the lights on the teeth, not on the moustache. The smile
+        # travels on the lip bone, with the jawline clear beneath it.
+        cut(m,'lip',R(26.383,1.914,.337,.081,-.082,-3.423),
+            R(27.171,mouth,.331,.093,.037,-3.412),rz=4)
+        m.box('white',.034,26.939,-3.637,2.248,.354,.146,rz=4,north='vellum')
+        m.box('lip',1.273,27.183,-3.498,.712,.246,.186,rz=27)
+        m.box('lip',-1.261,26.998,-3.477,.464,.173,.193,rz=-19)
+        return
+    if street_cut(f,HERALD):
+        # In the middle of a call the lower teeth are almost hidden.
+        cut(m,'lip',R(25.714,1.689,.294,.034,-.017,-3.272),
+            R(26.442,2.751,.347,.057,.098,-3.407))
+        cut(m,'lip',R(26.442,2.751,.347,.057,.098,-3.407),
+            R(27.268,mouth,.257,.039,-.057,-3.481))
+        m.box('white',-.003,27.043,-3.647,2.321,.293,.113,rz=2,north='vellum')
+        m.box('blossom',-.116,26.084,-3.582,1.677,.374,.179,rz=3)
+        return
+    if street_cut(f,SWEEP):
+        # One corner is already halfway to a grin as he lifts the broom.
+        m.box('lip',.024,26.954,-3.385,mouth*.702,.154,.207,rz=-2)
+        m.box('lip',-.997,26.984,-3.371,.547,.159,.202,rz=-13)
+        m.box('lip',1.009,27.069,-3.361,.748,.165,.189,rz=19)
+        m.box(H,1.364,27.188,-3.343,.157,.187,.147,north='ear')
+        return
     if hasattr(f,'workshop'):
         # Each smile sits on the moving lip bone. The articulated voice
         # mask replaces this whole set when conversation begins.
@@ -467,6 +545,10 @@ def coiffure(p,f,w):
         lock(k,2.748,29.729,-3.168,1.536,1.643,1.551,-41,21)
         lock(k,-3.977,28.836,-2.675,1.273,1.863,1.734,11,-9,-16)
         lock(k,-4.241,28.527,-2.897,1.327,.917,1.117,-26,-9,17)
+        if street_cut(f,SWEEP):
+            lock(k,3.016,28.294,-2.491,.687,1.737,.804,-15,6)
+            lock(k,-2.336,30.314,-3.914,.932,1.621,.81,21,-23)
+            lock(k,1.777,30.186,-3.588,1.118,.954,1.164,-27,7)
     elif j==HERALD and f.first:
         for s in S:
             for i in range(4):
@@ -567,7 +649,12 @@ def coiffure(p,f,w):
         lock(k,-1.137*part,30.728,-3.889,1.387,2.043,.963,-31*part)
         lock(k,2.107*part,30.756,-3.752,1.162,2.592,.887,31*part)
     if j==SMITH:
-        if f.first:knot(p,3.877,33.578,2.792,1.672)
+        if street_cut(f,SMITH):
+            # Lift the knot clear of the peen, with a leather band
+            # behind the crown where the hair gathers.
+            lock(k,2.389,32.817,2.717,3.387,2.277,3.473,-16,-11)
+            knot(p,3.019,35.047,2.217,1.488)
+        elif f.first:knot(p,3.877,33.578,2.792,1.672)
         else:knot(p,2.874,32.557,2.793,1.659)
     if j==BANKER or j==MARKET:
         knot(p,1.369,27.878,5.198,1.847)
@@ -606,6 +693,31 @@ def whiskers(p,f,w):
             lock(q,s*1.134,27.347,-3.941,.782,2.446,1.17,s*76)
             lock(q,s*2.279,27.311,-3.987,.667,1.388,1.003,-s*46)
             lock(q,s*2.647,27.818,-3.871,.724,.961,.874,-s*19)
+        return
+    if street_cut(f,SMITH):
+        # Bare chin framed by two heavy golden hanks. The moustache
+        # rises away from the corners, leaving the whole grin exposed.
+        for s in S:
+            lock(q,s*3.471,27.284,-2.095,1.439,3.624,2.111,-s*13)
+            lock(q,s*2.979,26.219,-2.914,1.217,2.661,1.691,s*23)
+            lock(q,s*2.537,25.377,-3.217,1.306,1.896,1.251,s*31)
+            lock(q,s*1.806,27.537,-3.612,.492,1.543,.746,s*67)
+            lock(q,s*2.181,27.303,-3.468,.581,1.199,.759,s*57)
+            braid='beard_'+str(1+s)
+            y=22.903+s*.293
+            a=q.joint(braid,s*2.691,26.119,-3.344)
+            # Three folded cords above the metal clasp, a single tuft
+            # below. Keep the shirt opening visible between the hanks.
+            for n in range(3):
+                lock(a,s*(2.651+.131*n),26.044-.961*n,-3.567-.468*n,
+                     1.731,1.619,1.893,s*(18 if n%2 else -12),6*s)
+                lock(a,s*(2.901-.108*n),25.629-.881*n,-4.073-.437*n,
+                     1.253,1.397,1.181,s*(-24 if n%2 else 31),-7*s)
+            bevel(a,'gear',s*2.798,y,-4.986,1.998,1.022,2.294,.24,rz=-9*s)
+            bevel(a,'links',s*2.816,y+.278,-5.051,2.017,.197,2.322,.25,rz=-9*s)
+            lock(a,s*2.927,y-1.233,-5.369,1.619,1.642,1.845,s*21)
+            p.motion.append((braid,(3.471,2.81,3.922),.307+s*.11))
+        lock(q,.017,25.457,-3.047,1.464,.723,.972,9)
         return
     if i in (MASTER,CLERIC):
         winter_beard(p,f,w)

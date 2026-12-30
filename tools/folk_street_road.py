@@ -10,10 +10,18 @@ from folk_portraits import SWEEP
 from rig_art import SIDES
 
 
-def broom(b,x):
+def broom(b,x,worn=False):
     y=Y
     z=-1.063
-    strip(b,'saddle',(x,y-16.139,z),(x,y+4.263,z),1.143,1.136)
+    top=y+(5.018 if worn else 4.263)
+    strip(b,'saddle',(x,y-16.139,z),(x,top,z),1.143,1.136)
+    if worn:
+        bevel(b,'marl',x,top-.163,z,1.077,.413,1.137,.256,rz=-9)
+        for n in (-1,1):
+            strip(b,'lock',(x+n*1.487,y-14.936,z+.141),
+                  (x+n*4.971,y-18.433+.261*n,z-.818),.407,.436)
+            strip(b,'saddle',(x+n*4.921,y-18.408+.261*n,z-.761),
+                  (x+n*5.933,y-18.967,z-.216),.396,.331)
     for n in range(3):
         bevel(b,'lock',x,y-1.97+2.87*n,z,1.183,.248,1.207,.164,rz=-9+n*11)
     for n in range(9):
@@ -149,6 +157,65 @@ def patch(b,x,y,z,size,mat,turn=-8):
                   size*.256,.119,.229,rz=turn+9*s,pivot=c)
 
 
+def tied_neckerchief(p):
+    """Wind the red cotton through a knot on the left side of the placket."""
+    b=p.body
+    bevel(b,'sorrel',.061,23.81,-.448,5.136,1.527,4.263,.268,rz=-7)
+    strip(b,'sorrel',(-1.977,24.319,-1.692),(-.357,22.919,-3.214),
+          1.217,1.547,end=(.932,1.017))
+    strip(b,'sorrel',(2.098,24.171,-1.773),(-.212,22.837,-3.226),
+          1.284,1.563,end=(.782,.981))
+    strip(b,'saddle',(1.867,24.569,-2.183),(-.33,23.109,-3.585),
+          .278,.607,end=(.291,.292))
+    # The short end doubles back. A crease runs down the long end,
+    # whose knotted corner swings further than the end under the lapel.
+    c=b.joint('neckerchief',-.347,22.741,-3.261)
+    panel(c,'sorrel',(.463,20.211,-3.373,.761),(-.091,22.993,-3.189,.664),
+          d=.654,fall=-.213)
+    panel(c,'berryred',(.667,20.316,-3.695,.191),(-.039,22.736,-3.476,.268),
+          d=.189,fall=-.264)
+    panel(c,'sorrel',(-1.407,19.441,-3.858,1.282),(-.397,22.986,-3.316,.916),
+          d=.715,fall=-.274)
+    panel(c,'sorrel',(-1.293,19.093,-3.693,.857),(-.586,20.767,-3.471,.792),
+          d=.799,fall=.197)
+    panel(c,'berryred',(-1.536,19.899,-4.164,.452),(-.427,22.727,-3.647,.243),
+          d=.216,fall=-.347)
+    bevel(b,'sorrel',-.441,23.017,-3.384,1.408,1.076,1.286,.199,rz=-17)
+    bevel(b,'berryred',-.557,23.123,-3.698,.834,1.071,.691,.193,rz=16)
+    bevel(b,'saddle',-.271,23.414,-4.047,.357,.168,.196,.167,rz=18)
+    p.motion.append(('neckerchief',(4.629,2.14,6.49),.38))
+
+
+def mended_coat(p,f):
+    # The old patches have faded differently in the sun. Small gaps
+    # between the stitches leave each patch legible at arm's length.
+    patch(p.skirt,2.944,12.387,-2.791,2.224,'sorrel',9)
+    panel(p.skirt,'sorrel',(2.748,11.574,-3.011,1.743),(3.127,13.469,-2.965,1.409),
+          d=.179,fall=.075)
+    for u,y,turn in ((2.326,13.361,21),(3.439,13.538,-11),(3.893,11.489,8)):
+        p.skirt.box('marl',u,y,-3.059,.156,.419,.178,rz=turn)
+    patch(p.arms[1],f.shoulder+.251,20.677,-1.733,2.431,'marl',-12)
+    panel(p.arms[1],'saddle',(f.shoulder+.383,19.416,-1.944,1.737),
+          (f.shoulder+.181,20.156,-1.897,1.893),d=.256,fall=-.19,lean=-.109)
+    patch(p.arms[1],f.shoulder-.584,19.587,-1.513,.802,'marl',9)
+    patch(p.arms[-1],-f.shoulder-.117,21.642,-1.612,1.344,'sage',12)
+    patch(p.body,2.621,17.874,-2.764,1.483,'marl',-9)
+    patch(p.skirt,-3.583,13.517,-2.847,1.247,'saddle',-14)
+    for s in S:
+        # A turned hem, narrow welt up each long trouser fold, and
+        # a satin ridge where the light catches the turned linen cuff.
+        x=s*2.063
+        p.legs[s].box('lock',x+s*.413,9.657,-2.093,.537,3.676,.363,rz=2*s)
+        p.legs[s].box('marl',x-s*.714,8.524,-2.097,.346,2.238,.216,rz=-2*s)
+        panel(p.skirt,A,(s*2.373,10.361+s*.176,-2.513,1.919),
+              (s*2.431,10.993,-2.562,1.893),d=.641,fall=s*.102,lean=s*.112)
+        bevel(p.fore[s],'cream',s*f.shoulder,15.954,-.178,3.718,.456,3.911,.224,rz=s*7)
+    bevel(p.body,'lock',-.49,16.491,-2.669,1.617,1.349,.534,.177,rz=4)
+    strip(p.skirt,'marl',(-.053,16.381,-2.977),(-.913,13.276,-3.186),.501,.387)
+    for y in (14.457,15.249):
+        bevel(p.skirt,'crust',-.649+(y-14.639)*.221,y,-3.127,.628,.273,.512,.164,rz=7)
+
+
 def sweeper(p,f,*,custom=False):
     if not custom:nightcap(p,f)
     handle(p,f)
@@ -191,14 +258,18 @@ def sweeper(p,f,*,custom=False):
         strip(p.skirt,L,(-.141,16.147,-2.814),(-.924+.542*n,12.417+.369*n,-3.018),
               .392,.441)
         bevel(p.skirt,'straw',-.921+.541*n,12.711+.369*n,-3.083,.469,.586,.428,.181)
-    patch(p.body,2.627,17.326,-2.617,1.283,'saddle',11)
-    bevel(b,'sorrel',.041,23.957,-.393,5.521,1.884,4.506,.247,rz=-7)
-    bevel(b,'berryred',-.227,22.984,-2.936,1.217,1.069,1.223,.183,rz=-9)
-    for s in S:
-        strip(b,'sorrel',(-.039,23.158,-2.986),(-.391+s*.791,19.859+s*.498,-3.604),
-              .898,.841,end=(1.134,.821))
-        strip(b,'berryred',(-.142,22.881,-3.347),(-.482+s*.821,20.016+s*.449,-3.996),
-              .29,.296,end=(.531,.354))
+    original=f.first and not custom
+    if original:
+        tied_neckerchief(p)
+    else:
+        patch(p.body,2.627,17.326,-2.617,1.283,'saddle',11)
+        bevel(b,'sorrel',.041,23.957,-.393,5.521,1.884,4.506,.247,rz=-7)
+        bevel(b,'berryred',-.227,22.984,-2.936,1.217,1.069,1.223,.183,rz=-9)
+        for s in S:
+            strip(b,'sorrel',(-.039,23.158,-2.986),(-.391+s*.791,19.859+s*.498,-3.604),
+                  .898,.841,end=(1.134,.821))
+            strip(b,'berryred',(-.142,22.881,-3.347),(-.482+s*.821,20.016+s*.449,-3.996),
+                  .29,.296,end=(.531,.354))
     if custom:
         # The lining never shows as a rectangular panel on the back.
         panel(b,A,(.003,14.386,1.864,6.628),(.069,23.617,1.913,7.369),d=1.094)
@@ -207,14 +278,17 @@ def sweeper(p,f,*,custom=False):
             broom(p.grip[-1],-f.shoulder)
             bucket(p,f.shoulder)
             return
-    patch(p.skirt,2.879,12.416,-2.826,2.268,'berryred',9)
-    patch(p.body,3.255,18.759,-2.779,1.252,'marl',-13)
-    patch(p.arms[1],f.shoulder-.496,19.271,-1.347,1.069,'marl',19)
-    patch(p.skirt,-3.482,14.013,-2.912,1.388,'saddle',-13)
-    patch(p.legs[1],2.261,8.447,-1.971,1.324,'saddle',-9)
-    patch(p.arms[1],f.shoulder+.346,20.935,-1.573,2.189,'marl')
-    patch(p.arms[-1],-f.shoulder-.029,22.124,-1.631,1.648,'sage',7)
-    broom(p.grip[-1],-f.shoulder)
+    if original:
+        mended_coat(p,f)
+    else:
+        patch(p.skirt,2.879,12.416,-2.826,2.268,'berryred',9)
+        patch(p.body,3.255,18.759,-2.779,1.252,'marl',-13)
+        patch(p.arms[1],f.shoulder-.496,19.271,-1.347,1.069,'marl',19)
+        patch(p.skirt,-3.482,14.013,-2.912,1.388,'saddle',-13)
+        patch(p.legs[1],2.261,8.447,-1.971,1.324,'saddle',-9)
+        patch(p.arms[1],f.shoulder+.346,20.935,-1.573,2.189,'marl')
+        patch(p.arms[-1],-f.shoulder-.029,22.124,-1.631,1.648,'sage',7)
+    broom(p.grip[-1],-f.shoulder,original)
     bucket(p,f.shoulder)
 
 

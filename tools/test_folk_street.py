@@ -87,6 +87,30 @@ class StreetRigTest(TestCase):
                     self.assertEqual('fine_face', brow['parent'])
                     self.assertEqual(2, len(brow['cubes']))
 
+    def test_one_short_end_and_a_swinging_scarf_below_the_chin(self):
+        name = 'city_sweeper'
+        parts = model(name)
+        self.assertEqual('body', parts['neckerchief']['parent'])
+        self.assertEqual(5, len(parts['neckerchief']['cubes']))
+        self.assertTrue(all('neckerchief' not in model(cut) for cut in cuts('sweeper')[1:]))
+        clips = actions(name)
+        for title in ('walk', 'idle', 'work', 'talk', 'study', 'greet'):
+            with self.subTest(action=title):
+                clip = clips[title]
+                swing = []
+                for t in frames(clip):
+                    def at(bone, point):
+                        offset = tuple(x-a for x, a in zip(point, parts[bone]['pivot']))
+                        return world_point(parts, clip, bone, t, offset)
+                    knot = parts['neckerchief']['pivot']
+                    self.assertLess(dist(at('body', knot), at('neckerchief', knot)), .0001)
+                    tip = (-1.407, 19.441, -3.858)
+                    swing.append(dist(at('body', tip), at('neckerchief', tip)))
+                    chin = at('speaking_jaw', (0, 25.121, -3.284))
+                    self.assertGreater(dist(chin, at('body', (-.441, 23.017, -3.384))), .96)
+                self.assertGreater(max(swing), .19)
+                self.assertLess(max(swing), .71)
+
     def test_eyes_travel_beneath_the_lids_with_a_stationary_white(self):
         tracks = 0
         for path in (ROOT / 'models/entity/folk').glob('city_*.geo.json'):
@@ -224,6 +248,29 @@ class StreetRigTest(TestCase):
                                 knee = world_point(bones, clip, limb + side, time, local)
                                 clearance = sum((k-a)*(b-a) for k, a, b in zip(knee, start, end))
                                 self.assertGreater(clearance, .3, (side, time))
+
+    def test_present_the_arena_with_the_open_hand(self):
+        name = 'city_arena_promoter'
+        parts = model(name)
+        idle = actions(name)['idle']
+        for t in frames(idle):
+            palm = world_point(parts, idle, 'grip_right', t)
+            tip = world_point(parts, idle, 'static_fingers_right', t, (0, -2.871, -.477))
+            # Reach forwards as well as out, with fingertips lifted.
+            self.assertGreater(palm[2] - tip[2], 1.9)
+            self.assertGreater(tip[1] - palm[1], .94)
+            self.assertGreater(tip[0] - palm[0], .89)
+
+    def test_hammer_rest_keeps_the_off_hand_by_the_belt(self):
+        name = 'city_blacksmith'
+        parts = model(name)
+        idle = actions(name)['idle']
+        for t in frames(idle):
+            hand = world_point(parts, idle, 'grip_left', t)
+            waist = world_point(parts, idle, 'body', t, (-6.437, 1.437, -2.171))
+            head = world_point(parts, idle, 'grip_right', t, (0, 8.437, -.997))
+            self.assertLess(dist(hand, waist), 1.88)
+            self.assertTrue(26.3 < head[1] < 28.4)
 
     def test_smith_swings_beside_the_head_and_returns_to_the_anvil(self):
         for name in cuts('blacksmith'):

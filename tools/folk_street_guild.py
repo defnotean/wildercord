@@ -622,6 +622,13 @@ def forge(p,f):
     if f.first:
         for s in S:
             iron(2.842*s,.691,1.87,.316,.691,1.271,'marigold',.118,rx=-s*21)
+            # Inset corners follow the long side as the peen rolls
+            # towards the viewer. Leave the striking faces unadorned.
+            for end in S:
+                iron(2.794*s,-1.738,2.541*end,.283,.424,1.152,'marigold')
+                iron(2.801*s,-1.371,2.966*end,.291,.818,.336,G)
+            iron(2.797*s,.113,-.011,.293,.644,.623,'marigold',.1,rx=45)
+            iron(2.838*s,.112,-.018,.261,.311,.334,G,.127,rx=45)
 
 
 def flowering_stem(a,x,y,z,count,scale,*,sweep=0):

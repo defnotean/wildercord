@@ -44,7 +44,7 @@ def arena(p):
     ])
 
 
-def horn(g,x):
+def horn(g,x,flared=False):
     # A side-fired speaking trumpet. The throat sits next to the lips,
     # and the half-open bell has a lip, a shaded interior and a bore.
     z=HORN_MOUNT[2]-.24
@@ -58,6 +58,11 @@ def horn(g,x):
           r(1.544,3.146),r(4.416,4.979),r(6.261,7.142),r(7.111,7.463),**axis)
     for t,d in ((-1.134,2.471),(1.477,3.611),(4.381,5.509)):
         bevel(g,G,x,y+t,z,d,.276,d,.287,**axis)
+    if flared:
+        # A rolled lip around the flare catches light as the caller turns.
+        bevel(g,'marigold',x,y+6.653,z,7.526,.427,7.526,.291,**axis)
+        bevel(g,G,x,y+6.956,z,7.641,.214,7.641,.291,**axis)
+        bevel(g,'marigold',x,y-2.476,z,2.317,.258,2.317,.291,**axis)
     bands(g,['marigold',L,B,'stout'],r(7.08,6.875),r(7.167,6.323),r(7.28,5.731),
           r(7.331,4.327),r(7.392,2.484),**axis)
 
@@ -157,7 +162,7 @@ def herald(p,f):
         strip(b,G,(s*2.873,23.171,-3.321),(s*3.476-.997,13.213,-4.187),.446,.439)
         strip(b,G,(s*3.48-.997,13.213,-4.188),(-1.334,10.946,-4.739),.539,.539)
     cut(b,A,R(10.893,.769,.768,.174,-1.331,-4.614),R(13.239,7.113,.822,.167,-1.031,-3.934))
-    horn(p.grip[-1],-f.shoulder)
+    horn(p.grip[-1],-f.shoulder,f.first)
 
 def stonework(p,a):
     def dust(x,y):

@@ -116,6 +116,20 @@ public final class CityDressGalleryTest extends BuildingGallery {
                 view(name,x-Math.sin(angle)*d,height+rise,Math.cos(angle)*d,x,height,0);
             }else view(name,x-.484*range,height+rise,.886*range,x,height,0);
             view(name+"_side",x+.689*range,height+.229,.767*range,x,height,0);
+            if(smith || person.job()==Archetype.ARENA_PROMOTER){
+                waitPose(person,false);
+                double angle=smith?.069:.16;
+                view(name+"_salute",x-angle*range,height+.073,.949*range,x,height,0);
+                waitPose(person,.263F);
+                view(name+"_release",x-.091*range,height+.316,1.144*range,x,height,0);
+            }
+            if(person.job()==Archetype.STREET_SWEEPER){
+                // Same resident, dye and stance, at the shallow angle of the
+                // coat study. Move the camera, never the head or the tools.
+                waitPose(person,false);
+                view(name+"_coat",x-.281*range,height+.064,.913*range,x,height,0);
+                view(name+"_knot",x-.113*range,height*1.53,.524*range,x,height*1.515,0);
+            }
             waitPose(person,true);
             boolean across=person.job()==Archetype.CARPENTER_MASON || person.job()==Archetype.BLACKSMITH;
             view(name+"_work",x+(across?.329:-.413)*range,height+.31,.98*range,x,height,0);
