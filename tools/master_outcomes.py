@@ -16,15 +16,21 @@ from pathlib import Path
 from statistics import median
 
 try:
-    from .master_results import SCHOOLS, checked_log, read_run, ratio, require, table
+    from .master_results import SCHOOLS, checked_log, checked_suite, read_run, ratio, require, table
 except ImportError:
-    from master_results import SCHOOLS, checked_log, read_run, ratio, require, table
+    from master_results import SCHOOLS, checked_log, checked_suite, read_run, ratio, require, table
 
 
 RESPONSES = ("CIRCLE", "STEP", "YIELD", "HUG", "SHIELD", "BOW", "READ")
 LANES = (*RESPONSES, "FINISH")
 PAIRS = {"outcomes-" + school: (i, "dev.wildercord.aura.world.Master" + school.title() + "OutcomesTest")
          for i, school in enumerate(SCHOOLS) if i % 2 == 0}
+# One launch can cover several entries. It remains one receipt and
+# cannot be mixed with a second copy of either independent pair.
+GROUPS = {"outcomes-tide-dune": ("outcomes-tide", "outcomes-dune")}
+TEST_LINE = r"^\[\d\d:\d\d:\d\d\] \[Test thread/INFO\] \(Minecraft\) \[STDOUT\]: "
+SCENE = re.compile(TEST_LINE + r"WILDERCORD_NATIVE_SCENE (\{.*\})$")
+CLOSED = re.compile(TEST_LINE + r"COURT_CLOSED first=(\d+) session=(\d+)$")
 ROW = re.compile(r"^\[[^\]]+\] \[Server thread/INFO\] \(Minecraft\) \[STDOUT\]: COURT (.*)$")
 PRESSURE = "blocks binds catches adjusted approaches beats contacts wounds changed".split()
 KEYS = ("format limit index mark school mode result credited hpStart hpEnd masterStart masterMax masterEnd "
@@ -189,20 +195,65 @@ class Run:
     rows: dict
 
 
+def group_events(log, launch):
+    """An already verified native launch. Keep class and test-thread boundaries."""
+    for line in log.splitlines():
+        if "WILDERCORD_NATIVE_SCENE" in line:
+            match = SCENE.fullmatch(line)
+            require(match, "Malformed native scene boundary")
+            event = json.loads(match[1], object_pairs_hook=unique_fields)
+            require(event["launchId"] == launch, "Scene from a different launch")
+            yield event["event"], event["phase"], event["suite"]
+        elif "COURT_CLOSED" in line:
+            match = CLOSED.fullmatch(line)
+            require(match, "Malformed world closure")
+            yield "closed", int(match[1]), int(match[2])
+        elif ROW.fullmatch(line):
+            yield "trial", None, line
+
+
+def grouped_rows(events, pairs):
+    events = iter(events)
+    combined = {}
+    for session, pair in enumerate(pairs, start=1):
+        first, entry = PAIRS[pair]
+        for start in [("start", "setup", entry), ("phase", "run", entry)]:
+            require(next(events, None) == start, f"Missing start of {entry}")
+        body = []
+        event = next(events, None)
+        while event and event[0] == "trial":
+            body.append(event[2])
+            event = next(events, None)
+        require(event == ("closed", first, session), f"Unverified world closure for {entry}")
+        for end in [("phase", "cleanup", entry), ("end", "returned", entry)]:
+            require(next(events, None) == end, f"Missing end of {entry}")
+        combined.update(parse("\n".join(body), first))
+    require(next(events, None) is None, "Extra trials or scenes in the grouped launch")
+    return combined
+
+
 def load(folders, partial=False):
     head = None
-    launches, rows = {}, {}
+    launches, rows, covered = {}, {}, set()
     for folder in folders:
         suite = json.loads((folder/"result.json").read_bytes())["suite"]
-        require(suite in PAIRS and suite not in launches, f"Unexpected or repeated receipt {suite}")
-        first, entry = PAIRS[suite]
-        sha, launch, log = checked_log(folder, suite, entry)
+        pairs = GROUPS.get(suite, (suite,))
+        require(all(pair in PAIRS and pair not in covered for pair in pairs),
+                f"Unexpected or repeated receipt {suite}")
+        if suite in GROUPS:
+            sha, launch, log = checked_suite(folder, suite, [PAIRS[p][1] for p in pairs])
+            current = grouped_rows(group_events(log, launch), pairs)
+        else:
+            first, entry = PAIRS[suite]
+            sha, launch, log = checked_log(folder, suite, entry)
+            current = parse(log, first)
         require((head is None or head == sha) and launch not in launches.values(),
                 "Results must share a revision and have independent launches")
         head = sha
         launches[suite] = launch
-        rows.update(parse(log, first))
-    require(rows and (partial or launches.keys() == PAIRS.keys()), "Need all eight outcome pairs")
+        covered.update(pairs)
+        rows.update(current)
+    require(rows and (partial or covered == PAIRS.keys()), "Need all eight outcome pairs")
     require(len({r["masterMax"] for r in rows.values()}) == 1, "Maximum health varied across pairs")
     require(len({r["format"] for k, r in rows.items() if k[1] == "FINISH"}) == 1,
             "Mixed finishing protocols across pairs")

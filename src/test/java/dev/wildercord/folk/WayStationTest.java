@@ -59,6 +59,14 @@ final class WayStationTest {
         assertEquals(0,fingers.tend(guest,312));
     }
 
+    @Test void benchReservationExpiresAndYieldsToDangerAndTrading(){
+        assertTrue(WayLife.stay(63,64,true,false));
+        assertFalse(WayLife.stay(64,64,true,false));
+        assertFalse(WayLife.stay(71,64,true,false));
+        assertFalse(WayLife.stay(63,64,true,true));
+        assertFalse(WayLife.stay(63,64,false,false));
+    }
+
     @Test void walkTheLastStepBeforeTakingTheTool(){
         var floor=new net.minecraft.core.BlockPos(4,169,-2);
         var tool=new WayStation(floor,floor.north(),1);

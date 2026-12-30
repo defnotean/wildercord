@@ -37,6 +37,34 @@ class YardLevelsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 yard.measure("invalid", corrupt)
 
+    def test_shift_within_the_recorded_take_preserves_its_length(self):
+        import numpy as np
+        for stem, ms in yard.LEAD_MS.items():
+            source = np.zeros(14000)
+            source[32*(ms+8)] = 1
+            source[32*(ms+211)] = .9
+            result = yard.align_contact(stem, source)
+            self.assertEqual(len(source), len(result))
+            self.assertEqual(np.argmax(abs(result)), 32*8)
+            self.assertFalse(result[-32*ms:].any())
+            if stem == "glance_1":
+                self.assertLess(result[32*211], .13)
+
+    def test_late_and_doubled_attacks_are_rejected(self):
+        import numpy as np
+        good = np.zeros(400*128)
+        good[5*128:18*128] = .3
+        self.assertLessEqual(yard.contact_level("stop_1", good)[2], 5)
+        with self.assertRaisesRegex(ValueError, "Late strike"):
+            yard.contact_level("tap_1", np.roll(good, 29*128))
+        with self.assertRaisesRegex(ValueError, "Second strike"):
+            yard.contact_level("glance_1", good + .9*np.roll(good, 209*128))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is needed for the Ogg check")
+    def test_first_strike_and_sustained_binds(self):
+        levels = yard.check_steel()
+        self.assertEqual(9, sum(map(len, levels.values())))
+
     @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg is needed for the Ogg check")
     def test_encoded_contact_alternates(self):
         levels = yard.check_levels()

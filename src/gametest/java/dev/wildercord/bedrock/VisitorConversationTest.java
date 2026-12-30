@@ -294,8 +294,21 @@ public final class VisitorConversationTest extends BuildingGallery {
             long fresh=offer();
             delayed(stale);
             check(stale!=fresh && offer()==fresh,"withdrawn ticket consumed a new visit");
+            var input=client.getInput();
+            try{
+                input.pressKey(InputConstants.KEY_1);
+                client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen s && s.offer()!=fresh,25);
+                long next=offer();
+                // Force the same SDL repeat that arrives while a key is held,
+                // after the server has already sent the next question.
+                client.runOnClient(mc->mc.keyboardHandler.keyPress(mc.getWindow().handle(),InputConstants.REPEAT,
+                    new net.minecraft.client.input.KeyEvent(InputConstants.KEY_1,0,0)));
+                client.waitTicks(7);
+                check(offer()==next,"one held key answered two questions");
+            }finally{input.releaseKey(InputConstants.KEY_1);}
+            long again=offer();
             key(InputConstants.KEY_1);
-            client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen s && s.offer()!=fresh,25);
+            client.waitFor(mc->mc.gui.screen() instanceof ConversationScreen s && s.offer()!=again,25);
             server(()->check(SmallKindnesses.list(visitor).page(SillFolk.get(36).pair())==1,"fresh decision refused"));
             key(InputConstants.KEY_ESCAPE);
             System.out.println("Visitor changed desk, old Java and simulated chat answers withdrew, new visitor decision accepted");
@@ -353,6 +366,7 @@ public final class VisitorConversationTest extends BuildingGallery {
             client.waitFor(mc->StreetVoices.captioning(ids[1]) && StreetVoices.status(ids[1])!=null,20);
             System.out.println("Visitor heard Hua over nearby Esme, then Esme resumed. Only visible text in history.");
             arriveMidSentence(cast[1],cast[2]);
+            spectator(cast[1],cast[2]);
         }finally{
             server(()->{
                 for(var person:cast)if(person!=null){Utterance.stop(person);person.discard();}
@@ -362,6 +376,31 @@ public final class VisitorConversationTest extends BuildingGallery {
         }
     }
     private void arriveMidSentence(OathholdCitizen speaker,OathholdCitizen companion){
+        boolean before=client.computeOnClient(mc->mc.options.showSubtitles().get());
+        var label=new java.util.concurrent.atomic.AtomicReference<String>();
+        var line=Speech.get("esme/fish");
+        net.minecraft.client.sounds.SoundEventListener capture=(sound,event,range)->{
+            if(sound.getIdentifier().equals(dev.wildercord.Wildercord.id(line.event())) && event.getSubtitle()!=null)
+                label.set(event==sound.getSoundEvent()?event.getSubtitle().getString():"inconsistent repeat cue");
+        };
+        client.runOnClient(mc->{
+            mc.options.showSubtitles().set(true);
+            mc.getSoundManager().addListener(capture);
+        });
+        try{
+            // Let the previous text-only aside finish. If two voices
+            // compete, the background speaker still needs the full text.
+            client.waitFor(mc->StreetVoices.remark().isEmpty(),120);
+            lateVoice(speaker,companion,label);
+        }finally{
+            client.runOnClient(mc->{
+                mc.getSoundManager().removeListener(capture);
+                mc.options.showSubtitles().set(before);
+            });
+        }
+    }
+    private void lateVoice(OathholdCitizen speaker,OathholdCitizen companion,
+                           java.util.concurrent.atomic.AtomicReference<String> label){
         // A genuine late arrival through Utterance.emit on the next
         // seven-tick hearing check. The server never resends the opening.
         int id=speaker.getId();
@@ -387,10 +426,56 @@ public final class VisitorConversationTest extends BuildingGallery {
             check(cue!=null && cue.submitted() && cue.ms()>=400,"late arrival did not submit the voice");
             if(cue.channel())check(cue.resumedAt()>=400 && cue.resumedAt()<=cue.ms()+5,
                 "mixer played the opening instead of the current syllable "+cue);
-            System.out.println("Visitor reentered earshot mid-line "+cue);
+            if(cue.channel() || label.get()!=null)
+                check("Esme Tal".equals(label.get()),"missing or repeated directional speech "+label.get());
+            System.out.println("Visitor reentered earshot mid-line "+cue+" directional subtitle "+label.get());
         });
         server(()->Utterance.stop(speaker));
         client.waitFor(mc->StreetVoices.status(id)==null,20);
+    }
+    private void spectator(OathholdCitizen speaker,OathholdCitizen companion){
+        int id=speaker.getId();
+        server(()->check(Utterance.begin(speaker,visitor,null,"esme/trust",Utterance.PRIVATE)>0,"private voice"));
+        client.waitFor(mc->{
+            var voice=StreetVoices.status(id);
+            return voice!=null && voice.key().equals("esme/trust");
+        },30);
+        server(()->visitor.setGameMode(GameType.SPECTATOR));
+        client.waitFor(mc->mc.player.isSpectator() && StreetVoices.status(id)==null,20);
+        client.waitTicks(3);
+        server(()->{
+            check(!Utterance.speaking(speaker),"a private speaker continued after the listener left");
+            check(Utterance.begin(speaker,companion,null,"esme/shoes",Utterance.STREET)>0,"public speech");
+            check(Utterance.begin(speaker,visitor,null,"esme/trust",Utterance.PRIVATE)==0,
+                "a spectator acquired another private line");
+        });
+        client.waitFor(mc->{
+            var voice=StreetVoices.status(id);
+            return voice!=null && voice.key().equals("esme/shoes");
+        },30);
+        System.out.println("Visitor spectator change withdrew Esme's private line and preserved her public one");
+    }
+    private void translatedReply(){
+        var guest=new Visitor(level,"FoldedLetter",.5);
+        String west="I can bring the missing bread to the western counter before supper.";
+        String east="I can bring the missing bread to the eastern counter after the market closes.";
+        String wide="¿Podemos vernos en el muelle después de la última barca?";
+        var labels=java.util.List.of(west,"Show me.",east,wide);
+        var form=VisitorChoices.arrange(tenant.getName().getString(),"The missing loaf",labels);
+        check(form.buttons().size()==4 && form.body().contains("1. "+west) && form.body().contains("3. "+east)
+            && form.body().contains("4. "+wide),"a wrapped form lost the end of a reply");
+        var page=new FolkTalk.Say(tenant.getId(),344L,true,Component.literal("The missing loaf"),
+            Component.literal("Which counter?"),labels.stream().<Component>map(Component::literal).toList(),0);
+        BedrockConversation.show(guest,tenant,page,(person,answer)->check(answer.choice()==FolkTalk.CLOSE,
+            "reading the long replies spent the offer"));
+        String message=guest.words();
+        for(int i=0;i<labels.size();i++){
+            String full=(i+1)+". "+labels.get(i);
+            check(message.contains(full) && message.indexOf(full)==message.lastIndexOf(full),
+                "ordinary chat shortened or repeated a choice");
+        }
+        guest.choose(guest.ticket(),0);
+        System.out.println("Visitor private chat and scrollable form content agree on the four reply numbers");
     }
     private void recentLetters(){
         var owner=new Visitor(level,"LinenVisitor",.5);
@@ -479,6 +564,7 @@ public final class VisitorConversationTest extends BuildingGallery {
             signals(a);
             privateDirections();
             recentLetters();
+            translatedReply();
             System.out.println("Visitor fallback verified in a Java test world with two simulated visitors");
         });
         switchWhileWalking();

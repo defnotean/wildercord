@@ -1,4 +1,4 @@
-"""Breaths, body sounds and reactions of the trials, Hollow Bell and Kiln Widow.
+"""Breaths, body sounds and reactions of Wildercord’s guardian encounters.
 
 Original Sound recording sessions. Preserve the single physical address of the
 creature by laying short material details into the voice before encoding.
@@ -23,6 +23,15 @@ SOURCE = {
     "vigil_vessel": "ed5fb54858914dd23a54cdf4f9debd2bbbf750763951508d62985c1906b82986",
     "vigil_hauling": "5b3c6b2b99e473428ba4b90c54cd0623602784f60eaffb04815d920f454ee061",
     "vigil_embers": "bad106913b5bc227b35c86c019e3e10b8dc9d10dd2be7643650792bd2f0d35dc",
+    "maw_sandlungs": "3c722869d6fc7fd2d9630392897e6bef471f9e40285ee93cbdf9a01dd77f6b24",
+    "maw_sandthroat": "77fefae1fc901f65bbd65164178b3b5e9fc2cb1b5f9021e0f0c2dd10f399bab5",
+    "maw_sandteeth": "ed8277f897cfbafbbae9e72395078e8ad0fcf597b7011d586fd4045b08ca0e6d",
+    "maw_sandscree": "8fa96d0fee3f6de0c645a5da9653861ebdb1f4fc042a8e5f87b6f7dadb8f77d3",
+    "den_bruin": "5bda1a0efa4cd11ca5d06569b53ae09bbaa0828334b5bf6b11fce3c6503d4fd9",
+    "den_den": "2441466ba612fb4b471b01d8bd8f99f2bdc616725c0475800f4c03145f4d2e87",
+    "den_lastden": "fddc6f90b41f380ea4b6a3b6575388780c61a1acae89d4655559a06ba59da463",
+    "den_rake": "7989f63b92e938fdc2ab0adca5cf4cd7b043992129108e3935906fe799b836aa",
+    "den_dryscales": "d8c53c2e8ec16bd9ce464044e74844a663c67fb4d603bcde774eec571cde9046",
 }
 CUES = {
     "kharvok_breath": ("Kharvok's bellows draw air", 12,
@@ -64,6 +73,46 @@ CUES = {
         [("firebox", 15, 43), ("firebox", 481, 509), ("firebox", 949, 977)]),
     "kiln_widow_out": ("Kiln Widow gutters out", 21,
         [("vigil_embers", 18, 214), ("vigil_embers", 376, 572), ("vigil_embers", 740, 936)]),
+    "sandmaw_breath": ("Sandmaw draws gritty breath", 13,
+        [("maw_sandlungs", 20, 108), ("maw_sandlungs", 207, 295)]),
+    "sandmaw_rise": ("Sandmaw erupts", 24,
+        [("maw_sandscree", 17, 97), ("maw_sandscree", 245, 325)]),
+    "sandmaw_dig": ("Scales burrow through sand", 19,
+        [("maw_sandscree", 480, 530), ("maw_sandscree", 664, 714)]),
+    "sandmaw_spit": ("Sandmaw sprays grit", 19,
+        [("maw_sandscree", 850, 881), ("maw_sandscree", 1014, 1045)]),
+    "sandmaw_bite": ("Glass teeth snap", 19,
+        [("maw_sandteeth", 15, 54), ("maw_sandteeth", 173, 212), ("maw_sandteeth", 345, 384)]),
+    "sandmaw_swallow": ("Sandmaw gulps", 19,
+        [("maw_sandthroat", 9, 62), ("maw_sandthroat", 209, 262)]),
+    "sandmaw_choke": ("Sandmaw retches", 19,
+        [("maw_sandthroat", 421, 482), ("den_dryscales", 512, 573)]),
+    "sandmaw_quills": ("Glass quills rattle", 19,
+        [("maw_sandteeth", 517, 569), ("maw_sandteeth", 705, 757), ("maw_sandteeth", 881, 933)]),
+    "sandmaw_hurt": ("Sandmaw rasps", 19,
+        [("maw_sandlungs", 417, 455), ("maw_sandlungs", 586, 624)]),
+    "sandmaw_death": ("Sandmaw falls still", 24,
+        [("maw_sandlungs", 737, 935), ("maw_sandlungs", 1089, 1287)]),
+    "timbermaul_breath": ("Timbermaul snuffles", 13,
+        [("den_bruin", 25, 110), ("den_bruin", 214, 299)]),
+    "timbermaul_bluff": ("Timbermaul warns", 24,
+        [("den_bruin", 398, 526), ("den_bruin", 629, 757)]),
+    "timbermaul_roar": ("Timbermaul roars", 24,
+        [("den_bruin", 866, 1020), ("den_bruin", 1140, 1294)]),
+    "timbermaul_growl": ("Timbermaul growls", 18,
+        [("den_den", 36, 91), ("den_den", 209, 264)]),
+    "timbermaul_effort": ("Timbermaul huffs", 18,
+        [("den_den", 382, 415), ("den_den", 510, 543)]),
+    "timbermaul_paw": ("Heavy paws land", 13,
+        [("den_rake", 13, 40), ("den_rake", 178, 205)]),
+    "timbermaul_bite": ("Fangs snap", 18,
+        [("den_rake", 354, 380), ("den_rake", 528, 554)]),
+    "timbermaul_claw": ("Claws rake", 18,
+        [("den_rake", 713, 745), ("den_rake", 906, 938)]),
+    "timbermaul_hurt": ("Timbermaul cries out", 18,
+        [("den_den", 682, 725), ("den_den", 850, 893)]),
+    "timbermaul_death": ("Timbermaul falls", 24,
+        [("den_lastden", 22, 212), ("den_lastden", 393, 583)]),
 }
 # A shell collapses as the bellow fades. Nyxara drops splinters while
 # her wings slow down. The bronze bell speaks before its owner does.
@@ -83,6 +132,12 @@ LAYER = {
 # Pair the contact transient with a separately recorded resonator.
 # Each take has its own starting point. All times are centiseconds.
 MATERIAL = {
+    # The glass snap has a different weight on each closing jaw.
+    "sandmaw_bite": ("den_dryscales", (25, 187, 412), 0, 29, .68),
+    "sandmaw_swallow": ("den_dryscales", (706, 753), 2, 46, .36),
+    "sandmaw_choke": ("maw_sandthroat", (486, 622), 20, 33, .46),
+    "sandmaw_death": ("den_dryscales", (932, 1013), 53, 81, .46),
+    "timbermaul_bite": ("den_lastden", (946, 1164), 0, 21, .59),
     "hollow_bell_toll": ("bronze", (3, 380, 756), 0, 55, 0.51),
     "hollow_bell_rim": ("vigil_belfry", (115, 496, 853), 0, 47, 0.41),
     "hollow_bell_knock": ("vigil_hauling", (143, 305, 699), 0, 24, 0.36),
@@ -110,7 +165,7 @@ def material(name, body, excerpt):
         from scipy.signal import butter, sosfilt
         body = sosfilt(butter(2, (1150, 1580, 1930)[i], fs=32000, output="sos"), body)
         body *= np.sin(np.linspace(.03, np.pi/2, len(body))) ** (1.7, 1.3, 1.5)[i]
-    else:
+    elif event in MATERIAL:
         source, starts, offset, count, strength = MATERIAL[event]
         start = starts[i]
         part = excerpt(source, start, start + count)
@@ -120,6 +175,18 @@ def material(name, body, excerpt):
             part = sosfilt(butter(2, 510, "highpass", fs=32000, output="sos"), part)
         offset *= 320
         body[offset:offset + len(part)] += strength * part
+    if event.startswith(("sandmaw_", "timbermaul_")):
+        # Close dry recordings. Leave space for the surface sound at the
+        # strike and keep the airy phrase endings quiet. Control a single
+        # glass or jaw transient before matching the body of the sound.
+        from scipy.signal import butter, sosfilt
+        from yard_sounds import settle
+        if event in ("sandmaw_swallow", "timbermaul_growl"):
+            body = sosfilt(butter(2, (1650, 2800)[i], fs=32000, output="sos"), body)
+        body = settle(body, .46 if event.endswith(("_bite", "_paw", "_quills")) else .66)
+        power = np.mean(body.reshape(-1, 320)**2, axis=1)
+        hot = np.convolve(power, np.full(20, .05), mode="valid").max()
+        return body * min(.62/np.max(abs(body)), .109/hot**.5, 3.6)
     if name in BODY:
         from yard_sounds import settle
         body = settle(body, BODY[name])
@@ -132,7 +199,7 @@ def material(name, body, excerpt):
 
 def overlay(name, body, excerpt):
     import numpy as np
-    if name.startswith(("hollow_bell_", "kiln_widow_")):
+    if name.startswith(("hollow_bell_", "kiln_widow_", "sandmaw_", "timbermaul_")):
         return material(name, body, excerpt)
     if name in LAYER:
         start, end, at, level = LAYER[name]
@@ -163,6 +230,8 @@ def add_sounds(events, kit):
         "sherd": 0.77,
         "claw": 0.77,
         "out": 0.92,
+        "bite": .79, "swallow": .68, "dig": .65, "spit": .78, "choke": .73,
+        "quills": .69, "paw": .52, "effort": .62, "growl": .65, "bluff": .81, "roar": .92,
     }
     for name, (_, radius, cuts) in CUES.items():
         if name in events or name in kit:
@@ -197,19 +266,20 @@ def measure(name, samples):
     # Air intake, loading the frame and the final collapse follow a
     # longer action. Attacks have to speak inside the contact tick.
     role = name.rsplit("_", 2)[-2]
-    limit = 30 if role in ("toll", "rim", "knock", "blast", "slag", "sherd", "claw") else 120
+    limit = 30 if role in ("toll", "rim", "knock", "blast", "slag", "sherd", "claw",
+                           "paw", "bite", "dig", "quills", "spit", "rise") else 120
     if first > limit:
         raise ValueError(f"{name} late attack at {first} ms")
     return level, 20*np.log10(peak), first
 
 
 def check_levels():
-    """Check decoded Hollow Bell and Kiln Widow alternates after encoding."""
+    """Check decoded plinth and roaming guardian alternates after encoding."""
     import numpy as np
     import subprocess
     groups = {}
     for _, _, name, _ in foley.files(BANK, CUES):
-        if not name.startswith(("hollow_bell_", "kiln_widow_")):
+        if not name.startswith(("hollow_bell_", "kiln_widow_", "sandmaw_", "timbermaul_")):
             continue
         path = foley.SOUNDS / BANK / (name + ".ogg")
         result = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ar", "128000",
@@ -221,7 +291,10 @@ def check_levels():
         raise ValueError("No guardian alternates")
     for key, levels in groups.items():
         spread = 1.4 if key in ("hollow_bell_chain", "kiln_widow_sherd") else 3.4
-        if len(levels) < 3 or max(levels)-min(levels) > spread:
+        expected = 2 if key.startswith(("sandmaw_", "timbermaul_")) else 3
+        if key in ("sandmaw_bite", "sandmaw_quills"):
+            expected = 3
+        if len(levels) != expected or max(levels)-min(levels) > spread:
             raise ValueError(f"Unmatched alternates for {key}")
     return groups
 
@@ -256,7 +329,7 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", action="store_true")
-    parser.add_argument("--levels", action="store_true", help="Measure encoded Bell and Widow alternates")
+    parser.add_argument("--levels", action="store_true", help="Measure encoded guardian alternates")
     args = parser.parse_args()
     if args.build:
         foley.build(BANK, SOURCE, CUES, overlay=overlay)

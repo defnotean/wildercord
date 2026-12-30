@@ -13,6 +13,10 @@ public final class PracticeBreak {
     private PracticeBreak(){}
     public static final int END=10;
 
+    /** Rendering may visit the endpoint first, especially on a frozen
+     * tick. A fractional sample never retires the exchange for others. */
+    public static boolean retains(long age){return age>=0 && age<END;}
+
     private static float ease(float u){
         u=Math.clamp(u,0,1);
         return u*u*(3-2*u);

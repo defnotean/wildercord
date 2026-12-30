@@ -164,7 +164,9 @@ public final class CinnamonCompanionTest implements FabricClientGameTest {
 			check(Life.history(p).last(dog.getUUID(), LifeHistory.Event.RETURN) != null, "owner forgot");
 			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			dog.mobInteract(p, InteractionHand.MAIN_HAND);
-			check(!dog.isOrderedToSit(), "follow after playing");
+			check(!dog.isOrderedToSit() && !dog.isInSittingPose(), "follow after playing");
+			check(!dog.savedSitting() && !p.getAttachedOrElse(CinnamonState.SITTING, true), "follow order persisted");
+			check(dog.spendingTimeWithOwner(), "toy response ended before the follow order");
 		});
 		context.waitFor(mc -> mc.level.getEntity(id) instanceof CinnamonDog dog && !dog.isInSittingPose(), 101);
 	}

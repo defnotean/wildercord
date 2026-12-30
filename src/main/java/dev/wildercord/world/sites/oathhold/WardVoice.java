@@ -12,6 +12,7 @@ import dev.wildercord.folk.IdaRain;
 import dev.wildercord.folk.EsraSignal;
 import dev.wildercord.folk.SaucerTable;
 import dev.wildercord.folk.JoryGraft;
+import dev.wildercord.folk.RelicPress;
 import dev.wildercord.lore.Keepsake;
 import dev.wildercord.lore.Postbag;
 import net.minecraft.network.chat.Component;
@@ -43,6 +44,8 @@ public record WardVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
             LanternRegister.point(p,new MarinerChart.Pin(MarinerRoute.WARDS,place));
         }
         var page=words(f,b,proof,route);
+        if(f.story()!=null && (f.story().gift()==Keepsake.GAUNTLET || f.story().gift()==Keepsake.MASK
+                || f.story().gift()==Keepsake.SHIELD))return RelicPress.bedside(actor,p,route,page);
         if(f.story()!=null && f.story().gift()==Keepsake.ANTLERS)return JoryGraft.bedside(actor,p,route,page);
         if(f.story()!=null && (f.story().gift()==Keepsake.PORCELAIN || f.story().gift()==Keepsake.MITT
                 || f.story().gift()==Keepsake.FAN || f.story().gift()==Keepsake.CRESCENT))

@@ -216,6 +216,14 @@ public class LighthousePiece extends WaterPiece {
 		return localPosition(CX, GALLERY + 1, CZ);
 	}
 
+	/** Both the original plain lamp seat and its carved replacement
+	 * identify this gallery. Keep the local coordinates in the piece. */
+	public static boolean lampSeat(BlockState actual) {
+		var plain=Blocks.SMOOTH_STONE.defaultBlockState();
+		return actual==plain || actual==dev.wildercord.world.ArchitecturalDetail.inlay(
+			dev.wildercord.world.ArchitecturalDetail.Motif.RAY,plain,CX,GALLERY,CZ);
+	}
+
 	/** The gallery, its railing, the glass lamp room and the dark lamp with its lever. */
 	private void lamp(WorldGenLevel level, BoundingBox bb) {
 		for (int x = 0; x < WIDTH; x++) {

@@ -151,6 +151,9 @@ class QuayTest {
         }
         assertEquals(30,tables.size());
         for(int s:new int[]{-1,1}){
+            for(int i=2;i<=6;i++)clear(516,24,i*s);
+            for(int i=29;i<=34;i++)assertTrue(p.at(516,i,s*5).is(IRON_CHAIN));
+            assertTrue(p.at(516,35,s*5).is(DEEPSLATE_TILES));
             for(int k=-6;k<=6;k++){
                 clear(518+6*s,13,k);
                 clear(518+k,13,6*s);
@@ -202,6 +205,83 @@ class QuayTest {
         assertTrue(fleet.isEmpty());
         assertNull(PilotChart.sight(eye,new Vec3(1,0,0)));
         assertNull(PilotChart.sight(eye,new Vec3(0,-1,0)));
+    }
+
+    @Test void tenShopsHaveTradeSeatsAndSupportedWindowLedges(){
+        var p=EastQuay.PLAN;
+        var tables=new java.util.HashSet<BlockPos>();
+        var stalls=new java.util.HashSet<BlockPos>();
+        var titles=new java.util.HashSet<String>();
+        for(var h:FishRow.SHOPS){
+            assertTrue(titles.add(h.sign()));
+            for(int j=0;j<h.levels;j++){
+                int n=0,y=2+9*j;
+                for(int x=513;x<=528;x++)for(int z=h.z-6;z<=h.z+6;z++){
+                    if(j!=0 && x>519 && x<528)continue; // the return flight
+                    var b=p.at(x,y,z);
+                    if(b==null || !b.is(j==0?DARK_OAK_STAIRS:SPRUCE_STAIRS))continue;
+                    boolean waiting=j==0 && x>=525 && (z-h.z)*h.side>0;
+                    bench(x,y,z,waiting?null:tables);
+                    stalls.add(new BlockPos(x,y,z));
+                    n++;
+                }
+                assertEquals(j==0?6:8,n,"chairs "+h+" "+j);
+                if(j==0)continue;
+                for(int s:new int[]{-1,1}){
+                    assertTrue(p.at(526,y,h.z+s*3).is(SPRUCE_PLANKS));
+                    assertTrue(p.at(526,y+1,h.z+s*3).is(s>0?FLOWER_POT:POTTED_ALLIUM));
+                    var flower=p.at(531,y+2,h.z+s);
+                    assertTrue(flower.is(POTTED_ALLIUM) || flower.is(POTTED_CORNFLOWER));
+                    assertTrue(p.at(531,y+1,h.z+s).is(SPRUCE_PLANKS));
+                }
+            }
+            for(int k=-3;k<=3;k+=2){
+                clear(518+k,2,h.z+4*h.side);
+                assertTrue(p.at(518+k,2,h.z+4*h.side).is(STRIPPED_OAK_WOOD));
+            }
+        }
+        assertEquals(172,stalls.size());
+        assertEquals(152,tables.size());
+        for(var r:CivicRoads.all())for(var walk:java.util.List.of(r.sleep,r.dinner,r.wash,r.leisure,r.visit)){
+            for(int j=0;j<=walk.last();j++){
+                int step=walk.step(j);
+                if(CivicRoads.x(step)<506 || CivicRoads.x(step)>531)continue;
+                var q=CivicRoads.local(step);
+                assertFalse(stalls.contains(q) || stalls.contains(q.below()) ||
+                    tables.contains(q) || tables.contains(q.below()),()->"blocked merchant walk "+q);
+            }
+        }
+    }
+
+    private static void visible(Vec3 from,Vec3 mark){
+        int x0=(int)Math.floor(Math.min(from.x,mark.x)),x1=(int)Math.floor(Math.max(from.x,mark.x));
+        int z0=(int)Math.floor(Math.min(from.z,mark.z)),z1=(int)Math.floor(Math.max(from.z,mark.z));
+        for(int x=x0;x<=x1;x++)for(int z=z0;z<=z1;z++)for(int y=3;y<=mark.y;y++){
+            var b=EastQuay.PLAN.at(x,y,z);
+            if(b==null || b.isAir())continue;
+            var q=new BlockPos(x,y,z);
+            assertNull(b.getShape(EmptyBlockGetter.INSTANCE,q).clip(from,mark,q),
+                ()->"trade mark "+mark+" behind "+q);
+        }
+    }
+
+    @Test void theSignsAndHangingObjectsAreVisibleFromTheStreetAndAisle(){
+        var p=EastQuay.PLAN;
+        for(var f:FishRow.SHOPS){
+            int z=f.z+4*f.side;
+            for(int s:new int[]{-1,1}){
+                assertTrue(p.at(533,8,f.z+s*4).is(DARK_OAK_LOG));
+                assertTrue(p.at(533,4,f.z+s*4).is(LANTERN));
+                assertTrue(p.at(518+s*5,6,z).is(DARK_OAK_LOG));
+            }
+            clear(537,1,f.z);
+            clear(518,1,f.z);
+            for(int k=-1;k<=1;k++){
+                for(double h:new double[]{5.58,6.86,7.71})
+                    visible(new Vec3(537.5,3.62,f.z+.5),new Vec3(533.7,h,f.z+.5+k*1.08));
+                visible(new Vec3(518.5,3.62,f.z+.5),new Vec3(518.5+k,5.92,z+.5-f.side*.23));
+            }
+        }
     }
 
     @Test void kitchenBoothsHaveFootRoomAndDinersNoLongerWalkOnDishes(){

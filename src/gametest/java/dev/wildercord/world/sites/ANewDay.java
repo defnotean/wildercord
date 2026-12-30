@@ -82,6 +82,10 @@ abstract class ANewDay extends StreetFilm {
                 var there=m.position().add(Math.sin(angle)*radius,dy,-Math.cos(angle)*radius);
                 var box=p.getBoundingBox().move(there.subtract(p.position()));
                 if(!level.noCollision(p,box) || level.noCollision(p,box.move(0,-.15,0)))continue;
+                // Living bodies are pushable, not solid blocks. A greeting
+                // must not place the visitor inside the other speaker.
+                if(!level.getEntities(p,box.inflate(.09,0,.09),e->e instanceof net.minecraft.world.entity.LivingEntity
+                        && e.isAlive() && !e.isSpectator()).isEmpty())continue;
                 if(level.getBlockState(BlockPos.containing(there.add(0,-.14,0))).isAir())continue;
                 float yaw=(float)Math.toDegrees(angle);
                 float pitch=(float)Math.toDegrees(Math.atan2(dy+.369,radius));

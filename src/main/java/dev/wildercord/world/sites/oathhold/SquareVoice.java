@@ -17,14 +17,15 @@ public record SquareVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         var f=actor.guildHand();
         return Component.literal(f.square().name()+"   ·   "+f.job());
     }
-    @Override public void listen(ServerPlayer p,boolean first,boolean done){actor.listenAtWindow(p,first,done);}
+    @Override public long context(){return ProofInvite.context(actor);}
+    @Override public void listen(ServerPlayer p,boolean first,boolean done){ProofInvite.listen(actor,p,first,done);}
     @Override public Page page(int route,VisitorBook book){
         return words(actor.guildHand(),GuildLetters.EMPTY,route,false);
     }
     @Override public Page page(ServerPlayer p,int route,VisitorBook book){
         if(!GuildLetters.working(p,actor))return new Page(Component.literal("Let's speak again when we can both get back to work."),0);
         var card=words(actor.guildHand(),GuildLetters.hear(p,actor,route),route,book.find(key())!=0);
-        return RunnersCall.receive(p,actor,card,route);
+        return ProofInvite.page(actor,p,route,RunnersCall.receive(p,actor,card,route));
     }
     private static String way(GuildHand f){
         return switch(f.duty()){

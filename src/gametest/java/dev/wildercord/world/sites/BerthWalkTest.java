@@ -171,7 +171,7 @@ public final class BerthWalkTest extends FleetWalk {
             var badge=pos(h.X(-3)+h.turn()*.2,3.92,h.Z(12)+h.turn()*.14);
             var ray=level.clip(new ClipContext(from,badge,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,
                 level.getServer().getPlayerList().getPlayers().getFirst()));
-            check(ray.getType()==HitResult.Type.MISS,"blocked shop sign "+h+" by "+ray);
+            check(ray.getType()==HitResult.Type.MISS,"blocked shop sign "+h+" by "+ray.getBlockPos()+" "+level.getBlockState(ray.getBlockPos())+" from "+from+" to "+badge);
             check(at(h.X(-7*h.side()),5,h.Z(-5)).getBlock() instanceof WallBannerBlock,"coat "+h);
             check(!at(h.X(6*h.side()),2,h.Z(7)).isAir(),"goods "+h);
             walk.steps(h.X(5*h.side()),0,h.Z(6));

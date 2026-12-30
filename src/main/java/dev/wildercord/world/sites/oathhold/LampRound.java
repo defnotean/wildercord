@@ -22,6 +22,7 @@ final class LampRound extends Goal {
     @Override public boolean canUse(){return actor.freeForWork() || actor.workingBesideGuest();}
     @Override public boolean canContinueToUse(){return canUse();}
     @Override public void stop(){
+        if(role instanceof GuildHand)ProofBook.stop(actor);
         if(role instanceof RiverHand bank)FlyLesson.stop(actor,bank);
         if(role instanceof CourtGuest guest && (guest.hearing()!=null || guest.usher()))HearingSession.stop(actor);
         if(role instanceof LoftFolk f && f.nave())NaveRelay.stop(actor);
@@ -31,6 +32,7 @@ final class LampRound extends Goal {
         actor.atLamp(false);
     }
     @Override public void tick(){
+        if(role instanceof GuildHand hand && ProofBook.step(actor,hand))return;
         if(role instanceof RiverHand bank && FlyLesson.step(actor,bank))return;
         if(role instanceof SillFolk maker && (StillWater.step(actor,maker) || BehindTheCurtain.step(actor,maker)))return;
         if(role instanceof Outrider && CompanyWalk.follow(actor))return;

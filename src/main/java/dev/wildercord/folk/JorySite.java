@@ -25,8 +25,13 @@ final class JorySite {
     private static boolean block(ServerLevel level,BlockPos at,Block expected){
         return level.isLoaded(at) && level.getBlockState(at).is(expected);
     }
+    // The first press had a spruce floor. Harvest's timber sill now runs
+    // underneath it. Keep the rest of the mechanism and garden mandatory.
+    static boolean pressFloor(Block board){
+        return board==Blocks.SPRUCE_PLANKS || board==Blocks.DARK_OAK_PLANKS;
+    }
     private static boolean canPress(ServerLevel level,BlockPos at){
-        return block(level,at,Blocks.CAULDRON) && block(level,at.below(),Blocks.SPRUCE_PLANKS)
+        return block(level,at,Blocks.CAULDRON) && pressFloor(level.getBlockState(at.below()).getBlock())
             && block(level,at.above(),Blocks.OAK_FENCE) && block(level,at.above(2),Blocks.PISTON)
             && level.getBlockState(at.above(2)).getValue(BlockStateProperties.FACING)==Direction.DOWN;
     }

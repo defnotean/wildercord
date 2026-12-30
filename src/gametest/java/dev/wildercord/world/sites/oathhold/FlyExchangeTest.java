@@ -54,7 +54,10 @@ public class FlyExchangeTest extends FourBellsTest {
         for(int i=0;i<3;i++){
             var who=role(i);
             var post=who.post();
-            var bounds=new AABB(home.offset(post.lx(),post.ly(),post.lz())).inflate(8,2,8);
+            // Night arrival on Rain can find Levi on the walk home.
+            // Match the real worker by address even off the clock. Later
+            // assertions still require both people to walk up to the rail.
+            var bounds=new AABB(home.offset(post.lx(),post.ly(),post.lz())).inflate(48,12,48);
             var voices=level.getEntitiesOfClass(OathholdCitizen.class,bounds,a->a.boatwatch()==who);
             check(voices.size()==1,"missing or duplicate "+who.name());
             UUID id=voices.getFirst().getUUID();
@@ -86,10 +89,12 @@ public class FlyExchangeTest extends FourBellsTest {
         server(()->{
             var p=user();
             p.setGameMode(GameType.SPECTATOR);
-            var at=site.point(5.57,-2.79,1.579);
+            // The houses on the inside turn have a solid wall here.
+            // Stand on the open towpath so both faces can actually be seen.
+            var at=site.point(6.18,1.81,p.getEyeHeight());
             var delta=site.point(6,0,1.286).subtract(at);
             float yaw=(float)Math.toDegrees(Math.atan2(-delta.x,delta.z));
-            p.teleportTo(level,at.x,at.y-p.getEyeHeight(),at.z,Set.of(),yaw,6,false);
+            p.teleportTo(level,at.x,at.y-p.getEyeHeight(),at.z,Set.of(),yaw,10,false);
         });
         client.runOnClient(mc->{if(mc.gui.hud.isHidden())mc.gui.hud.toggle();});
         client.waitTicks(7);
@@ -199,6 +204,12 @@ public class FlyExchangeTest extends FourBellsTest {
         until("private pause",399,()->motion(pose(tier(),level.getGameTime()))==WAIT);
         int who=story().actor(FlyStory.Line.PRIVATE)==role(0)?0:1;
         actor(who,"pause");
+        server(()->{
+            var person=member(who);
+            var lesson=FlyBook.active(person);
+            check(lesson!=null && lesson.confidence(person,user()),"speaker lost the private turn "+trace());
+            check(!user().getBoundingBox().intersects(member(1-who).getBoundingBox()),"visitor inside listener");
+        });
         pick(3);
         hear(FlyStory.Line.PRIVATE);
         picture(tag("aside"));
@@ -301,6 +312,8 @@ public class FlyExchangeTest extends FourBellsTest {
             until("nibble",828,()->user().fishing!=null &&
                 ((FishingHookAccessor)(Object)user().fishing).wildercord$nibble()>0);
             until("slack",104,()->FlyPass.of(user(),bend).result()==MISSED);
+            server(()->check(user().fishing!=null && FlyPass.watching(witness())!=null &&
+                FlyPass.watching(witness()).result()==MISSED,"lost the dip or credited another observer "+trace()));
         }
         use();
         client.waitFor(mc->mc.player.fishing==null,112);

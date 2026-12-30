@@ -145,6 +145,47 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	private static final EntityDataAccessor<Long> GUARD_TOUCH =
 		SynchedEntityData.defineId(SwordMaster.class,EntityDataSerializers.LONG);
 	private MasterCrossing.Reply guardReply;
+	private final MasterRiposte ripostes=new MasterRiposte();
+
+	int returnRank(ServerPlayer visitor){
+		return ripostes.landedAt(visitor.getUUID(),level().getGameTime());
+	}
+
+	void turnedBy(ServerPlayer visitor){
+		if(isNoAi() || !techniques || !canHarmParticipant(visitor))return;
+		ripostes.caught(visitor.getUUID(),level().getGameTime(),visitor.getLastHurtByMobTimestamp());
+		visitor.sendOverlayMessage(Component.translatable("message.wildercord.master.caught"));
+	}
+
+	/** Use the main, fully charged weapon stroke. The ordinary guard,
+	 * evade, armour, hurt timer and defeat checks still run exactly once. */
+	public boolean returnBlow(ServerPlayer player,DamageSource source,float strength,float force,
+			float total,java.util.function.Function<Float,Boolean> hurt){
+		if(!source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK) ||
+			source.getDirectEntity()!=player || source.getEntity()!=player || isNoAi() ||
+			!canHarmParticipant(player) || !player.isWithinEntityInteractionRange(this,0) ||
+			!player.hasLineOfSight(this))return hurt.apply(total);
+		long now=level().getGameTime();
+		boolean open=attack==null && !guarding() && !state(DASH) &&
+			(now<recoverUntil || now<breathingUntil || staggered() || Stance.opened(this));
+		var stroke=ripostes.weigh(player.getUUID(),now,player.getLastHurtByMobTimestamp(),
+			open,strength,force,getMaxHealth(),partySize);
+		if(stroke==null)return hurt.apply(total);
+		float hp=getHealth();
+		boolean admitted=hurt.apply(total+stroke.bonus());
+		if(admitted && getHealth()<hp){
+			ripostes.landed(stroke);
+			player.sendOverlayMessage(Component.translatable("message.wildercord.master.returned",stroke.rank()));
+			if(level() instanceof ServerLevel server){
+				var mark=getBoundingBox().getCenter();
+				Vec3 toward=player.getEyePosition().subtract(mark).normalize();
+				FenceSound.at(server,mark.add(toward.scale(.28)),FenceSound.Cut.GLANCE,true,.67,pace().pitch);
+				server.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT,mark.x,mark.y,mark.z,
+					4+stroke.rank()*3,.21,.36,.21,.073);
+			}
+		}
+		return admitted;
+	}
 
 	public long guardContact(){return entityData.get(GUARD_TOUCH);}
 
@@ -505,6 +546,8 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		MasterVictories.init();
 		MasterRematch.init();
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((target,source,base,taken,blocked)->{
+			if(!blocked && taken>0 && target instanceof ServerPlayer visitor && source.getEntity() instanceof SwordMaster master)
+				master.ripostes.interrupt(visitor.getUUID());
 			if(blocked && base>0 && source.getDirectEntity() instanceof SwordMaster)
 				MasterHitReceipt.shield(target,source);
 		});
@@ -996,6 +1039,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 	@Override
 	public void setNoAi(boolean noAi) {
 		if (noAi && !isNoAi()) {
+			ripostes.committed();
 			cancelAttack();
 			if (home != null && level() instanceof ServerLevel level) publishSignal(level.getGameTime());
 		}
@@ -1071,6 +1115,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 		if (participants.removeIf(id -> !(level.getPlayerByUUID(id) instanceof ServerPlayer player) || !enrolled(player))) {
 			endOrdinaryPhrase();
 			readings.keySet().retainAll(participants);
+			ripostes.prune(participants);
 		}
 		// Braking belongs before every interruption/abandonment early return, including losing the current target.
 		if (state(DASH) && (now >= dodgeUntil || participants.isEmpty() || staggered() || Stance.opened(this)
@@ -1430,6 +1475,7 @@ public final class SwordMaster extends AuraFighter implements Enemy {
 
 	private void beginAttack(ServerLevel level, LivingEntity target, MastersRules.Move move, long now, MasterOrdinaryPlanner.Proposal proposal) {
 		guardReply=null;
+		ripostes.committed();
 		dropGuard();
 		clearSteel();
 		fold();

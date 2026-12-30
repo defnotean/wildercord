@@ -49,6 +49,7 @@ public class LumiSeahorse extends AbstractHorse {
 	private static final EntityDataAccessor<Integer> DASH_TICKS = SynchedEntityData.defineId(LumiSeahorse.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Long> SIGN = SynchedEntityData.defineId(LumiSeahorse.class, EntityDataSerializers.LONG);
 	private LumiShoal company;
+	private @Nullable Animal courting;
 	private Offer offer = Offer.NONE;
 	private boolean paying;
 	private int dashCooldown;
@@ -88,11 +89,20 @@ public class LumiSeahorse extends AbstractHorse {
 	protected void registerGoals() {
 		goalSelector.addGoal(1, new BreedGoal(this, 0.92) {
 			@Override public boolean canUse() {
-				return isInWater() && !isVehicle() && super.canUse() && partner != null && partner.isInWater();
+				return isInWater() && !isVehicle() && super.canUse() && partner != null && partner.isInWater()
+					&& !partner.isVehicle() && hasLineOfSight(partner);
+			}
+			@Override public void start() {
+				super.start();
+				courting = partner;
+			}
+			@Override public void stop() {
+				courting = null;
+				super.stop();
 			}
 			@Override public boolean canContinueToUse() {
 				return isInWater() && !isVehicle() && partner != null && partner.isInWater()
-					&& !partner.isVehicle() && super.canContinueToUse();
+					&& !partner.isVehicle() && hasLineOfSight(partner) && super.canContinueToUse();
 			}
 		});
 		company = new LumiShoal(this);
@@ -296,7 +306,13 @@ public class LumiSeahorse extends AbstractHorse {
 			return;
 		}
 		if (isEffectiveAi() && isInWater()) {
+			var partner = courting;
+			Vec3 drift = getDeltaMovement();
 			moveRelative(getSpeed(), input);
+			if (partner != null && !isVehicle() && !partner.isVehicle() && partner.isAlive()
+					&& isInLove() && partner.isInLove() && partner.isInWater()) {
+				setDeltaMovement(LumiCourtship.approach(drift, getDeltaMovement(), partner.position().subtract(position())));
+			}
 			move(MoverType.SELF, getDeltaMovement());
 			setDeltaMovement(getDeltaMovement().scale(0.9));
 		} else {

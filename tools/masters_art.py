@@ -37,6 +37,8 @@ LANG = {
     "message.wildercord.master.joined": "You joined the trial. Tip: use /party invite so your spells spare your allies.",
     "message.wildercord.master.ready": "The trial is starting.",
     "message.wildercord.master.bind": "Shield bind! Step clear or lower and raise your guard.",
+    "message.wildercord.master.caught": "Blade turned. Wait for the opening, then strike at full strength.",
+    "message.wildercord.master.returned": "Return stroke  %s / 3",
     "message.wildercord.master.turned": "Shield turned aside. Move off the next cut!",
     "message.wildercord.master.foot": "Watch the planted foot. Turn back as I cross.",
     "message.wildercord.master.remember.orbit": "%s Master — Last time you kept circling. Will you finish the turn?",

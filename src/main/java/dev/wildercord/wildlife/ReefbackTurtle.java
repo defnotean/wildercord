@@ -1,6 +1,10 @@
 package dev.wildercord.wildlife;
 
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
@@ -9,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -31,7 +36,26 @@ import org.jspecify.annotations.Nullable;
  */
 public class ReefbackTurtle extends AbstractHorse {
 	/** How far its flippers are into a swimming stroke (0 walking, 1 swimming), eased on the client for its model. */
-	public float swimO, swim;
+	public float swimO, swim, strokeO, stroke, reachO, reach, foldO, fold, urgencyO, urgency;
+	private static final EntityDataAccessor<Integer> SIGNAL = SynchedEntityData.defineId(ReefbackTurtle.class, EntityDataSerializers.INT);
+	private ReefCrossing crossing;
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(SIGNAL, 0);
+	}
+
+	@Override
+	protected void registerGoals() {
+		super.registerGoals();
+		crossing = new ReefCrossing(this);
+		goalSelector.addGoal(4, crossing);
+	}
+
+	void signal(int sign) { entityData.set(SIGNAL, sign); }
+	int signal() { return entityData.get(SIGNAL); }
+	boolean offeringTo(ServerPlayer player) { return crossing != null && crossing.offeringTo(player); }
 
 	public ReefbackTurtle(EntityType<? extends ReefbackTurtle> type, Level level) {
 		super(type, level);
@@ -56,12 +80,35 @@ public class ReefbackTurtle extends AbstractHorse {
 		if (level().isClientSide()) {
 			swimO = swim;
 			swim = WildlifeRules.approach(swim, isInWater() ? 1 : 0, 0.1F);
-		} else if (isInWater() && tickCount % ReefbackRules.BREATH_EVERY == 0 && getControllingPassenger() instanceof Player rider) {
-			rider.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, ReefbackRules.BREATH_TICKS, 0, true, false, true));
+			int sign = signal();
+			reachO = reach;
+			foldO = fold;
+			urgencyO = urgency;
+			reach = WildlifeRules.approach(reach, sign == ReefCrossing.SWIM || sign == ReefCrossing.DIVE ? 1 : 0, .12F);
+			fold = WildlifeRules.approach(fold, Math.abs(sign) == ReefCrossing.WAIT ? Math.signum(sign) : 0, .12F);
+			urgency = WildlifeRules.approach(urgency, sign == ReefCrossing.DIVE ? 1 : 0, .14F);
+			// Integrate speed. Multiplying total age by changing speed makes a flipper jump between phases.
+			if (tickCount == 1) stroke = Math.floorMod(getUUID().hashCode(), 628) * .01F;
+			strokeO = stroke > 6.2831855F ? stroke - 6.2831855F : stroke;
+			float pace = Math.min(1, (float)getDeltaMovement().length() * 3);
+			stroke = strokeO + .12F + .12F * Math.max(pace, reach) + .08F * urgency - .05F * Math.abs(fold);
+		} else {
+			boolean supplied = false;
+			if (isInWater() && tickCount % ReefbackRules.BREATH_EVERY == 0 && getControllingPassenger() instanceof Player rider) {
+				boolean breathing = MobEffectUtil.hasWaterBreathing(rider);
+				supplied = rider.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER,
+						ReefbackRules.BREATH_TICKS, 0, true, false, true)) && !breathing;
+			}
+			if (crossing != null) crossing.afterTick(supplied);
 		}
 	}
 
 	// ------------------------------------------------------------------ swimming
+
+	@Override
+	public void travel(Vec3 input) {
+		if (crossing == null || !crossing.travel()) super.travel(input);
+	}
 
 	@Override
 	protected void tickRidden(Player player, Vec3 input) {
@@ -141,7 +188,10 @@ public class ReefbackTurtle extends AbstractHorse {
 				}
 			}
 		}
-		return super.mobInteract(player, hand);
+		boolean offer = player instanceof ServerPlayer rider && offeringTo(rider) && !isVehicle();
+		InteractionResult result = super.mobInteract(player, hand);
+		if (offer && player.getVehicle() == this) crossing.boarded((ServerPlayer) player);
+		return result;
 	}
 
 	@Override

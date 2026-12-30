@@ -331,14 +331,30 @@ public final class TamiJourneyTest extends CrewWalkTest {
         pick(0);
         server(()->check(state().inn().orElseThrow().door().equals(door),"witness"));
         closePage();
+        // Allow the courier to step aside before approaching the latch.
+        world.getServer().waitFor(s->!TamiDoor.obstructs(in,worker(courier).position(),door),72);
         server(()->move(Vec3.atBottomCenterOf(door.relative(in.getOpposite(),2)),Vec3.atCenterOf(door).add(0,.22,0)));
         client.waitTicks(9);
         server(()->regular(false));
         rub(1);
         server(()->regular(true));
         // Walk through the open frame on the actual street and runner.
-        client.getInput().pressKey(InputConstants.KEY_W);
-        try{client.waitTicks(18);}finally{client.getInput().releaseKey(InputConstants.KEY_W);}
+        // pressKey releases before the next client tick. Keep forward
+        // held while walking through the actual open doorway.
+        client.waitFor(mc->mc.level.getBlockState(door).getValue(DoorBlock.OPEN),60);
+        client.getInput().holdKey(o->o.keyUp);
+        try{
+            for(int step=0;step<42;step++){
+                if(client.computeOnClient(mc->TamiDoor.side(in,mc.player.position(),door)==2))break;
+                client.runOnClient(mc->{
+                    // Aim back toward the middle of the gap after brushing
+                    // a passing guest. The open leaf occupies one side.
+                    var delta=Vec3.atBottomCenterOf(door.relative(in,1)).subtract(mc.player.position());
+                    mc.player.setYRot((float)Math.toDegrees(Math.atan2(-delta.x,delta.z)));
+                });
+                client.waitTicks(1);
+            }
+        }finally{client.getInput().releaseKey(o->o.keyUp);}
         client.waitTicks(8);
         server(()->{
             var p=user();

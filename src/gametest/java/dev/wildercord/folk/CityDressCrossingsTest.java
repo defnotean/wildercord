@@ -112,9 +112,17 @@ public final class CityDressCrossingsTest extends BuildingGallery {
     }
 
     private void move(int direction){
-        var target=pos(0,0,5*direction);
+        // Aim two full path nodes beyond the 3.71-block finish. Ground
+        // navigation accepts an adjacent node and can brake before the
+        // spectator sees it, especially during screenshot capture.
+        var target=pos(0,0,7*direction);
+        // The server can finish the last path node while the client is
+        // saving a stride. Don't ask for a fresh path from inside that node.
+        // The client still has to see all four steps and the finish line.
+        if((citizen.getZ()-.5)*direction>3.71 && Math.abs(target.x-citizen.getX())<.55
+                && Math.abs(target.y-citizen.getY())<.25)return;
         check(citizen.getNavigation().moveTo(target.x,target.y,target.z,.36),
-            "no route from "+citizen.blockPosition()+" for "+walker);
+            "no route to "+target+" from "+citizen.position()+" for "+walker);
     }
 
     private void cross(StreetSoundRoll roll,String label,int direction){

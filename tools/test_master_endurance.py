@@ -83,6 +83,81 @@ class Endurance(unittest.TestCase):
         with self.assertRaises(ValueError):
             report.inspect(row)
 
+    def current(self, index=0, strategy="last"):
+        row = example(index)
+        row.update(format=2, strategy=strategy)
+        row["attacks"][0].update(riposte=1)
+        return row
+
+    def test_old_records_have_no_return_evidence(self):
+        legacy = example()
+        self.assertEqual(report.score(legacy)["ripostes"], "")
+        legacy["attacks"][0]["riposte"] = 1
+        with self.assertRaises(ValueError):
+            report.inspect(legacy)
+        for update in ({"format": True}, {"format": 3}, {"format": 2}, {"strategy": "last"}):
+            with self.subTest(**update), self.assertRaises(ValueError):
+                report.inspect({**example(), **update})
+
+    def test_catch_required_before_a_damaging_return(self):
+        for bad in ({"riposte": 3}, {"riposte": True}, {"tick": 76}, {"tick": 33},
+                    {"at": "BRACE"}, {"after": 1024}):
+            row = self.current()
+            row["attacks"][0].update(bad)
+            with self.subTest(**bad), self.assertRaises(ValueError):
+                report.inspect(row)
+        for t in (34, 75):
+            row = self.current()
+            row["attacks"][0].update(tick=t)
+            self.assertEqual(report.score(row)["ripostes"], 1)
+
+    def test_each_answer_consumes_a_new_opening_and_a_chain_expires(self):
+        row = self.current()
+        one = row["attacks"][0]
+        row["attacks"].append({**one, "tick": 67, "riposte": 2})
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row["catches"].append(62)
+        self.assertEqual(report.score(row)["ripostes"], 2)
+        row["catches"][1] = 188
+        row["attacks"][1]["tick"] = 192
+        report.inspect(row)
+        row["attacks"][1]["tick"] = 193
+        with self.assertRaises(ValueError):
+            report.inspect(row)
+        row["attacks"][1]["riposte"] = 1
+        report.inspect(row)
+
+    def test_require_one_guard_plan_and_candidate(self):
+        from unittest.mock import patch
+
+        def shard(start, strategy, sha="single", launch=None):
+            prefix = line(0).split("{", 1)[0]
+            return sha, launch or str(start), "\n".join(
+                prefix + json.dumps(self.current(i, strategy)) for i in range(start, start+8))
+
+        with TemporaryDirectory() as temp:
+            def receipt(suite):
+                folder = Path(temp)/suite
+                folder.mkdir()
+                (folder/"result.json").write_text(json.dumps({"suite":suite}), encoding="utf-8")
+                return folder
+            a, b, c = map(receipt, ("guard-first", "guard-final", "duels-final"))
+            cases = ((b, shard(8, "last", "other")), (b, shard(8, "last", launch="0")),
+                     (b, shard(8, "first")), (c, shard(8, "first")))
+            for folder, second in cases:
+                with patch.object(report, "checked_log", side_effect=[shard(0, "last"), second]), self.assertRaises(ValueError):
+                    report.read([a, folder])
+            with patch.object(report, "checked_log", side_effect=[shard(0, "last"), shard(8, "last")]):
+                head, sources, records = report.read([a, b])
+                self.assertEqual((head, len(sources), len(records)), ("single", 2, 16))
+                target = Path(temp)/"read"
+                report.report(target, head, sources, records)
+                with (target/"Endurance.tsv").open(encoding="utf-8", newline="") as f:
+                    data = list(csv.DictReader(f, delimiter="\t"))
+                    self.assertEqual([r["ripostes"] for r in data], ["1"]*16)
+                    self.assertEqual([r["strategy"] for r in data], ["last"]*16)
+
     def test_shard_and_tables(self):
         raw="\n".join(line(i) for i in range(8))
         rows=report.parse(raw,0)

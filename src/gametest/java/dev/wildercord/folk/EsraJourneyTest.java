@@ -158,8 +158,16 @@ public final class EsraJourneyTest extends CrewWalkTest {
                 v->RoadHand.look(v)==RoadHand.LIGHTKEEPER);
             check(people.size()==1,"keeper "+porch);
             watchman=people.getFirst().getUUID();
+            var outward=net.minecraft.core.Direction.Plane.HORIZONTAL.stream()
+                    .filter(d->lamp.relative(d,4).below(22).equals(porch)).findFirst().orElseThrow();
+            check(lever.equals(EsraTower.switchAt(lamp,outward)),"lever on wrong side "+lever+" from "+porch);
             Watch post=EsraTower.find(worker(),level);
-            check(post!=null && post.lamp().equals(lamp) && !EsraTower.lit(level,lamp),"watch on dark gallery");
+            check(post!=null && post.lamp().equals(lamp) && !EsraTower.lit(level,lamp),
+                "watch on dark gallery "+post+" at "+lamp+" home "+worker().getHomePosition()+" porch "+porch+
+                " holder "+worker().position()+" lamp "+level.getBlockState(lamp)+" below "+level.getBlockState(lamp.below())+
+                " crown "+level.getBlockState(lamp.above(3))+" switch "+level.getBlockState(lever)+
+                " threshold "+level.getBlockState(porch.relative(outward.getClockWise()))+
+                " and "+level.getBlockState(porch.relative(outward.getCounterClockWise())));
             var bag=user().getInventory();
             check(bag.getItem(6).isEmpty() && bag.getItem(7).isEmpty(),"pack");
             bag.setItem(6,new ItemStack(Items.SPYGLASS));

@@ -6,6 +6,7 @@ import dev.wildercord.world.sites.oathhold.OathholdPopulation;
 import dev.wildercord.world.sites.oathhold.OathholdLaw;
 import dev.wildercord.world.sites.oathhold.StreetSeat;
 import dev.wildercord.world.sites.oathhold.PilotChart;
+import dev.wildercord.world.sites.oathhold.FishRow;
 import dev.wildercord.world.sites.oathhold.Playbill;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.SmokerMenu;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -65,6 +70,7 @@ public final class QuayWalkTest extends FleetWalk {
         var path=new CityFootpath(level,169,498,-222,581,222).from(500,0,-2);
         offices(path);
         admiralty(path);
+        traders(path);
         marlin(path);
         int beds=0;
         for(int z:new int[]{-44,-68,-94,104,-147,-177,-202,147,177,202}){
@@ -150,6 +156,50 @@ public final class QuayWalkTest extends FleetWalk {
         }
     }
 
+    private void traders(CityFootpath way){
+        var places=new java.util.HashSet<BlockPos>();
+        var staff=new java.util.HashSet<BlockPos>();
+        for(var a:OathholdPopulation.sampleAllPlannedCitizens())
+            staff.add(new BlockPos(a.lx(),a.ly()-1,a.lz()));
+        int n=0;
+        for(var f:FishRow.SHOPS){
+            int z=f.z,s=f.side;
+            for(int j=0;j<f.levels;j++)for(int x=513;x<=528;x++)for(int v=z-6;v<=z+6;v++){
+                if(j!=0 && x>519 && x<528)continue;
+                int y=2+9*j;
+                var b=at(x,y,v);
+                if(!b.is(j==0?DARK_OAK_STAIRS:SPRUCE_STAIRS))continue;
+                var p=new BlockPos(x,y-1,v).relative(b.getValue(StairBlock.FACING).getOpposite());
+                way.steps(p.getX(),y-1,p.getZ());
+                check(places.add(p),"shared merchant seat "+p);
+                n++;
+            }
+            way.steps(537,1,z);
+            var room=new CityFootpath(level,169,505,z-12,535,z+12);
+            boolean bay=f==FishRow.PILOTS || f==FishRow.PRAYER;
+            for(int[] leg:new int[][]{
+                    {518,1,z+5*s,f==FishRow.PIGMENTS || f==FishRow.PILOTS?520:516,z+5*s},
+                    {524,1,z-2,bay?528:525,z+(bay?3*s:s>0?-5:-2)},
+                    {533,1,z-3,bay?528:526,z+(bay?4*s:s>0?-5:-2)},
+                    {518,10,z,f==FishRow.WARDEN?518:517,z+(f==FishRow.WARDEN?-3:4*s)},
+                    {517,19,z+1,517,z-4*s}}){
+                int y=leg[1];
+                if(y==19 && f.levels==2)continue;
+                var post=new BlockPos(leg[0],y,leg[2]);
+                var gap=new BlockPos(leg[3],y,leg[4]);
+                check(staff.remove(post) && places.remove(gap),"unserved "+f+" "+post+" to "+gap);
+                check(room.from(leg[0],y,leg[2]).steps(leg[3],y,leg[4])<=11,"long visit "+post);
+            }
+            check(room.from(518,1,z+s*5).steps(512,1,z)==11,"reach the ledger "+f);
+        }
+        check(n==172 && places.size()==128,"merchant houses "+n+" spare "+places.size());
+        for(int s:new int[]{-1,1}){
+            var hall=new CityFootpath(level,169,505,-14,530,14);
+            check(hall.from(515,24,s*2).steps(519,24,-7)==(s<0?9:13),"The Dry Papers "+s);
+        }
+        System.out.println("FISH ROW 172 seats, 44 short walks, 10 readable ledgers and two clerks at The Dry Papers");
+    }
+
     private void marlin(CityFootpath walk){
         var places=new java.util.HashSet<BlockPos>();
         for(int y:new int[]{2,3,10,11})for(int x=505;x<=535;x++)for(int z=36;z<=91;z++){
@@ -221,6 +271,35 @@ public final class QuayWalkTest extends FleetWalk {
             var p=level.getServer().getPlayerList().getPlayers().getFirst();
             check(!p.isPassenger() && p.onGround() && level.noCollision(p),"stand beside "+corner);
         });
+    }
+
+    private void shops(){
+        var row=new java.util.ArrayList<>(FishRow.SHOPS);
+        row.sort(java.util.Comparator.comparingInt(f->f.z));
+        for(var f:row){
+            String key=f.name().toLowerCase(java.util.Locale.ROOT);
+            int z=f.z,s=f.side;
+            view("trade_"+key,537,3.62,z,533,6.35,z);
+            view("story_"+key,518,3.62,z,518,5.92,z+4*s);
+            server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SURVIVAL));
+            boolean ink=f==FishRow.PIGMENTS;
+            use(f==FishRow.PILOTS?526:525,2,z-6*s,s>0?Direction.SOUTH:Direction.NORTH,ink?1:0,ink?26:47);
+            var type=switch(f){
+                case SMOKEHOUSE,KETTLES->SmokerMenu.class;
+                case CUSTOMS,PILOTS->CartographyTableMenu.class;
+                case OUTFITTERS,LINES->LoomMenu.class;
+                case WARDEN,NAILS->SmithingMenu.class;
+                case PIGMENTS->BrewingStandMenu.class;
+                case PRAYER->CraftingMenu.class;
+            };
+            client.waitFor(mc->mc.gui.screen()!=null && type.isInstance(mc.player.containerMenu),60);
+            client.runOnClient(mc->mc.gui.screen().onClose());
+            client.waitFor(mc->mc.gui.screen()==null && mc.player.containerMenu==mc.player.inventoryMenu,60);
+            if(f==FishRow.SMOKEHOUSE)sit("smoke",525,2,z-4,Direction.NORTH);
+            if(f==FishRow.CUSTOMS)sit("cloth",528,20,z-2,Direction.WEST);
+            if(f==FishRow.WARDEN)sit("watch",517,11,z-2,Direction.NORTH);
+            server(()->level.getServer().getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+        }
     }
 
     private void visit(){
@@ -320,6 +399,7 @@ public final class QuayWalkTest extends FleetWalk {
         view("desk",516,21,-65,519,21,-74);
         view("private",513,21,-68,509,22,-68);
         view("dye",523,14,-152,515,14,-143);
+        shops();
         view("custom",563,17,-111,517,14,-65);
         view("lamps",542,4,-106,548,4,-75);
         view("edge",572,6,-195,516,17,-165);

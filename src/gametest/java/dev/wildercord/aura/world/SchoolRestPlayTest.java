@@ -1,6 +1,7 @@
 package dev.wildercord.aura.world;
 
 import dev.wildercord.Wildercord;
+import dev.wildercord.client.auraworld.SchoolRest;
 import dev.wildercord.client.render.FolkPortrait;
 import dev.wildercord.client.trials.BedrockGeoRig;
 import dev.wildercord.world.dungeons.BuildingGallery;
@@ -50,12 +51,21 @@ public final class SchoolRestPlayTest extends BuildingGallery {
         client.waitFor(mc->mc.level.getEntity(id) instanceof SectMember m && m.duty()==duty,83);
     }
 
-    private void mark(String picture,SectCast pupil){
+    private void mark(String picture,SectCast pupil,String clip){
         int id=actors.get(pupil);
         client.runOnClient(mc->{
             var m=(SectMember)mc.level.getEntity(id);
             check(m.person()==pupil && Math.abs(m.getY()-pos(column(pupil),0,0).y)<.025,"wrong pupil or floating "+pupil);
-            System.out.println("SCHOOL REST "+picture+" "+pupil+" "+m.duty()+" elapsed="+
+            var state=new LivingEntityRenderState();
+            state.x=m.getX();
+            state.y=m.getY();
+            state.z=m.getZ();
+            state.ageInTicks=m.tickCount;
+            FolkPortrait.extract(m,state,0);
+            check(clip.equals(SchoolRest.selected(m)),
+                    "expected "+clip+" during "+picture+" got "+SchoolRest.selected(m)+" at "+
+                    (m.level().getGameTime()-m.changed()));
+            System.out.println("SCHOOL REST "+picture+" "+pupil+" "+m.duty()+" clip="+clip+" elapsed="+
                 (m.level().getGameTime()-m.changed())+" at "+m.position());
         });
         client.takeScreenshot(TestScreenshotOptions.of("build_footing_"+picture).disableCounterPrefix());
@@ -76,6 +86,7 @@ public final class SchoolRestPlayTest extends BuildingGallery {
             state.z=m.getZ();
             FolkPortrait.extract(m,state,0);
             check(FolkPortrait.present(state),"not rendered "+pupil);
+            check("vigil".equals(SchoolRest.selected(m)),"failed to settle "+pupil);
             String role=pupil.rig();
             var mesh=BedrockGeoRig.load(Wildercord.id("models/entity/folk/"+role+".geo.json"),
                 Wildercord.id("animations/entity/folk/"+role+".animation.json"));
@@ -118,7 +129,7 @@ public final class SchoolRestPlayTest extends BuildingGallery {
         angle(INNER,"standing",1.37,1.03);
         turn(VIGIL,INNER);
         client.waitTicks(5);
-        mark("fold",INNER);
+        mark("fold",INNER,"fold");
         client.waitTicks(11);
         inspect();
         angle(INNER,"vigil",2.79,.73);
@@ -127,11 +138,11 @@ public final class SchoolRestPlayTest extends BuildingGallery {
         angle(DANCER,"vigil",1.98,.77);
         turn(WATCH,DANCER);
         client.waitTicks(4);
-        mark("rise",DANCER);
+        mark("rise",DANCER,"fold");
         angle(SLEEPER,"awake",1.71,1.02);
         turn(SNOOZE,SLEEPER);
         client.waitTicks(5);
-        mark("sit",SLEEPER);
+        mark("sit",SLEEPER,"sit");
         client.waitTicks(10);
         angle(SLEEPER,"doze",2.93,.58);
         angle(HERBALIST,"doze",-.81,.57);

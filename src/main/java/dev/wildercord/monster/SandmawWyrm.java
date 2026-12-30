@@ -1,5 +1,7 @@
 package dev.wildercord.monster;
 
+import dev.wildercord.aura.world.SandmawSound;
+import dev.wildercord.content.WildercordSounds;
 import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.combat.LeapArc;
 import dev.wildercord.combat.Omen;
@@ -18,8 +20,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -90,6 +90,8 @@ public class SandmawWyrm extends EliteMonster {
 	private int left, down, up, rest, pressed, marked, gouts;
 	private double hurtSinceRise, broke;
 	private boolean lastBreach, again, roused;
+	private long lastContactSound = Long.MIN_VALUE;
+	private boolean gritLanded;
 	private Vec3 dir = new Vec3(0, 0, 1), aim = new Vec3(0, 0, 1), spot = Vec3.ZERO, from = Vec3.ZERO, to = Vec3.ZERO;
 	private @Nullable UUID swallowed;
 
@@ -100,6 +102,7 @@ public class SandmawWyrm extends EliteMonster {
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
+		SandmawSound.prepare();
 		EliteTier tier = SandmawRules.TIER;
 		return Monster.createMonsterAttributes()
 			.add(Attributes.MAX_HEALTH, tier.health)
@@ -334,6 +337,8 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		if (tickCount % 2 == 0) {
 			sand(level, position(), 2, 0.3, 0.03);
+			if (tickCount % 16 == 0 && getDeltaMovement().horizontalDistanceSqr() > .001)
+				surface(level, position(), .35F, .85F);
 		}
 	}
 
@@ -357,6 +362,7 @@ public class SandmawWyrm extends EliteMonster {
 
 	private void warnRise(ServerLevel level) {
 		pose(SandmawRules.RUMBLE,SandmawRules.RUMBLE_TICKS,SandmawRules.RUMBLE_TICKS);
+		sound(level, position().add(0,.12,0), "sandmaw_dig", 1.1F, .84F);
 		Omen.DUNE.field(level,position(),0,SandmawRules.ERUPT_RADIUS+getBbWidth()/2,
 			Height.FULL,0xffd98f,SandmawRules.RUMBLE_TICKS+1,false);
 	}
@@ -365,9 +371,7 @@ public class SandmawWyrm extends EliteMonster {
 	private void rumble(ServerLevel level) {
 		hold();
 		sand(level, position(), 6, 0.8, 0.05);
-		if (tickCount % 4 == 0) {
-			playSound(groundSound(level, position()), 1.2F, 0.5F);
-		}
+		if (since() == 12) surface(level, position(), .84F, 1.12F);
 		if (left == 0) {
 			erupt(level);
 		}
@@ -378,8 +382,7 @@ public class SandmawWyrm extends EliteMonster {
 		surfaced();
 		pose(SandmawRules.ERUPT, 0, SandmawRules.ERUPT_TICKS);
 		sand(level, position(), 40, 1.2, 0.25);
-		playSound(SoundEvents.RAVAGER_ROAR, 1.6F, 0.6F);
-		playSound(groundSound(level, position()), 1.6F, 0.6F);
+		sound(level, position().add(0,.17,0), "sandmaw_rise", 1.16F, .97F);
 		double reach = SandmawRules.ERUPT_RADIUS + getBbWidth() / 2;
 		Omen.DUNE.field(level,position(),0,reach,Height.FULL,0xffcd73,6,true);
 		for (LivingEntity victim : prey(level, reach + 1)) {
@@ -401,13 +404,13 @@ public class SandmawWyrm extends EliteMonster {
 		pose(SandmawRules.DIVE, 0, SandmawRules.DIVE_TICKS);
 		down = 0;
 		up = 0;
-		playSound(SoundEvents.RAVAGER_STEP, 1.4F, 0.5F);
-		playSound(groundSound(level, position()), 1.4F, 0.6F);
+		sound(level, position().add(0,.16,0), "sandmaw_dig", 1.03F, .94F);
 	}
 
 	private void diving(ServerLevel level) {
 		hold();
 		sand(level, position(), 4, 0.6, 0.04);
+		if (since() == 10) surface(level, position(), .59F, .89F);
 		if (left == 0) {
 			pose(SandmawRules.BURROW, 0, 0);
 			down = 0;
@@ -458,7 +461,7 @@ public class SandmawWyrm extends EliteMonster {
 		if(form!=null) {
 			pose(move,form.contact(0),form.duration());
 			exchange=new EncounterExchange(form,level,this,target,position(),18,0xFFC584);
-			playSound(move==SandmawRules.QUILLS?SoundEvents.ARMADILLO_UNROLL_START:SoundEvents.RAVAGER_AMBIENT,1.6F,.54F);
+			SandmawSound.carapace(level, this, form, null);
 			return;
 		}
 		switch (move) {
@@ -475,8 +478,7 @@ public class SandmawWyrm extends EliteMonster {
 				aim = target.getEyePosition().subtract(mouth()).normalize();
 				entityData.set(GRIT, gritBearing(dir, aim));
 				fanOfGrit(level,0,tell,false);
-				playSound(SoundEvents.CAMEL_DASH_READY, 1.6F, 0.5F);
-				playSound(SoundEvents.SAND_FALL, 1.4F, 0.6F);
+				sound(level, SandmawSound.resting(this), "sandmaw_breath", 1.26F, 1.12F);
 			}
 			case SandmawRules.GULP -> {
 				int tell = roused ? SandmawRules.ROUSED_GULP_TELL : SandmawRules.GULP_TELL;
@@ -485,23 +487,21 @@ public class SandmawWyrm extends EliteMonster {
 				arc=localArc(level,chosen,2,SandmawRules.GULP_PLUNGE);
 				spot=arc.to();
 				bitePrint(level,tell+SandmawRules.GULP_PLUNGE+1,false);
-				playSound(SoundEvents.RAVAGER_ROAR, 1.4F, 0.8F);
-				playSound(SoundEvents.CAMEL_EAT, 1.6F, 0.5F);
+				sound(level, SandmawSound.resting(this), "sandmaw_breath", 1.19F, .94F);
 			}
 			case SandmawRules.SINKHOLE -> {
 				int pull = roused ? SandmawRules.ROUSED_SINK_PULL : SandmawRules.SINK_PULL;
 				pose(move, SandmawRules.SINK_TELL, SandmawRules.SINK_TELL + pull + SandmawRules.SINK_RECOVER);
 				Omen.DUNE.field(level,position(),0,SandmawRules.SINK_RADIUS,Height.FULL,0xEDAD6B,
 					SandmawRules.SINK_TELL+pull+1,false);
-				playSound(SoundEvents.SNIFFER_DIGGING, 2F, 0.5F);
-				playSound(SoundEvents.SAND_BREAK, 1.6F, 0.5F);
+				sound(level, position().add(0,.12,0), "sandmaw_dig", 1.17F, .76F);
 			}
 			case SandmawRules.GEYSER -> {
 				int count = roused ? SandmawRules.ROUSED_GEYSER_COUNT : SandmawRules.GEYSER_COUNT;
 				int every = roused ? SandmawRules.ROUSED_GEYSER_EVERY : SandmawRules.GEYSER_EVERY;
 				marked = 0;
 				pose(move, SandmawRules.GEYSER_TELL, SandmawRules.GEYSER_TELL + (count - 1) * every + SandmawRules.GEYSER_FUSE + SandmawRules.GEYSER_RECOVER);
-				playSound(SoundEvents.WARDEN_DIG, 1.6F, 0.7F);
+				sound(level, position().add(0,.12,0), "sandmaw_dig", 1.12F, 1.12F);
 			}
 			default -> settle();
 		}
@@ -517,18 +517,20 @@ public class SandmawWyrm extends EliteMonster {
 		if (since() >= plan.duration()) {
 			if (move() == SandmawRules.SLAM) {
 				pose(SandmawRules.STUCK,0,SandmawRules.STUCK_TICKS);
-				playSound(SoundEvents.RAVAGER_STUNNED,1.4F,.6F);
+				sound(level, position().add(dir.scale(getBbWidth()/2+1.5)).add(0,.19,0), "sandmaw_choke", .91F, .89F);
 			} else settle();
 			return;
 		}
 		var hit = exchange.advance(level,this,target,since());
 		if (hit == null) return;
-		playSound(hit.beat().omen()==Omen.OBSIDIAN ? SoundEvents.AMETHYST_CLUSTER_BREAK :
-			SoundEvents.RAVAGER_ATTACK,1.38F,.6F+hit.index()*.19F);
+		SandmawSound.carapace(level, this, plan, hit);
 		for (var victim:prey(level,22)) {
 			if (!hit.hits(victim) || !hasLineOfSight(victim)) continue;
 			double power = FaultSands.force(move()) * hit.beat().share();
-			if (victim.hurtServer(level,damageSources().mobAttack(this),tier().hit(power))) hit.impact(this,victim);
+			if (victim.hurtServer(level,damageSources().mobAttack(this),tier().hit(power))) {
+				hit.impact(this,victim);
+				received(level, victim);
+			}
 		}
 	}
 
@@ -544,11 +546,13 @@ public class SandmawWyrm extends EliteMonster {
 		Vec3 head = position().add(dir.scale(getBbWidth() / 2 + 1.5));
 		if (s % 6 == 0) {
 			sand(level, head, 8, 0.5, 0.08);
-			playSound(SoundEvents.GRAVEL_HIT, 1.2F, 0.6F + random.nextFloat() * 0.2F);
+			// Keep the old pitch draw on every tug for the attack deck.
+			float rate = .88F + random.nextFloat() * .2F;
+			if (left > 0 && s % 12 == 0) surface(level, head, .55F, rate);
 		}
 		if (left == 0) {
 			sand(level, head, 20, 0.8, 0.2);
-			playSound(SoundEvents.SAND_BREAK, 1.6F, 0.7F);
+			sound(level, head.add(0,.18,0), "matter_scree", .78F, 1.18F);
 			settle();
 		}
 	}
@@ -568,14 +572,14 @@ public class SandmawWyrm extends EliteMonster {
 		Vec3 gout=fanned(k);
 		face(flat(gout,dir));
 		if(into<0){
-			if(s%5==0)playSound(SoundEvents.SAND_FALL,1.4F,.5F+s*.03F);
+			if(into==-6)sound(level, mouth(), "matter_grains", .61F, 1.16F);
 			return;
 		}
 		int frame=(int)(into%SandmawRules.SPIT_GOUT);
 		if(frame==0){
 			struck.clear();
-			playSound(SoundEvents.LLAMA_SPIT,1.8F,.45F);
-			playSound(SoundEvents.SAND_BREAK,1.6F,.6F);
+			gritLanded=false;
+			sound(level, mouth(), "sandmaw_spit", 1.13F, .93F+.095F*k);
 			if(k+1<gouts) fanOfGrit(level,k+1,SandmawRules.SPIT_GOUT,false);
 			fanOfGrit(level,k,8,true);
 		}
@@ -589,6 +593,15 @@ public class SandmawWyrm extends EliteMonster {
 			if(d<.1)continue;
 			var p=mouth.add(ray.scale(d));
 			sand(level,p,5,.14+d*.046,.09);
+			// Use the actual central ray. Only its travelling front may
+			// touch the obstacle, once per gout, on the near face.
+			if(i==0 && !gritLanded && d<length-.01 && d>=length*frame/8
+					&& p.distanceToSqr(rim)<.000001){
+				gritLanded=true;
+				var cell=BlockPos.containing(p.add(ray.scale(.02)));
+				if(level.hasChunkAt(cell))
+					sound(level,p.subtract(ray.scale(.03)),SandmawSound.material(level.getBlockState(cell)),.57F,1.14F);
+			}
 		}
 		for(var victim:prey(level,length+2)){
 			if(struck.contains(victim.getUUID()))continue;
@@ -661,7 +674,7 @@ public class SandmawWyrm extends EliteMonster {
 		setDeltaMovement(Vec3.ZERO);
 		pose(breach?SandmawRules.BEACHED:SandmawRules.CHOKING,0,
 			breach?SandmawRules.BEACHED_TICKS:SandmawRules.CHOKING_TICKS);
-		playSound(SoundEvents.RAVAGER_STUNNED,1.45F,.57F);
+		sound(level, getBoundingBox().getCenter(), "matter_stop", .94F, .84F);
 		sand(level,position(),24,1,.12);
 	}
 
@@ -676,13 +689,12 @@ public class SandmawWyrm extends EliteMonster {
 		face(dir);
 		if(into<0){
 			hold();
-			if(into%6==0)playSound(SoundEvents.CAMEL_EAT,1.4F,.55F);
-			if(into==-5)playSound(SoundEvents.RAVAGER_ROAR,1.6F,.9F);
+			if(into==-5)sound(level, mouth(), "matter_snap", .72F, .86F);
 			return;
 		}
 		if(into==0){
 			noPhysics=true;
-			playSound(SoundEvents.PHANTOM_SWOOP,1.6F,.5F);
+			sound(level, getBoundingBox().getCenter(), "matter_gust", .82F, .91F);
 		}
 		if(arc==null || !arc.advance(level,this,(int)into+1)){
 			obstructed(level,false);
@@ -691,8 +703,7 @@ public class SandmawWyrm extends EliteMonster {
 		if(into<SandmawRules.GULP_PLUNGE)return;
 		noPhysics=false;
 		bitePrint(level,7,true);
-		playSound(SoundEvents.RAVAGER_ATTACK, 1.8F, 0.5F);
-		playSound(groundSound(level, spot), 1.8F, 0.6F);
+		sound(level, spot.add(0,.22,0), "sandmaw_bite", 1.16F, .89F);
 		sand(level, spot, 30, 1.2, 0.2);
 		LivingEntity caught = null;
 		double best = Double.MAX_VALUE;
@@ -715,11 +726,10 @@ public class SandmawWyrm extends EliteMonster {
 			swallowed = caught.getUUID();
 			broke = 0;
 			pose(SandmawRules.GULPED, 0, SandmawRules.GULP_HOLD);
-			playSound(SoundEvents.GENERIC_EAT.value(), 2F, 0.4F);
-			caught.hurtServer(level, damageSources().mobAttack(this), tier().hit(SandmawRules.GULP_CHEW));
+			if (caught.hurtServer(level, damageSources().mobAttack(this), tier().hit(SandmawRules.GULP_CHEW)))
+				received(level, caught);
 		} else {
 			pose(SandmawRules.CHOKING, 0, SandmawRules.CHOKING_TICKS);
-			playSound(SoundEvents.RAVAGER_STUNNED, 1.6F, 0.6F);
 		}
 	}
 
@@ -748,6 +758,7 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		face(dir);
 		Vec3 maw = maw();
+		if (since() == 6) sound(level, maw.add(0,.5,0), "sandmaw_swallow", 1.04F, .96F);
 		victim.setDeltaMovement(maw.subtract(victim.position()).scale(0.5));
 		victim.needsSync = true;
 		victim.resetFallDistance();
@@ -757,9 +768,10 @@ public class SandmawWyrm extends EliteMonster {
 				maw.x, maw.y + 0.5, maw.z, 4, 0.6, 0.4, 0.6, 0.02);
 		}
 		if (s > 0 && s % SandmawRules.GULP_CHEW_EVERY == 0) {
-			victim.hurtServer(level, damageSources().mobAttack(this), tier().hit(SandmawRules.GULP_CHEW));
+			boolean accepted = victim.hurtServer(level, damageSources().mobAttack(this), tier().hit(SandmawRules.GULP_CHEW));
 			victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 0), this);
-			playSound(SoundEvents.GENERIC_EAT.value(), 1.6F, 0.5F);
+			if (accepted && left > 0)
+				sound(level, maw.add(0,.5,0), "sandmaw_swallow", .83F, s == 20 ? 1.12F : .87F);
 			level.sendParticles(MAW, maw.x, maw.y + 0.5, maw.z, 6, 0.4, 0.3, 0.4, 0);
 		}
 		if (left == 0) {
@@ -774,8 +786,8 @@ public class SandmawWyrm extends EliteMonster {
 		swallowed = null;
 		victim.setDeltaMovement(dir.x * out, lift, dir.z * out);
 		victim.needsSync = true;
-		playSound(SoundEvents.PLAYER_BURP, 2F, 0.5F);
 		Vec3 maw = maw();
+		sound(level, maw.add(0,.5,0), "sandmaw_spit", 1.13F, .78F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()),
 			maw.x, maw.y + 0.5, maw.z, 25, 0.6, 0.4, 0.6, 0.25);
 	}
@@ -791,10 +803,8 @@ public class SandmawWyrm extends EliteMonster {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()),
 				mouth.x, mouth.y, mouth.z, 3, 0.3, 0.2, 0.3, 0.1);
 		}
-		if (s % 12 == 0) {
-			playSound(SoundEvents.RAVAGER_STUNNED, 1.4F, 0.6F);
-			playSound(SoundEvents.HUSK_HURT, 1.2F, 0.5F);
-		}
+		if (s == 9 || s == 24)
+			sound(level, mouth(), "sandmaw_choke", s == 9 ? .97F : .71F, s == 9 ? 1.07F : .88F);
 		if (left == 0) {
 			settle();
 		}
@@ -813,9 +823,7 @@ public class SandmawWyrm extends EliteMonster {
 		int tell = tell();
 		int pull = roused ? SandmawRules.ROUSED_SINK_PULL : SandmawRules.SINK_PULL;
 		if (s < tell) {
-			if (s % 4 == 0) {
-				playSound(SoundEvents.SAND_FALL, 1.4F, 0.5F);
-			}
+			if (s == 12) surface(level, position(), .72F, .86F);
 			sand(level, position(), 3, 1, 0.05);
 			return;
 		}
@@ -830,30 +838,35 @@ public class SandmawWyrm extends EliteMonster {
 				victim.setDeltaMovement(in.x * SandmawRules.SINK_DRAG, victim.getDeltaMovement().y, in.z * SandmawRules.SINK_DRAG);
 				victim.needsSync = true;
 			}
+			Vec3 drift = null;
 			if (s % 2 == 0) {
 				BlockParticleOption grit = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, position()));
 				double turn = s * 0.15;
 				for (int i = 0; i < 10; i++) {
 					double a = turn + i * Math.PI * 2 / 10, r = 1.5 + random.nextDouble() * (SandmawRules.SINK_RADIUS - 1.5);
 					double x = getX() + Math.cos(a) * r, z = getZ() + Math.sin(a) * r;
+					if (i == 0 && s % 5 == 0) drift = new Vec3(x, getY()+.16, z);
 					// Inward and round: the sand swirling down toward the jaws.
 					level.sendParticles(grit, x, getY() + 0.1, z, 0, -Math.cos(a) - Math.sin(a) * 0.6, 0.05, -Math.sin(a) + Math.cos(a) * 0.6, 0.25);
 				}
 			}
 			if (s % 5 == 0) {
-				playSound(SoundEvents.SAND_BREAK, 1.6F, 0.4F + random.nextFloat() * 0.2F);
+				// Reuse the actual drifting grain without spending extra
+				// random numbers or masking the last warning at the jaw.
+				float rate = .79F + random.nextFloat() * .2F;
+				if (drift != null && into < pull - SandmawRules.SINK_MARK)
+					sound(level, drift, "matter_sand", .59F, rate);
 			}
 			if (into >= pull - SandmawRules.SINK_MARK) {
 				if (into == pull - SandmawRules.SINK_MARK) {
 					Omen.MAW.field(level,position(),0,SandmawRules.SINK_JAWS,Height.FULL,0xFFAA51,SandmawRules.SINK_MARK+1,false);
-					playSound(SoundEvents.CAMEL_EAT, 1.8F, 0.4F);
+					sound(level, position().add(0,.21,0), "sandmaw_quills", .95F, 1.11F);
 				}
 			}
 			return;
 		}
 		if (into == pull) {
-			playSound(SoundEvents.RAVAGER_ATTACK, 2F, 0.5F);
-			playSound(SoundEvents.GENERIC_EAT.value(), 1.6F, 0.4F);
+			sound(level, position().add(0,.18,0), "sandmaw_bite", 1.22F, .81F);
 			Omen.MAW.field(level,position(),0,SandmawRules.SINK_JAWS,Height.FULL,0xFF9957,7,true);
 			sand(level, position(), 40, 1.5, 0.3);
 			for (LivingEntity victim : prey(level, SandmawRules.SINK_JAWS + 1)) {
@@ -891,9 +904,7 @@ public class SandmawWyrm extends EliteMonster {
 			if (s % 3 == 0) {
 				sand(level, position().add(dir.scale(getBbWidth() / 2 + 1)), 6, 0.6, 0.1);
 			}
-			if (s % 4 == 0) {
-				playSound(SoundEvents.WARDEN_DIG, 1.2F, 0.8F);
-			}
+			if (s == 9) surface(level, position().add(dir.scale(getBbWidth()/2+1)), .76F, 1.07F);
 			return;
 		}
 		long into = s - tell;
@@ -906,8 +917,7 @@ public class SandmawWyrm extends EliteMonster {
 				}
 				geysers.add(new Geyser(at, level.getGameTime() + SandmawRules.GEYSER_FUSE));
 				Omen.DUNE.field(level,at,0,SandmawRules.GEYSER_RADIUS,Height.FULL,0xffce86,SandmawRules.GEYSER_FUSE+1,false);
-				sound(level, at, SoundEvents.SAND_BREAK, 1.4F, 0.6F);
-				sound(level, at, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.2F, 0.6F);
+				sound(level, at.add(0,.18,0), "matter_grains", .79F, .99F+.05F*(marked%3));
 			}
 		}
 		if (left == 0) {
@@ -930,8 +940,7 @@ public class SandmawWyrm extends EliteMonster {
 			}
 			if(fuse<0)return true;
 			Omen.DUNE.field(level,at,0,SandmawRules.GEYSER_RADIUS,Height.FULL,0xFFD495,7,true);
-			sound(level, at, SoundEvents.BREEZE_SHOOT, 1.4F, 0.6F);
-			sound(level, at, groundSound(level, at), 1.6F, 0.6F);
+			sound(level, at.add(0,.47,0), "matter_billow", .93F, roused ? 1.13F : .98F);
 			BlockParticleOption grit = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, at));
 			for (double h = 0; h < 4; h += 0.5) {
 				level.sendParticles(grit, at.x, at.y + h, at.z, 6, 0.3, 0.2, 0.3, 0.12);
@@ -973,7 +982,7 @@ public class SandmawWyrm extends EliteMonster {
 		Omen.MAW.field(level,from,0,SandmawRules.BREACH_BURST,Height.FULL,0xffc577,tell+1,false);
 		Omen.MAW.field(level,end,0,SandmawRules.BREACH_CRASH,Height.FULL,0xfca962,tell+SandmawRules.BREACH_FLIGHT,false);
 		face(dir);
-		playSound(SoundEvents.WARDEN_DIG, 1.6F, 0.5F);
+		sound(level, from.add(0,.16,0), "sandmaw_dig", 1.09F, back ? 1.21F : .93F);
 		return true;
 	}
 
@@ -988,10 +997,8 @@ public class SandmawWyrm extends EliteMonster {
 		if (s < tell) {
 			hold();
 			face(dir);
-			if (s % 6 == 0) {
-				playSound(groundSound(level, from), 1.4F, 0.5F);
-				sound(level, from.lerp(to, 0.5), SoundEvents.SAND_STEP, 1.4F, 0.5F);
-			}
+			if (s == tell / 2 || s == tell - 4)
+				surface(level, from.lerp(to, (double)s/tell), .76F, s == tell - 4 ? 1.17F : .93F);
 			return;
 		}
 		long into = s - tell;
@@ -1000,8 +1007,7 @@ public class SandmawWyrm extends EliteMonster {
 			Omen.MAW.field(level,from,0,SandmawRules.BREACH_BURST,Height.FULL,0xffc577,7,true);
 			noPhysics = true;
 			surfaced();
-			playSound(SoundEvents.RAVAGER_ROAR, 2F, 0.6F);
-			playSound(groundSound(level, from), 2F, 0.6F);
+			sound(level, from.add(0,.23,0), "sandmaw_rise", 1.19F, again ? 1.14F : .89F);
 			sand(level, from, 40, 1.2, 0.3);
 			for (LivingEntity victim : prey(level, SandmawRules.BREACH_BURST + 1)) {
 				if (victim.position().subtract(from).horizontalDistance() <= SandmawRules.BREACH_BURST + victim.getBbWidth() / 2) {
@@ -1014,6 +1020,8 @@ public class SandmawWyrm extends EliteMonster {
 			return;
 		}
 		face(dir);
+		if (into + 1 == SandmawRules.BREACH_FLIGHT / 2)
+			sound(level, getBoundingBox().getCenter(), "matter_gust", .71F, .85F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
 			getX(), getY() + 1, getZ(), 5, 0.5, 0.8, 0.5, 0.02);
 		// Its long body trails behind it down to the furrow: whoever stands on the furrow where it passes is struck.
@@ -1033,8 +1041,7 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		noPhysics = false;
 		Omen.MAW.field(level,to,0,SandmawRules.BREACH_CRASH,Height.FULL,0xfca962,6,true);
-		playSound(SoundEvents.RAVAGER_ATTACK, 2F, 0.5F);
-		playSound(groundSound(level, to), 2F, 0.5F);
+		sound(level, to.add(0,.18,0), "matter_slam", 1.16F, .87F);
 		sand(level, to, 50, 1.5, 0.3);
 		for (LivingEntity victim : prey(level, SandmawRules.BREACH_CRASH + 1)) {
 			Vec3 off = victim.position().subtract(to);
@@ -1047,7 +1054,6 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		again = false;
 		pose(SandmawRules.BEACHED, 0, SandmawRules.BEACHED_TICKS);
-		playSound(SoundEvents.RAVAGER_STUNNED, 1.6F, 0.5F);
 	}
 
 	/** Lying beached where it came down, writhing to get back under: hit it now. */
@@ -1057,9 +1063,8 @@ public class SandmawWyrm extends EliteMonster {
 		if (s % 4 == 0) {
 			sand(level, position(), 6, 1.2, 0.08);
 		}
-		if (s % 10 == 0) {
-			playSound(SoundEvents.RAVAGER_STUNNED, 1.4F, 0.5F);
-		}
+		if (s == 7) sound(level, getBoundingBox().getCenter(), "sandmaw_choke", .93F, .84F);
+		if (s == 23) surface(level, position(), .67F, .96F);
 		if (left == 0) {
 			settle();
 		}
@@ -1071,7 +1076,7 @@ public class SandmawWyrm extends EliteMonster {
 	private void shake(ServerLevel level) {
 		pose(SandmawRules.THRASH,18,SandmawRules.THRASH_TICKS);
 		Omen.MAW.field(level,position(),0,3.5,Height.FULL,0xffb772,19,false);
-		playSound(SoundEvents.RAVAGER_ROAR,2F,.4F);
+		sound(level, SandmawSound.resting(this), "sandmaw_quills", 1.21F, .74F);
 	}
 
 	private void thrash(ServerLevel level) {
@@ -1086,7 +1091,8 @@ public class SandmawWyrm extends EliteMonster {
 			var material=first?Omen.MAW:Omen.DUNE;
 			material.field(level,position(),first?0:3.5,first?3.5:SandmawRules.THRASH_RADIUS,
 				first?Height.FULL:Height.FLOOR,0xffbe82,6,true);
-			playSound(SoundEvents.RAVAGER_ROAR,1.42F,first?.4F:.57F);
+			if(first)sound(level, getBoundingBox().getCenter(), "sandmaw_rise", 1.22F, .86F);
+			else sound(level, position().add(dir.scale(4.27)).add(0,.19,0), "matter_fracture", 1.14F, .93F);
 			for(var victim:prey(level,SandmawRules.THRASH_RADIUS+1)){
 				var p=victim.position().subtract(position());
 				double d=p.horizontalDistance();
@@ -1097,7 +1103,7 @@ public class SandmawWyrm extends EliteMonster {
 		}
 		if(s%4==0){
 			sand(level,position(),8,1.4,.15);
-			playSound(SoundEvents.SAND_BREAK,1.4F,.5F);
+			if(s==8 || s==24)surface(level, position(), .77F, s==8?.93F:1.09F);
 		}
 		if(left==0){ deck.clear(); settle(); }
 	}
@@ -1115,6 +1121,7 @@ public class SandmawWyrm extends EliteMonster {
 		if (!victim.hurtServer(level, damageSources().mobAttack(this), tier().hit(damage))) {
 			return false;
 		}
+		received(level, victim);
 		Vec3 away = flat(victim.position().subtract(at), dir).scale(push);
 		victim.setDeltaMovement(victim.getDeltaMovement().add(away.x, lift, away.z));
 		victim.needsSync = true;
@@ -1148,12 +1155,22 @@ public class SandmawWyrm extends EliteMonster {
 		return state.isAir() ? Blocks.SAND.defaultBlockState() : state;
 	}
 
-	private SoundEvent groundSound(ServerLevel level, Vec3 at) {
-		return ground(level, at).getSoundType().getBreakSound();
+	private void surface(ServerLevel level, Vec3 at, float volume, float pitch) {
+		if (!level.hasChunkAt(BlockPos.containing(at))) return;
+		sound(level, at.add(0,.13,0), SandmawSound.material(ground(level, at)), volume, pitch);
 	}
 
-	private void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
-		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
+	private void sound(ServerLevel level, Vec3 at, String key, float volume, float pitch) {
+		SandmawSound.play(level, this, at, key, volume, pitch);
+	}
+
+	private void received(ServerLevel level, LivingEntity victim) {
+		// A full ring can land on a crowd. Keep one physical response
+		// per tick, independent of the number of nearby listeners.
+		if (lastContactSound == level.getGameTime()) return;
+		lastContactSound = level.getGameTime();
+		sound(level, victim.getBoundingBox().getCenter(),
+			victim.getArmorValue() >= 8 ? "yard_plates" : "yard_check", .56F, .9F);
 	}
 
 	private void sand(ServerLevel level, Vec3 at, int count, double spread, double speed) {
@@ -1181,7 +1198,6 @@ public class SandmawWyrm extends EliteMonster {
 					}
 					swallowed = null;
 					pose(SandmawRules.CHOKING, 0, SandmawRules.CHOKING_TICKS);
-					playSound(SoundEvents.RAVAGER_STUNNED, 1.6F, 0.6F);
 				}
 			}
 			if (getTarget() == null && source.getEntity() instanceof LivingEntity attacker && Targets.canHarm(this, attacker)) {
@@ -1223,7 +1239,7 @@ public class SandmawWyrm extends EliteMonster {
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return burrowed() ? null : SoundEvents.RAVAGER_AMBIENT;
+		return burrowed() ? null : WildercordSounds.kit("sandmaw_breath");
 	}
 
 	@Override
@@ -1233,12 +1249,34 @@ public class SandmawWyrm extends EliteMonster {
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.RAVAGER_HURT;
+		return level().isClientSide() ? null : WildercordSounds.kit("sandmaw_hurt");
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.RAVAGER_DEATH;
+		return level().isClientSide() ? null : WildercordSounds.kit("sandmaw_death");
+	}
+
+	/** Keep vanilla admission and its one pitch draw. Send our three
+	 * voices through the server only, including the final death call. */
+	@Override
+	public void makeSound(@Nullable SoundEvent event) {
+		if (event == null) return;
+		String key;
+		if (event == WildercordSounds.kit("sandmaw_breath")) key = "sandmaw_breath";
+		else if (event == WildercordSounds.kit("sandmaw_hurt")) key = "sandmaw_hurt";
+		else if (event == WildercordSounds.kit("sandmaw_death")) key = "sandmaw_death";
+		else {
+			super.makeSound(event);
+			return;
+		}
+		if (!(level() instanceof ServerLevel server)) return;
+		float pitch = .44F + getVoicePitch();
+		boolean idle = key.equals("sandmaw_breath");
+		if (idle && (move() != SandmawRules.IDLE || getTarget() != null)) return;
+		Vec3 at = idle ? SandmawSound.resting(this)
+			: burrowed() ? position().add(0,.12,0) : getBoundingBox().getCenter();
+		sound(server, at, key, idle ? .61F : key.equals("sandmaw_death") ? 1.17F : .9F, pitch);
 	}
 
 	@Override

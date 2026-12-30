@@ -17,7 +17,7 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 - The Buried Keeper has a separate reliquary claim for a registered participant. It gives two different technique scrolls, three additional Aura shards and the Keeper’s Testament. A participant can claim once per clear. The latch visit checks the Testament discovery and personal receipt independently.
 - The four regional encounters award contributors a compass, 180 XP, two shards, two crystals, a torn page, three regional reagents and a manual page when available. Ferryman can add a shared-victory shard. Their journal entries feed Postbag.restore during the regular poll.
 - The five dungeon bosses pay eligible fighters a Tier IV rune, two shards and a manual page when available. Table loot goes to the killer or altar. Additional rolls include a 45% staff chance and a 25% chance of a Sacred Pig Map. The 250 XP is dropped at the altar. Archivist uses separate shared drops.
-- A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim.
+- A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim. After the corresponding High Water visit, each player may request one of the two relics for a single future earned share. Reporting the result at the bedside lets that person make another request.
 - The four cats yield without dying. Their local perks and the radius for personal credit differ. Kuro’s yield lets a visitor tame the sanctuary cats.
 - A credited first school win teaches a technique part, records the master’s parting line and gives two shards, a crystal, two master steel and a personal keepsake. A credited repeat gives one steel. Technique parts repeat across schools. The sixteen keepsake powers are separate.
 
@@ -43,9 +43,9 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 | 15 | Storm Conductor | Needle Storm · 32s | Dungeon, stormglass relic, mana crystal, torn page, rune | Bell ringer | Wind Gate | Heron bell, Pocket Monsoon |
 | 16 | Star Eater | Bite of Night · 39s | Dungeon, astral lens, mana crystal, torn page, rune | Elder | Star Terrace | — |
 | 17 | Root Guardian | Heartwood Flask · 40s | Dungeon, rootbound relic, mana crystal, torn page, rune | Gardener | Root Temple | Pocket Monsoon |
-| 18 | Kharvok | Last Quench · 38s | Crucible Maul or Forgeheart Censer | Instructor | Forge Dojo | — |
-| 19 | Nyxara | False Face · 31s | Eclipse Twinblade or Astrolabe Dial | Elder | Star Terrace | — |
-| 20 | Vaelkhor | Shield of Names · 39s | Sovereign Halberd or Leyline Bell Charm | Sentinel | Quarry Hall | — |
+| 18 | Kharvok | Last Quench · 38s | Crucible Greathammer or Forgeheart Censer | Instructor | Forge Dojo | A whistle in the flue |
+| 19 | Nyxara | False Face · 31s | Eclipse Twinblade or Astrolabe Dial | Elder | Star Terrace | A tailor's reply |
+| 20 | Vaelkhor | Shield of Names · 39s | Sovereign Halberd or Leyline Bell Charm | Sentinel | Quarry Hall | A gap in the roll |
 | 21 | Thalassor | Trench Horn · 36s | leviathan heart pearl, abyssal pearl, abyssal iron plate | Angler | Waterfall Shrine | The third wave |
 | 22 | Timbermaul Bear | Moss and Claw · 25s | leather, bone, moss block, emerald, diamond | Gardener | Root Temple | Cal’s sleeve |
 | 23 | Sandmaw Wyrm | Dune Rose · 30s | bone, gold ingot, emerald, diamond | Archivist | Quarry Hall | Number Nine |
@@ -79,6 +79,9 @@ Each row has a bedside conversation, a field contact and a persistent personal r
 
 | Person and visit | What can change | Saved record | Unit test | Native suite |
 |---|---|---|---|---|
+| [Hana Cray · A whistle in the flue](../features/high-water.md) | Work with an Assayer. Reproduce the fireplace signal in a quiet vent to request the hammer or censer on a future earned claim. | RelicBook | RelicBookTest | relic-journey |
+| [Niko Pell · A tailor's reply](../features/high-water.md) | Weave a sample with a Netweaver and recover a step at the prism. Choose the blade or dial for one share and tell each person what happened. | RelicBook | RelicBookTest | relic-prism |
+| [Mara Flint · A gap in the roll](../features/high-water.md) | Make a practice sword with a Tutor. Learn the procession or the cradle bow to request the halberd or bell on one future claim. | RelicBook | RelicBookTest | relic-roll |
 | [Jory Wren · Two winter cuttings](../features/hazel.md) | Work a cider press, plant two opposite trees beyond the Glade and choose a renewable refuge or two meals. A cottage herbalist can keep a spare. | JoryDiary | JoryDiaryTest | hazel-journey |
 | [Ida Fenn · Seven Drops](../features/tin-cup.md) | Ask before printing a name. Press the paper and bake a loaf with two workers, share a birthday and write weekly clues or cut blank runes. | IdaIndex | IdaIndexTest | tin-cup |
 | [Tami Black · The second key](../features/snowdrop.md) | Carry a memorial lesson to an inn. Test both faces of its door, choose one permanent supplier and leave a share for the Courier. | TamiRecord | TamiRecordTest | snowdrop |

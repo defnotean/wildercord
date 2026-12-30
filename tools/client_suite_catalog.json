@@ -2213,6 +2213,15 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.aura.world.MasterHourglassOutcomesTest"]
   },
+  "outcomes-tide-dune": {
+    "description": "Run the existing Tide/Iron and Dune/Echo outcome classes in order. Each pair must close its own world.",
+    "purpose": "area",
+    "expectedCount": 2,
+    "entries": [
+      "dev.wildercord.aura.world.MasterTideOutcomesTest",
+      "dev.wildercord.aura.world.MasterDuneOutcomesTest"
+    ]
+  },
   "outcomes-tide": {
     "description": "Measure Tide and Iron against seven Survival approaches and one separate final-phase counter.",
     "purpose": "area",
@@ -2644,6 +2653,120 @@
     "purpose": "area",
     "expectedCount": 1,
     "entries": ["dev.wildercord.folk.JoryWinterTest"]
+  },
+  "reef-return": {
+    "description": "Return to the reef with a familiar animal and verify its memory through a save.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.ReefReturnTest"]
+  },
+  "cinder-return": {
+    "description": "Teach a Cinderfox a campfire scent, revisit its fire and test the handover after reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.wildlife.CinderReturnTest"]
+  },
+  "harbour-reading": {
+    "description": "Read the trade stories at Fish Row and the harbour counters.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HarbourReadingTest"]
+  },
+  "proof-walk": {
+    "description": "Attend a workshop invitation and follow a working model through its handover.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ProofWalkTest"]
+  },
+  "proof-repair": {
+    "description": "Miss a promised walk and meet again at the square to make amends.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ProofRepairTest"]
+  },
+  "proof-long": {
+    "description": "Follow a courier between distant workshops and return for a signed copy.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ProofLongTest"]
+  },
+  "proof-rain": {
+    "description": "Observe the workshop in rain and check interrupted deliveries.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.ProofRainTest"]
+  },
+  "relic-journey": {
+    "description": "Bring the gauntlet to Hana.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicJourneyTest"]
+  },
+  "relic-rings": {
+    "description": "Revisit Hana after a second trial claimant opens the treasury.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicRingsTest"]
+  },
+  "relic-prism": {
+    "description": "Bring the mask to Niko.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicPrismTest"]
+  },
+  "relic-toe": {
+    "description": "Check the repeat eclipse trial and Niko's reply.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicToeTest"]
+  },
+  "relic-roll": {
+    "description": "Return with Mara's shield.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicRollTest"]
+  },
+  "relic-beads": {
+    "description": "Check the repeat sanctuary trial and Mara's reply.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.folk.RelicBeadsTest"]
+  },
+  "sandmaw-hearing": {
+    "description": "Check the sounds of Sandmaw's interrupted dive, spit, hold, quills and bite at their physical sources.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.SandmawHearingTest"]
+  },
+  "carapace-hearing": {
+    "description": "Catch the first and roused carapace volleys as the third strike changes its target.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.CarapaceHearingTest"]
+  },
+  "timbermaul-hearing": {
+    "description": "Follow the jaw and paw through hits, misses, interrupted crushes and the real wood and stone landings.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.monster.TimberHearingTest"]
+  },
+  "speaker-arrival": {
+    "description": "Greeting before tracking, close, retraction, stale reply and late spawn",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.client.SpeakerArrivalTest"]
+  },
+  "guard-first": {
+    "description": "Time the last named cut across the first eight schools.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterLastGuardFirstTest"]
+  },
+  "guard-final": {
+    "description": "Time the last named cut across the last eight schools.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.aura.world.MasterLastGuardFinalTest"]
   },
   "ferryman": {
     "description": "Eight real cuts in two slips, live footwork, both knots, the broken rail, a letter for Ollie and all ten workers across a restart.",

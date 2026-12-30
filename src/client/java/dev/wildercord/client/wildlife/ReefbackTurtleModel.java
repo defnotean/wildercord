@@ -71,7 +71,10 @@ public final class ReefbackTurtleModel extends EntityModel<WildlifeRenderState> 
 		// Ashore it rows: each front flipper sweeps back in turn with the opposite back one, the body rocking over them.
 		float row = Mth.cos(walk) * 0.6F * speed * land;
 		// In water the front flippers beat together like wings, the back ones steering, faster when it's going somewhere.
-		float beat = Mth.sin(t * (0.12F + 0.12F * speed)) * swim;
+		float fold = state.bank * swim;
+		float hold = Math.abs(fold);
+		float reach = state.watch * swim;
+		float beat = Mth.sin(state.flapPhase) * swim * (1 - .78F * hold);
 		frontLeft.yRot = row;
 		frontRight.yRot = row;
 		frontLeft.zRot = DROOP * land + beat * 0.9F - Mth.abs(row) * 0.3F;
@@ -83,12 +86,25 @@ public final class ReefbackTurtleModel extends EntityModel<WildlifeRenderState> 
 		backRight.zRot = -DROOP * land;
 		body.zRot = Mth.sin(walk) * 0.03F * speed * land;
 		body.y = 22 - Mth.abs(beat) * 0.6F;
+		// Brake with the near flipper tucked, keeping the far one sculling.
+		float left = Math.max(0, fold);
+		float right = Math.max(0, -fold);
+		frontLeft.yRot -= left * .72F;
+		frontRight.yRot += right * .72F;
+		frontLeft.zRot += left * .34F;
+		frontRight.zRot -= right * .34F;
+		backLeft.yRot += fold * .36F;
+		backRight.yRot += fold * .36F;
+		body.zRot += fold * .08F;
+		body.xRot = -.065F * reach - .04F * state.alert * swim;
 
 		neck.yRot = Mth.clamp(state.yRot, -40, 40) * Mth.DEG_TO_RAD * 0.5F;
 		head.yRot = neck.yRot;
 		head.xRot = state.xRot * Mth.DEG_TO_RAD * 0.6F;
 		// A slow breath in and out of its shell now and then.
 		neck.z = -10 + Mth.clamp(Mth.sin(t * 0.02F) * 4 - 3, 0, 1) * 2 * land;
+		neck.z -= 1.3F * reach;
+		neck.xRot = -.17F * hold;
 		tail.yRot = Mth.sin(t * 0.08F) * 0.2F;
 	}
 }

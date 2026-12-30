@@ -72,7 +72,7 @@ public class AuraFighterRenderer<T extends AuraFighter, M extends HumanoidModel<
 	public void extractRenderState(T fighter, AuraFighterRenderState state, float partial) {
 		super.extractRenderState(fighter, state, partial);
         if(fighter instanceof dev.wildercord.aura.world.Duelist || fighter instanceof dev.wildercord.aura.world.FallenKnight)
-            TravellerView.capture(fighter.crossing(),state,partial,fighter.level().getGameTime(),fighter.state(AuraFighter.DRAWN));
+            TravellerView.capture(fighter.crossing(),state,partial,fighter,fighter.state(AuraFighter.DRAWN));
 		state.color = fighter.auraColor();
 		state.stage = fighter.stage();
 		state.method = fighter.method().id();

@@ -423,7 +423,7 @@ def coiffure(p,f,w):
         for s in (S if f.alt else [1]):
             name='braid'+str(1+s)
             if j==WATCH:
-                plait(p,name,(s*3.596,27.336,-.063),(s*5.143,19.198,-4.679),1.241,'gear')
+                plait(p,name,(s*3.842,27.336,-.264),(s*6.233,19.773,-4.698),1.073,'gear')
             elif j==SAILOR and f.v in (1,3):
                 plait(p,name,(s*3.526,27.429,-1.141),(s*4.143,19.611,-4.754),
                       1.142,'ruby' if f.v==1 else G)

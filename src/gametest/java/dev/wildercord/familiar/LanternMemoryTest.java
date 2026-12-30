@@ -150,7 +150,12 @@ public final class LanternMemoryTest extends BuildingGallery {
         TestWorldSave second;
         try(var again=save.open()){
             var server=again.getServer();
-            server.waitFor(s->s.overworld().getEntity(waiting) instanceof Wisp w && w.writable(),520);
+            // A fresh player is immune even to /kill while the load
+            // acknowledgement is in flight. A writable familiar alone
+            // says nothing about its keeper's connection.
+            server.waitFor(s->s.overworld().getEntity(waiting) instanceof Wisp w && w.writable()
+                && s.getPlayerList().getPlayer(keeper)!=null
+                && s.getPlayerList().getPlayer(keeper).connection.hasClientLoaded(),520);
             server.runOnServer(s->{
                 level=s.overworld();
                 var old=owner();
@@ -160,6 +165,7 @@ public final class LanternMemoryTest extends BuildingGallery {
                 Familiars.toggleStay(old,body);
                 check(body==Familiars.live(old) && !body.shouldBeSaved(),"collected wellstone");
                 old.kill(level);
+                check(!old.isAlive(),"keeper remained alive after kill");
                 old.connection.handleClientCommand(new ServerboundClientCommandPacket(
                         ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
                 var current=owner();

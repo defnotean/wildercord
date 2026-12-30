@@ -24,7 +24,8 @@ class GuildToolsTest {
                     if(!(distance>1.44 && distance<8.75))fail(f+" at "+t+" reach "+distance);
                     far=Math.max(far,distance);
                 }
-                if(f.speaking(t))assertTrue(pose.get("mouth").x>.012);
+                // The old work clock alone used to make a silent actor talk.
+                if(f.speaking(t))assertEquals(0,pose.get("mouth").x,1e-6);
             }
             assertTrue(far>=5);
             seen[f.duty()]++;

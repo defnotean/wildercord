@@ -17,22 +17,37 @@ import static dev.wildercord.world.sites.oathhold.CityHours.Task.READ;
  * stays on its stand, with its redstone and page entirely under player
  * control. Only a page seen long enough at the stand can be discussed. */
 final class ReadingDesk {
-    static final int RANGE=12, STUDY=48, LIMIT=100;
+    static final int RANGE=15, STUDY=48, LIMIT=100;
     private final BlockPos book,front;
+    private final Direction facing;
     private final Walk visit,onward;
     private int held,seen;
     private @Nullable OpenPage open,finished;
-    private ReadingDesk(BlockPos book,BlockPos front,Walk visit,Walk onward){
-        this.book=book;this.front=front;this.visit=visit;this.onward=onward;
+    private ReadingDesk(BlockPos book,Direction facing,BlockPos front,Walk visit,Walk onward){
+        this.book=book;this.facing=facing;this.front=front;this.visit=visit;this.onward=onward;
     }
     BlockPos book(){return book;}
     Walk visit(){return visit;}
     Walk onward(){return onward;}
     @Nullable OpenPage page(){return finished;}
-    static @Nullable ReadingDesk route(BlockPos base,BlockPos post,BlockPos book,BlockPos front,
+    // At a window or a table the space just in front can be solid.
+    // Read over the edge if there is a dry floor at one side. The
+    // back is never a reading place. A person at the front has priority.
+    static @Nullable BlockPos stand(BlockPos post,BlockPos book,Direction face,Predicate<BlockPos> level){
+        var front=book.relative(face);
+        if(level.test(front))return front;
+        var a=book.relative(face.getClockWise());
+        var b=book.relative(face.getCounterClockWise());
+        var near=post.distManhattan(a)<=post.distManhattan(b)?a:b;
+        var far=near==a?b:a;
+        if(level.test(near))return near;
+        return level.test(far)?far:null;
+    }
+    static @Nullable ReadingDesk route(BlockPos base,BlockPos post,BlockPos book,Direction face,BlockPos front,
             MarketStop stop,int room,int pace,Predicate<BlockPos> clear){
         var seat=stop.place().stop();
-        if(front.distManhattan(book)!=1 || front.getY()!=book.getY() || book.getY()!=post.getY()
+        if(front.distManhattan(book)!=1 || front.equals(book.relative(face.getOpposite())) ||
+                front.getY()!=book.getY() || book.getY()!=post.getY()
                 || front.equals(post) || front.equals(seat) || book.distManhattan(post)>RANGE)return null;
         var a=MarketPath.across(base,post,front,clear);
         if(a==null || a.last()>16)return null;
@@ -40,7 +55,7 @@ final class ReadingDesk {
         if(b==null || a.last()+b.last()>42)return null;
         int steps=CivicCommute.walk(a,0,pace)+CivicCommute.walk(b,0,pace)+CivicCommute.walk(stop.path(),0,pace);
         if(steps+LIMIT+stop.stay()+76>room)return null;
-        return new ReadingDesk(book,front,a,b);
+        return new ReadingDesk(book,face,front,a,b);
     }
     static @Nullable ReadingDesk find(AfterWork day,BlockPos base,MarketStop stop,int room){
         var actor=day.actor;
@@ -49,7 +64,7 @@ final class ReadingDesk {
         int pace=day.hours().pace();
         if(stop.place().stop().getY()!=post.getY() ||
             2*CivicCommute.walk(stop.path(),0,pace)+LIMIT+stop.stay()+76>room)return null;
-        // One floor, at most 312 nearby blocks once per selected reading
+        // One floor, at most 480 nearby blocks once per selected reading
         // break. Never load the next chunk or search every city's lecterns.
         var q=new BlockPos.MutableBlockPos();
         for(int d=1;d<=RANGE;d++)for(var side:Direction.Plane.HORIZONTAL)for(int i=0;i<d;i++){
@@ -57,14 +72,18 @@ final class ReadingDesk {
             if(!level.hasChunkAt(q))continue;
             var state=level.getBlockState(q);
             if(!state.is(Blocks.LECTERN) || !state.getValue(LecternBlock.HAS_BOOK) ||
-                    !level.getBlockState(q.above()).isAir())continue;
+                    !level.getBlockState(q.above()).isAir() ||
+                    !(level.getBlockEntity(q) instanceof LecternBlockEntity shelf) ||
+                    !OpenPage.publicCopy(shelf.getBook()))continue;
             var book=q.immutable();
-            var front=book.relative(state.getValue(LecternBlock.FACING));
-            if(!MarketPath.place(actor,front))continue;
+            var face=state.getValue(LecternBlock.FACING);
+            if(!level.hasChunkAt(book.relative(face)))continue;
+            var front=stand(post,book,face,p->MarketPath.level(actor,p));
+            if(front==null || !MarketPath.place(actor,front))continue;
             var area=new AABB(book).inflate(17,1.1,17);
             if(!level.getEntitiesOfClass(OathholdCitizen.class,area,other->other!=actor &&
                     other.day().market!=null && other.day().market.readingAt(book)).isEmpty())continue;
-            return route(base,post,book,front,stop,room,pace,p->MarketPath.level(actor,p));
+            return route(base,post,book,face,front,stop,room,pace,p->MarketPath.level(actor,p));
         }
         return null;
     }
@@ -85,8 +104,7 @@ final class ReadingDesk {
                 !(level.getBlockEntity(book) instanceof LecternBlockEntity lectern))
             return false;
         var state=lectern.getBlockState();
-        if(!state.getValue(LecternBlock.HAS_BOOK) ||
-                !book.relative(state.getValue(LecternBlock.FACING)).equals(front))return false;
+        if(!state.getValue(LecternBlock.HAS_BOOK) || state.getValue(LecternBlock.FACING)!=facing)return false;
         day.feet.look(book.getX()-front.getX(),book.getZ()-front.getZ(),.49F);
         actor.getLookControl().setLookAt(book.getX()+.5,book.getY()+.96,book.getZ()+.5,26,24);
         actor.showTask(READ);

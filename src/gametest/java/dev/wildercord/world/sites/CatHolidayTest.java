@@ -34,23 +34,67 @@ public final class CatHolidayTest extends BasketWalkTest {
         p.teleportTo(level,here.x,here.y,here.z,Set.of(),yaw,pitch,false);
         p.setDeltaMovement(Vec3.ZERO);
     }
-    private void hold(int ticks){
+    private void sip(boolean finish){
         var input=client.getInput();
-        try{input.pressKey(o->o.keyUse);client.waitTicks(ticks);}
-        finally{input.releaseKey(o->o.keyUse);}
+        try{
+            // A press releases in the same frame. Keep the use binding
+            // down until the server has actually seen the bottle.
+            input.holdKey(o->o.keyUse);
+            // Both the cancelled sip and full drink need a real server
+            // use. Lag during the camera change can consume client ticks
+            // before the server has picked up the key.
+            boolean started=false,empty=false;
+            for(int tick=0;tick<96;tick++){
+                client.waitTicks(1);
+                int state=world.getServer().computeOnServer(s->{
+                    var p=user();
+                    if(p.getInventory().countItem(Items.GLASS_BOTTLE)>glass &&
+                       !p.getMainHandItem().is(Items.HONEY_BOTTLE))return 2;
+                    return p.isUsingItem() && p.getUseItem().is(Items.HONEY_BOTTLE)?1:0;
+                });
+                if(state==2){empty=true;break;}
+                if(state==1){
+                    started=true;
+                    if(!finish){client.waitTicks(6);break;}
+                }
+            }
+            if(!started || empty!=finish){
+                String here=client.computeOnClient(mc->mc.player.getMainHandItem()+" "+mc.player.isUsingItem()+
+                    " at "+mc.player.position()+" ray "+mc.hitResult.getType()+" at "+mc.hitResult.getLocation()+
+                    " held "+mc.options.keyUse.isDown()+" food "+mc.player.getFoodData().getFoodLevel()+
+                    " mode "+mc.gameMode.getPlayerMode()+" screen "+mc.gui.screen());
+                server(()->check(false,"sip "+finish+" client "+here+" server "+user().getMainHandItem()+
+                    " using "+user().isUsingItem()+" at "+user().position()+" drinks "+drinks()+" cue "+cue(user())));
+            }
+        }finally{input.releaseKey(o->o.keyUse);}
+    }
+    private int glass,baseline;
+    private int drinks(){
+        return user().getStats().getValue(net.minecraft.stats.Stats.ITEM_USED.get(Items.HONEY_BOTTLE));
     }
     private void drink(){
+        int held=client.computeOnClient(mc->mc.player.getInventory().getSelectedSlot());
+        client.runOnClient(mc->mc.player.connection.send(
+            new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(held)));
+        world.getServer().waitFor(s->user().getInventory().getSelectedSlot()==held,44);
         server(()->{
             var p=user();
             p.setGameMode(GameType.SURVIVAL);
             hive=lane.local(0,171,0);
-            faceHive(-44);
+            faceHive(-79);
+            glass=p.getInventory().countItem(Items.GLASS_BOTTLE);baseline=drinks();
             p.getFoodData().setFoodLevel(12);
             p.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.HONEY_BOTTLE));
+            p.inventoryMenu.sendAllDataToRemote();
         });
-        client.waitFor(mc->mc.player.getMainHandItem().is(Items.HONEY_BOTTLE),84);
+        // Clear the shopfront and confirm both the game mode change
+        // and food level have arrived before the client starts drinking.
+        client.waitFor(mc->mc.player.getMainHandItem().is(Items.HONEY_BOTTLE)
+            && !mc.player.isSpectator() && mc.gameMode.getPlayerMode()==GameType.SURVIVAL
+            && mc.player.getFoodData().getFoodLevel()<20 && mc.hitResult!=null
+            && mc.hitResult.getType()==net.minecraft.world.phys.HitResult.Type.MISS,84);
         client.waitTicks(9);
-        hold(8);client.waitTicks(11);
+        sip(false);client.waitTicks(11);
         server(()->{
             check(user().getMainHandItem().is(Items.HONEY_BOTTLE),"drank on early release");
             check(outings(user(),PITH)==0 && !helps(user(),PITH),"credited an interrupted drink");
@@ -58,10 +102,15 @@ public final class CatHolidayTest extends BasketWalkTest {
         var old=client.computeOnClient(mc->mc.options.getCameraType());
         client.runOnClient(mc->mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         try{
-            hold(44);
+            sip(true);
+            server(()->check(drinks()==baseline+1,"expected one accepted honey bottle, got "+(drinks()-baseline)));
+            world.getServer().waitFor(s->outings(user(),PITH)==1 && cue(user())>0,40);
             client.waitFor(mc->cue(mc.player)>0,72);
             first=client.computeOnClient(mc->cue(mc.player));
             check((first&15)==(8|PITH.ordinal()),"wrong kitten on the shoulder");
+            // Lower the player's gaze after drinking. Looking almost
+            // straight up in third person puts the lens below the street.
+            client.runOnClient(mc->mc.player.setXRot(5));
             client.waitTicks(8);
             picture("pith_label");
         }finally{client.runOnClient(mc->mc.options.setCameraType(old));}

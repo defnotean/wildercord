@@ -10,6 +10,7 @@ import dev.wildercord.combat.EncounterExchange;
 import dev.wildercord.combat.Omen;
 import dev.wildercord.combat.StrikeField.Height;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
 import net.minecraft.server.level.*;
@@ -686,6 +687,21 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 	}
 	private void dropSpikes(){for(var d:spikes)d.discard();spikes.clear();}
 
+	private static final DustParticleOptions RESIN = new DustParticleOptions(0xe5ab30, 1.05F);
+	private static final DustParticleOptions GLINT = new DustParticleOptions(0xffed95, .61F);
+
+	// Vanilla honey spawns a second particle that plays a hive noise long after
+	// the next move begins. Draw the liquid at the lip on this attack's clock.
+	private void warnSap(ServerLevel level, Vec3 lip, int tick) {
+		var across = ahead(aim + 90).scale(.21);
+		for (int fang = -1; fang <= 1; fang += 2) {
+			double drop = SerpentRules.resinDrop(tick, fang);
+			var point = lip.add(across.scale(fang)).add(0, -.035 - drop, 0);
+			level.sendParticles(RESIN, point.x, point.y, point.z, 2, .022, .038, .022, 0);
+			if (drop > .15) level.sendParticles(GLINT, point.x, point.y + .077, point.z, 1, 0, 0, 0, 0);
+		}
+	}
+
 	/**
 	 * The hood spray. Its hood spreads wide and it rears back, sap welling and dripping at its jaws; then it swings its head across
 	 * in front of it from one side to the other, spitting a jet of sticky sap that stings and slows. Get round behind it, or keep out
@@ -698,7 +714,7 @@ public final class RootcoilSerpent extends PathfinderMob implements Enemy {
 		var m=mouth();
 		if(el<tell){
 			face(aim);
-			if(el%2==0)level.sendParticles(ParticleTypes.DRIPPING_HONEY,m.x,m.y,m.z,3,.3,.2,.3,0);
+			if(el%2==0)warnSap(level, m, (int)el);
 			if(el==tell-10){sap(level,11);CoilSound.play(level,this,CoilSound.face(this),"aura_serpent_hiss",1.4F,.89F);}
 			return;
 		}

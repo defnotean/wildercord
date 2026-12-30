@@ -24,6 +24,17 @@ class UtteranceTest {
         assertTrue(line(90,STREET).audience(A,null,91,true));
         assertFalse(line(90,94).audience(A,null,0,true));
     }
+    @Test void changingModeWithdrawsOnlyPrivateSpeech(){
+        var secret=line(100,PRIVATE);
+        assertTrue(secret.permits(12,false));
+        assertFalse(secret.permits(12,true));
+        assertFalse(secret.permits(14,false));
+        assertFalse(secret.permits(14,true));
+        for(int volume:new int[]{QUIET,STREET,CALL,STOP}){
+            assertTrue(line(200,volume).permits(12,true));
+            assertTrue(line(200,volume).permits(14,false));
+        }
+    }
     @Test void neverRestartDuplicateCuesOrRemoveAnUnrelatedPerformer(){
         var take=line(100,STREET);
         assertTrue(take.matches(ACTOR,11));

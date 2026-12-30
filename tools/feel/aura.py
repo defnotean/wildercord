@@ -297,3 +297,8 @@ EVENTS = EVENTS + METHODS_A_EVENTS
 # ---- methods-b pack
 from feel.methods_b import EVENTS as _METHODS_B_EVENTS  # noqa: E402
 EVENTS += _METHODS_B_EVENTS
+
+# All sixteen schools now share the same acoustic direction between
+# a teacher's demonstration and the art learned from that teacher.
+from feel.school_steel import orchestrate  # noqa: E402
+EVENTS = list(orchestrate(EVENTS))

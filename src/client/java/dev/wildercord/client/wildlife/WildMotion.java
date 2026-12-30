@@ -19,7 +19,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
     private final boolean reachRight;
     private final double forage,nod,listen,dig;
     private final int variant;
-    private final double phase,strength,sit;
+    private final double phase,strength,sit,tilt,flick;
     private final Leg[] legs;
 
     WildMotion(WildFigure.Subject subject,WildlifeRenderState state) {
@@ -50,9 +50,11 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         phase=state.flapPhase;
         strength=unit(state.flapStrength);
         sit=unit(state.sit);
+        tilt=clamp(state.bank,-1,1);
+        flick=clamp(state.alert,-1,1);
         graze=unit(state.graze);
         watch=unit(state.watch)*(1-graze);
-        bow=unit(state.bow)*(1-graze)*(1-watch);
+        bow=subject==WildFigure.Subject.FOX ? unit(state.bow):unit(state.bow)*(1-graze)*(1-watch);
         run=unit((speed-.55)*2.5);
         legs=subject==WildFigure.Subject.STAG
             ?new Leg[]{leg(false,false),leg(false,true),leg(true,false),leg(true,true)}
@@ -137,20 +139,37 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             return true;
         }
         double focus=(1-graze)*(1-bow);
+        // A bolt starts at the hooves. Let the muzzle clear the ground
+        // before leaning into the run, even on an interrupted bite.
+        double lean=run*(1-graze);
         switch(bone){
             case "body"->{
                 stack.translate(0,-.063+run*abs(sin(walk*.5))*.79+.096*sin(t*.08),0);
-                turn(stack,.077*run*sin(walk*.5+.6),0,.019*speed*sin(walk*.6662));
+                turn(stack,.077*lean*sin(walk*.5+.6),0,.019*speed*sin(walk*.6662));
             }
             case "neck"->turn(stack,-.014*sin(t*.08)-graze*(baby?1.79:1.96)+watch*.191
-                -bow*.98-run*.316,look*.42*focus,0);
+                -bow*.98-lean*.316,look*.42*focus,0);
+            case "nape"->{
+                stack.translate(0,0,-.31*graze);
+                turn(stack,.16*graze+.081*lean+.027*sin(t*.11),0,0);
+                stack.scale(1,1,(float)(1-.23*graze));
+            }
+            case "hackle"->{
+                turn(stack,.54*graze+.19*bow+.094*lean+.036*sin(t*.11-.62),0,0);
+                stack.scale(1,1,(float)(1-.39*graze));
+            }
             case "head"->{
-                turn(stack,graze*.67-watch*.14+bow*.31+run*.21+pitch*.43*focus,
+                turn(stack,graze*.67-watch*.14+bow*.31+lean*.21+pitch*.43*focus,
                      look*.53*focus+.024*sin(t*.041),
                      .038*graze*sin(t*.91)+.133*bow*sin(t*.53));
                 if(baby)grow(stack,1.16);
             }
             case "jaw"->turn(stack,-.02-graze*(.053+.047*sin(t*.91)),0,0);
+            case "tongue"->{
+                double bite=ease((graze-.89)/.11)*ease((sin(t*.91)+.34)/1.34);
+                if(bite<.06)return false;
+                stack.scale(1,1,(float)(bite*(baby?.91:1)));
+            }
             case "ear_left","ear_right"->{
                 int s=bone.endsWith("left")?1:-1;
                 double flick=unit(sin(t*.071+s*1.19)*9-8);
@@ -180,21 +199,33 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case "ear_left","ear_right"->{
                 int side=bone.endsWith("left")?1:-1;
                 double twitch=unit(sin(t*.078+side*1.11)*5-4);
-                turn(stack,-.84*alert+.33*air+.111*speed-.094*side-.16*twitch,
-                    side*(.087+.11*sin(.057*t+side)-.17*twitch),-side*(.11+.14*alert));
+                // The far ear listens higher while the near one stays
+                // swept along the back. During a bound both flatten.
+                double rest=.126*side*(1-.67*alert-.78*air);
+                turn(stack,-.046-.87*alert+.33*air+.087*speed-rest-.113*twitch,
+                    side*(.071+.083*sin(.057*t+side)-.16*twitch),-side*(.096+.13*alert));
             }
             case "tail"->turn(stack,-.33*air+.082*sin(t*.31),0,0);
             case "haunch_left","haunch_right"->{
                 stack.translate(0,air*.33,-alert*.69);
                 turn(stack,-stretch*1.17,0,0);
             }
-            case "heel_left","heel_right"->turn(stack,.29*stretch,0,0);
+            case "heel_left","heel_right"->{
+                // Haunch to hock (2.92 down, .5 back), then to the
+                // longest toe. Roll off it to extend and return onto it
+                // as the frost print appears, before the heel settles.
+                double swing=stretch*1.17;
+                double raised=2.92*(1-cos(swing))+.5*sin(swing)+.33*air;
+                double clearance=(.08+.39*max(rise,0))*air;
+                double roll=atan2(max(0,raised-clearance),4.22);
+                turn(stack,swing-roll,0,0);
+            }
             case "fore_left","fore_right"->{
                 double side=bone.endsWith("left")?1:-1;
-                turn(stack,-lift*.43+.69*alert+air*(.63-.33*rise)+.031*speed,
-                    side*.164*alert,side*.079*air);
+                turn(stack,-lift*.43+.253*alert+air*(.63-.33*rise)+.031*speed,
+                    side*.164*alert,-side*.113*alert+side*.079*air);
             }
-            case "paw_left","paw_right"->turn(stack,-1.33*alert-.76*air,0,0);
+            case "paw_left","paw_right"->turn(stack,-1.19*alert-.39*air,0,0);
             default->{}
         }
         return true;
@@ -277,6 +308,10 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         return true;
     }
 
+    static double foreAngle(double phase,double strength) {
+        return .21+sin(phase)*.93*strength+(1-strength)*(.51+sin(phase*.5)*.07);
+    }
+
     private boolean moth(String bone,PoseStack stack) {
         int side=bone.endsWith("left")?1:-1;
         double beat=sin(phase);
@@ -290,7 +325,7 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
             case "feeler_left","feeler_right"->turn(stack,.069*cos(phase+.21),
                 side*.087*sin(t*.21+side),0);
             case "fore_left","fore_right"->{
-                double fore=.21+beat*.93*strength+(1-strength)*(.51+sin(phase*.5)*.07);
+                double fore=foreAngle(phase,strength);
                 turn(stack,0,side*beat*.119*strength,side*fore);
             }
             case "hind_left","hind_right"->{
@@ -329,29 +364,33 @@ final class WildMotion implements BiPredicate<String,PoseStack> {
         }
         switch(bone) {
             case "body"->{
-                stack.translate(0,-1.04*sit+.116*trot*sin(stride*2),1.16*sit);
-                turn(stack,.62*sit,0,trot*.047*sin(stride));
+                stack.translate(0,-1.04*sit+.116*trot*sin(stride*2)-.27*bow+.19*watch,
+                    1.16*sit-.34*watch-.21*bow);
+                turn(stack,.62*sit-.047*bow+.039*watch,0,trot*.047*sin(stride)+.037*tilt);
             }
             case "head"->{
-                stack.translate(0,sit*1.87+.064*sin(.13*t),sit*1.47);
-                turn(stack,.62*pitch,.86*look,.046*sin(.089*t+.7)+.054*sit);
+                double study=unit(bow+watch+abs(tilt));
+                stack.translate(0,sit*2.26+.079*sin(.13*t)-.47*bow+.63*watch,
+                    sit*1.71-.98*watch-.74*bow);
+                turn(stack,.051+(.56-.24*study)*pitch-.43*bow+.073*watch,
+                     (.86-.14*bow)*look,.046*sin(.089*t+.7)+.054*sit+.216*tilt);
                 if(baby)grow(stack,1.22);
             }
             case "jaw"->turn(stack,-trot*(.082+.064*sin(.39*t)),0,0);
             case "ear_left","ear_right"->{
                 double side=bone.endsWith("left")?1:-1;
-                double flick=unit(sin(.091*t+.87*side)*5-4);
-                turn(stack,.379*trot+.093*sin(t*.086+side)-.081*side,
-                     side*(.33*flick-.17),side*(.08*sit-.19*flick-.11));
+                double twitch=unit(sin(.091*t+.87*side)*5-4);
+                turn(stack,.379*trot+.073*sin(t*.086+side)-.071*side+.79*bow-.17*watch,
+                     side*(.33*twitch-.13+.11*watch),side*(.037*sit-.19*twitch+.027-.24*bow));
             }
             case "tail"->{
-                stack.translate(0,-4.37*sit,.47*sit);
-                turn(stack,.16*trot,.134*sway*(1-sit)-1.885*sit,0);
+                stack.translate(0,-4.24*sit,.39*sit);
+                turn(stack,.16*trot,.134*sway*(1-sit)-1.885*sit+.31*flick*(1-.76*sit),0);
             }
-            case "brush"->turn(stack,.065*sin(.126*t),.12*sin(t*.091-.7)+.349*sit,0);
+            case "brush"->turn(stack,.065*sin(.126*t),.12*sin(t*.091-.7)+.349*sit+.24*flick,0);
             case "ember"->{
-                turn(stack,.094*sin(.216*t)-.19*sit,.173*sin(t*.091-1.4)+1.22*sit,
-                     .083*cos(t*.28));
+                turn(stack,.094*sin(.216*t)-.19*sit,.173*sin(t*.091-1.4)+1.22*sit-.13*flick,
+                     .083*cos(t*.28)+.19*flick);
                 stack.scale(1.09F,(float)(1.09+.048*sin(t*.31)),1.08F);
             }
             default->{}

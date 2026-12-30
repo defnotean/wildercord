@@ -20,8 +20,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import dev.wildercord.aura.world.TimberSound;
+import dev.wildercord.content.WildercordSounds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -116,6 +116,7 @@ public class TimbermaulBear extends EliteMonster {
 
 	public TimbermaulBear(EntityType<? extends TimbermaulBear> type, Level level) {
 		super(type, level, BossEvent.BossBarColor.RED);
+		TimberSound.prepare();
 		this.xpReward = 40;
 	}
 
@@ -366,12 +367,12 @@ public class TimbermaulBear extends EliteMonster {
 		}
 		getNavigation().stop();
 		if (calm) {
-			fight(nearest);
+			fight(level, nearest);
 		} else {
 			wary = nearest;
 			pose(TimbermaulRules.BLUFF, 0, 0);
 			faceTo(nearest);
-			playSound(SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.6F);
+			voice(level,"bluff",1.16F,1);
 		}
 	}
 
@@ -392,7 +393,9 @@ public class TimbermaulBear extends EliteMonster {
 		getLookControl().setLookAt(wary, 30, 30);
 		long in = since();
 		if (in % 20 == 0 && in > 0) {
-			playSound(SoundEvents.POLAR_BEAR_WARNING, 1.6F, 0.6F + random.nextFloat() * 0.1F);
+			float effort=.98F+random.nextFloat()*.08F;
+			if(in==20)voice(level,"breath",.71F,effort);
+			else if(in==40)voice(level,"growl",.96F,effort);
 		}
 		double distance = distanceTo(wary);
 		if (TimbermaulRules.letsGo(distance)) {
@@ -400,16 +403,16 @@ public class TimbermaulBear extends EliteMonster {
 			calmUntil = level.getGameTime() + TimbermaulRules.CALM_TICKS;
 			pose(TimbermaulRules.IDLE, 0, 0);
 		} else if (TimbermaulRules.crowds(distance) || in >= TimbermaulRules.BLUFF_TICKS) {
-			fight(wary);
+			fight(level, wary);
 			wary = null;
 		}
 	}
 
-	private void fight(LivingEntity victim) {
+	private void fight(ServerLevel level, LivingEntity victim) {
 		setTarget(victim);
 		settle();
 		rest = 6;
-		playSound(SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.5F);
+		voice(level,"growl",1.19F,.93F);
 	}
 
 	/** Between moves: closing in, standing planted a moment, then the next move off the deck. */
@@ -422,7 +425,7 @@ public class TimbermaulBear extends EliteMonster {
 		if (TimbermaulRules.roars(roused, getHealth(), getMaxHealth())) {
 			faceTo(target);
 			pose(TimbermaulRules.ROAR, TimbermaulRules.ROAR_TELL, TimbermaulRules.ROAR_TICKS);
-			playSound(SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.45F);
+			voice(level,"breath",1.24F,.79F);
 			return;
 		}
 		if (rest > 0) {
@@ -459,11 +462,7 @@ public class TimbermaulBear extends EliteMonster {
 		}
 		var contact=branch.advance(level,this,target,since());
 		if(contact==null)return;
-		sound(level,position(),switch(contact.beat().omen()){
-			case SPORE -> SoundEvents.SNIFFER_DIGGING;
-			case CLAW -> SoundEvents.POLAR_BEAR_WARNING;
-			default -> SoundEvents.WOOD_BREAK;
-		},1.65F,.57F+contact.index()*.145F);
+		TimberSound.branch(level,this,contact);
 		for(var p:prey(level,22)){
 			if(!contact.hits(p) || !hasLineOfSight(p))continue;
 			if(hit(level,p,contact.beat().share()*(move()==TimbermaulRules.SPORES?7:9)))
@@ -512,7 +511,7 @@ public class TimbermaulBear extends EliteMonster {
 		if(form!=null){
 			pose(move,form.contact(0),form.duration());
 			branch=new EncounterExchange(form,level,this,target,position(),21,roused?0xff934a:0xffc86e);
-			sound(level,position(),SoundEvents.POLAR_BEAR_WARNING,1.33F,.53F);
+			TimberSound.warn(level,this);
 			return true;
 		}
 		switch (move) {
@@ -520,17 +519,17 @@ public class TimbermaulBear extends EliteMonster {
 				entityData.set(SIDE, random.nextBoolean() ? 1 : -1);
 				int tell = roused ? TimbermaulRules.ROUSED_RAKE_TELL : TimbermaulRules.RAKE_TELL;
 				pose(move, tell, tell + TimbermaulRules.RAKE_SWEEP + TimbermaulRules.RAKE_RECOVER);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.2F, 0.85F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.SNAP -> {
 				int tell = roused ? TimbermaulRules.ROUSED_SNAP_TELL : TimbermaulRules.SNAP_TELL;
 				pose(move, tell, tell + TimbermaulRules.SNAP_LUNGE + TimbermaulRules.SNAP_RECOVER);
-				sound(level, position(), SoundEvents.POLAR_BEAR_AMBIENT, 1.5F, 0.45F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.CRUSH -> {
 				int tell = roused ? TimbermaulRules.ROUSED_CRUSH_TELL : TimbermaulRules.CRUSH_TELL;
 				pose(move, tell, tell + TimbermaulRules.CRUSH_RECOVER);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.5F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.POUNCE -> {
 				var goal=leap(level,target);
@@ -538,7 +537,7 @@ public class TimbermaulBear extends EliteMonster {
 				spot=goal;
 				int tell = roused ? TimbermaulRules.ROUSED_POUNCE_TELL : TimbermaulRules.POUNCE_TELL;
 				pose(move, tell, tell + TimbermaulRules.POUNCE_FLIGHT + TimbermaulRules.POUNCE_RECOVER);
-				sound(level, position(), SoundEvents.HOGLIN_ANGRY, 1.3F, 0.5F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.CHARGE -> {
 				if (!onGround()) {
@@ -546,23 +545,23 @@ public class TimbermaulBear extends EliteMonster {
 				}
 				int tell = roused ? TimbermaulRules.ROUSED_CHARGE_TELL : TimbermaulRules.CHARGE_TELL;
 				pose(move, tell, tell + TimbermaulRules.CHARGE_RUN + TimbermaulRules.CHARGE_RECOVER);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.55F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.LOG -> {
 				int tell = roused ? TimbermaulRules.ROUSED_LOG_TELL : TimbermaulRules.LOG_TELL;
 				logsLeft = roused ? 2 : 1;
 				pose(move, tell, tell + TimbermaulRules.LOG_RECOVER + (roused ? TimbermaulRules.LOG_AGAIN : 0));
-				sound(level, position(), SoundEvents.ROOTED_DIRT_BREAK, 1.4F, 0.6F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.DIG -> {
 				int tell = roused ? TimbermaulRules.ROUSED_DIG_TELL : TimbermaulRules.DIG_TELL;
 				pose(move, tell, tell + TimbermaulRules.DIG_SPRAY + TimbermaulRules.DIG_RECOVER);
-				sound(level, position(), SoundEvents.POLAR_BEAR_AMBIENT, 1.4F, 0.6F);
+				TimberSound.warn(level,this);
 			}
 			case TimbermaulRules.HUG -> {
 				spot = floor(position().add(dir.scale(TimbermaulRules.HUG_AHEAD)));
 				pose(move, TimbermaulRules.HUG_TELL, TimbermaulRules.HUG_TELL + TimbermaulRules.HUG_FALL);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.6F);
+				TimberSound.warn(level,this);
 			}
 			default -> {
 				return false;
@@ -591,8 +590,7 @@ public class TimbermaulBear extends EliteMonster {
 		int into=(int)(s-tell);
 		if(into<TimbermaulRules.RAKE_SWEEP){
 			if(into==0){
-				sound(level,position(),SoundEvents.PLAYER_ATTACK_SWEEP,1.4F,.55F);
-				sound(level,position(),SoundEvents.POLAR_BEAR_WARNING,1.2F,.9F);
+				sound(level,TimberRake.tip(position(),dir,side,0),"timbermaul_claw",1.14F,side>0?1.06F:.94F);
 			}
 			var before=TimberRake.tip(position(),dir,side,into);
 			var now=TimberRake.tip(position(),dir,side,into+1);
@@ -604,7 +602,6 @@ public class TimbermaulBear extends EliteMonster {
 				if(hit(level,victim,TimbermaulRules.RAKE_DAMAGE)){
 					struck.add(victim.getUUID());
 					shove(victim,right.scale(-side*TimbermaulRules.RAKE_THROW).add(dir.scale(.3)),.3);
-					sound(level,victim.position(),SoundEvents.PLAYER_ATTACK_STRONG,1,.7F);
 				}
 			}
 			return;
@@ -615,7 +612,7 @@ public class TimbermaulBear extends EliteMonster {
 			entityData.set(SIDE, -side);
 			pose(TimbermaulRules.RAKE, TimbermaulRules.RAKE_BACK_TELL,
 				TimbermaulRules.RAKE_BACK_TELL + TimbermaulRules.RAKE_SWEEP + TimbermaulRules.RAKE_RECOVER);
-			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.3F, 0.95F);
+			voice(level,"effort",.78F,1.17F);
 			return;
 		}
 		if (left == 0) {
@@ -643,8 +640,7 @@ public class TimbermaulBear extends EliteMonster {
 			face(dir);
 			setDeltaMovement(dir.x * TimbermaulRules.SNAP_STRIDE, getDeltaMovement().y, dir.z * TimbermaulRules.SNAP_STRIDE);
 			if (into == 0) {
-				sound(level, position(), SoundEvents.FOX_BITE, 1.6F, 0.5F);
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.4F, 0.8F);
+				voice(level,"bite",1.18F,again?1.14F:.97F);
 			}
 			double travelled = position().subtract(from).dot(dir);
 			double reach = Math.min(TimbermaulRules.SNAP_LENGTH, travelled + 2.5);
@@ -656,7 +652,6 @@ public class TimbermaulBear extends EliteMonster {
 					&& Math.abs(victim.getY() - getY()) < 2.5 && hit(level, victim, TimbermaulRules.SNAP_DAMAGE)) {
 					struck.add(victim.getUUID());
 					shove(victim, dir.scale(0.6), 0.25);
-					sound(level, victim.position(), SoundEvents.FOX_BITE, 1.2F, 0.6F);
 				}
 			}
 			return;
@@ -666,7 +661,7 @@ public class TimbermaulBear extends EliteMonster {
 			again = true;
 			pose(TimbermaulRules.SNAP, TimbermaulRules.SNAP_AGAIN_TELL,
 				TimbermaulRules.SNAP_AGAIN_TELL + TimbermaulRules.SNAP_LUNGE + TimbermaulRules.SNAP_RECOVER);
-			sound(level, position(), SoundEvents.POLAR_BEAR_AMBIENT, 1.5F, 0.55F);
+			voice(level,"breath",.76F,1.13F);
 			return;
 		}
 		if (left == 0) {
@@ -691,8 +686,8 @@ public class TimbermaulBear extends EliteMonster {
 		if (s == tell) {
 			Omen.CLAW.fan(level,position(),dir,0,TimbermaulRules.CRUSH_RADIUS,
 				Math.toDegrees(Math.acos(TimbermaulRules.CRUSH_ARC)),Height.FULL,0xffb858,7,true);
-			sound(level, position(), SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6F, 0.7F);
-			sound(level, position(), groundSound(level, position()), 1.6F, 0.6F);
+			sound(level,position().add(dir.scale(1.04)).add(0,.12,0),"matter_slam",1.2F,.82F);
+			surface(level,position().add(dir.scale(1.04)),.88F,.79F);
 			for (int a = -60; a <= 60; a += 20) {
 				for (double r = 1.5; r <= TimbermaulRules.CRUSH_RADIUS; r += 1.2) {
 					dirt(level, arcAt(a, r), 3, 0.25, 0.12);
@@ -713,7 +708,7 @@ public class TimbermaulBear extends EliteMonster {
 		if (roused && !again && s == tell + 4) {
 			again = true;
 			pose(TimbermaulRules.CRUSH, TimbermaulRules.CRUSH_AGAIN_TELL, TimbermaulRules.CRUSH_AGAIN_TELL + TimbermaulRules.CRUSH_RECOVER);
-			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.55F);
+			voice(level,"growl",1.03F,.98F);
 			return;
 		}
 		if (left == 0) {
@@ -758,7 +753,7 @@ public class TimbermaulBear extends EliteMonster {
 		if (into < TimbermaulRules.POUNCE_FLIGHT) {
 			if (into == 0) {
 				noPhysics = true;
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.7F);
+				voice(level,"effort",1.06F,.93F);
 				dirt(level, from, 14, 0.6, 0.15);
 			}
 			if(bound==null || !bound.advance(level,this,(int)into+1)){
@@ -781,8 +776,8 @@ public class TimbermaulBear extends EliteMonster {
 	private void land(ServerLevel level, @Nullable LivingEntity target) {
 		noPhysics = false;
 		Omen.CLAW.field(level,spot,0,TimbermaulRules.POUNCE_RADIUS,Height.FULL,0xfca962,6,true);
-		sound(level, spot, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.3F, 0.85F);
-		sound(level, spot, groundSound(level, spot), 1.5F, 0.6F);
+		sound(level,spot.add(0,.16,0),"timbermaul_paw",1.12F,.84F);
+		surface(level,spot,.95F,.89F);
 		dirt(level, spot, 30, 1.2, 0.2);
 		boolean caught = false;
 		for (LivingEntity victim : prey(level, TimbermaulRules.POUNCE_RADIUS + 1)) {
@@ -799,10 +794,10 @@ public class TimbermaulBear extends EliteMonster {
 			spot = next;
 			pose(TimbermaulRules.POUNCE, TimbermaulRules.POUNCE_AGAIN_TELL,
 				TimbermaulRules.POUNCE_AGAIN_TELL + TimbermaulRules.POUNCE_FLIGHT + TimbermaulRules.POUNCE_RECOVER);
-			sound(level, position(), SoundEvents.HOGLIN_ANGRY, 1.3F, 0.55F);
+			voice(level,"effort",.94F,.87F);
 		} else if (!caught) {
 			pose(TimbermaulRules.SPRAWLED, 0, TimbermaulRules.SPRAWLED_TICKS);
-			sound(level, position(), SoundEvents.POLAR_BEAR_HURT, 1.3F, 0.5F);
+			voice(level,"breath",.96F,.89F);
 		}
 	}
 
@@ -824,7 +819,7 @@ public class TimbermaulBear extends EliteMonster {
 			if (s % 5 == 0) {
 				// Pawing the ground, a forefoot dragged back.
 				dirt(level, position().add(dir.scale(1.0)), 6, 0.3, 0.12);
-				sound(level, position(), groundSound(level, position()), 1.0F, 0.7F);
+				if(s%10==0)surface(level,position().add(dir),.63F,.92F);
 			}
 			return;
 		}
@@ -834,11 +829,11 @@ public class TimbermaulBear extends EliteMonster {
 			face(dir);
 			setDeltaMovement(dir.x * TimbermaulRules.CHARGE_SPEED, getDeltaMovement().y, dir.z * TimbermaulRules.CHARGE_SPEED);
 			if (into == 0) {
-				sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.55F);
+				voice(level,"growl",1.23F,1.07F);
 			}
 			if (into % 3 == 0) {
 				dirt(level, position(), 6, 0.5, 0.1);
-				sound(level, position(), SoundEvents.POLAR_BEAR_STEP, 1.2F, 0.6F);
+				paw(level,(into/3&1)==0,.81F);
 			}
 			Vec3 right = new Vec3(-dir.z, 0, dir.x);
 			for (LivingEntity victim : prey(level, 3)) {
@@ -849,7 +844,6 @@ public class TimbermaulBear extends EliteMonster {
 					struck.add(victim.getUUID());
 					// Tossed off the side it stood to, and on along the way it runs.
 					shove(victim, right.scale(across >= 0 ? 0.9 : -0.9).add(dir.scale(0.6)), 0.5);
-					sound(level, victim.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.6F);
 				}
 			}
 			if (horizontalCollision && into > 2) {
@@ -864,7 +858,7 @@ public class TimbermaulBear extends EliteMonster {
 			faceTo(target);
 			pose(TimbermaulRules.CHARGE, TimbermaulRules.CHARGE_AGAIN_TELL,
 				TimbermaulRules.CHARGE_AGAIN_TELL + TimbermaulRules.CHARGE_RUN + TimbermaulRules.CHARGE_RECOVER);
-			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.6F);
+			voice(level,"bluff",1.02F,1.16F);
 			return;
 		}
 		if (left == 0) {
@@ -883,8 +877,8 @@ public class TimbermaulBear extends EliteMonster {
 		}
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_LEAVES.defaultBlockState()),
 			front.x, front.y + 2.5, front.z, 25, 1.2, 0.6, 1.2, 0.05);
-		sound(level, front, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 1.6F, 0.6F);
-		sound(level, front, SoundEvents.ANVIL_LAND, 0.6F, 0.5F);
+		surface(level,front,.9F,.87F);
+		sound(level,front.add(0,1,0),"matter_crush",1.21F,.86F);
 		pose(TimbermaulRules.DAZED, 0, TimbermaulRules.DAZED_TICKS);
 	}
 
@@ -926,7 +920,7 @@ public class TimbermaulBear extends EliteMonster {
 				crossing(level,position().add(dir.scale(1.5)),TimbermaulRules.LOG_LENGTH,TimbermaulRules.LOG_WIDTH,
 					Omen.TAIGA,TimbermaulRules.LOG_LOCK+28,true);
 			if (s % 4 == 0) {
-				sound(level, position(), SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.7F);
+				if(s%12==0)sound(level,TimberSound.at(this,"paw_right"),"matter_strain",.53F,.87F);
 				dirt(level, position().add(dir.scale(1.4)), 5, 0.6, 0.1);
 			}
 			return;
@@ -944,8 +938,8 @@ public class TimbermaulBear extends EliteMonster {
 	private void roll(ServerLevel level) {
 		logsLeft--;
 		Vec3 start = floor(position().add(dir.scale(1.5)));
-		sound(level, start, SoundEvents.WOOD_BREAK, 1.4F, 0.6F);
-		sound(level, start, SoundEvents.POLAR_BEAR_WARNING, 1.6F, 0.7F);
+		sound(level,start.add(0,.27,0),"matter_snap",1.07F,.88F);
+		voice(level,"effort",.91F,.91F);
 		dirt(level, start, 20, 1.0, 0.15);
 		Display.BlockDisplay shown = EntityTypes.BLOCK_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
 		if (shown == null) {
@@ -979,7 +973,7 @@ public class TimbermaulBear extends EliteMonster {
 				Vec3 at = log.at.add(0, 0.5, 0);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SPRUCE_LOG.defaultBlockState()),
 					at.x, at.y, at.z, 30, LOG_SPAN / 3, 0.3, LOG_SPAN / 3, 0.15);
-				sound(level, at, SoundEvents.WOOD_BREAK, 1.4F, 0.7F);
+				sound(level,at.add(0,.37,0),"matter_wood",1.02F,.86F);
 				log.shown.discard();
 				it.remove();
 				continue;
@@ -993,7 +987,7 @@ public class TimbermaulBear extends EliteMonster {
 				dirt(level, next, 3, LOG_SPAN / 3, 0.05);
 			}
 			if (tickCount % 4 == 0) {
-				sound(level, next, groundSound(level, next), 0.8F, 0.6F);
+				surface(level,next,.61F,.84F);
 			}
 			Vec3 right = new Vec3(-log.way.z, 0, log.way.x);
 			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
@@ -1005,7 +999,6 @@ public class TimbermaulBear extends EliteMonster {
 					&& hit(level, victim, TimbermaulRules.LOG_DAMAGE)) {
 					log.hit.add(victim.getUUID());
 					shove(victim, log.way.scale(0.8), 0.4);
-					sound(level, victim.position(), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.9F, 0.8F);
 				}
 			}
 		}
@@ -1044,15 +1037,15 @@ public class TimbermaulBear extends EliteMonster {
 				dirt(level, position().add(dir.scale(1.2)), 5, 0.4, 0.1);
 			}
 			if (s % 5 == 0) {
-				sound(level, position(), SoundEvents.SNIFFER_DIGGING, 1.4F, 0.6F);
+				if(s%10==0)sound(level,TimberSound.at(this,"heel_left"),"matter_slide",.61F,.97F);
 			}
 			return;
 		}
 		long into = s - tell;
 		if (into < TimbermaulRules.DIG_SPRAY) {
 			if (into == 0) {
-				sound(level, position(), SoundEvents.ROOTED_DIRT_BREAK, 1.6F, 0.5F);
-				sound(level, position(), groundSound(level, position()), 1.6F, 0.6F);
+				sound(level,TimberSound.at(this,"heel_right"),"matter_grains",1.03F,.92F);
+				surface(level,position().subtract(dir),.69F,.91F);
 			}
 			if (into % 2 == 0) {
 				BlockParticleOption earth = new BlockParticleOption(ParticleTypes.BLOCK, ground(level, position()));
@@ -1097,7 +1090,7 @@ public class TimbermaulBear extends EliteMonster {
 		}
 		face(dir);
 		if (s - tell == TimbermaulRules.HUG_FALL - 1) {
-			sound(level, spot, groundSound(level, spot), 1.6F, 0.5F);
+			surface(level,spot,1.12F,.78F);
 			dirt(level, spot, 20, 1.0, 0.1);
 			LivingEntity caught = null;
 			double best = Double.MAX_VALUE;
@@ -1113,10 +1106,10 @@ public class TimbermaulBear extends EliteMonster {
 				pinned = caught.getUUID();
 				broke = 0;
 				pose(TimbermaulRules.PINNED, 0, TimbermaulRules.HUG_HOLD);
-				sound(level, spot, SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.5F);
+				voice(level,"growl",1.03F,.96F);
 			} else {
 				pose(TimbermaulRules.SPRAWLED, 0, TimbermaulRules.SPRAWLED_TICKS);
-				sound(level, position(), SoundEvents.POLAR_BEAR_HURT, 1.3F, 0.5F);
+				voice(level,"breath",1.04F,.86F);
 			}
 			return;
 		}
@@ -1148,18 +1141,18 @@ public class TimbermaulBear extends EliteMonster {
 			pinned = null;
 			shove(victim, dir.scale(0.3), 0.2);
 			pose(TimbermaulRules.SPRAWLED, 0, TimbermaulRules.SPRAWLED_TICKS);
-			sound(level, position(), SoundEvents.POLAR_BEAR_HURT, 1.4F, 0.55F);
+			voice(level,"effort",.84F,1.16F);
 			return;
 		}
 		long s = since();
 		if (s > 0 && s % TimbermaulRules.HUG_MAUL_EVERY == 0 && hit(level, victim, TimbermaulRules.HUG_MAUL)) {
-			sound(level, spot, SoundEvents.POLAR_BEAR_WARNING, 1.3F, 0.7F);
+			voice(level,"bite",.91F,1.12F);
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 0.5, victim.getZ(), 8, 0.3, 0.2, 0.3, 0.2);
 		}
 		if (left == 0) {
 			pinned = null;
 			shove(victim, dir.scale(TimbermaulRules.HUG_THROW), 0.5);
-			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 1.8F, 0.6F);
+			voice(level,"effort",.85F,.85F);
 			settle();
 		}
 	}
@@ -1174,8 +1167,7 @@ public class TimbermaulBear extends EliteMonster {
 		if (s == TimbermaulRules.ROAR_TELL) {
 			mood(true);
 			Omen.CLAW.field(level,position(),0,TimbermaulRules.ROAR_RADIUS,Height.FULL,0xffb759,7,true);
-			sound(level, position(), SoundEvents.RAVAGER_ROAR, 2.0F, 0.7F);
-			sound(level, position(), SoundEvents.POLAR_BEAR_WARNING, 2.0F, 0.45F);
+			voice(level,"roar",1.44F,.95F);
 			level.sendParticles(MOSS, getX(), getY() + 1.5, getZ(), 30, 1.6, 0.6, 1.6, 0.2);
 			level.sendParticles(ParticleTypes.CLOUD, getX() + dir.x * 1.6, getY() + 2.2, getZ() + dir.z * 1.6, 20, 0.8, 0.4, 0.8, 0.1);
 			for (LivingEntity victim : prey(level, TimbermaulRules.ROAR_RADIUS)) {
@@ -1209,7 +1201,13 @@ public class TimbermaulBear extends EliteMonster {
 
 	/** A blow from it, scaled to its tier; whether it landed. */
 	private boolean hit(ServerLevel level, LivingEntity victim, double damage) {
-		return victim.hurtServer(level, damageSources().mobAttack(this), tier().hit(damage));
+		float hp=victim.getHealth(),ward=victim.getAbsorptionAmount();
+		boolean admitted=victim.hurtServer(level, damageSources().mobAttack(this), tier().hit(damage));
+		if(admitted && (victim.getHealth()<hp || victim.getAbsorptionAmount()<ward)){
+			var mark=victim.getBoundingBox().getCenter();
+			sound(level,mark,victim.getArmorValue()>0?"yard_plates":"yard_check",.84F,.91F);
+		}
+		return admitted;
 	}
 
 	/** Whoever it struck thrown across the ground and up. */
@@ -1247,12 +1245,21 @@ public class TimbermaulBear extends EliteMonster {
 		return state.isAir() ? Blocks.PODZOL.defaultBlockState() : state;
 	}
 
-	private SoundEvent groundSound(ServerLevel level, Vec3 at) {
-		return ground(level, at).getSoundType().getBreakSound();
+	private void sound(ServerLevel level,Vec3 at,String key,float gain,float pitch) {
+		TimberSound.play(level,this,at,key,gain,pitch);
 	}
 
-	private void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
-		level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
+	private void voice(ServerLevel level,String call,float gain,float pitch) {
+		sound(level,TimberSound.at(this,"jaw"),"timbermaul_"+call,gain,pitch);
+	}
+
+	private void surface(ServerLevel level,Vec3 at,float gain,float pitch) {
+		sound(level,at.add(0,.13,0),TimberSound.footing(ground(level,at)),gain,pitch);
+	}
+
+	private void paw(ServerLevel level,boolean left,float gain) {
+		var foot=TimberSound.at(this,left?"paw_left":"paw_right");
+		sound(level,foot,"timbermaul_paw",gain,left?.96F:1.04F);
 	}
 
 	private void dirt(ServerLevel level, Vec3 at, int count, double spread, double speed) {
@@ -1275,7 +1282,7 @@ public class TimbermaulBear extends EliteMonster {
 			// Struck hard while reared up tall, it goes over on its back.
 			noPhysics = false;
 			pose(TimbermaulRules.TOPPLED, 0, TimbermaulRules.TOPPLED_TICKS);
-			playSound(SoundEvents.RAVAGER_STUNNED, 1.4F, 0.6F);
+			sound(level,position().add(0,.23,0),"matter_slam",1.04F,.81F);
 			dirt(level, position(), 24, 1.2, 0.15);
 		} else if (move == TimbermaulRules.PINNED) {
 			broke += Math.max(0, before - getHealth());
@@ -1316,22 +1323,40 @@ public class TimbermaulBear extends EliteMonster {
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return SoundEvents.POLAR_BEAR_AMBIENT;
+		return WildercordSounds.kit("timbermaul_breath");
 	}
 
 	@Override
 	public float getVoicePitch() {
-		return 0.55F + random.nextFloat() * 0.1F;
+		return .95F + random.nextFloat() * .1F;
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.POLAR_BEAR_HURT;
+		return level().isClientSide()?null:WildercordSounds.kit("timbermaul_hurt");
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.POLAR_BEAR_DEATH;
+		return level().isClientSide()?null:WildercordSounds.kit("timbermaul_death");
+	}
+
+	@Override
+	public void makeSound(@Nullable SoundEvent sound) {
+		if(sound==null)return;
+		String name;
+		if(sound==WildercordSounds.kit("timbermaul_breath"))name="breath";
+		else if(sound==WildercordSounds.kit("timbermaul_hurt"))name="hurt";
+		else if(sound==WildercordSounds.kit("timbermaul_death"))name="death";
+		else{
+			super.makeSound(sound);
+			return;
+		}
+		if(!(level() instanceof ServerLevel level))return;
+		float rate=getVoicePitch();
+		boolean resting=name.equals("breath");
+		if(resting && (move()!=TimbermaulRules.IDLE || getTarget()!=null))return;
+		voice(level,name,resting?.58F:name.equals("death")?1.17F:.85F,rate);
 	}
 
 	@Override
@@ -1339,8 +1364,13 @@ public class TimbermaulBear extends EliteMonster {
 		return 1.4F;
 	}
 
+	private boolean lead;
+
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		playSound(SoundEvents.POLAR_BEAR_STEP, 0.3F, 0.7F);
+		if(level() instanceof ServerLevel level && move()==TimbermaulRules.IDLE){
+			lead=!lead;
+			paw(level,lead,.46F);
+		}
 	}
 }

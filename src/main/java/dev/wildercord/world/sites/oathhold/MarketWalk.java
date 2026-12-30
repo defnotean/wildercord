@@ -53,8 +53,11 @@ final class MarketWalk {
     static MarketWalk returning(AfterWork day,BlockPos origin){
         return new MarketWalk(day,origin,null,0);
     }
-    static MarketWalk start(AfterWork day,BlockPos base,MarketStop stop,int room){
-        return new MarketWalk(day,base,stop,room);
+    static @Nullable MarketWalk start(AfterWork day,BlockPos base,MarketStop stop,int room){
+        var visit=new MarketWalk(day,base,stop,room);
+        // A library regular will take the familiar walk instead if
+        // there's no book nearby or the local desk is already taken.
+        return day.goal()==READ && visit.desk==null?null:visit;
     }
     private boolean secure(){
         return Knock.peaceful(p) && p.hurtTime==0 && !p.calledOut() && p.guardCue()==0 &&
@@ -231,7 +234,7 @@ final class MarketWalk {
     }
     boolean move(ServerLevel level,boolean urgent,long now){
         if(returning)return back(level,now);
-        if(urgent || !secure() || day.relief!=null || !MarketHours.canStay(day.goal()) ||
+        if(urgent || !secure() || day.relief!=null || !MarketHours.canStay(day.goal(),desk!=null || page!=null) ||
                 now<begun || now>=deadline || level.getOverworldClockTime()>=untilSky ||
                 level.isRaining()){
             turnHome();return true;

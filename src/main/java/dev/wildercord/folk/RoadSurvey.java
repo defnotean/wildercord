@@ -58,7 +58,11 @@ final class RoadSurvey {
             // existing watermill and rune library in every rotation.
             case MILLER -> block.is(Blocks.SMOKER) || block.is(Blocks.BARREL) && flour(level,at);
             case NETWEAVER,SHEPHERD -> block.is(Blocks.LOOM);
-            case TUTOR,DELVER,ASSAYER -> block.is(Blocks.SMITHING_TABLE);
+            case TUTOR -> block.is(Blocks.SMITHING_TABLE) || block.is(Blocks.CHISELED_STONE_BRICKS)
+                && level.getBlockState(at.above()).is(Blocks.CHERRY_LOG);
+            case ASSAYER -> block.is(Blocks.SMITHING_TABLE) || block.is(Blocks.STRIPPED_SPRUCE_LOG)
+                && assay(level,at);
+            case DELVER -> block.is(Blocks.SMITHING_TABLE);
             case RUNESMITH -> block.is(Runesmith.SCRIBING_DESK);
             case COURIER,SURVEYOR -> block.is(Blocks.CARTOGRAPHY_TABLE);
             case PAPERMAKER -> block.is(Blocks.CARTOGRAPHY_TABLE) || block.is(Blocks.DARK_OAK_FENCE)
@@ -67,6 +71,20 @@ final class RoadSurvey {
             case HERBALIST -> block.is(Blocks.BREWING_STAND);
             case LOOKOUT -> block.is(Blocks.FLETCHING_TABLE);
         };
+    }
+
+    /** Three log seats face the prospector's fire. Use the middle
+     * seat for a bench. A random stump isn't a work surface. */
+    private static boolean assay(ServerLevel level,BlockPos at){
+        for(var face:SIDES){
+            var fire=at.relative(face,3);
+            var side=face.getClockWise();
+            if(level.isLoaded(fire) && level.isLoaded(at.relative(side)) && level.isLoaded(at.relative(side,-1))
+                    && CampfireBlock.isLitCampfire(level.getBlockState(fire))
+                    && level.getBlockState(at.relative(side)).is(Blocks.STRIPPED_SPRUCE_LOG)
+                    && level.getBlockState(at.relative(side,-1)).is(Blocks.STRIPPED_SPRUCE_LOG))return true;
+        }
+        return false;
     }
 
     private static boolean flour(ServerLevel level,BlockPos at){

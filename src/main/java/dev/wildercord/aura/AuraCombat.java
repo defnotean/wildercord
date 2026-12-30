@@ -134,7 +134,10 @@ public final class AuraCombat {
 		double extra = Stance.finisher(player, living, swing, first);
 		float before = living.getHealth();
 		boolean critical = first && critical(player);
-		boolean hurtIt = hurt.apply((float) (amount + extra));
+		float total = (float) (amount + extra);
+		boolean hurtIt = first && living instanceof dev.wildercord.aura.world.SwordMaster master
+			? master.returnBlow(player, source, swing, damage, total, hurt)
+			: hurt.apply(total);
 		if (first && coated) {
 			Aura.spend(player, AuraRules.COAT_COST, "coat");
 		}

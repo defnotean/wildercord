@@ -1,4 +1,4 @@
-"""Regress the timing and reconstructed levels of the two plinth guardians."""
+"""Regress the timing and reconstructed levels of the plinth and roaming guardians."""
 import shutil
 import unittest
 from importlib.util import find_spec
@@ -17,7 +17,8 @@ class GuardianLevelsTest(unittest.TestCase):
         self.assertAlmostEqual(peak, -19)
         self.assertLessEqual(first, 18)
         valid[:128 * 91] = 0
-        for name in ("hollow_bell_toll_1", "kiln_widow_sherd_2", "kiln_widow_claw_1"):
+        for name in ("hollow_bell_toll_1", "kiln_widow_sherd_2", "kiln_widow_claw_1",
+                     "sandmaw_bite_3", "timbermaul_paw_2"):
             with self.assertRaisesRegex(ValueError, "late attack"):
                 sound.measure(name, valid)
         # The furnace's gradual intake is part of the warning.
@@ -38,8 +39,8 @@ class GuardianLevelsTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("ffmpeg"), "Encoded takes require FFmpeg")
     def test_encoded_alternates(self):
         groups = sound.check_levels()
-        self.assertEqual(len(groups), 12)
-        self.assertEqual(sum(map(len, groups.values())), 36)
+        self.assertEqual(len(groups), 32)
+        self.assertEqual(sum(map(len, groups.values())), 78)
 
 
 if __name__ == "__main__":

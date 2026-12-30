@@ -204,18 +204,22 @@ final class Admiralty {
                 p.post(15*s,26,t,27,BOOKSHELF);
                 p.put(15*s,28,t,LANTERN);
             }
-            p.along(s*3,25,-6,6,DARK_OAK_PLANKS);
+            // Leave a clerk's passage from the board to The Dry Papers.
+            p.along(s*3,25,-6,-3,DARK_OAK_PLANKS);
+            p.along(s*3,25,-1,6,DARK_OAK_PLANKS);
             // Each of the six officers has a place for a witness.
             // The clear footway at x=4 runs the length of the table.
-            for(int j:SIDES)p.post(5*s,25,2*j,28,STRIPPED_DARK_OAK_LOG);
+            p.post(5*s,25,2,28,STRIPPED_DARK_OAK_LOG);
             p.along(5*s,28,-4,4,STRIPPED_DARK_OAK_LOG);
+            p.put(5*s,28,-2,BRASS);
+            p.post(5*s,29,-2,34,IRON_CHAIN);
             for(int k=-1;k<=1;k++){
                 int z=4*k,clerk=z+(k<0?1:-1);
                 p.put(s*3,26,z,HEAVY_WEIGHTED_PRESSURE_PLATE);
                 p.stair(5*s,25,z,DARK_OAK_STAIRS,s<0?WEST:EAST);
                 p.stair(5*s,25,clerk,DARK_OAK_STAIRS,s<0?WEST:EAST);
                 p.put(5*s,28,z,GOLD);
-                p.put(3*s,26,z+2,LANTERN);
+                if(k!=-1)p.put(3*s,26,z+2,LANTERN);
             }
             for(var b:PilotChart.FLEET)if(s*b.south<0){
                 int z=b.east<0?-3:b.east==1?-1:3;

@@ -227,6 +227,7 @@ public final class WayRegionalTest extends BuildingGallery {
             check(before[0]>=16 && before[0]<105,"could not start shift "+before[0]);
             var actor=people.get(CAIRNKEEPER);
             WayLife.listen(actor,user(),false);
+            check(WayLife.home(actor,level).closerToCenterThan(actor.position(),1.5),"began beside the bench");
             before[0]=WayLife.worked(actor);
         });
         client.waitTicks(19);
@@ -234,6 +235,7 @@ public final class WayRegionalTest extends BuildingGallery {
             var actor=people.get(CAIRNKEEPER);
             check(WayLife.working(actor)<0 && WayLife.worked(actor)==before[0]
                 && WayLife.stored(actor)!=null,"made progress during a visit");
+            check(WayLife.home(actor,level).closerToCenterThan(actor.position(),1.5),"walked off during the visit");
             WayLife.listen(actor,user(),true);
             System.out.println("WAY paused at "+before[0]+" with material retained");
         });

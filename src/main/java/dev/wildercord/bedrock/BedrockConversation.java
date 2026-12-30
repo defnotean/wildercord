@@ -167,15 +167,18 @@ public final class BedrockConversation {
     /** Keep all references to the optional APIs off the regular class loading path. */
     private static final class Forms {
         static boolean open(UUID who,Prompt page,IntConsumer receive){
+            String body=page.location+"\n\n"+page.words+(page.stats.isEmpty()?"":"\n\n"+page.stats);
+            return send(who,choices(page.title,body,page.choices,receive));
+        }
+        static org.geysermc.cumulus.form.SimpleForm choices(String title,String content,List<String> labels,IntConsumer receive){
             var result=firstReply(receive);
-            var builder=org.geysermc.cumulus.form.SimpleForm.builder()
-                .title(page.title).content(page.location+"\n\n"+page.words+(page.stats.isEmpty()?"":"\n\n"+page.stats));
-            for(String choice:page.choices)builder.button(choice);
-            var form=builder.button("Leave")
+            var page=VisitorChoices.arrange(title,content,labels);
+            var builder=org.geysermc.cumulus.form.SimpleForm.builder().title(page.title()).content(page.body());
+            for(String choice:page.buttons())builder.button(choice);
+            return builder.button("Leave")
                 .validResultHandler(r->result.accept(r.clickedButtonId()))
-                .closedResultHandler(()->result.accept(page.choices.size()))
+                .closedResultHandler(()->result.accept(page.buttons().size()))
                 .invalidResultHandler(()->result.accept(-1)).build();
-            return send(who,form);
         }
         static boolean read(UUID who,String title,String words,int number,int count,IntConsumer receive){
             return send(who,history(title,words,number,count,receive));
@@ -511,13 +514,15 @@ public final class BedrockConversation {
     }
 
     private static boolean audible(ServerPlayer p,LivingEntity actor,Playback voice){
-        return p.isAlive() && !p.hasDisconnected() && actor.isAlive() && !actor.isRemoved() && !actor.isInvisibleTo(p)
+        return p.isAlive() && !p.hasDisconnected() && voice.cue.permits(p.getId(),p.isSpectator())
+            && actor.isAlive() && !actor.isRemoved() && !actor.isInvisibleTo(p)
             && voice.admits(p.getUUID(),p.getId(),p.distanceToSqr(actor),p.hasLineOfSight(actor));
     }
 
     private static void update(ServerPlayer p,Playback voice){
         long now=p.level().getGameTime();
         if(now>=voice.end()){p.removeAttached(Session.VOICE);return;}
+        if(!voice.cue.permits(p.getId(),p.isSpectator())){hush(p,voice.cue);return;}
         if(now<voice.cue.start() || voice.started && (p.tickCount&3)!=0)return;
         if(!(p.level().getEntity(voice.cue.id()) instanceof LivingEntity actor)
             || !actor.getUUID().equals(voice.cue.actor()) || !audible(p,actor,voice)){

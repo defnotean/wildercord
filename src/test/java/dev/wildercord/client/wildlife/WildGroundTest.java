@@ -157,4 +157,149 @@ final class WildGroundTest {
             }
         }
     }
+
+    @Test void aBoundRollsOverTheRearToesAndReturnsToThePrints() throws IOException {
+        var hare=new Field(Subject.HARE);
+        for(boolean young:new boolean[]{true,false}) {
+            var state=new WildlifeRenderState();
+            state.isBaby=young;
+            for(int i=0;i<=48;i++){
+                state.ageInTicks=i*4.59F;
+                state.alert=0;
+                state.xRot=(float)(40*sin(i*.25));
+                state.yRot=(float)(59*cos(i*.21));
+                state.walkAnimationSpeed=.49F;
+                state.air=i/48F;
+                for(int direction=-1;direction<=1;direction++) {
+                    state.rise=direction;
+                    grounded(hare,state,3);
+                    if(direction<=0 && state.air<=.5) {
+                        for(String foot:new String[]{"heel_left","heel_right"}){
+                            Extent paw=hare.at(foot);
+                            assertTrue(paw.low<.19,"landing "+state.air+" "+paw.low);
+                            assertTrue(paw.front<.84 && paw.back>0);
+                        }
+                    }
+                }
+                state.air=0;
+                state.alert=i/48F;
+                grounded(hare,state,.015);
+                if(i==48) {
+                    for(String foot:new String[]{"paw_left","paw_right"})
+                        assertTrue(hare.at(foot).low>1.7);
+                    assertTrue(hare.at("ear_left").high>hare.at("head").high+3.71);
+                }
+            }
+        }
+    }
+
+    @Test void headEarsAndBrushAnswerBothSidesWithoutUnplantingTheFox() throws IOException {
+        var fox=new Field(Subject.FOX);
+        var state=new WildlifeRenderState();
+        state.ageInTicks=19;
+        fox.draw(state);
+        var muzzle=fox.at("jaw");
+        var ear=fox.at("ear_left");
+        state.bow=1;
+        grounded(fox,state,.04);
+        assertTrue(fox.at("jaw").low<muzzle.low-1.93);
+        assertTrue(fox.at("ear_left").high<ear.high-.39);
+        state.bow=0;
+        state.watch=1;
+        fox.draw(state);
+        assertTrue(fox.at("jaw").front<muzzle.front-.91);
+        state.bank=state.alert=1;
+        fox.draw(state);
+        var raised=fox.at("ear_left");
+        var lowered=fox.at("ear_right");
+        var brush=fox.at("brush");
+        state.bank=state.alert=-1;
+        fox.draw(state);
+        assertTrue(raised.high>fox.at("ear_left").high+1);
+        assertTrue(lowered.high<fox.at("ear_right").high-1);
+        assertTrue(brush.left>fox.at("brush").left+1.47);
+        for(boolean young:new boolean[]{false,true}) {
+            state.isBaby=young;
+            for(int i=0;i<=64;i++){
+                state.ageInTicks=i*3.4F;
+                state.sit=i/64F;
+                state.walkAnimationPos=i*.68F;
+                state.walkAnimationSpeed=.94F;
+                state.alert=i%2==0?-1:1;
+                state.bank=(float)cos(i*.47);
+                state.bow=(float)max(0,sin(i*.12));
+                state.xRot=(float)(43*sin(i*.17));
+                state.yRot=(float)(61*cos(i*.71));
+                grounded(fox,state,.04);
+            }
+        }
+    }
+
+    @Test void aBiteTouchesTheGrassThenClearsTheStride() throws IOException {
+        var hart=new Field(Subject.STAG);
+        for(boolean calf:new boolean[]{false,true}) {
+            var state=new WildlifeRenderState();
+            state.isBaby=calf;
+            state.graze=1;
+            int mouthOpen=0;
+            double floor=Double.POSITIVE_INFINITY;
+            for(int i=0;i<=71;i++) {
+                state.ageInTicks=i*.93F;
+                grounded(hart,state,.04);
+                var nose=hart.at("head");
+                assertTrue(nose.low>.24 && nose.low<1.35,"grazing "+nose.low);
+                if(hart.bones.containsKey("tongue")) {
+                    mouthOpen++;
+                    floor=min(floor,hart.at("tongue").low);
+                }
+            }
+            assertTrue(mouthOpen>=27 && mouthOpen<53);
+            assertTrue(floor>.011 && floor<.59,"bite "+calf+" "+floor);
+            state.walkAnimationSpeed=1;
+            for(int i=0;i<=48;i++) {
+                state.graze=1-i/48F;
+                state.ageInTicks=i*1.71F;
+                state.walkAnimationPos=i*.83F;
+                state.xRot=(float)(43*sin(i*.51));
+                state.yRot=(float)(65*cos(i*.34));
+                state.shed=i>=39;
+                grounded(hart,state,1.99);
+                assertEquals(!state.shed,hart.bones.containsKey("horn_left"));
+                assertTrue(hart.at("horn_right").high>hart.at("head").high+2.33);
+                if(i>=6)assertFalse(hart.bones.containsKey("tongue"));
+            }
+        }
+    }
+
+    @Test void wingPairsOpenToShowTheMarkingsAndFoldInFlight() throws IOException {
+        var moth=new Field(Subject.MOTH);
+        for(float strength:new float[]{1,.47F,.1F}) {
+            var state=new WildlifeRenderState();
+            state.flapStrength=strength;
+            double wide=0,narrow=Double.POSITIVE_INFINITY;
+            for(int i=0;i<=64;i++) {
+                state.ageInTicks=i*1.27F;
+                state.flapPhase=(float)(i*PI/32);
+                state.yRot=(float)(65*sin(i*.34));
+                moth.draw(state);
+                for(String pair:new String[]{"fore","hind"}) {
+                    var a=moth.at(pair+"_left");
+                    var b=moth.at(pair+"_right");
+                    assertEquals(a.low,b.low,.002);
+                    assertEquals(a.high,b.high,.002);
+                    assertEquals(a.right,-b.left,.002);
+                    assertTrue(a.left>0 && b.right<0);
+                }
+                double span=moth.at("fore_left").right-moth.at("fore_right").left;
+                if(abs(WildMotion.foreAngle(state.flapPhase,strength))<.36){
+                    assertTrue(span>15.9,"wing breadth "+span);
+                    assertTrue(moth.at("hind_left").back>moth.at("abdomen").back+2.97);
+                }
+                wide=max(wide,span);
+                narrow=min(narrow,span);
+            }
+            assertTrue(wide-narrow>(strength==1?7.31:.41));
+            if(strength==1)assertTrue(wide>17.21 && narrow<9.33);
+        }
+    }
 }

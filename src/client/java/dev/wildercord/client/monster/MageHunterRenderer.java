@@ -24,7 +24,7 @@ public class MageHunterRenderer extends VindicatorRenderer {
     @Override
     public void extractRenderState(Vindicator mob,IllagerRenderState state,float partial){
         super.extractRenderState(mob,state,partial);
-        if(mob instanceof MageHunter hunter)TravellerView.capture(hunter.crossing(),state,partial,mob.level().getGameTime(),true);
+        if(mob instanceof MageHunter hunter)TravellerView.capture(hunter.crossing(),state,partial,hunter,true);
     }
     @Override
     protected @Nullable RenderType getRenderType(IllagerRenderState state,boolean visible,boolean translucent,boolean glowing){

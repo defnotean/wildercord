@@ -30,11 +30,18 @@ final class MarketHours {
             if(margin<0)return 0;
             int out=start+floorMod(day>>>6,margin+1);
             if(t<out || t>out+300)return 0;
+        }else if(plan==READ){
+            // AfterWork refines a free stroll to the resident's
+            // preferred activity. Don't displace a shift or a visit.
+            if(h.plan(sky,false,false,0,0)!=STROLL)return 0;
         }else if(plan!=STROLL && plan!=SHOP)return 0;
         return end-t>=MINIMUM?min(1210,end-t):0;
     }
     static boolean canStay(Task plan){
         return plan==STROLL || plan==SHOP || plan==DUTY;
+    }
+    static boolean canStay(Task plan,boolean reading){
+        return canStay(plan) || reading && plan==READ;
     }
     /** A worker may finish another small job while the stall opens.
      * Neither stopping the sun nor skipping the clock can extend

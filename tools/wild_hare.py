@@ -30,19 +30,19 @@ def pinna(head,s):
     # separate bevel, so the shell remains open from above and behind.
     ear=head.joint('ear_'+side(s),s*1.07,8.31,-3.91)
     stations=[(-4.34,1,8.16,.84,1.09),(-3.19,1.52,8.67,.99,1.34),
-              (-1.48,2.29,9.29,1.11,2.38),(.44,2.82,9.99,1.19,2.71),
-              (1.98,3.02,10.74,1.06,2.13),(3.33,3.14,11.33,.73,1.47),
-              (4.87,3.11,11.61,.16,.23)]
+              (-1.48,2.29,9.29,1.13,2.52),(.44,2.82,9.99,1.21,3.01),
+              (1.98,3.02,10.74,1.09,2.69),(3.33,3.14,11.33,.86,1.67),
+              (4.94,3.11,11.74,.16,.23)]
     for layer,materials in enumerate((('milk','milk','milk','mist','velvet','tip'),
                                       ('shadow','rose','rose','velvet','tip','tip'),
-                                      ('silk','inside','inside','rose','velvet','tip'))):
+                                      ('silk','inside','inside','inside','rose','tip'))):
         # Layer 1 draws the dark inner rim. Layer 2 catches the warm
         # light through the membrane and stops just before the rim.
         shape=[]
         for k,(z,x,y,w,h) in enumerate(stations):
             bend=x+(0 if layer==0 else w*(.413 if layer==1 else .493))
             width=w*(1 if layer==0 else .27)
-            height=h*(1 if layer==0 else .64 if layer==1 else .51)
+            height=h*(1 if layer==0 else .79 if layer==1 else .66)
             shape.append((z,bend*s,y,width,height,.28))
         keel(ear,tuple(reversed(materials)),*reversed(shape))
     taper(ear,'milk',(1.31*s,8.33,-3.97,.41), (1.87*s,8.39,-2.61,.56),
@@ -64,7 +64,7 @@ def face(b):
     for s in (-1,1):
         pinna(h,s)
         # Deep wine iris, almost invisible except along the lower rim.
-        eye(h,s,1.98,7.56,-5.57,1.29,1.54,31,'ruby')
+        eye(h,s,1.93,7.54,-5.61,1.34,1.61,36,'ruby')
         taper(h,'milk',(1.98*s,7.64,-4.27,.84),(2.41*s,7.68,-3.31,.71),
               (2.68*s,7.62,-2.29,.12))
         for i in range(3):
@@ -111,8 +111,12 @@ def rimehare():
         back=r.root.joint('haunch_'+side(s),s*1.84,3.99,2.39)
         bands(back,('mist','flake','lap','milk'),
               R(.56,1.86,2.67,.76,s*2.01,2.77),R(1.44,2.81,4.41,1,s*2.17,2.59),
-              R(3.09,2.99,4.9,1.05,s*2.14,2.09),R(4.41,2.49,3.87,.79,s*2.06,1.78),
-              R(5.17,1.29,2.06,.51,s*1.89,1.49))
+              R(3.09,3.29,5.01,1.08,s*2.14,2.09),R(4.41,2.81,4.34,.94,s*2.06,1.97),
+              R(5.73,1.47,2.49,.56,s*1.89,1.71))
+        taper(back,('mist','lap'),(2.13*s,5.13,3.23,.93),
+              (2.77*s,4.79,2.84,.84),(3.24*s,4.04,2.57,.091))
+        taper(back,'lap',(2.19*s,5.28,2.49,.97),
+              (2.83*s,4.83,1.71,.73),(3.39*s,3.81,1.47,.083))
         backpaw=back.joint('heel_'+side(s),s*2.19,1.07,2.89)
         paw(backpaw,s,2.36,0,3.09,1.63,4.13)
         arm=b.joint('fore_'+side(s),s*1.39,4.51,-2.13)
@@ -122,10 +126,14 @@ def rimehare():
         forepaw=arm.joint('paw_'+side(s),s*1.31,.94,-2.87)
         paw(forepaw,s,1.34,0,-2.51,1.29,1.62)
         for i in range(3):
-            z=-3.31+.41*i
-            x=s*(.66+.57*i)
-            taper(b,('milk','lap'),(x,6.64,z,1.86,1.44),(x*1.53,5.43,z-1.24,1.77,1.34),
-                  (x*1.68,3.13+.39*i,z-1.79,.067))
+            z=-3.37+.51*i
+            x=s*(.41+.59*i)
+            taper(b,('milk','lap','mist'),(x,6.54,z,1.76,1.41),
+                  (x*1.46,5.17,z-1.26,1.49,1.39),
+                  (x*1.31,4.09+.21*i,z-1.31,.97,1.11),
+                  (x*1.24,3.11+.27*i,z-1.13,.093))
+            taper(b,'milk',(x,5.47,z-.87,1.07),(x*1.28,4.86,z-1.56,1.06),
+                  (x*1.11,4.11+.27*i,z-1.97,.081))
         for i in range(3):
             taper(b,'milk',(s*(.56+i*.49),6.63-i*.16,-1.11,.73),
                   (s*(1.36+i*.39),6.53-i*.19,.63+i*.24,.06))

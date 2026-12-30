@@ -54,6 +54,11 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
             b.readUtf(96),b.readUnsignedByte());
     }
     public int range(){return switch(volume){case QUIET,PRIVATE->6;case STREET->13;case CALL->19;default->0;};}
+    /** A spectator can observe the street, never inherit a private turn.
+     * Recheck after the cue is queued, including if the player changed mode. */
+    public boolean permits(int viewer,boolean spectator){
+        return volume!=PRIVATE || listener==viewer && !spectator;
+    }
     public boolean audience(UUID viewer,@Nullable UUID partner,double distance,boolean visible){
         return volume>=QUIET && volume<STOP && (volume!=PRIVATE || viewer.equals(partner))
             && distance>=0 && distance<=range()*range()*(visible?1.:.066)
@@ -101,7 +106,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         if(!(actor.level() instanceof ServerLevel level) || !actor.isAlive() || actor.isRemoved())return 0;
         var line=Speech.get(key);
         if(line==null || !fits(actor,line) || volume<QUIET || volume>=STOP)return 0;
-        if(volume==PRIVATE && !(to instanceof ServerPlayer))return 0;
+        if(volume==PRIVATE && (!(to instanceof ServerPlayer guest) || guest.isSpectator()))return 0;
         if(to!=null && (to.level()!=level || !to.isAlive() || to.distanceToSqr(actor)>400))return 0;
         if(other!=null && (other.level()!=level || !other.isAlive() || other.distanceToSqr(actor)>400))other=null;
         stop(actor);
@@ -150,7 +155,8 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         if(level.getGameTime()>=take.until){actor.removeAttached(Data.CURRENT);return;}
         if(!actor.isAlive() || actor.isSleeping() || actor.hurtTime>0 || actor.isInLava()
             || take.owner!=null && (!(level.getEntity(take.line.listener) instanceof ServerPlayer p)
-                || !p.getUUID().equals(take.owner) || !p.isAlive() || p.distanceToSqr(actor)>36)){
+                || !p.getUUID().equals(take.owner) || !p.isAlive() || !take.line.permits(p.getId(),p.isSpectator())
+                || p.distanceToSqr(actor)>36)){
             stop(actor);return;
         }
         if(actor.tickCount%7==0)emit(actor,level,take);
@@ -158,7 +164,8 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
     private static void emit(LivingEntity actor,ServerLevel level,Take take){
         Utterance cue=take.line;
         for(var p:level.players()){
-            if(!p.isAlive() || p.distanceToSqr(actor)>cue.range()*cue.range() || take.told.contains(p.getUUID())
+            if(!p.isAlive() || !cue.permits(p.getId(),p.isSpectator())
+                || p.distanceToSqr(actor)>cue.range()*cue.range() || take.told.contains(p.getUUID())
                 || actor.isInvisibleTo(p) || !cue.audience(p.getUUID(),take.owner,p.distanceToSqr(actor),p.hasLineOfSight(actor)))continue;
             take.told.add(p.getUUID());
             p.setAttached(Data.LISTENING,through(p.getAttachedOrElse(Data.LISTENING,0L),take.until));

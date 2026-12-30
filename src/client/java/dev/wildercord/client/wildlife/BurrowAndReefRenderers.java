@@ -39,6 +39,10 @@ public final class BurrowAndReefRenderers {
 			super.extractRenderState(turtle, state, partial);
 			state.variant = turtle.getItemBySlot(EquipmentSlot.SADDLE).isEmpty() ? 0 : 1;
 			state.swim = Mth.lerp(partial, turtle.swimO, turtle.swim);
+			state.flapPhase = Mth.lerp(partial, turtle.strokeO, turtle.stroke);
+			state.watch = Mth.lerp(partial, turtle.reachO, turtle.reach);
+			state.bank = Mth.lerp(partial, turtle.foldO, turtle.fold);
+			state.alert = Mth.lerp(partial, turtle.urgencyO, turtle.urgency);
 			state.barding = MountBardingLayer.colour(turtle.getItemBySlot(EquipmentSlot.BODY));
 		}
 

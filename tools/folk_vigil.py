@@ -93,27 +93,31 @@ def spectacles(p):
 
 def bonnet(p):
     h=p.head
-    # Drawstring gathering the hair into a soft roll, tucked behind
-    # the crown. The coif runs all the way down to the nape.
+    # High gathered crown with two smaller folds falling towards the
+    # nape. Keep the face opening fixed while lifting the back of the cap.
     bands(h,'flax',R(26.716,6.775,3.65,1.201,0,2.094),
           R(29.39,10.421,5.79,1.787,0,2.883),
-          R(32.764,10.734,7.291,2.327,0,2.235),
-          R(34.693,8.38,6.44,2.17,0,1.779),
-          R(35.806,6.697,4.959,1.227,0,2.149),rx=-9)
+          R(33.041,10.497,7.08,2.227,0,2.594),
+          R(35.164,8.47,6.63,1.85,0,2.596),
+          R(36.596,6.291,5.043,1.171,0,2.985),rx=-5)
+    bands(h,U,R(35.454,6.973,4.854,1.39,0,2.661),
+          R(36.812,5.633,4.011,1.194,0,2.779),
+          R(37.059,4.673,3.214,.985,0,2.591))
     for i in range(9):
         t=i*pi/8
         x,z=5.069*cos(t),3.202+2.204*sin(t)
         bands(h,U,R(28.234,2.028,1.773,.41,x*.806,z-.867),
               R(30.079,2.342,2.204,.562,x,z+.033),
-              R(33.134,2.231,2.195,.613,x*.957,z-.072),
-              R(35.346,1.531,1.618,.425,x*.572,z-1.46))
+              R(33.479,2.131,2.275,.613,x*.938,z+.036),
+              R(35.816,1.733,1.874,.393,x*.732,z-.651),
+              R(36.372,1.236,1.411,.322,x*.515,z-1.041))
     # Two turned-back edges above each ear break the round cap into
     # three overlapping linen folds. Their high points recede at the nape.
     for s in S:
         for i in range(3):
-            y=28.942+i*1.849
+            y=28.942+i*2.047
             x=s*(5.198-i*.562)
-            z=.928+i*.834
+            z=.969+i*.942
             bands(h,'flax',R(y-.877,1.126,2.854,.312,x*.871,z-.588),
                   R(y-.332,1.657,4.038,.371,x,z),
                   R(y+1.81,1.628,3.761,.431,x*.81,z+.394),
@@ -122,7 +126,7 @@ def bonnet(p):
                   (x*.925,y+1.858,z-1.344),.524,.799,end=(.69,.473))
     # The centre is gently flattened by the drawstring. The narrower
     # outermost fold tucks behind the ear where the braid emerges.
-    crown=((0,33.442),(1.473,33.283),(2.844,32.77),(3.861,31.95),
+    crown=((0,33.94),(1.497,33.747),(2.861,33.195),(3.832,32.101),
            (4.339,30.606),(4.596,29.179),(4.488,27.823))
     for s in S:
         for i,((x,y),(u,v)) in enumerate(zip(crown,crown[1:])):
@@ -151,8 +155,8 @@ def bonnet(p):
         for i in (0,1):
             bevel(h,K,s*(3.371+i*.181),29.091-i*.393,-2.584,1.219,1.361,1.484,.327,
                   ry=13*s,rz=-s*19,north='curl')
-    bevel(h,'flax',0,34.023,-2.184,1.673,.576,1.271,.22,rx=-8)
-    bevel(h,'cranberry',0,34.153,-2.688,1.42,.179,.362,.154)
+    bevel(h,'flax',0,34.516,-2.184,1.673,.576,1.271,.22,rx=-8)
+    bevel(h,'cranberry',0,34.646,-2.688,1.42,.179,.362,.154)
     # A loose braid over the right shoulder. Its tail and red tie use
     # a separate pivot below the ear so looking about cannot lift them
     # from the bodice.
@@ -259,14 +263,14 @@ def bodice(p,f):
         x=f.shoulder*s
         b=p.arms[s]
         def r(y,w,d,z=0):return R(y,w,d,min(w,d)*.285,x,z)
-        bands(b,A,r(17.527,2.457,2.694),r(19.319,3.317,3.378),
+        bands(b,A,r(17.527,2.457,2.694),r(19.319,3.067,3.26),
               r(22.472,3.038,3.31),r(23.581,2.385,2.619),r(24.007,1.345,1.72))
-        bands(b,U,R(21.483,3.817,5.488,1.189,x,.063,-s*.419),
-              R(22.861,3.512,5.217,1.018,x,.025,-s*.414),
+        bands(b,U,R(21.483,3.415,5.016,1.046,x-s*.133,.063,-s*.419),
+              R(22.861,3.238,4.888,.934,x-s*.173,.025,-s*.414),
               R(24.537,2.622,3.979,.841,x-s*.421,.094,-s*.314),
               R(24.856,1.38,3.17,.579,x-s*1.117,0,-s*.214))
-        cut(b,U,R(21.731,3.899,5.606,1.157,x,.063,-s*.409),
-            R(22.757,3.716,5.477,1.046,x,.031,-s*.415),
+        cut(b,U,R(21.731,3.501,5.126,1.023,x-s*.133,.063,-s*.409),
+            R(22.757,3.437,5.085,1.017,x-s*.16,.031,-s*.415),
             north='rose_border',south='rose_border',east='rose_border',west='rose_border')
         hand(p,f,s,suffix,2.076)
         b=p.fore[s]
@@ -333,10 +337,10 @@ def basket(p,f):
     x=f.shoulder
     y=ELBOW-1.009
     a=p.fore[1].joint('willow',x,y,0)
-    x+=2.086
-    z=-3.964
+    x+=1.818
+    z=-4.251
     for s in S:
-        points=((x-2.151,y+1.638,.067),(x-1.422+s*2.237,y+.307,z*.29),
+        points=((x-1.883,y+1.638,.067),(x-1.422+s*2.237,y+.307,z*.29),
                 (x-.518+s*2.792,y-1.109,z*.699),
                 (x+s*2.914,y-2.13,z),(x+s*3.069,y-5.827,z))
         for lo,hi in zip(points,points[1:]):
@@ -425,8 +429,8 @@ def dipper(p,f):
 def gestures(p):
     # Her palm rests in front of the knot. The other elbow holds a
     # narrow angle to put the dipper by her temple, well clear of the brim.
-    r=hold(17,68,16,reach=28,swing=24,out=19)
-    l=hold(25,108,-4,reach=-11,out=18,roll=-25)
+    r=hold(16,69,17,reach=26,swing=23,out=16)
+    l=hold(23,109,-4,reach=-11,out=15,roll=-22)
     p.motion=[('plait',(2.7,1.8,2.1),.48),('drip',(1.036,.8,1.6),.37)]
     m=Motion(p,r,l,step=12,free=0,look=(2,-4,-3),greet='nod',
              breath=4.73,pace=1.257,phase=.34,torso=(-1,-2,0))

@@ -5,6 +5,9 @@ import dev.wildercord.folk.Life;
 import dev.wildercord.folk.Utterance;
 import dev.wildercord.mixin.FishingHookAccessor;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -68,8 +71,24 @@ final class FlyWatch {
         return !touched && sinceBite==1?MISSED:PENDING;
     }
     private boolean see(FishingHook hook){
-        return FiresideLine.wet(level,guest,hook) && route.testing(hook.position())
-            && host.hasLineOfSight(hook);
+        if(!FiresideLine.wet(level,guest,hook))return false;
+        if(route.testing(hook.position()) && host.hasLineOfSight(hook))return true;
+        // During the bite the float can plunge below the sightline over
+        // the coping. Someone already watching can still see the surface
+        // break, but only at the same wet, exposed column of the canal.
+        if(hook!=observed)return false;
+        var pos=hook.blockPosition();
+        if(!level.getFluidState(pos).is(FluidTags.WATER))return false;
+        if(level.getFluidState(pos.above()).is(FluidTags.WATER))pos=pos.above();
+        if(!level.isEmptyBlock(pos.above()))return false;
+        var surface=new Vec3(hook.getX(),pos.getY()+level.getFluidState(pos).getHeight(level,pos),hook.getZ());
+        return visibleDip(route,surface,hook.position()) &&
+            level.clip(new ClipContext(host.getEyePosition(),surface,ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,host)).getType()==HitResult.Type.MISS;
+    }
+    static boolean visibleDip(FlyBend route,Vec3 surface,Vec3 hook){
+        return route.testing(surface) && surface.x==hook.x && surface.z==hook.z
+            && surface.y>hook.y && surface.y-hook.y<=1.5;
     }
     private boolean witness(long now){
         var hook=guest.fishing;

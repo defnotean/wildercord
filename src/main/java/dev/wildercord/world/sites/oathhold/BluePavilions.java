@@ -61,8 +61,58 @@ final class BluePavilions {
             p.box(x-2,1,z,x+2,1,z,QUARTZ_BRICKS);
             for(int u=-2;u<=2;u++)p.put(x+u,2,z,Math.abs(u)==2?LANTERN:u==0?POTTED_CORNFLOWER:POTTED_AZURE_BLUET);
         }
+        rests(p);
         p.put(-717,1,62,GILDED_BLACKSTONE);
     }
+    private static void lookout(Stonework p){
+        // The coach is on trestles. From here the apprentice can
+        // see both hubs without standing in the way of a wheel.
+        p.box(-685,0,62,-682,0,68,PLANK);
+        p.along(-685,0,62,68,BRASS);
+        p.along(-682,0,62,68,BEAM);
+        for(int s:SIDES){
+            int z=65+s*3;
+            p.post(-682,1,z,5,BEAM);
+            p.put(-682,2,z,GOLD);
+            p.across(-685,5,z,-682,WOOD);
+            p.lamp(-685,4,z,1,false);
+            p.rib(-682,4,z,-683,5,z,WOOD);
+            for(int i=1;i<=3;i++)p.stair(-683,1,65+s*i,DARK_OAK_STAIRS,EAST);
+        }
+        p.along(-682,5,62,68,BEAM);
+        p.along(-685,5,62,68,BEAM);
+        for(int z=61;z<=69;z++){
+            int h=8-Math.abs(65-z)/2;
+            p.box(-686,h,z,-681,h,z,z%2==0?SILK:LINEN);
+            if(z%2==0)p.across(-686,h-1,z,-681,BRASS);
+        }
+        p.along(-683,6,61,69,WOOD);
+        p.put(-683,1,65,CARTOGRAPHY_TABLE);
+        p.put(-683,2,65,POTTED_BLUE_ORCHID);
+        p.put(-682,1,65,BARREL);
+        p.put(-682,2,65,LANTERN);
+    }
+
+    private static void rests(Stonework p){
+        // Left and right of Tulip's bench, clear of both wheel racks.
+        for(int i=0;i<3;i++){
+            p.stair(-716+i,1,57,DARK_OAK_STAIRS,NORTH);
+            p.stair(-715+i,1,68,DARK_OAK_STAIRS,SOUTH);
+        }
+        // Flowers at the backs of the customers' seats.
+        for(int x:new int[]{-713,-705,-686,-674}){
+            p.across(x,0,78,x+2,PLANK);
+            for(int i=0;i<3;i++)p.stair(x+i,1,78,DARK_OAK_STAIRS,NORTH);
+        }
+        for(int x=-660;x<=-659;x++)p.stair(x,1,78,DARK_OAK_STAIRS,NORTH);
+        for(int s:SIDES){
+            int z=64+s*6;
+            p.box(-705,0,z-1,-704,0,z+1,PLANK);
+            for(int x=-705;x<=-704;x++)p.stair(x,1,z,DARK_OAK_STAIRS,s<0?NORTH:SOUTH);
+        }
+        lookout(p);
+    }
+
     private static void tent(Stonework p,int kind){
         base(p,0,0,0,6,6,2,PLANK);
         p.box(-5,1,-4,5,4,-4,BEAM);
@@ -98,8 +148,11 @@ final class BluePavilions {
             p.lamp(3*s,6,4,2,false);
             p.post(4*s,1,-3,3,BARREL);
             p.put(3*s,1,-3,kind==1?SMOKER:kind==2?CARTOGRAPHY_TABLE:SMITHING_TABLE);
-            p.put(s,1,0,SPRUCE_STAIRS);
         }
+        // Service down the centre, two parties on either side. One
+        // row looks out over the goods, the other faces the first.
+        for(int x=1;x<=(kind==1?2:3);x++)p.stair(x,1,0,DARK_OAK_STAIRS,NORTH);
+        for(int z=-1;z<=0;z++)p.stair(-1,1,z,DARK_OAK_STAIRS,WEST);
         p.across(-3,1,3,3,PLANK);
         p.put(-3,2,3,kind==0?ANVIL:kind==1?CAKE:kind==2?POTTED_CORNFLOWER:GRINDSTONE);
         p.put(3,2,3,LANTERN);

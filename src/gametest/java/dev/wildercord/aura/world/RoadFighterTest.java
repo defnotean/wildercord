@@ -192,6 +192,70 @@ public final class RoadFighterTest extends BuildingGallery {
         }
     }
 
+    /** Let the knight find the gap himself. Read the walk clock on the
+     * tracked client before either participant has entered a weapon pass. */
+    private void approach(){
+        server(()->{
+            arm(false);
+            dummy=EntityTypes.IRON_GOLEM.create(level,EntitySpawnReason.EVENT);
+            put(dummy,10.2,-1.92,90);
+            hp=dummy.getHealth();
+        });
+        view("approach",2.38,1.52,4.82,2.38,1.37,-1.92);
+        int id=fighter.getId();
+        freeze(true);
+        try{
+            server(()->{
+                fighter.setNoAi(false);
+                fighter.setTarget(dummy);
+                ((FallenKnight)fighter).nextSlashAt=Long.MAX_VALUE;
+            });
+            boolean right=false,left=false;
+            int moving=0;
+            for(int i=0;i<100;i++){
+                next();
+                double distance=world.getServer().computeOnServer(s->{
+                    check(dummy.getHealth()==hp && !road.struck(),"injury before reaching the golem");
+                    return road.busy()?-1.0:(double)fighter.distanceTo(dummy);
+                });
+                if(distance<0)break;
+                int stance=client.computeOnClient(mc->{
+                    if(!(mc.level.getEntity(id) instanceof FallenKnight knight))return 0;
+                    var gait=knight.walkAnimation;
+                    if(gait.speed()<.35F || knight.crossing().busy())return 0;
+                    var heading=RoadStride.Heading.from(knight.getX()-knight.xo,knight.getZ()-knight.zo,knight.yBodyRot);
+                    var who=knight.crossing().figure();
+                    var step=RoadStride.step(who,who.waiting(),true,heading,knight.tickCount,
+                        gait.position(),gait.speed(),knight.getScale()*who.scale());
+                    var pose=FighterRig.pose(RoadForm.rest(step.ready(),step.ready(),0),true,
+                        who.scale(),who.weapon(),true);
+                    step.plant(pose,0);
+                    var a=RoadRecovery.footprint(pose,1);
+                    var b=RoadRecovery.footprint(pose,-1);
+                    check(Math.min(a.y(),b.y())<1.64F,"both boots above the road");
+                    return a.y()>2.09F?1:b.y()>2.09F?-1:0;
+                });
+                if(stance!=0){
+                    moving++;
+                    if(stance>0 && !right || stance<0 && !left){
+                        client.takeScreenshot(TestScreenshotOptions.of(stance>0?"road_stride_right":"road_stride_left")
+                            .disableCounterPrefix());
+                        if(stance>0)right=true;
+                        else left=true;
+                    }
+                }
+                if(right && left && distance<6){
+                    System.out.println("ROAD STRIDE both boots, "+moving+" moving poses, "+distance+" remaining");
+                    return;
+                }
+            }
+            throw new AssertionError("missing travelling step right="+right+" left="+left+" poses="+moving);
+        }finally{
+            server(()->{fighter.discard();dummy.discard();});
+            freeze(false);
+        }
+    }
+
     private void recordEnemy(String name,boolean hook,boolean dodge){
         server(()->enemy(hook));
         if(!dodge){
@@ -502,6 +566,27 @@ public final class RoadFighterTest extends BuildingGallery {
                 System.out.println("ROAD INTERRUPTION contact "+RoadRecovery.time(mark)+" settled "+release+" free "+age);
                 return;
             }
+            if(i==2){
+                // The return has already scored. Watch the blade, and
+                // the wounded partner, while the hilt changes sides.
+                var counter=knight.crossing();
+                int beat=world.getServer().computeOnServer(s->{
+                    var stop=counter.recovery();
+                    var move=counter.current();
+                    int at=(int)(tick-counter.start());
+                    check(move!=null && move.cut==RoadForm.Cut.RIPOSTE && stop!=null &&
+                        at>stop.time()+4,"missing the checked answer");
+                    var actor=move.actor;
+                    var blade=new Matrix4f().rotationY((180-counter.yaw())*FighterRig.RAD)
+                        .scale(actor.scale()/16).mul(stop.frame(at).weapon());
+                    check(!new BladeSweep(actor.weapon(),List.of(blade),actor.scale()).hits(
+                        knight.position(),fighter.getBoundingBox().deflate(.06)),"return passed through the wounded fighter");
+                    System.out.println("ROAD DISENGAGE "+at+" after "+stop.time()+" gap "+knight.distanceTo(fighter));
+                    return at;
+                });
+                int contact=world.getServer().computeOnServer(s->counter.reaction());
+                photo("disengage",tick,beat,knight.getId(),counter,contact);
+            }
             if(i==0 || i==4 || age==(int)release)photo("interrupted",tick,age);
         }
         throw new AssertionError("never left the interrupted wind-up");
@@ -730,6 +815,7 @@ public final class RoadFighterTest extends BuildingGallery {
         square("road",17);
         gallery();
         gate();
+        approach();
         recordEnemy("crown",false,false);
         recordEnemy("sidestep",false,true);
         recordEnemy("hook",true,false);

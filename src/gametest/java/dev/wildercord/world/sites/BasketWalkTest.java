@@ -36,7 +36,7 @@ public class BasketWalkTest extends ANewDay {
     protected OathholdCitizen resident(WashDay w){
         var a=w.lane();
         var list=level.getEntitiesOfClass(OathholdCitizen.class,
-            AABB.ofSize(pos(a.x(),1,a.z()),20,8,20),n->n.washer()==w);
+            AABB.ofSize(pos(a.x(),1,a.z()),40,20,40),n->n.washer()==w);
         check(list.size()==1,"residents "+w+" "+list.size());
         return list.getFirst();
     }
@@ -56,6 +56,10 @@ public class BasketWalkTest extends ANewDay {
         loaded(lane.x(),0,lane.z());
         client.waitFor(mc->Playbill.watching(mc.player)!=null,277);
         var f=WashDay.ALL.get(lane.id());
+        // The playbill and the streets are separate spawns. Wait explicitly
+        // for this keeper, including the walk to and from their home.
+        world.getServer().waitFor(s->!level.getEntitiesOfClass(OathholdCitizen.class,
+            AABB.ofSize(pos(lane.x(),1,lane.z()),40,20,40),n->n.washer()==f).isEmpty(),182);
         var prior=world.getServer().computeOnServer(s->{
             for(var q:List.of(lane,other)){
                 for(int u=-2;u<=2;u++)for(int v=-9;v<=9;v++){

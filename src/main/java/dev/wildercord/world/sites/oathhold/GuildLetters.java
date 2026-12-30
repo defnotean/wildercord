@@ -25,7 +25,7 @@ public record GuildLetters(List<Integer> entries){
             b->b.persistent(CODEC).copyOnDeath());
         static void init(){}
     }
-    static void init(){Data.init();}
+    static void init(){Data.init();ProofBook.init();}
     public static GuildLetters read(Player p){return p.getAttachedOrElse(Data.POST,EMPTY);}
     public GuildLetters{
         var rows=new ArrayList<Integer>(TRADES.length);

@@ -115,13 +115,46 @@ public final class LumiFirstRideTest extends BuildingGallery {
             System.out.println("LUMI bite="+n+" at="+steed.position()+" offer="+steed.offer()+" memory="+memory);
         });
     }
+    private void portrait(String tag,LumiSeahorse subject){
+        var server=world.getServer();
+        var point=server.computeOnServer(s->p.position());
+        int who=server.computeOnServer(s->subject.getId());
+        server(()->{
+            // Leave the animals where they swam. Look across the lagoon
+            // from the open side so neither the glass nor the near parent
+            // fills the camera.
+            p.teleportTo(level,subject.getX()>=0?-2.75:3.6,161.4,
+                    Math.clamp(subject.getZ()-1.92,.35,4.42),Set.of(),0,0,false);
+            p.setDeltaMovement(Vec3.ZERO);
+        });
+        client.waitFor(mc->mc.level.getEntity(who) instanceof LumiSeahorse,85);
+        for(int i=0;i<7;i++){
+            client.runOnClient(mc->{
+                var viewer=mc.player;
+                var target=mc.level.getEntity(who);
+                var ray=target.getBoundingBox().getCenter().subtract(viewer.getEyePosition());
+                viewer.setYRot((float)Math.toDegrees(Math.atan2(-ray.x,ray.z)));
+                viewer.setXRot((float)Math.toDegrees(Math.atan2(-ray.y,ray.horizontalDistance())));
+                mc.gui.toastManager().clear();
+                mc.gui.hud.getChat().clearMessages(false);
+            });
+            client.waitTicks(1);
+        }
+        server(()->check(subject.isAlive() && p.hasLineOfSight(subject),"lost subject "+tag));
+        client.takeScreenshot(TestScreenshotOptions.of(tag).disableCounterPrefix());
+        server(()->{
+            p.teleportTo(level,point.x,point.y,point.z,Set.of(),180,9,false);
+            p.setDeltaMovement(Vec3.ZERO);
+        });
+        client.waitTicks(4);
+    }
     @Override protected void record(){
         server(this::lagoon);
         world.getServer().waitFor(s->!p.isInvisible() && p.isEyeInFluid(FluidTags.WATER),105);
         server(this::spawn);
         bite(1);
         client.waitTicks(7);
-        client.takeScreenshot(TestScreenshotOptions.of("lumi_first_meal").disableCounterPrefix());
+        portrait("lumi_first_meal",steed);
     }
     private void locate(){
         var server=world.getServer();
@@ -154,6 +187,7 @@ public final class LumiFirstRideTest extends BuildingGallery {
         server.waitFor(s->{
             var young=level.getEntitiesOfClass(LumiSeahorse.class,steed.getBoundingBox().inflate(10),LumiSeahorse::isBaby);
             if(young.isEmpty())return false;
+            check(young.size()==1, "one foal from the courtship");
             foal=young.getFirst();
             return Life.history(foal).raisedBy(horse) && Life.history(foal).raisedBy(mate.getUUID());
         },230);
@@ -162,7 +196,7 @@ public final class LumiFirstRideTest extends BuildingGallery {
             check(!foal.isTamed() && !horse.equals(child),"copied parent identity or riding rights");
             System.out.println("LUMI natural foal="+child+" parents="+Life.history(foal).memories());
         });
-        client.takeScreenshot(TestScreenshotOptions.of("lumi_foal").disableCounterPrefix());
+        portrait("lumi_foal",foal);
     }
     private void dive(){
         var server=world.getServer();
@@ -231,7 +265,7 @@ public final class LumiFirstRideTest extends BuildingGallery {
             server(()->check(steed.offer().equals(paid) && !steed.isTamed(),"partial visit lost on relog"));
             bite(2);bite(3);
             client.waitTicks(14);
-            client.takeScreenshot(TestScreenshotOptions.of("lumi_trust").disableCounterPrefix());
+            portrait("lumi_trust",steed);
             court();
             dive();
             second=again.getWorldSave();

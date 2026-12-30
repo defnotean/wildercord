@@ -107,8 +107,13 @@ final class FlyLesson {
             baker.boatwatch()==story.actor(false) && tier.workplace().equals(site.tierPost()) &&
             baker.workplace().equals(site.post());
     }
+    // A passing shoulder can move someone a few pixels. Keep an active
+    // conversation in earshot, but require both hands at the table for work.
+    static boolean withinStep(boolean seated,double offset){
+        return offset>=0 && offset<(seated?.16:.00008);
+    }
     private boolean together(){
-        return tier.distanceToSqr(right)<.00008 && baker.distanceToSqr(left)<.00008
+        return withinStep(arrived,tier.distanceToSqr(right)) && withinStep(arrived,baker.distanceToSqr(left))
             && tier.hasLineOfSight(baker) && baker.hasLineOfSight(tier);
     }
     private @Nullable ServerPlayer guest(){
@@ -116,7 +121,7 @@ final class FlyLesson {
     }
     private void steer(OathholdCitizen a){
         var spot=a==tier?right:left;
-        if(!arrived && a.distanceToSqr(spot)>=.00008){
+        if(a.distanceToSqr(spot)>=.00008){
             site.walk(a,spot,a==tier);return;
         }
         NavePath.hold(a);a.atLamp(true);
@@ -299,6 +304,7 @@ final class FlyLesson {
             || !FolkTalk.listening(guest,turn.speaker().equals(tier.getUUID())?tier:baker)))turn=turn.release();
         speaker.tick(level,t);
         if(t<next || speaker.busy())return true;
+        if(!withinStep(false,tier.distanceToSqr(right)) || !withinStep(false,baker.distanceToSqr(left)))return true;
         if(book==null)return plan(t) || end();
         return (visit==TRIED?reunion():trial(t)) || end();
     }

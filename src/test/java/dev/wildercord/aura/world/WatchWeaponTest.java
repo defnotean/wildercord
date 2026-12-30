@@ -28,6 +28,7 @@ class WatchWeaponTest {
                 var p=WatchWeapon.pose(move,time,true,trained,1);
                 assertEquals(0,hand(p,1).distance(p.dominant()),.0024,move.name());
                 if(WatchWeapon.twoHands(move,time,trained)){
+                    assertEquals(0,p.slide(),.0001,move.name());
                     assertEquals(0,hand(p,-1).distance(p.lead()),.0024,move.name());
                     assertEquals(0,new Vector3f(0,p.gap(),0).rotate(p.rotation()).add(hand(p,1))
                         .distance(hand(p,-1)),.0031,move.name());
@@ -60,7 +61,11 @@ class WatchWeaponTest {
             float lift=OathSteel.vec(bones.getAsJsonObject("root").getAsJsonObject("position").get("0.0")).y;
             var angle=new Quaternionf(joints.get("body")).mul(joints.get("arm_right"))
                 .mul(joints.get("fore_right")).mul(joints.get("grip_right"));
-            var idle=new WatchWeapon.Pose(joints,lift,new Vector3f(),new Vector3f(),angle,0);
+            var leather=OathSteel.vec(bones.getAsJsonObject("gauntlet_hold").getAsJsonObject("position").get("0.0"));
+            var haft=OathSteel.vec(bones.getAsJsonObject("grip_right").getAsJsonObject("position").get("0.0"));
+            var idle=new WatchWeapon.Pose(joints,lift,new Vector3f(),new Vector3f(),angle,0,leather.y);
+            assertTrue(leather.y>5.5F);
+            assertEquals(0,new Vector3f(leather).rotate(joints.get("grip_right")).add(haft).length(),.002F);
             for(boolean trained:new boolean[]{false,true})for(var move:List.of(SET,STAND)){
                 var p=WatchWeapon.fromCue(move.send(300,0,trained),move==SET?0:move.duration,0);
                 for(int s:new int[]{1,-1}){
@@ -68,6 +73,9 @@ class WatchWeaponTest {
                     assertEquals(0,boot(idle,s).distance(boot(p,s)),.03,rig);
                 }
                 assertEquals(1,Math.abs(angle.dot(p.rotation())),.00001,rig);
+                assertEquals(leather.y,p.slide(),.001F,rig);
+                var tip=p.world(180,16).transformPosition(new Vector3f(0,-16.031F,-1.12F));
+                assertEquals(.096F,tip.y,.003F,rig);
             }
         }
     }
@@ -147,7 +155,7 @@ class WatchWeaponTest {
     }
     private static Vec3 wood(WatchWeapon.Pose p,float along){
         // Transform the centre line back into the breastplate's local coordinates.
-        var v=new Vector3f(0,along,-1.12F).rotate(p.rotation()).add(p.dominant())
+        var v=new Vector3f(0,along-p.slide(),-1.12F).rotate(p.rotation()).add(p.dominant())
             .sub(0,14.18F+p.lift(),0).rotate(new Quaternionf(p.body().get("body")).conjugate());
         return new Vec3(v.x,v.y,v.z);
     }
@@ -169,7 +177,7 @@ class WatchWeaponTest {
                     if(previous!=null)assertTrue(Math.abs(p.rotation().dot(previous))>.999,move.toString());
                     previous=p.rotation();
                     if(cut==0)for(int j=0;j<weapon.length;j+=3){
-                        v.set(weapon[j],weapon[j+1],weapon[j+2]).rotate(p.rotation()).add(p.dominant());
+                        v.set(weapon[j],weapon[j+1]-p.slide(),weapon[j+2]).rotate(p.rotation()).add(p.dominant());
                         if(v.y<-.02F)fail("grounded "+move+" "+t);
                     }
                 }

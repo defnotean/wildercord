@@ -148,8 +148,14 @@ public class JoryJourneyTest extends CrewWalkTest {
         client.waitTicks(5);
     }
     private void slot(int index){
-        client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(index));
-        client.waitTicks(5);
+        // A stage can issue supplies on the server while the client still
+        // remembers the last hotbar slot from before the journey.
+        client.runOnClient(mc->{
+            mc.player.getInventory().setSelectedSlot(index);
+            mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(index));
+        });
+        world.getServer().waitFor(s->user().getInventory().getSelectedSlot()==index,44);
+        client.waitTicks(3);
         server(()->check(user().getInventory().getSelectedSlot()==index,"wrong slot "+index));
     }
     private void stand(BlockPos feet,Vec3 target){
@@ -272,6 +278,16 @@ public class JoryJourneyTest extends CrewWalkTest {
             mill=orchard.localPosition(18,1,22);
             var press=JorySite.orchard(level,pot);
             check(press!=null && press.mill().equals(mill),"real orchard "+pot+" "+mill);
+            var old=level.getBlockState(mill.below());
+            try{
+                level.setBlock(mill.below(),net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState(),2);
+                check(press.equals(JorySite.orchard(level,pot)),"old press must still work");
+                level.setBlock(mill.below(),net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(),2);
+                check(JorySite.orchard(level,pot)==null,"a missing floor cannot carry a press");
+            }finally{
+                level.setBlock(mill.below(),old,2);
+            }
+            check(press.equals(JorySite.orchard(level,pot)),"repaired floor");
         });
         arrive(pot,null);
         stand(pot.north(),Vec3.atCenterOf(pot));

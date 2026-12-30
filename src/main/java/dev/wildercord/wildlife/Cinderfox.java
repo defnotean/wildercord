@@ -1,12 +1,19 @@
 package dev.wildercord.wildlife;
 
 import dev.wildercord.cast.Affinities;
+import dev.wildercord.cast.Targets;
+import dev.wildercord.duel.Duels;
+import dev.wildercord.folk.EmberCircle;
+import dev.wildercord.folk.Kindred;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
+import dev.wildercord.world.sites.oathhold.TournamentRound;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -17,6 +24,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -56,6 +65,15 @@ public class Cinderfox extends TamableAnimal {
 	/** The day it last gave a tuft to the brush (-1: never). */
 	private static final EntityDataAccessor<Long> DATA_BRUSHED = SynchedEntityData.defineId(Cinderfox.class, EntityDataSerializers.LONG);
 
+	private static final EntityDataAccessor<Long> GESTURE = SynchedEntityData.defineId(Cinderfox.class, EntityDataSerializers.LONG);
+	private EmberVisit visit;
+
+	void sign(long cue) { entityData.set(GESTURE, cue); }
+	long sign() { return entityData.get(GESTURE); }
+	private EmberSign last = EmberSign.NONE, current = EmberSign.NONE;
+	public EmberSign gesture(float partial) { return last.between(current, partial); }
+	@Nullable EmberCircle corner() { return visit == null ? null : visit.home(); }
+
 	/** Client: how far it has sat down, eased (this tick's and last tick's). */
 	public float sit, sitO;
 
@@ -67,9 +85,11 @@ public class Cinderfox extends TamableAnimal {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide()) {
+			last = current;
+			current = current.step(EmberSign.read(sign(), level().getGameTime(), 0));
 			sitO = sit;
 			sit = WildlifeRules.approach(sit, isInSittingPose() ? 1 : 0, 0.16F);
-		}
+		} else if (visit != null) visit.outside();
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -81,6 +101,7 @@ public class Cinderfox extends TamableAnimal {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_BRUSHED, -1L);
+		builder.define(GESTURE, 0L);
 	}
 
 	@Override
@@ -93,6 +114,8 @@ public class Cinderfox extends TamableAnimal {
 		goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.25, true));
 		goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.1, 10.0F, 2.0F));
 		goalSelector.addGoal(7, new BreedGoal(this, 1.0));
+		visit = new EmberVisit(this);
+		goalSelector.addGoal(7, visit);
 		goalSelector.addGoal(8, new TemptGoal(this, 1.1, this::tames, true));
 		goalSelector.addGoal(9, new WaterAvoidingRandomStrollGoal(this, 0.9));
 		goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -115,6 +138,24 @@ public class Cinderfox extends TamableAnimal {
 	}
 
 	// ------------------------------------------------------------------ taming and its owner
+
+	@Override
+	public void setTame(boolean tame, boolean applyEffects) {
+		super.setTame(tame, applyEffects);
+		if (visit != null) visit.ownerChanged();
+	}
+
+	@Override
+	public void setOwner(@Nullable LivingEntity owner) {
+		super.setOwner(owner);
+		if (visit != null) visit.ownerChanged();
+	}
+
+	@Override
+	public void setOwnerReference(@Nullable EntityReference<LivingEntity> owner) {
+		super.setOwnerReference(owner);
+		if (visit != null) visit.ownerChanged();
+	}
 
 	@Override
 	public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -140,9 +181,12 @@ public class Cinderfox extends TamableAnimal {
 			return InteractionResult.SUCCESS;
 		}
 		if (held.is(Items.BRUSH) && isOwnedBy(player)) {
-			if (!level().isClientSide()) {
-				if (brush((ServerLevel) level())) {
+			if (level() instanceof ServerLevel level && player instanceof ServerPlayer keeper) {
+				if (!isAlive() || isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
+						|| !player.isWithinEntityInteractionRange(this, .15) || !player.hasLineOfSight(this)) return InteractionResult.FAIL;
+				if (brush(level)) {
 					held.hurtAndBreak(16, player, hand.asEquipmentSlot());
+					if (visit != null) visit.groom(level, keeper);
 				} else {
 					player.sendOverlayMessage(Component.translatable("message.wildercord.cinderfox.brushed"));
 				}
@@ -163,7 +207,7 @@ public class Cinderfox extends TamableAnimal {
 	/** A brushing: today's Ember Tuft, if it hasn't given one today. */
 	public boolean brush(ServerLevel level) {
 		long today = WildlifeRules.day(level.getOverworldClockTime());
-		if (entityData.get(DATA_BRUSHED) == today || isBaby()) {
+		if (level() != level || !isAlive() || !isTame() || entityData.get(DATA_BRUSHED) == today || isBaby()) {
 			return false;
 		}
 		entityData.set(DATA_BRUSHED, today);
@@ -176,12 +220,30 @@ public class Cinderfox extends TamableAnimal {
 		return true;
 	}
 
+	/** Owner defence, retaliation and the physical bite all check the
+	 * current relationship. A change of keeper mid-leap counts too. */
 	@Override
 	public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
-		if (target instanceof TamableAnimal pet && pet.isTame() && pet.getOwner() == owner) {
-			return false;
-		}
-		return !(target instanceof Player victim && owner instanceof Player master && !master.canHarmPlayer(victim));
+		return owner == getOwner() && target != owner && canAttack(target);
+	}
+
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		if (!super.canAttack(target) || target == this || target.level() != level()) return false;
+		if (!isTame()) return true;
+		if (target instanceof dev.wildercord.pet.RuskHound || target instanceof BondedSkyray
+				|| target.hasAttached(FoxCompanions.BOND) || Targets.playerPet(target)
+				|| OathholdLaw.isProtectedPerson(target) || TournamentRound.duelist(target)) return false;
+		if (target instanceof OwnableEntity pet && pet.getOwnerReference() != null
+				&& (getOwnerReference() != null && pet.getOwnerReference().getUUID().equals(getOwnerReference().getUUID())
+				|| target instanceof dev.wildercord.familiar.Wisp || target instanceof dev.wildercord.monster.CofferMimic)) return false;
+		var kind = Kindred.of(target.getType());
+		if (kind == Kindred.PERSON || kind == Kindred.TEACHER) return false;
+		if (!(getOwner() instanceof Player keeper)) return !(target instanceof Player);
+		if (Targets.isAlly(keeper, target) || Duels.inDuel(keeper)) return false;
+		if (!(target instanceof Player victim)) return true;
+		return level() instanceof ServerLevel server && server.isPvpAllowed()
+				&& !Duels.inDuel(victim) && keeper.canHarmPlayer(victim);
 	}
 
 	// ------------------------------------------------------------------ its bite
@@ -194,6 +256,9 @@ public class Cinderfox extends TamableAnimal {
 
 	@Override
 	public boolean doHurtTarget(ServerLevel level, Entity target) {
+		if (level() != level || !isAlive() || isRemoved() || !(target instanceof LivingEntity living)
+				|| !living.isAlive() || living.isRemoved() || !canAttack(living)
+				|| !isWithinMeleeAttackRange(living) || !hasLineOfSight(living)) return false;
 		boolean weak = weakToFire(target);
 		float bite = WildlifeRules.sparkBite((float) getAttributeValue(Attributes.ATTACK_DAMAGE), weak);
 		boolean hit = target.hurtServer(level, damageSources().mobAttack(this), bite);
@@ -263,11 +328,13 @@ public class Cinderfox extends TamableAnimal {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putLong("brushed_day", entityData.get(DATA_BRUSHED));
+		if (visit != null) visit.write(output);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		entityData.set(DATA_BRUSHED, input.getLongOr("brushed_day", -1L));
+		if (visit != null) visit.read(input);
 	}
 }

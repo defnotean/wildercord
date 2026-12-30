@@ -6,6 +6,11 @@ package dev.wildercord.pet;
  * dual saddlebag chests, universal passive magic, and post-hit pause balance.
  */
 public final class CinnamonRules {
+	/** A voluntary nap must not take control of an active owner interaction. */
+	static boolean attendingOwner(int play, int greeting, int lick) {
+		return play > 0 || greeting > 0 || lick > 0;
+	}
+
 	public static final double NORMAL_SCALE = 1.0D;
 	public static final double GRAND_BOW_SCALE = 3.0D;
 

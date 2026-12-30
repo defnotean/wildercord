@@ -592,6 +592,26 @@ def wisteria(b,x,y,z,n,scale=1):
         bevel(b,'frost',u,y0-.431*scale,z-.811*scale,.864*scale,.919*scale,.88*scale,.243,rz=41)
 
 
+def flowering_stem(a,x,y,z,count,scale,*,sweep=0):
+    # Distinct bells hang on short pedicels. Keep air between the two
+    # sprays so the silhouette reads even in the distance models.
+    end=(x+.34*scale+sweep,y-(count*1.216-.18)*scale,z+.15)
+    strip(a,'seaweed',(x,y+.325,z),end,.149,.172,end=(.101,.134))
+    for i in range(count):
+        side=1 if i%2 else -1
+        t=(i+.54)/count
+        h=y-t*(y-end[1])
+        u=x+(.288+sweep)*t
+        r=(.785-.067*i)*scale
+        p=u+side*1.142*r
+        strip(a,'seaweed',(u,h+.213,z),(p,h-.063,z-.103),.135,.119)
+        bands(a,['heather','frost'],R(h-.991*r,1.884*r,1.717*r,.36*r,p,z-.261),
+              R(h-.438*r,1.548*r,1.526*r,.31*r,p,z-.192),
+              R(h+.079*r,.346*r,.474*r,.087*r,p,z-.128))
+        bevel(a,'heather',p+.2*r,h-1.034*r,z-.629*r,.93*r,.64*r,.81*r,.237,rz=-21*side)
+        bevel(a,'frost',p-.524*r,h-.811*r,z-.882*r,.536*r,.521*r,.336*r,.119,rz=17*side)
+
+
 def herbalist(p,f):
     shawl(p,f,A,'shamrock',.889)
     for s in S:
@@ -637,7 +657,14 @@ def herbalist(p,f):
     for n,ink in enumerate(('shamrock','frost')):
         x=2.767-n*2.614
         strip(p.trim,D,(x,14.926,-3.089),(x,12.76+n*.367,-4.858),.574,.651)
-        phial(a,x,11.261+n*.641,-5.247,ink,1.021-n*.117)
+        # Hot white edges pick the bottles out of the darker overskirt.
+        y,z,r=11.261+n*.641,-5.247,1.021-n*.117
+        phial(a,x,y,z,ink,r)
+        for s in S:
+            strip(a,'mist',(x+.947*s*r,y-1.046*r,z-.848*r),(x+.968*s*r,y+.672*r,z-.836*r),
+                  .213*r,.307*r)
+        bevel(a,'gull',x,y-.979*r,z-1.194*r,1.907*r,.228*r,.221*r,.136)
+        bevel(a,'white',x,y+1.412*r,z-.511*r,1.319*r,.183*r,.337*r,.196)
     a=p.head
     # Bound cloth turns from the brow over a soft crown into a
     # three-fold tail and a light sprig at the ear.
@@ -675,23 +702,27 @@ def herbalist(p,f):
               d=2.726,fall=-.477)
         bevel(a,'shamrock',x,26.196+n*1.411,2.349+n*.837,2.037,.682,2.798,.198,rz=-21)
     sprig=a.joint('sprig',4.471,30.047,-2.677)
-    sprig.path('seaweed',[(4.811,29.824,-3.006),(7.162,26.921,-3.162),
-                           (8.922,24.817,-3.931),(9.618,20.681,-4.223)],.213,.243)
+    sprig.path('seaweed',[(4.811,29.824,-3.006),(7.648,26.921,-3.56),
+                           (9.722,24.817,-4.141),(10.922,20.817,-4.931)],.213,.243)
     for n in range(5):
         u=radians(72*n)
         bevel(sprig,'heather' if n%2 else 'frost',4.832+1.022*cos(u),29.743+1.003*sin(u),
               -3.981,1.095,1.637,1.342,.254,rz=72*n-90)
     bevel(sprig,'marigold',4.833,29.734,-4.531,.819,.816,.578,.227)
-    wisteria(sprig,7.306,26.927,-3.372,3,.747)
+    # A long spray follows the outside edge of the scarf. Splay it
+    # away from the shoulder as the chin tilts toward the lifted hand.
+    flowering_stem(sprig,7.701,27.347,-3.781,3,.912,sweep=3.861)
+    leaf(sprig,8.845,25.639,-4.021,.781,2.053,-68)
+    leaf(sprig,10.074,23.921,-4.741,.84,2.074,-118)
     for n in range(3):
-        leaf(sprig,9.337,22.338,-4.193,.861,3.536,147+n*24)
+        leaf(sprig,10.726,22.413,-4.871,.732,3.316,151+n*19)
     p.motion.append(('sprig',(6.721,4.147,5.277),.33))
     # The wide bowl sits out on the fingers. Rotate the pestle toward
     # its back lip, leaving the front open for the sprig to come down.
     x=f.shoulder
     a=p.grip[1]
     z=-2.112
-    bands(a,['gear','iron','links'],R(Y+.36,3.419,3.533,.776,x,z+.034),
+    bands(a,['iron','links','links'],R(Y+.36,3.419,3.533,.776,x,z+.034),
           R(Y+1.016,4.316,4.261,.932,x,z+.014),R(Y+3.376,5.136,5.071,1.161,x,z),
           R(Y+3.879,5.437,5.161,1.137,x,z))
     bevel(a,'links',x,Y+3.811,z,5.861,.752,5.286,.207)
@@ -712,8 +743,9 @@ def herbalist(p,f):
     leaf(b,-x+.921,Y+3.408,-.968,.937,1.719,28)
     leaf(b,-x+.881,Y+3.776,-1.102,1.137,1.847,-51)
     leaf(b,-x+2.217,Y+4.317,-1.071,.961,1.547,21)
-    wisteria(b,-x+3.477,Y+3.697,-1.141,3,.686)
-    wisteria(b,-x+1.871,Y+3.416,-1.134,2,.621)
+    leaf(b,-x+2.913,Y+4.174,-1.171,.793,1.492,-48)
+    flowering_stem(b,-x+3.691,Y+3.956,-1.299,3,.527)
+    flowering_stem(b,-x+1.332,Y+3.647,-1.264,2,.892)
 
 
 def guild(p,f):

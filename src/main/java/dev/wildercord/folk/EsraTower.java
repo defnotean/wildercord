@@ -27,11 +27,16 @@ final class EsraTower {
 
     private static boolean lamp(ServerLevel l,BlockPos at){
         return l.isLoaded(at) && l.getBlockState(at).is(Blocks.REDSTONE_LAMP)
-            && l.getBlockState(at.below()).is(Blocks.SMOOTH_STONE)
+            && LighthousePiece.lampSeat(l.getBlockState(at.below()))
             && l.getBlockState(at.above(3)).is(Blocks.GLOWSTONE);
     }
+    // Local z=2 on the porch, z=6 at the lamp, z=7 at the lever.
+    // Continue across the gallery centre, whichever way the tower faces.
+    static BlockPos switchAt(BlockPos at,Direction outward){
+        return at.relative(outward.getOpposite());
+    }
     private static boolean matches(ServerLevel l,BlockPos at,Direction outward){
-        var switchAt=at.relative(outward);
+        var switchAt=switchAt(at,outward);
         if(!l.isLoaded(switchAt) || !l.getBlockState(switchAt).is(Blocks.LEVER))return false;
         var porch=at.relative(outward,4).below(HEIGHT);
         for(var right:new Direction[]{outward.getClockWise(),outward.getCounterClockWise()}){
@@ -43,7 +48,7 @@ final class EsraTower {
     static boolean lit(ServerLevel level,BlockPos lamp){
         if(!lamp(level,lamp) || !level.getBlockState(lamp).getValue(RedstoneLampBlock.LIT))return false;
         for(var face:Direction.Plane.HORIZONTAL)if(matches(level,lamp,face)
-            && level.getBlockState(lamp.relative(face)).getValue(LeverBlock.POWERED))return true;
+            && level.getBlockState(switchAt(lamp,face)).getValue(LeverBlock.POWERED))return true;
         return false;
     }
     static @Nullable Watch find(Mob keeper,ServerLevel level){

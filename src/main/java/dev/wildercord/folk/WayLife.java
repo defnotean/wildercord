@@ -96,6 +96,45 @@ public final class WayLife {
         return shift==null?0:shift.hands.done();
     }
 
+    // Villager brains can pick up a new stroll between our eight-tick
+    // decisions. Hold only during paid handwork or an actual conversation.
+    // No nearby entity scans and no references back to weak keys.
+    private static final Map<Villager,Long> BUSY=new WeakHashMap<>();
+    private record Clearance(BlockPos beside,long end){}
+    private static final Map<Villager,Clearance> YIELDING=new WeakHashMap<>();
+    static void clearEntrance(Mob worker){
+        if(!(worker instanceof Villager v) || !(v.level() instanceof ServerLevel l)
+                || BUSY.containsKey(v) || !free(v) || trip(v)!=null || !Knock.peaceful(v))return;
+        var to=TamiDoor.aside(v,l);
+        if(to==null)return;
+        stand(v);
+        walk(v,to,.58F);
+        YIELDING.put(v,new Clearance(to.immutable(),l.getGameTime()+68));
+    }
+    private static boolean steppingAside(Villager v,Clearance turn,net.minecraft.server.MinecraftServer server){
+        if(v==null || !(v.level() instanceof ServerLevel l) || l.getServer()!=server || BUSY.containsKey(v)
+            || !l.isPositionEntityTicking(v.blockPosition()) || !free(v) || !Knock.peaceful(v) || trip(v)!=null
+            || l.getGameTime()>=turn.end() || v.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY)
+            || v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC))return false;
+        var at=turn.beside();
+        if(at.closerToCenterThan(v.position().add(0,.5,0),.48)){
+            settle(v,turn.end());
+            return false;
+        }
+        // Give the regular villager pathfinder one short trip. Do not
+        // seize control if it has to abandon this route for an emergency.
+        return v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET) || !v.getNavigation().isDone();
+    }
+
+    static boolean stay(long now,long end,boolean available,boolean emergency){
+        return available && !emergency && now<end;
+    }
+
+    private static void settle(Mob m,long end){
+        stand(m);
+        if(m instanceof Villager v)BUSY.put(v,end);
+    }
+
     private static final class Shift {
         final BenchWork hands=new BenchWork();
         long next,wait,observed,revision,until,moving;
@@ -120,9 +159,21 @@ public final class WayLife {
             if(e instanceof Mob m && resident(m))group(m).put(m,new Shift());
         });
         ServerEntityEvents.ENTITY_UNLOAD.register((e,l)->{
+            if(e instanceof Villager v){BUSY.remove(v);YIELDING.remove(v);}
             if(e instanceof Mob m && group(m).remove(m)!=null)WayHall.depart(l,m);
         });
         ServerTickEvents.END_SERVER_TICK.register(server->{
+            YIELDING.entrySet().removeIf(e->!steppingAside(e.getKey(),e.getValue(),server));
+            BUSY.entrySet().removeIf(entry->{
+                var v=entry.getKey();
+                if(v==null || !(v.level() instanceof ServerLevel l) || l.getServer()!=server ||
+                   !l.isPositionEntityTicking(v.blockPosition()) ||
+                   !stay(l.getGameTime(),entry.getValue(),free(v),
+                       v.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY) ||
+                       v.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC)))return true;
+                stand(v);
+                return false;
+            });
             var group=BUCKETS.get(server.getTickCount()&7);
             if(group.isEmpty())return;
             for(var m:new ArrayList<>(group.keySet())){
@@ -159,11 +210,26 @@ public final class WayLife {
         if(shift!=null)shift.revision++;
     }
 
+    // Some roadside artisans have an independent errand, not a town
+    // shift. A villager brain otherwise resumes a stroll between replies,
+    // leaving the customer behind before they can confirm the work.
+    static void counter(Mob m,boolean ended){
+        if(ended){
+            if(m instanceof Villager v)BUSY.remove(v);
+        }else if(free(m) && trip(m)==null && Knock.peaceful(m)){
+            settle(m,m.level().getGameTime()+153);
+        }
+    }
+
     static void listen(Mob m,ServerPlayer p,boolean ended){
         var shift=group(m).get(m);
         if(shift!=null){
             shift.wait=ended?0:m.level().getGameTime()+153;
             shift.moving=shift.wait;
+            if(ended){
+                if(m instanceof Villager v)BUSY.remove(v);
+                shift.next=0;
+            }else if(free(m))settle(m,shift.wait);
         }
         WayHall.listen(m,p,ended);
     }
@@ -338,6 +404,8 @@ public final class WayLife {
             animate(m,-1);
             return;
         }
+        var pending=book(m).pending();
+        boolean helping=pending!=null && pending.trade().equals(job.id) && pending.phase()==Phase.SUPPLIED;
         if(state.observed<=now){
             state.observed=now+48;
             if(inDanger(m,l)){
@@ -353,7 +421,7 @@ public final class WayLife {
                 animate(m,-1);
                 return;
             }
-            if(WayHall.seek(l,m,job,anchor)){
+            if(!helping && WayHall.seek(l,m,job,anchor)){
                 animate(m,-1);
                 return;
             }
@@ -361,8 +429,6 @@ public final class WayLife {
                     && order.trade().equals(job.id) && welcome(l,m,job,order))return;
         }
         state.moving=now+20;
-        var pending=book(m).pending();
-        boolean helping=pending!=null && pending.trade().equals(job.id) && pending.phase()==Phase.SUPPLIED;
         var work=plan(m,job,l);
         if(!helping)state.hands.clear();
         if(helping && (work!=Duty.REST || job==WayRole.CARAVANEER))work=Duty.CRAFT;
@@ -395,7 +461,8 @@ public final class WayLife {
         }
         state.stalled=0;
         state.remaining=Double.POSITIVE_INFINITY;
-        stand(m);
+        if(helping && work==Duty.CRAFT && station.inReach(m.position()))settle(m,now+8);
+        else stand(m);
         if(helping && work==Duty.CRAFT && !station.inReach(m.position())){
             // Navigation can finish on the far edge of the adjacent tile.
             // Take the last step by walking. Never lift a tool from there.

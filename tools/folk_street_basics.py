@@ -117,18 +117,28 @@ def sleeve(p,f,s,side):
         if j==WATCH and s==1:
             a=p.grip[1].joint('gauntlet_hold',x,PALM,-1.36)
             for n in range(4):
-                y=PALM+(n-1.5)*f.palm*.483
-                strip(a,glove,(x+.914,y,-.792),(x+1.121,y,-2.011),.779,.642)
-                strip(a,glove,(x+1.121,y,-2.011),(x-.693,y+.076,-2.174),
-                      .563,.814,end=(.488,.637))
-                bevel(a,'lock',x+.511,y+.133,-2.441,.963,.176,.237,.181,rz=-3)
-        palm=f.palm
+                # The leather curls from the heel of the palm around
+                # the shaft. Let the two middle knuckles stand proud,
+                # with room for the thumb to close over the index.
+                y=PALM+(n-1.5)*.697
+                edge=1.348+(.147 if n in (1,2) else 0)
+                strip(a,glove,(x+1.058,y,-.534),(x+edge,y,-1.811),.951,.836)
+                strip(a,glove,(x+edge,y,-1.811),(x+.592,y+.046,-2.496),.803,.918)
+                strip(a,glove,(x+.592,y+.046,-2.496),(x-.871,y+.059,-2.157),
+                      .695,.951,end=(.587,.713))
+                bevel(a,'lock',x+.473,y-.257,-2.788,1.263,.148,.241,.166,rz=-2)
+                bevel(a,D,x+edge-.114,y+.094,-2.194,.739,.462,.516,.157,ry=32)
+            strip(a,glove,(x-1.239,PALM+.827,-.713),(x-1.211,PALM+.814,-1.977),1.174,1.083)
+            strip(a,glove,(x-1.211,PALM+.814,-1.977),(x-.614,PALM+.231,-2.374),1.031,.923,
+                  end=(.744,.844))
+        palm=f.palm*(1.169 if j==WATCH and s==1 else 1.064 if j==WATCH else 1.)
         bevel(wrist,glove,x,PALM,-.158,2.144*palm,2.129*palm,2.193*palm,.248)
-        for n in range(4):
-            y=PALM+(n-1.5)*palm*.48
-            bevel(a,glove,x+s*.117,y,-1.822,1.857*palm,.499*palm,.913*palm,.232,ry=-s*12)
-            a.box('lock',x+s*.373,y,-2.296,1.363*palm,.218*palm,.219,ry=-s*12)
-        strip(a,glove,(x-s*1.18,PALM+.817,-.422),(x-s*.923,PALM-.024,-1.816),.855,.941)
+        if j!=WATCH or s!=1:
+            for n in range(4):
+                y=PALM+(n-1.5)*palm*.48
+                bevel(a,glove,x+s*.117,y,-1.822,1.857*palm,.499*palm,.913*palm,.232,ry=-s*12)
+                a.box('lock',x+s*.373,y,-2.296,1.363*palm,.218*palm,.219,ry=-s*12)
+            strip(a,glove,(x-s*1.18,PALM+.817,-.422),(x-s*.923,PALM-.024,-1.816),.855,.941)
         bevel(wrist,D,x,14.887,-.121,2.657*palm,.913,2.766*palm,.181)
     if j==WATCH:
         bands(b,'gear',r(17.836,3.21),r(20.833,3.683),r(24.347,4.223,.09,.617))
@@ -144,6 +154,14 @@ def sleeve(p,f,s,side):
         bevel(b,'wash',x,y+.183,0,q*1.138,1.414,q*1.258,.189,rz=s*8)
         bevel(b,U,x,y+.172,-.069,q*1.171,.883,q*1.259,.191,rz=s*8)
         bevel(b,U,x,y-.482,-.074,q*1.134,.571,q*1.246,.21,rz=-s*4)
+        if j==HERB and s<0:
+            # A turned-back, hanging linen cuff. The hem drops at the
+            # elbow, leaving the inner forearm and fingers in the clear.
+            bands(b,U,r(17.743,q*.937,.217,-.293,-.171),
+                  r(18.419,q*1.08,.191,-.246,-.119),r(19.546,q*1.04,.144,-.109))
+            bevel(b,'wash',x-.413,17.899,.661,q*.914,.549,q*1.115,.158,rz=13)
+            strip(b,U,(x-1.736,19.787,-1.796),(x-1.891,17.962,-1.427),
+                  .583,.461,end=(.747,.552))
         if j==MASON:
             # Turn the end of the cuff back again to leave the elbow bare.
             bevel(b,'wash',x,20.228,-.023,q*1.227,.811,q*1.279,.178,rz=s*6)

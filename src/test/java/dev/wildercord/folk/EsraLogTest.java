@@ -18,6 +18,26 @@ import static dev.wildercord.folk.EsraLog.Step.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class EsraLogTest {
+    @Test void eitherGenerationOfTheGalleryHasARecognisableLampSeat(){
+        var plain=net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        var carving=dev.wildercord.world.ArchitecturalDetail.inlay(
+            dev.wildercord.world.ArchitecturalDetail.Motif.RAY,plain,6,
+            dev.wildercord.world.sites.water.LighthousePiece.GALLERY,6);
+        assertTrue(carving.is(net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE));
+        assertTrue(dev.wildercord.world.sites.water.LighthousePiece.lampSeat(plain));
+        assertTrue(dev.wildercord.world.sites.water.LighthousePiece.lampSeat(carving));
+        assertFalse(dev.wildercord.world.sites.water.LighthousePiece.lampSeat(
+            net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState()));
+    }
+    @Test void leverIsOnePaceAcrossTheLampFromEveryPorch(){
+        for(var face:net.minecraft.core.Direction.Plane.HORIZONTAL){
+            var porch=LAMP.relative(face,4).below(22);
+            var lever=EsraTower.switchAt(LAMP,face);
+            assertEquals(porch.above(22).relative(face.getOpposite(),5),lever);
+            assertNotEquals(LAMP.relative(face),lever);
+        }
+    }
+
     private static final BlockPos BED=new BlockPos(-68,41,30),LAMP=new BlockPos(101,116,-65),
         SURFACE=LAMP.below(23).south(23);
     private static final Watch EAST=new Watch(new UUID(1,29),LAMP),WEST=new Watch(new UUID(3,81),LAMP.west(900));

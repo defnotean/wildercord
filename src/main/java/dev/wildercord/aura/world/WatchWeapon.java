@@ -76,7 +76,10 @@ public final class WatchWeapon {
     private static final Form RECOVER=new Form(-3,9,-6,-1.71F, 5,14,-3.44F, -4,17,-6.29F,13);
     // Start with the butt planted beside the right boot, the other
     // glove on the belt, as it is in the watchman's street animation.
-    private static final Form UPRIGHT=new Form(-17,-1,-1,-.2948F, 11.71F,16.127F,1.116F, -3.922F,16.65F,-5.0F,2);
+    private static final Form UPRIGHT=new Form(-10,-1,-1,-.5808F, 10.55F,21.847F,-.93F, -4.788F,17.64F,-5.03F,2);
+    // Same distance as POST_GRIP in folk_street_motion.py. On the draw
+    // the lower hand slides down before the second glove bears weight.
+    private static final float HIGH_GRIP=5.721F;
     private static final Form DRAW=new Form(-22,-6,-4,-.91F, 8.31F,18.95F,-4.3F, -5.31F,20.9F,-6.1F,12);
     private static final Form SETTLE=new Form(-31,-4,-5,-1.73F, 4.9F,16.9F,-2.93F, -3,20.71F,-9.8F,11);
     private static final Form PLANT=new Form(-19,-12,3,-2.4F, 4.22F,17.64F,-4, -3.12F,21.26F,-8.41F,-16);
@@ -143,10 +146,10 @@ public final class WatchWeapon {
         };
     }
     public record Pose(Map<String,Quaternionf> body,float lift,Vector3f dominant,
-                       Vector3f lead,Quaternionf rotation,float gap) {
+                       Vector3f lead,Quaternionf rotation,float gap,float slide) {
         public Matrix4f world(float yaw,float scale){
             return new Matrix4f().rotateY((180-yaw)*DEG).scale(scale/16)
-                .translate(dominant).rotate(rotation);
+                .translate(dominant).rotate(rotation).translate(0,-slide,0);
         }
     }
     static final float SHOULDER=5.31F;
@@ -200,7 +203,8 @@ public final class WatchWeapon {
             turn=weight<.42F?vertical.slerp(tipped,blend(weight/.42F)):
                 tipped.slerp(turn,blend((weight-.42F)/.44F));
         }
-        if(!render)return new Pose(Map.of(),lift,r,l,turn,gap);
+        float slide=HIGH_GRIP*(1-blend(weight/.398F));
+        if(!render)return new Pose(Map.of(),lift,r,l,turn,gap,slide);
         Map<String,Quaternionf> out=new HashMap<>(20);
         out.put("body",spine);
         float recoil=move==Action.CHECK || move==Action.STUMBLE?
@@ -213,7 +217,7 @@ public final class WatchWeapon {
         };
         float chin=f.lean*.2F-(veteran?7:4)+recoil*(veteran?7:19);
         var focus=new Quaternionf(spine).conjugate().rotateY(glance*DEG).rotateX(chin*DEG);
-        if(weight<1)focus.slerp(new Quaternionf().rotationZYX(DEG,-DEG,6*DEG),1-weight);
+        if(weight<1)focus.slerp(new Quaternionf().rotationZYX(-2*DEG,29*DEG,12*DEG),1-weight);
         out.put("head",focus);
         out.put("cape",new Quaternionf().rotateX((-8-push*17+phase*6+recoil*8)*DEG));
         out.put("crest",new Quaternionf().rotationZYX((-f.roll-phase*7-3*recoil)*DEG,-glance*.24F*DEG,
@@ -241,12 +245,12 @@ public final class WatchWeapon {
                 // The left foot takes the lead before the right retreats.
                 float transfer=blend((weight-(side<0?0:.47F))/.53F);
                 high=3.64F*transfer*(1-transfer);
-                z=-side*1.00735F*(1-transfer)+z*transfer;
-                width=4.641F*(1-transfer)+width*transfer;
+                z=-side*.602F*(1-transfer)+z*transfer;
+                width=5.877F*(1-transfer)+width*transfer;
             }
             FencerFit.plant(out,lift,side,2.07F,side*width,high,z,high*14);
         }
-        return new Pose(out,lift,r,l,turn,gap);
+        return new Pose(out,lift,r,l,turn,gap,slide);
     }
 
     private static final class Head {

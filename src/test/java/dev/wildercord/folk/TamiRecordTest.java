@@ -56,6 +56,18 @@ final class TamiRecordTest {
         assertTrue(promised.report(BED).reported());
     }
 
+    @Test void theMessengerStepsOutOfTheLineOfTravelOnlyOnTheirOwnLanding(){
+        var here=Vec3.atBottomCenterOf(DOOR);
+        for(var in:Direction.Plane.HORIZONTAL){
+            var step=new Vec3(in.getStepX(),0,in.getStepZ());
+            var across=new Vec3(-step.z,0,step.x);
+            assertTrue(TamiDoor.obstructs(in,here.subtract(step.scale(2)),DOOR));
+            assertTrue(TamiDoor.obstructs(in,here.add(step).add(across.scale(.6)),DOOR));
+            assertFalse(TamiDoor.obstructs(in,here.add(0,4,0),DOOR));
+            assertFalse(TamiDoor.obstructs(in,here.add(step.scale(2)),DOOR));
+            assertFalse(TamiDoor.obstructs(in,here.add(across.scale(1.7)),DOOR));
+        }
+    }
     @Test void frontAndHallAreGeometricInEveryRotation(){
         var here=Vec3.atBottomCenterOf(DOOR);
         for(var in:Direction.Plane.HORIZONTAL){

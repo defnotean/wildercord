@@ -144,6 +144,9 @@ public final class MasterHitReceipt {
 		CURRENT.set(pending);
 		try {
 			pending.net = damage.get();
+			if (pending.parried && pending.net == 0 && pending.healthLost == 0 && pending.absorptionLost == 0
+				&& attacker instanceof SwordMaster master && target instanceof net.minecraft.server.level.ServerPlayer visitor)
+				master.turnedBy(visitor);
 			return pending;
 		} finally {
 			if (previous == null) CURRENT.remove();

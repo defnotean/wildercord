@@ -6,6 +6,7 @@ import dev.wildercord.aura.AuraAttachments;
 import dev.wildercord.aura.AuraRules;
 import dev.wildercord.aura.AuraStep;
 import dev.wildercord.gametest.MastersNpcCaptureProbe;
+import dev.wildercord.gametest.NativeSingleplayerClose;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -52,6 +53,7 @@ final class MasterOutcomePair {
     private static final Style[] LANES=Style.values();
     private static final Gson JSON=new Gson();
     private static volatile MasterOutcomePair current;
+    private static int worldNumber;
 
     static {
         ServerTickEvents.END_SERVER_TICK.register(server->{
@@ -204,6 +206,8 @@ final class MasterOutcomePair {
             foe.mobInteract(player,InteractionHand.MAIN_HAND);
             foe.mobInteract(player,InteractionHand.MAIN_HAND);
             check(!MasterVictories.progress(player).cleared(school),"inherited victory");
+            check(MasterLesson.book(player).notes().isEmpty() && MasterRematch.ledger(player).notes().isEmpty(),
+                "inherited guest history "+school+" "+style);
             check(SwordMaster.ready(player)==1,"admission "+school+" "+style);
             foe.setTarget(player);
         }
@@ -430,14 +434,23 @@ final class MasterOutcomePair {
 
     void run(ClientGameTestContext client,int first){
         check(first>=0 && first%2==0 && first+1<MastersRules.SCHOOLS,"school pair "+first);
+        check(current==null && !NativeSingleplayerClose.isActive(),"a previous outcome world is still live");
+        check(client.computeOnClient(mc->mc.level==null && mc.getSingleplayerServer()==null),
+            "starting a pair in another test's world");
+        int session=++worldNumber;
+        var previousClose=NativeSingleplayerClose.lastReceipt();
+        var previousRig=System.getProperty("wildercord.masterRig");
         var options=client.computeOnClient(MastersNpcCaptureProbe.Options::save);
+        Thread serverThread;
         try(var rig=new MasterLens(client);var world=client.worldBuilder().create()){
             client.waitTicks(30);
             var server=world.getServer();
+            serverThread=server.computeOnServer(s->Thread.currentThread());
             for(String command:List.of("difficulty normal","gamerule spawn_mobs false","gamerule keep_inventory true",
                     "gamerule natural_health_regeneration false","gamerule advance_time false","time set 3000","weather clear"))
                 server.runCommand(command);
             server.runOnServer(s->{
+                check(s.getPlayerList().getPlayers().size()==1,"unexpected actor from another pair");
                 eye=s.getPlayerList().getPlayers().getFirst();
                 level=eye.level();
                 base=new Vec3(eye.getBlockX()+.5,185,eye.getBlockZ()+.5);
@@ -461,9 +474,25 @@ final class MasterOutcomePair {
             world.getConnection().waitForChunksRender();
             watch(client,world,first);
             watch(client,world,first+1);
+            server.runOnServer(s->{
+                check(!running && fail==null,"pair ended before its guests");
+                for(var trial:round)
+                    check(trial.done && trial.foe.isRemoved() && trial.player.isRemoved(),"live actor after pair");
+            });
         }finally{
             current=null;
             client.runOnClient(mc->{MastersNpcCaptureProbe.end();options.restore(mc);});
         }
+        // A grouped launch can share the client process only. Each pair
+        // must have shut down its own world before another may start.
+        var server=level.getServer();
+        client.waitFor(mc->!serverThread.isAlive() && mc.level==null && mc.getSingleplayerServer()==null,200);
+        var receipt=NativeSingleplayerClose.lastReceipt();
+        check(!server.isRunning() && server.isShutdown() && !NativeSingleplayerClose.isActive()
+            && receipt!=null && receipt!=previousClose && receipt.submissions()==1 && receipt.completed(),
+            "missing independent shutdown for "+first);
+        check(java.util.Objects.equals(previousRig,System.getProperty("wildercord.masterRig")),"master rig leaked");
+        client.waitFor(mc->options.equals(MastersNpcCaptureProbe.Options.save(mc)),40);
+        System.out.println("COURT_CLOSED first="+first+" session="+session);
     }
 }

@@ -502,24 +502,30 @@ def halberd(a,x):
     a.box('wood',x,Y+1.97,-1.36,1.23,36,1.26)
     for j in (-15,-9,9,13,17):
         a.box('gold',x,Y+j,-1.36,1.62,1.14,1.61)
-    a.box('iron',x,Y+16.26,-1.44,2.07,6.63,2.44)
-    for j in range(4):
-        a.box('silver',x,Y+19.91+j*.99,-1.41,2.01-j*.42,1.33,1.96-j*.38)
-    a.box('iron',x+.44,Y+15.34,-1.41,8.21,2.74,1.82)
-    a.box('mist',x+3.44,Y+15.29,-1.41,2.77,5.23,1.68)
+    # The spear, beak and flared edge are all working steel. Build the
+    # silhouette in the blade plane, with a thin bevel seen end on.
+    a.box('iron',x,Y+15.882,-1.405,1.682,6.257,1.776)
+    for n in range(5):
+        a.box('silver' if n>2 else 'links',x,Y+19.432+n*.874,-1.41,
+              1.742-n*.335,1.126,1.497-n*.272)
+    a.box('gear',x+.312,Y+15.394,-1.417,6.243,1.843,1.219)
+    a.box('iron',x+1.722,Y+15.367,-1.406,2.913,2.363,1.274)
+    # The belly of the axe narrows at the haft, bows out at the bit
+    # and hooks back at the heel. Keep the diamond tip on the reverse.
+    for side in S:
+        a.box('links',x+2.751,Y+15.347+side*1.152,-1.399,2.166,1.568,1.19,rz=side*27)
+        a.box('mist',x+3.827,Y+15.347+side*1.616,-1.403,1.647,3.923,.967,rz=side*6)
+        a.box('silver',x+4.702,Y+15.347+side*1.574,-1.412,.722,3.384,.483,rz=side*6)
+        a.box('silver',x+4.263,Y+15.347+side*3.466,-1.41,.788,1.039,.542,rz=side*19)
+        a.box('gear',x-.149,Y+15.292,-1.416+side*.818,.876,.878,.36,rz=45)
+        a.box('silver',x-.149,Y+15.292,-1.416+side*1.014,.447,.449,.123,rz=45)
+    a.box('iron',x-3.057,Y+15.484,-1.425,2.049,1.205,1.052,rz=-11)
+    a.box('silver',x-4.318,Y+15.707,-1.431,1.076,.699,.65,rz=-11)
+    a.box('silver',x-5.014,Y+15.846,-1.425,.691,.342,.303,rz=-11)
+    # A pair of cloth tails under the lower socket. No damage from these.
     for s in S:
-        a.box('silver',x+5.17,Y+15.29+1.51*s,-1.41,1.04,4.74,1.13,rz=-s*9)
-        a.box('mist',x+4.16,Y+15.29+3.21*s,-1.41,2.29,2.41,1.14,rz=-s*21)
-        a.box(F,x+.96*s,Y+9,-1.43,1.03,4.41,.77,rz=s*11)
-    scale=(.888,1.047,.931)
-    anchor=(x,Y+15,-1.41)
-    for box in a.boxes:
-        if box['origin'][1]+.5*box['size'][1]<=Y+12:continue
-        for key in ('origin','pivot'):
-            if key in box:box[key]=vector(b+(u-b)*s for u,s,b in zip(box[key],scale,anchor))
-        box['size']=vector(w*s for w,s in zip(box['size'],scale))
-    a.box('iron',x-3.271,Y+15.637,-1.487,2.696,1.354,1.538,rz=-16)
-    a.box('silver',x-4.847,Y+15.306,-1.48,1.61,.937,.961,rz=-15)
+        a.box(F,x+.973*s,Y+8.818,-1.431,1.108,4.673,.691,rz=s*11)
+    a.box(F,x,Y+11.316,-1.398,1.903,1.188,1.887)
 
 
 def casque(p,f):
@@ -575,23 +581,30 @@ def guard(p,f):
         x=f.shoulder*s
         a=p.arms[s]
         for k in range(3):
-            u=x+s*(.627+.122*k)
-            w=5.117-.563*k
-            d=5.521-.547*k
-            y=23.554-k*1.443
-            cut(a,'links',R(y-.916,w,d,w*.201,u,.017,-s*.303),
-                R(y+.827,w*.781,d*.833,w*.168,u-s*.411,.016,-s*.241))
+            u=x+s*(.181+.126*k)
+            w=4.639-.386*k
+            d=5.043-.461*k
+            y=23.061-k*1.212
+            bands(a,'links',R(y-.996,w,d,w*.246,u,.017,-s*.266),
+                  R(y+.247,w*.955,d*.939,w*.226,u-s*.127,.024,-s*.184),
+                  R(y+.697,w*.756,d*.791,w*.184,u-s*.451,.049,-s*.139))
             if k!=2:
-                bevel(a,'silver',u,y-.679,.033,w+.211,.419,d+.187,.209,rz=-18*s)
+                bevel(a,'silver',u,y-.794,.033,w+.083,.238,d+.108,.242,rz=-15*s)
             else:
                 for i in range(9):
                     t=radians(i*40)
-                    bevel(a,'iron' if i%2 else 'links',u+1.942*sin(t),y+.134*(i%2),
-                          2.139*cos(t),.848,.942,.857,.188,ry=40*i,rz=-19*s)
-        strip(a,'links',(x-s*1.497,24.557,-.973),(x+s*2.834,22.998,-1.243),
-              1.427,2.936,end=(.883,2.146))
-        strip(a,'silver',(x-s*1.544,23.671,-2.687),(x+s*2.413,22.079,-2.271),
-              .384,.423,end=(.361,.399))
+                    bevel(a,'iron' if i%2 else 'links',u+1.806*sin(t),y+.134*(i%2),
+                          1.947*cos(t),.798,.942,.857,.188,ry=40*i,rz=-19*s)
+        # Roll the cap over the shoulder in two arcs. The bright
+        # piping follows the rim and the shorter lames fold under it.
+        strip(a,'links',(x-s*1.567,24.041,-.762),(x+s*.589,23.903,-.864),
+              1.267,2.956,end=(1.069,2.901))
+        strip(a,'links',(x+s*.489,23.96,-.864),(x+s*2.169,22.408,-1.089),
+              1.025,2.806,end=(.685,2.134))
+        strip(a,'silver',(x-s*1.529,23.582,-2.461),(x+s*.273,23.253,-2.489),
+              .258,.334,end=(.26,.344))
+        strip(a,'silver',(x+s*.243,23.264,-2.489),(x+s*2.087,21.773,-2.21),
+              .262,.341,end=(.189,.276))
         wrist=p.fore[s]
         bevel(wrist,'links',x,16.487,.027,3.611,3.441,3.847,.214,rz=-s*6)
         for n in S:
@@ -631,6 +644,10 @@ def guard(p,f):
     for n in range(-1,2):
         bevel(b,U,1.726*n,21.443,-3.921,.843,.976,.614,.136)
     bevel(b,A,0,19.254,-4.242,1.396,1.613,.377,.119)
+    for s in S:
+        bevel(b,A,s*1.475,20.051,-4.248,.483,.633,.294,.142)
+        bevel(b,'cream',s*1.721,18.952,-4.024,.811,.958,.512,.173)
+        bevel(b,'silver',s*3.646,23.681,-3.171,.691,.601,.534,.203,rz=s*13)
     belt(p,f,D,'gear',.41,1.579,angle=-6)
     pouch(p.skirt,4.936,13.874,-3.531,3.622,3.876,2.657,roll=-13)
     strip(p.skirt,D,(3.531,16.348,-3.316),(3.148,10.534,-4.593),.754,.913)

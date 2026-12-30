@@ -204,8 +204,8 @@ def ground(c,s,j,walk,low_pose):
                 for y,z,width in (profile[2:] if low_pose else profile))
         lift=.89*max(0,s*(1-2*j)*cos(t*2*pi))**2 if walk else 0
         offset=list(c.tracks['root']['position'].values())[step*(2 if walk else 1)][1]
-        reach=(-4.06 if not j else -1.74) if low_pose else 0
-        spread=(1.012 if not j else .287)*s if low_pose else 0
+        reach=(-3.949 if not j else -1.74) if low_pose else 0
+        spread=(.73 if not j else .287)*s if low_pose else 0
         moves[t]=(spread,(.13 if walk else .066)+lift-low-offset,reach)
         if low_pose:
             lean=3 if not j else -6
@@ -243,12 +243,12 @@ def poses(r):
         a.sway('tail',(2.7 if low else 11,4 if low else 14,6 if low else 21),.28,(0,2,1),2)
         a.sway('head',(.72 if sick else 2 if not walk else 4,2 if sick else 5 if not walk else 9,.74 if sick else 3 if not walk else 5),
                .43,(drop,-6 if sick else 0 if low or walk else -18 if name=='standing' else -11,
-                    3 if low else -4 if walk else -17 if name=='standing' else -12))
-        a.sway('head',(0,.058,0),.43,(0,-1.494 if sick else -.614 if low else 1.347,.27 if not low else -.593),move=True)
+                    5 if low else -4 if walk else -17 if name=='standing' else -12))
+        a.sway('head',(0,.058,0),.43,(0,-1.462 if sick else -.614 if low else 1.347,.27 if not low else -.593),move=True)
         a.sway('bell',(1 if low else 14,1.96,3 if low else 19),.11,(46 if low else 0,0,0),2)
         a.sway('ear_-1',(3,7,5 if low else 12),.64,(0,0,ear))
-        a.rot('ear_1',{0:(0,0,13),.52:(0,0,14),.58:(0,1,21 if sick else 36),
-                       .61:(2,-2,17),.69:(0,1,22),.75:(1,0,13),1:(0,0,13)})
+        a.rot('ear_1',{0:(0,0,19 if sick else 13),.52:(0,0,21 if sick else 14),.58:(0,1,27 if sick else 36),
+                       .61:(2,-2,17),.69:(0,1,22),.75:(1,0,19 if sick else 13),1:(0,0,19 if sick else 13)})
         shut=(0,0,-1.94)
         if sick:a.move('blink',{0:shut})
         else:a.move('blink',{0:(0,0,0),.33:(0,0,0),.35:shut,.39:shut,.42:(0,0,0),1:(0,0,0)})

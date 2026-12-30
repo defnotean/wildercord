@@ -59,8 +59,15 @@ public final class EightBasketsTest extends BasketWalkTest {
             check(LecternBlock.tryPlaceBook(user(),level,stand,level.getBlockState(stand),book),"book stand");
             level.setBlock(tile(-3,21).below(),FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE,7),2);
             user().setGameMode(GameType.SURVIVAL);
-            user().getInventory().setSelectedSlot(1);
         });
+        // Selecting a hotbar slot on the server alone leaves the client
+        // holding another item. Use the same selected slot on both ends
+        // before putting anything in the hand for these walks.
+        client.runOnClient(mc->{
+            mc.player.getInventory().setSelectedSlot(1);
+            mc.player.connection.send(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(1));
+        });
+        world.getServer().waitFor(s->user().getInventory().getSelectedSlot()==1,60);
     }
     private void start(CatInTheBasket cat,int x,int z,float pitch,ItemStack hand){
         server(()->{
@@ -68,8 +75,11 @@ public final class EightBasketsTest extends BasketWalkTest {
             p.teleportTo(level,at.x,at.y,at.z,Set.of(),0,pitch,false);
             p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
             p.setItemInHand(MAIN_HAND,hand);
+            p.inventoryMenu.sendAllDataToRemote();
             check(outings(p,cat)==0,"unearned walk "+cat);
         });
+        client.waitFor(mc->mc.player.getInventory().getSelectedSlot()==1 &&
+            (hand.isEmpty()?mc.player.getMainHandItem().isEmpty():mc.player.getMainHandItem().is(hand.getItem())),80);
         client.waitTicks(9);
         call(cat.key());
         client.waitFor(mc->pet(mc.player)==cat && cue(mc.player)==0,91);
@@ -106,9 +116,22 @@ public final class EightBasketsTest extends BasketWalkTest {
     }
     private void drink(){
         start(PITH,2,0,-16,new ItemStack(Items.HONEY_BOTTLE));
-        server(()->user().getFoodData().setFoodLevel(12));
+        int before=world.getServer().computeOnServer(s->{
+            var p=user();
+            p.getFoodData().setFoodLevel(12);
+            p.inventoryMenu.sendAllDataToRemote();
+            return p.getStats().getValue(Stats.ITEM_USED.get(Items.HONEY_BOTTLE));
+        });
+        client.waitFor(mc->mc.player.getFoodData().getFoodLevel()<20
+            && mc.player.getMainHandItem().is(Items.HONEY_BOTTLE),80);
         var key=client.getInput();
-        try{key.pressKey(o->o.keyUse);client.waitTicks(46);}
+        try{
+            key.holdKey(o->o.keyUse);
+            world.getServer().waitFor(s->user().isUsingItem()
+                && user().getUseItem().is(Items.HONEY_BOTTLE),42);
+            world.getServer().waitFor(s->user().getMainHandItem().is(Items.GLASS_BOTTLE)
+                && user().getStats().getValue(Stats.ITEM_USED.get(Items.HONEY_BOTTLE))==before+1,82);
+        }
         finally{key.releaseKey(o->o.keyUse);}
         action(PITH);
     }

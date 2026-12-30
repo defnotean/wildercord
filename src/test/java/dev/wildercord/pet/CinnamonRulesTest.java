@@ -8,6 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CinnamonRulesTest {
 	@Test
+	void spontaneousRestYieldsToPlayUntilTheLastTick() {
+		assertTrue(CinnamonRules.attendingOwner(1, 0, 0));
+		assertTrue(CinnamonRules.attendingOwner(0, 1, 0));
+		assertTrue(CinnamonRules.attendingOwner(0, 0, 1));
+		assertTrue(CinnamonRules.attendingOwner(15, 45, 0));
+		assertFalse(CinnamonRules.attendingOwner(0, 0, 0));
+	}
+
+	@Test
 	void grandBowScaleAndMagicBuffsHoldPermanently() {
 		assertEquals(1.0D, CinnamonRules.effectiveScale(false, 1.0D, false));
 		assertEquals(2.0D, CinnamonRules.effectiveScale(false, 2.0D, true));

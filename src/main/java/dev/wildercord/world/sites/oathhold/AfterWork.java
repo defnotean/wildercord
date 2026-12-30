@@ -42,7 +42,8 @@ final class AfterWork extends Goal {
     private int meals,spent,hunger=19,fatigue=13;
     private boolean resting,interrupted;
     private int mealTokens=3;
-    private long lastRest,conversation;
+    private long conversation;
+    private @Nullable BedRest rest;
     private @Nullable UUID visited;
     private @Nullable Doorstep step;
     private @Nullable Bedside waiting;
@@ -149,7 +150,7 @@ final class AfterWork extends Goal {
         lastTick=in.getLongOr("LastAwake",0L);
         hunger=clamp(in.getIntOr("Appetite",19),0,100);
         fatigue=clamp(in.getIntOr("LongDay",13),0,100);
-        lastRest=in.getLongOr("LastHourHome",0L);
+        rest=actor.isSleeping()?BedRest.load(in,lastTick):null;
         conversation=in.getLongOr("LastCall",0L);
         if(in.getBooleanOr("PersonalTies",false))call().load(in);
         in.read("AtTheCounter",PostNews.RECORDS).ifPresent(records->{
@@ -177,7 +178,8 @@ final class AfterWork extends Goal {
         out.putInt("SupperMoney",mealTokens);
         out.putLong("LastAwake",lastTick);
         out.putInt("Appetite",hunger);out.putInt("LongDay",fatigue);
-        out.putLong("LastHourHome",lastRest);out.putLong("LastCall",conversation);
+        if(rest!=null && actor.isSleeping())rest.save(out);
+        out.putLong("LastCall",conversation);
     }
     private boolean intact(boolean occupied){
         var actual=Bedside.bedding(actor,CivicRoads.at(base,home.pillow),home.head);
@@ -207,17 +209,19 @@ final class AfterWork extends Goal {
         else if(relief!=null)relief.tick(l,actor);
         else if(step!=null)step.tick(l);
         if((actor.tickCount&3)==0)feet.close(now);
-        if(actor.isSleeping() && (actor.tickCount%11==0 || actor.tickCount==1)){
-            if(!(clock.sleeping(sky) || relief!=null && relief.resting(actor)) ||
-                    !CivicRoads.at(base,home.pillow).equals(actor.getSleepingPos().orElse(null))
-                    || !intact(true) || actor.calledOut()){
+        if(actor.isSleeping() && (actor.tickCount%BedRest.PULSE==0 || actor.tickCount==1)){
+            boolean valid=!actor.calledOut() && CivicRoads.at(base,home.pillow).equals(actor.getSleepingPos().orElse(null))
+                && intact(true);
+            boolean staying=valid && (clock.sleeping(sky) || relief!=null && relief.resting(actor));
+            if(valid){
+                if(rest==null)rest=new BedRest(sky,now);
+                fatigue=rest.settle(fatigue,clock,sky,now,staying);
+            }else rest=null;
+            if(!staying){
                 actor.stopSleeping();
                 feet.loseWay();
                 resting=false;
                 checkAt=0;
-            }else{
-                fatigue=max(0,fatigue-1);
-                lastRest=sky;
             }
         }
         if((actor.tickCount+actor.getId())%83!=0 && actor.tickCount!=1)return;
@@ -232,7 +236,10 @@ final class AfterWork extends Goal {
             long elapsed=now-lastTick;
             int units=lastTick==0?1:(int)clamp(elapsed/165,0,11);
             hunger=clamp(hunger+units,0,100);
-            if(!actor.isSleeping() && !resting)fatigue=clamp(fatigue+units,0,100);
+            if(!actor.isSleeping()){
+                if(!resting)fatigue=clamp(fatigue+(rest==null?units:rest.awake(units,now)),0,100);
+                rest=null;
+            }
             lastTick=now;
         }
         if(road()==0 && plan==DUTY && !actor.isSleeping() && actor.freeForWork() && (spent&4)==0 && ++working>=6){
@@ -253,6 +260,11 @@ final class AfterWork extends Goal {
     }
 
     private boolean appointment(long sky){
+        var loft=actor.lamplighter();
+        if(loft!=null && (NavePath.reserved(loft,sky) || loft.nave() && NavePage.visit(actor)!=null))return true;
+        var hand=actor.boatwatch();
+        if(hand!=null && (FlyBook.active(actor)!=null || FlyPass.watching(actor)!=null ||
+            FlyBend.reserved(hand,sky,FlyBook.page(actor))))return true;
         if(actor.atSill()!=null && BehindTheCurtain.company(actor.atSill())){
             var trip=StillWater.trip(actor);
             if(trip!=null && !trip.over() && (trip.phase()!=SpareRod.LATER || sky>=trip.earliest()))return true;
@@ -405,6 +417,7 @@ final class AfterWork extends Goal {
                 if(market.completed()){
                     later=null;
                     if(plan==SHOP || plan==STROLL)leftEarly=plan;
+                    else if(plan==READ)leftEarly=STROLL;
                 }else if(later!=null)later=later.backAtWork(now,level.getOverworldClockTime());
                 market=null;checkAt=0;
             }
@@ -492,7 +505,10 @@ final class AfterWork extends Goal {
                         actor.position().distanceToSqr(Vec3.atBottomCenterOf(CivicRoads.at(base,home.sleep.end())))<.47){
                     var pillow=CivicRoads.at(base,home.pillow);
                     var state=Bedside.inspect(actor,pillow,home.head);
-                    if(state==Bedside.State.CLEAR && actor.startSleeping(pillow)){signal(SLEEP);resting=true;return;}
+                    if(state==Bedside.State.CLEAR && actor.startSleeping(pillow)){
+                        rest=new BedRest(actor.level().getOverworldClockTime(),now);
+                        signal(SLEEP);resting=true;return;
+                    }
                     if(relief==null){
                         waiting=new Bedside(actor,home,base,state,now);
                         signal(WATCH);wait=0;

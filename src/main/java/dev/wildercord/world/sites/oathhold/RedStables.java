@@ -104,7 +104,66 @@ final class RedStables {
         shoe(p.facade(-710,0,-60,EAST));
         school(p.facade(-691,0,-60,SOUTH));
         wash(p.facade(-668,0,-75,SOUTH));
+        afternoon(p);
         p.put(-715,1,-83,GILDED_BLACKSTONE);
+    }
+
+    // A low bank opposite the boxes, broken at each of the standing
+    // grooms' routes. The gap to the gates is a full turning circle.
+    private static void rail(Stonework p,int x,int z,int count,Block end){
+        for(int i=0;i<count;i++)p.stair(x+i,1,z,DARK_OAK_STAIRS,SOUTH);
+        p.put(x+count,1,z,end);
+        if(end==BARREL)p.put(x+count,2,z,FLOWER_POT);
+        if(end==CRAFTING_TABLE)p.put(x+count,2,z,LANTERN);
+    }
+
+    private static void afternoon(Stonework p){
+        // Pip has his own place to read beside Inkblot's door.
+        for(int i=0;i<2;i++)p.stair(-715+i,1,-77,DARK_OAK_STAIRS,SOUTH);
+        p.put(-712,1,-77,BARREL);
+        p.put(-712,2,-77,POTTED_CORNFLOWER);
+        rail(p,-708,-76,3,CRAFTING_TABLE);
+        rail(p,-700,-76,3,HAY_BLOCK);
+        rail(p,-692,-76,2,BARREL);
+        for(int i=0;i<2;i++)p.stair(-686+i,1,-76,DARK_OAK_STAIRS,SOUTH);
+        // Rinse buckets at the back of the runnels. Leave both the
+        // gap between the troughs and the promenade free.
+        for(int x:new int[]{-674,-667}){
+            rail(p,x,-72,2,WATER_CAULDRON);
+            p.across(x,0,-72,x+2,LOW);
+            p.across(x,0,-73,x+1,SPRUCE_PLANKS);
+        }
+        // A short seat on each curb, in the gaps between gates.
+        // Keep two clear lanes for a horse to turn on either side.
+        for(int x:new int[]{-679,-665})for(int i=0;i<2;i++)p.stair(x+i,1,-79,DARK_OAK_STAIRS,SOUTH);
+        for(int z=-86;z<=-84;z++)p.stair(-652,1,z,DARK_OAK_STAIRS,WEST);
+        rail(p,-655,-74,3,BARREL);
+        rail(p,-650,-74,3,CRAFTING_TABLE);
+        // The announcer's south bench faces the last striped bar.
+        rail(p,-694,-46,3,BARREL);
+        p.across(-694,0,-46,-691,OAK);
+        p.across(-694,0,-47,-692,SPRUCE_PLANKS);
+    }
+
+    private static void saddler(Stonework p,int i){
+        int x=stall(i);
+        for(int k=-1;k<=2;k++)p.stair(x+k,8,-83,DARK_OAK_STAIRS,SOUTH);
+        // A different task at each high window. Keep both the long
+        // hay aisle and the shorter paths into the straw open.
+        p.put(x+3,8,-90,switch(i){
+            case 0,5 -> CRAFTING_TABLE;
+            case 1 -> SMITHING_TABLE;
+            case 2,6 -> LOOM;
+            case 3 -> COMPOSTER;
+            case 4 -> CAULDRON;
+            default -> CARTOGRAPHY_TABLE;
+        });
+        p.post(x+3,8,-91,10,i%2==0?WOOD:SPRUCE_PLANKS);
+        p.put(x+3,9,-91,i==0 || i==3?HAY_BLOCK:BARREL);
+        p.put(x+3,10,-91,i==2 || i==6?RED:BRASS);
+        p.put(x+3,10,-90,SPRUCE_SLAB);
+        if(i==5)p.put(x+3,9,-90,POTTED_FERN);
+        if(i==0 || i==6)p.lamp(x+3,9,-90,0,false);
     }
 
     private static void box(Stonework p,int i){
@@ -146,6 +205,7 @@ final class RedStables {
             p.put(x-2,9,-84,i==6?LANTERN:HAY_BLOCK);
             p.along(x,11,-91,-82,WOOD);
             p.lamp(x,10,-87,0,false);
+            saddler(p,i);
         }
         p.box(-659,8,-91,-659,10,-89,AIR);
         p.box(-659,7,-92,-652,7,-89,OAK);
@@ -222,6 +282,14 @@ final class RedStables {
         p.put(1,1,2,SMITHING_TABLE);
         p.put(0,1,5,LODESTONE);
         p.put(0,2,5,LIT);
+        // Wait with Ro while the shoe cools. Both work tables, the
+        // anvil and the path from The Copper Shoe stay in reach.
+        for(int x=-2;x<=2;x++)p.stair(7,1,x,DARK_OAK_STAIRS,EAST);
+        for(int z=-4;z<=-2;z++)p.stair(-3,1,z,DARK_OAK_STAIRS,EAST);
+        for(int x=-7;x<=-5;x++){
+            p.along(x,0,7,8,LOW);
+            p.stair(x,1,7,DARK_OAK_STAIRS,NORTH);
+        }
     }
 
     /** The exercise pen has a triple gate and three low practice bars.

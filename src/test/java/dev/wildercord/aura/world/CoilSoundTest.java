@@ -11,6 +11,17 @@ import static dev.wildercord.aura.world.SerpentRules.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CoilSoundTest {
+    @Test void resinWarnsAtAlternatingFangsAndResetsAboveTheFloor(){
+        assertEquals(0, resinDrop(0, -1));
+        assertTrue(resinDrop(0, 1)>0);
+        for(int tick=0;tick<SPRAY_TELL;tick+=2){
+            double a=resinDrop(tick, -1), b=resinDrop(tick, 1);
+            assertTrue(a>=0 && b>=0 && a<.60 && b<.60 && a!=b);
+            assertEquals(a,resinDrop(tick+10, -1));
+            if(tick%10<=4)assertTrue(b>a);
+        }
+        assertTrue(resinDrop(6,-1)-resinDrop(4,-1)>resinDrop(4,-1)-resinDrop(2,-1));
+    }
     @Test void distinctWarningsAndTrueFieldAndBodyPositions(){
         int contacts=0,leads=0;
         var warnings=new HashSet<String>();

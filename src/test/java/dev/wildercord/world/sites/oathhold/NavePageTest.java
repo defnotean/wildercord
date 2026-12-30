@@ -16,6 +16,38 @@ import static dev.wildercord.world.sites.oathhold.NaveStory.Line.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NavePageTest {
+    @Test void anAdjacentLampRoundLeavesRoomForEitherConversationAllDay(){
+        for(int row=1;row<8;row++){
+            var carrier=NaveStory.of(row).role(BEARER);
+            var other=NaveStory.of(row-1).role(BEARER);
+            var post=other.post();
+            var aisle=NavePath.at(other,new BlockPos(post.lx(),post.ly(),post.lz()));
+            var p=carrier.post();
+            var home=Vec3.atBottomCenterOf(new BlockPos(p.lx(),p.ly(),p.lz()));
+            double first=0,last=0;
+            for(int tick=0;tick<carrier.period();tick++){
+                var step=carrier.step(tick);
+                var pos=home.add(step.dx(),0,step.dz());
+                first=Math.min(first,step.dz());
+                last=Math.max(last,step.dz());
+                for(boolean desk:new boolean[]{false,true})for(boolean lamp:new boolean[]{false,true})
+                    assertTrue(pos.distanceTo(aisle.spot(desk,lamp))>1.4,carrier.name());
+            }
+            assertTrue(first< -5.5 && last>3.4);
+        }
+    }
+
+    @Test void theAisleAllowsABrushButPassingThePageStillNeedsAnExactMark(){
+        var mark=new Vec3(152.6,186,-98.5);
+        var jostled=new Vec3(152.606881372,186,-98.463670035);
+        assertTrue(NavePath.within(jostled,mark,true));
+        assertFalse(NavePath.within(jostled,mark,false));
+        assertTrue(NavePath.within(jostled.add(NavePath.stride(jostled,mark,.048)),mark,false));
+        assertFalse(NavePath.within(mark.add(.121,0,0),mark,true));
+        assertFalse(NavePath.within(mark.add(0,.0625,0),mark,true));
+        assertFalse(NavePath.within(mark.add(0,0,-.3),mark,true));
+    }
+
     @BeforeAll static void init(){
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -128,6 +160,16 @@ class NavePageTest {
         var copy=CODEC.parse(JsonOps.INSTANCE,fields).getOrThrow();
         assertEquals(page,copy);
         return copy;
+    }
+    @Test void onlyTheAppointedAisleMustKeepTheReaderAndBearerAtWork(){
+        for(var f:LoftFolk.ALL){
+            long opens=NavePath.opens(f.street().ordinal())+24000L;
+            assertFalse(NavePath.reserved(f,opens-301));
+            assertEquals(f.nave(),NavePath.reserved(f,opens-300));
+            assertEquals(f.nave(),NavePath.reserved(f,opens));
+            assertEquals(f.nave(),NavePath.reserved(f,opens+1229));
+            assertFalse(NavePath.reserved(f,opens+1230));
+        }
     }
     @Test void realReturnLanesNeverCrossThePilgrimsLightsOrAnotherPost(){
         for(int row=0;row<8;row++){

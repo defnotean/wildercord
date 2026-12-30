@@ -1,6 +1,7 @@
 package dev.wildercord.world.sites.oathhold;
 
 import dev.wildercord.folk.LifeHistory;
+import dev.wildercord.folk.Temperament;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.component.WrittenBookContent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static dev.wildercord.folk.LifeHistory.Event.*;
+import static dev.wildercord.folk.Temperament.Trait.*;
 import static dev.wildercord.world.sites.oathhold.MarketHours.Stop.BENCH;
 import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.*;
 import static dev.wildercord.world.sites.oathhold.OpenPage.*;
@@ -41,7 +43,7 @@ class ReadingDeskTest {
         var seat=new MarketPath.Spot(BASE.offset(side*12,41,568),side>0?Direction.WEST:Direction.EAST);
         var way=MarketPath.across(BASE,post,seat.stop(),ReadingDeskTest::floor);
         var stop=new MarketStop(BENCH,READER,"",seat,way,302);
-        return ReadingDesk.route(BASE,post,BOOK,FRONT,stop,room,150,pass);
+        return ReadingDesk.route(BASE,post,BOOK,Direction.SOUTH,FRONT,stop,room,150,pass);
     }
     @Test void realFrontApproachAndOnwardPathHaveToFitTheBreak(){
         var above=KingsExchange.PLAN.at(0,42,582);
@@ -58,6 +60,53 @@ class ReadingDeskTest {
             assertNull(route(side,1210,p->!FRONT.equals(p)&&floor(p)));
             assertNull(route(side,1210,p->p.getZ()!=BASE.getZ()+575&&floor(p)));
         }
+    }
+    @Test void aDeskAgainstFurnitureAllowsBothEdgesButNeverTheBack(){
+        for(var facing:Direction.Plane.HORIZONTAL){
+            var front=BOOK.relative(facing);
+            var a=BOOK.relative(facing.getClockWise());
+            var b=BOOK.relative(facing.getCounterClockWise());
+            var back=BOOK.relative(facing.getOpposite());
+            assertEquals(front,ReadingDesk.stand(a,BOOK,facing,p->true));
+            assertEquals(a,ReadingDesk.stand(a,BOOK,facing,p->!p.equals(front)));
+            assertEquals(b,ReadingDesk.stand(b,BOOK,facing,p->!p.equals(front)));
+            assertEquals(a,ReadingDesk.stand(b,BOOK,facing,a::equals));
+            assertNull(ReadingDesk.stand(a,BOOK,facing,back::equals));
+            var post=BASE.offset(4,41,579);
+            var seat=new MarketPath.Spot(BASE.offset(12,41,568),Direction.WEST);
+            var way=MarketPath.across(BASE,post,seat.stop(),p->true);
+            var stop=new MarketStop(BENCH,READER,"",seat,way,302);
+            assertNull(ReadingDesk.route(BASE,post,BOOK,facing,back,stop,1210,150,p->true));
+            assertNull(ReadingDesk.route(BASE,post,BOOK,facing,BOOK.above(),stop,1210,150,p->true));
+            assertNotNull(ReadingDesk.route(BASE,post,BOOK,facing,a,stop,1210,150,p->!p.equals(BOOK)));
+        }
+    }
+    @Test void theSchoolAndAnvilBothHaveSoundingsButTheyAreDifferentStories(){
+        var pages=List.of(Filterable.<Component>passThrough(Component.literal("Someone cut it and tied it back on.")));
+        var title=Filterable.passThrough("Soundings");
+        assertEquals(SHORT_LINE,OpenPage.from(new WrittenBookContent(title,CARPENTER_MASON.title,0,pages,true),0));
+        assertNull(OpenPage.from(new WrittenBookContent(title,"Edda at the anvil",0,pages,true),0));
+        var note=new LifeHistory.Memory(GUEST,LifeHistory.NONE,SHARED,NAIL.memory(1),FRONT,182,0);
+        var history=LifeHistory.EMPTY.learn(READER,note);
+        var here=SHORT_LINE.share(history,220,GUEST,FRONT,CARPENTER_MASON);
+        assertEquals(SHORT_LINE.opening(),here.greeting());
+        assertFalse(OpenPage.unfinished(here.memory(1)));
+        assertTrue(OpenPage.unfinished(NAIL.memory(1)));
+        assertTrue(LAUNCH.share(history,220,GUEST,FRONT,BLACKSMITH).greeting().contains("turned the page"));
+    }
+    @Test void doriansOwnReadingBreakCanReachAShorterBookWalkWithoutClosingTheShop(){
+        var h=CivicRoads.find(518,2,-39,FISHMONGER_SAILOR);
+        var id=new UUID(529,0);
+        var clock=CityHours.make(h,id,Temperament.innate(id,PATIENCE),Temperament.innate(id,DISCIPLINE),
+            Temperament.innate(id,SOCIABILITY),false,false);
+        assertEquals(CityHours.Task.DUTY,clock.plan(9044,false,false,19,13));
+        assertEquals(0,MarketHours.room(clock,9044,CityHours.Task.READ,true));
+        assertEquals(CityHours.Task.STROLL,clock.plan(9134,false,false,19,13));
+        assertEquals(1072,MarketHours.room(clock,9134,CityHours.Task.READ,true));
+        assertTrue(MarketHours.canStay(CityHours.Task.READ,true));
+        assertFalse(MarketHours.canStay(CityHours.Task.READ,false));
+        assertFalse(MarketHours.canStay(CityHours.Task.DINNER,true));
+        assertEquals(0,MarketHours.room(clock,10206,CityHours.Task.READ,true));
     }
     private static WrittenBookContent volume(String author,String second){
         var pages=List.of("The bells from the north made it tremble.",second).stream()

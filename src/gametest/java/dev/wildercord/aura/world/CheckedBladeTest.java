@@ -83,12 +83,16 @@ public final class CheckedBladeTest extends SparringTest {
                 state.z=m.getZ();
                 state.bodyRot=m.yBodyRot;
                 state.ageInTicks=m.tickCount;
+                // Render passes do not have to ask for the same
+                // partial tick. An endpoint sample is not a new tick.
+                if(elapsed==PracticeBreak.END-1)
+                    check(SparringView.sample(m,state,1)==null,"old pose at the endpoint");
                 var view=SparringView.sample(m,state,0);
                 if(elapsed==PracticeBreak.END){
                     check(view==null,"replayed the old bout");
                     continue;
                 }
-                check(view!=null && view.pass().leader()==leader && view.lead()==(m.seat()==leader),"lost pair");
+                check(view!=null && view.pass().leader()==leader && view.lead()==(m.seat()==leader),"lost pair at "+elapsed+" for "+m.seat()+" changed="+m.changed()+" world="+mc.level.getGameTime());
                 if(elapsed<0)check(view.returning()==null,"premature return");
                 else{
                     check(view.returning()!=null && view.returning().elapsed()==elapsed &&

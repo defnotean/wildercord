@@ -147,6 +147,10 @@ def parse(log, *, need_pressure=False, include_turns=False):
 
 
 def checked_log(folder, suite, entry):
+    return checked_suite(folder, suite, [entry])
+
+
+def checked_suite(folder, suite, entries):
     result = json.loads((folder/"result.json").read_bytes())
     manifest = json.loads((folder/"manifest.json").read_bytes())
     head = result["head"]
@@ -154,7 +158,7 @@ def checked_log(folder, suite, entry):
     require(re.fullmatch("[0-9a-f]{40}", head) and re.fullmatch("[0-9a-f-]{36}", launch)
             and result["suite"] == suite and result["status"] == "passed"
             and result["verificationIssues"] == [] and manifest["verificationIssues"] == []
-            and manifest["focusedClientGate"] == "passed" and manifest["completedEntries"] == [entry]
+            and manifest["focusedClientGate"] == "passed" and manifest["completedEntries"] == entries
             and manifest["provenance"]["checkoutSha"] == head and manifest["provenance"]["launchId"] == launch,
             f"Incomplete {suite} receipt in {folder}")
     commands = [cmd for cmd in result["commands"] if cmd.get("log") == "native.log"]

@@ -71,8 +71,11 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         if(local!=null){
             WayLife.listen(mob,guest,finished);
             if(first && !finished)local.greet();
+        }else if(RoadHand.look(mob)!=null)WayLife.counter(mob,finished);
+        if(finished){
+            if(RoadHand.look(mob)==RoadHand.COURIER)WayLife.clearEntrance(mob);
+            return;
         }
-        if(finished)return;
         var visit=stories(guest);
         if(first && visit!=null)visit.greet();
         mob.getNavigation().stop();
@@ -103,6 +106,7 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
     }
 
     @Override public Page page(ServerPlayer p,int route,VisitorBook memory){
+        if(route>=RelicTable.OPEN && resident instanceof Mob maker)return new RelicTable(maker,p).page(route);
         if(route>=JoryTeacher.OPEN && resident instanceof Mob tutor)return new JoryTeacher(tutor,p).page(route);
         if(route>=SaucerTeacher.OPEN && resident instanceof Mob teacher)return new SaucerTeacher(teacher,p).page(route);
         if(route>=EsraLookout.OPEN && resident instanceof Mob watch)return new EsraLookout(watch,p).page(route);
@@ -177,6 +181,7 @@ public record RoadVoice(LivingEntity resident,Stop work) implements FolkTalk.Spe
         else if(local!=null)welcome=local.greeting(menu,welcome);
         if(replies!=null)replies.greeting(menu);
         if(resident instanceof Mob who){
+            if(RelicTable.work(who))new RelicTable(who,p).greeting(menu);
             if(RoadHand.look(who)==RoadHand.HERBALIST)new JoryTeacher(who,p).greeting(menu);
             if(SaucerTeacher.place(who)!=null)new SaucerTeacher(who,p).greeting(menu);
             NumberNine.greeting(who,p,menu);

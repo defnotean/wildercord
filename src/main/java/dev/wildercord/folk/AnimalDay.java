@@ -131,7 +131,7 @@ public final class AnimalDay extends Goal {
                     || shrine.getRole()==dev.wildercord.wildlife.ShrineCatRules.ROLE_CLEARED)
                 || m instanceof TamableAnimal t && t.isOrderedToSit()
                 || m instanceof Animal a && a.isInLove()
-                || m instanceof dev.wildercord.pet.CinnamonDog c && (c.isExhausted() || c.isHitPaused())
+                || m instanceof dev.wildercord.pet.CinnamonDog c && (c.isExhausted() || c.isHitPaused() || c.spendingTimeWithOwner())
                 || m instanceof AbstractHorse h && h.isStanding();
     }
     // Rest is possible on a clear patch near the keeper even when the

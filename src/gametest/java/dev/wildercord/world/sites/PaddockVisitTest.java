@@ -4,6 +4,9 @@ import dev.wildercord.world.sites.oathhold.*;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,6 +94,91 @@ public final class PaddockVisitTest extends FleetWalk {
         }
     }
 
+    private void floors(CityFootpath path){
+        var entrances=new java.util.HashSet<BlockPos>();
+        for(int x=-716;x<=-646;x++)for(int y:new int[]{1,8})for(int z=-92;z<=92;z++){
+            if(Math.abs(z)<46 || z>0 && y>1)continue;
+            var b=at(x,y,z);
+            if(!b.is(DARK_OAK_STAIRS))continue;
+            var gap=new BlockPos(x,y-1,z).relative(b.getValue(StairBlock.FACING).getOpposite());
+            path.steps(gap.getX(),y-1,gap.getZ());
+            check(entrances.add(gap),"shared landing "+gap);
+        }
+        check(entrances.size()==119,"places in both yards "+entrances.size());
+        for(int j=0;j<8;j++){
+            int x=-712+7*j;
+            path.steps(x-2,0,-80);
+            path.steps(x+1,7,-84);
+            path.near(x+3,7,-90);
+        }
+        path.steps(-714,0,-78);
+        path.steps(-670,7,-86);
+        path.steps(-684,0,65);
+        for(int[] book:new int[][]{{-648,0,-82},{-714,0,-79},{-675,7,-85},{-703,0,-66},
+                {-704,0,60},{-710,0,73},{-687,0,80},{-666,0,78}})path.near(book[0],book[1],book[2]);
+        for(int x:new int[]{-699,-693})for(int z:new int[]{61,69})path.steps(x,0,z);
+        for(int x:new int[]{-669,-655})path.steps(x,0,78);
+        System.out.println("PADDOCK 119 dry bench approaches, eight orders, eight books, four pins and two bells");
+    }
+
+    private void use(int x,int y,int z,Direction front){
+        var from=pos(x+front.getStepX(),y,z+front.getStepZ());
+        float yaw=switch(front){case EAST->90;case SOUTH->180;case NORTH->0;default->-90;};
+        server(()->{
+            var p=reader();
+            p.setGameMode(GameType.SURVIVAL);
+            p.teleportTo(level,from.x,from.y,from.z,java.util.Set.of(),yaw,47,false);
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.resetFallDistance();
+        });
+        client.waitTicks(13);
+        client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(from)<.08,60);
+        var target=BlockPos.containing(pos(x,y,z));
+        client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
+            "expected "+target+", got "+mc.hitResult));
+        var keys=client.getInput();
+        try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
+        finally{keys.releaseKey(o->o.keyUse);}
+    }
+
+    private void sit(String corner,int x,int y,int z,Direction face){
+        use(x,y,z,face);
+        client.waitFor(mc->mc.player.getVehicle() instanceof StreetSeat,60);
+        float yaw=switch(face){case EAST->-77;case SOUTH->12;case NORTH->174;default->105;};
+        client.runOnClient(mc->{mc.player.setYRot(yaw);mc.player.setXRot(9);});
+        client.waitTicks(11);
+        client.takeScreenshot(TestScreenshotOptions.of("build_coach_seated_"+corner).disableCounterPrefix());
+        var keys=client.getInput();
+        try{keys.holdKey(o->o.keyShift);client.waitTicks(6);}
+        finally{keys.releaseKey(o->o.keyShift);}
+        client.waitTicks(11);
+        server(()->{
+            var p=reader();
+            check(!p.isPassenger() && p.onGround() && level.noCollision(p),"stand beside "+corner);
+        });
+    }
+
+    private void tack(){
+        server(()->{reader().getInventory().setSelectedSlot(8);tuckAway(reader());});
+        use(-660,8,-90,Direction.SOUTH);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof CartographyTableMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.inventoryMenu==mc.player.containerMenu,60);
+        sit("hay",-661,8,-83,Direction.NORTH);
+        sit("pip",-714,1,-77,Direction.NORTH);
+        server(()->reader().setGameMode(GameType.SPECTATOR));
+    }
+
+    private void pins(){
+        server(()->tuckAway(reader()));
+        use(-683,1,65,Direction.WEST);
+        client.waitFor(mc->mc.gui.screen()!=null && mc.player.containerMenu instanceof CartographyTableMenu,60);
+        client.runOnClient(mc->mc.gui.screen().onClose());
+        client.waitFor(mc->mc.gui.screen()==null && mc.player.inventoryMenu==mc.player.containerMenu,60);
+        sit("stand",-683,1,64,Direction.WEST);
+        server(()->reader().setGameMode(GameType.SPECTATOR));
+    }
+
     private void yard(){
         OathholdLaw.registerCityNow(level,0,169,0);
         var path=new CityFootpath(level,169,-728,-101,-631,101).from(-689,0,0);
@@ -101,6 +189,7 @@ public final class PaddockVisitTest extends FleetWalk {
             n++;
         }
         check(n>=56,"posts "+n);
+        floors(path);
         book(-648,1,-82,3);
         book(-714,1,-79,2);
         book(-675,8,-85,2);
@@ -134,9 +223,13 @@ public final class PaddockVisitTest extends FleetWalk {
         view("down",-708,3,-77,-668,4,-84);
         view("boxes",-694,2.82,-78,-697,2,-88);
         view("loft",-660,10,-86,-675,9,-87);
+        view("sketch",-670,9.62,-86,-670,9.91,-82);
+        view("needle",-672,9.62,-88,-666,9.46,-91);
+        tack();
         view("wash",-679,2.83,-72,-665,2,-76);
         view("farrier",-698,3,-63,-712,4,-60);
         view("pen",-681,4,-49,-698,3,-65);
+        view("moth",-669,2.62,-77,-669.5,4.19,-81);
         server(()->{
             var p=reader();
             p.setGameMode(GameType.SURVIVAL);
@@ -145,6 +238,7 @@ public final class PaddockVisitTest extends FleetWalk {
             p.setGameMode(GameType.SPECTATOR);
         });
         view("oats",-672,2.8,-78,-679,2,-84);
+        for(int i=0;i<8;i++)view("token_"+i,-711+7*i,2.62,-77,-711.5+7*i,4.19,-81);
         view("meadow",-719,27,95,-684,5,66);
         loaded(-696,3,65);
         view("cup",-705,4.3,52,-696,5,65);
@@ -153,6 +247,9 @@ public final class PaddockVisitTest extends FleetWalk {
         view("camps",-685,2.51,74,-702,4,86);
         view("helms",-711,3.18,81,-712,2.56,84);
         view("standards",-662,4,68,-662,4,85);
+        view("lookout",-691,2.62,65,-683,3.15,65);
+        view("plates",-697,2.62,86,-696,2.34,89);
+        pins();
         server(()->{
             var p=reader();p.setGameMode(GameType.SURVIVAL);
             wheels(p);claim(p,false);
@@ -160,7 +257,7 @@ public final class PaddockVisitTest extends FleetWalk {
         });
         view("ready",-697,2.61,73,-696,3.51,65);
         time(17500);
-        view("night",-682,5,62,-696,4,65);
+        view("night",-684,2.62,64,-696,4,65);
         view("bridge",-662,14,39,-706,3,71);
     }
     @Override protected void afterClose(TestWorldSave save){

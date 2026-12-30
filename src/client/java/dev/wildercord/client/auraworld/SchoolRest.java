@@ -13,11 +13,24 @@ public final class SchoolRest {
     private static final WeakHashMap<SectMember,Seat> SEATED=new WeakHashMap<>();
     public record Frame(String clip,float seconds,float blend){}
 
+    // SectDuty uses the empty string for a bare pair of hands.
+    // A preferred stance can also explicitly put a weapon away.
+    static boolean freeHands(@Nullable String kit){
+        return kit==null || kit.isEmpty() || "unarmed".equals(kit);
+    }
+
+    /** The clip actually selected during the last portrait extraction.
+     * Checking a turn should never advance the descent a second time. */
+    public static @Nullable String selected(SectMember member){
+        var seat=SEATED.get(member);
+        return seat==null?null:seat.selected();
+    }
+
     /** Called only from client render-state extraction. Forget absent
      * actors rather than replaying a departure after a long absence. */
     public static @Nullable Frame sample(SectMember member,@Nullable String action,@Nullable String kit,
                                           float elapsed,float partial,boolean available){
-        if(!available || kit!=null && !"unarmed".equals(kit)){
+        if(!available || !freeHands(kit)){
             SEATED.remove(member);
             return null;
         }
@@ -36,7 +49,15 @@ public final class SchoolRest {
         private float bent;
         private boolean leaving;
 
+        private String selected(){
+            if(!leaving && bent==LENGTH)return pose;
+            return "doze".equals(pose)?"sit":"fold";
+        }
+
         @Nullable Frame pose(@Nullable String action,float elapsed,double now){
+            // The same actor may be extracted twice during one tick.
+            // Preserve the latest sub-frame, including on a quiet rise.
+            if(now<seen && Math.floor(now)==Math.floor(seen))now=seen;
             if("vigil".equals(action) || "doze".equals(action)){
                 if(!pose.equals(action) || leaving){
                     // A newly tracked resident may have been sitting for
@@ -60,7 +81,7 @@ public final class SchoolRest {
                 bent=(float)(rise-now);
                 if(bent<=0)return null;
             }
-            return new Frame("doze".equals(pose)?"sit":"fold",bent/20,Math.min(1,bent));
+            return new Frame(selected(),bent/20,Math.min(1,bent));
         }
 
         private static boolean quiet(@Nullable String action){

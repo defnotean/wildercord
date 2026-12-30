@@ -107,7 +107,7 @@ record MarketStop(Stop kind,UUID target,String name,MarketPath.Spot place,CivicR
         var again=ReturnVisit.recall(Life.history(p),p.level().getGameTime(),null,null);
         int regular=h.visit.neighbour;
         boolean busy=false;
-        for(var other:inEarshot){
+        if(day.goal()!=CityHours.Task.READ)for(var other:inEarshot){
             if(other.day().question!=null){busy=true;continue;}
             var kind=offer(other);
             if(kind==null){

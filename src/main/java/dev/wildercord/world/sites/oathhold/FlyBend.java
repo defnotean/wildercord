@@ -17,6 +17,11 @@ record FlyBend(int bend,BlockPos post) {
         int age=floorMod(sky,24000)-opens(bend);
         return age>=0 && age<HOURS;
     }
+    static boolean reserved(RiverHand hand,long sky,FlyBook page){
+        if(!FlyStory.teaches(hand) || page!=null && !page.ready(NavePath.day(sky)))return false;
+        // Allow a real walk back from a meal before the first customer.
+        return hour(hand.bend(),sky) || hour(hand.bend(),sky+360);
+    }
     static FlyBend at(RiverHand role,BlockPos workplace){
         var a=role.post();
         var b=FlyStory.ALL.get(role.bend()).actor(false).post();

@@ -139,6 +139,7 @@ final class GuildTools {
         }
     }
 
+    static void uniform(FairPaint d,BenchWork f,int detail,double lift,int s){apron(d,f,dye(f),detail,lift,s);}
     private static void apron(FairPaint d,BenchWork f,int ink,int detail,double lift,int s){
         if(f.duty()>1){
             d.push(-5.732*s,20.71+lift,-1.067).lean(s*.187);

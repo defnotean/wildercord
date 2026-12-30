@@ -115,6 +115,37 @@ final class TamiDoor {
         if(host.hasHome())return counter.equals(host.getHomePosition());
         return host.blockPosition().distSqr(counter)<=64 && door.equals(historical(host,level));
     }
+    /** A courier greets travellers by the front steps. Once the
+     * exchange is over the doorway has to be passable in either
+     * direction. Work in porch coordinates for all four inn plans. */
+    static boolean obstructs(Direction in,Vec3 feet,BlockPos door){
+        var d=feet.subtract(Vec3.atBottomCenterOf(door));
+        double depth=d.x*in.getStepX()+d.z*in.getStepZ();
+        double across=d.x*in.getStepZ()-d.z*in.getStepX();
+        return Math.abs(d.y)<.64 && depth>=-3.25 && depth<=1.45 && Math.abs(across)<1.04;
+    }
+    static @Nullable BlockPos aside(Mob courier,ServerLevel level){
+        var door=by(courier,level);
+        if(door==null)return null;
+        var in=into(level,door);
+        if(in==null || !obstructs(in,courier.position(),door))return null;
+        var right=in.getClockWise();
+        var delta=courier.position().subtract(Vec3.atBottomCenterOf(door));
+        boolean inside=delta.x*in.getStepX()+delta.z*in.getStepZ()>.33;
+        if(delta.x*right.getStepX()+delta.z*right.getStepZ()<0)right=right.getOpposite();
+        for(int row:new int[]{2,1,3})for(var across:new Direction[]{right,right.getOpposite()}){
+            var space=door.relative(inside?in:in.getOpposite(),row).relative(across,2);
+            if(!level.hasChunkAt(space) || !level.getFluidState(space).isEmpty()
+                || !level.getBlockState(space.below()).isFaceSturdy(level,space.below(),Direction.UP))continue;
+            var box=courier.getBoundingBox().move(Vec3.atBottomCenterOf(space).subtract(courier.position()));
+            if(!level.noCollision(courier,box) ||
+                !level.getEntities(courier,box.inflate(.16),e->e instanceof net.minecraft.world.entity.LivingEntity
+                    && e.isAlive() && !e.isSpectator()).isEmpty())continue;
+            var path=courier.getNavigation().createPath(space,0);
+            if(path!=null && path.canReach() && path.getNodeCount()<=8)return space;
+        }
+        return null;
+    }
     static int side(Direction in,Vec3 feet,BlockPos door){
         var delta=feet.subtract(Vec3.atBottomCenterOf(door));
         double depth=delta.x*in.getStepX()+delta.z*in.getStepZ();

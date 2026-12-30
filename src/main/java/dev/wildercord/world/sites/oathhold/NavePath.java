@@ -30,6 +30,13 @@ record NavePath(BlockPos centre) {
         int since=floorMod(sky,24000)-opens(row);
         return since>=0 && since<1230;
     }
+    /** Return to the assigned aisle before service. Only the row whose
+     * books are open needs to be staffed. A relay in progress keeps the
+     * two actual participants there even when the clock passes closing. */
+    static boolean reserved(LoftFolk loft,long sky){
+        int row=loft.street().ordinal();
+        return loft.nave() && (service(row,sky) || service(row,sky+300));
+    }
     static long day(long sky){return Math.floorDiv(sky,24000);}
     Vec3 spot(boolean desk,boolean carrying){
         return Vec3.atBottomCenterOf(centre).add((desk?1:-1)*(carrying?LAMP:BOOK),0,0);
@@ -57,6 +64,24 @@ record NavePath(BlockPos centre) {
         actor.getNavigation().stop();
         actor.setXxa(0);actor.setZza(0);
     }
+    /** Arrival and hand contact need an exact mark. A conversation
+     * can survive a shoulder brushing past in the narrow gallery. */
+    static boolean within(Vec3 feet,Vec3 goal,boolean speaking){
+        return feet.distanceToSqr(goal)<(speaking?.0144:.0001) && abs(feet.y-goal.y)<.01;
+    }
+
+    static void recover(OathholdCitizen who,Vec3 goal){
+        var feet=who.position();
+        if(within(feet,goal,false) || !within(feet,goal,true))return;
+        // Keep facing the other speaker while taking a short step.
+        // Navigation, collisions and a real floor still matter here.
+        var by=stride(feet,goal,.048);
+        var at=feet.add(by);
+        var l=who.level();
+        if(StreetStep.paved(l,at.x,goal.y,at.z)
+            && l.noCollision(who,who.getBoundingBox().move(by)))who.move(MoverType.SELF,by);
+    }
+
     void move(OathholdCitizen who,Vec3 goal,boolean lamp){
         hold(who);
         if(who.position().distanceToSqr(goal)<.00008){

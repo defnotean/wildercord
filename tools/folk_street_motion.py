@@ -23,10 +23,10 @@ POSES=(
      ((-7.017,15.163,-4.47),(-1,-.43,.79),(17,8,-29))),
     ((2,-4,-1),(12,16,-5),(13.1,16,3.1,1),
      ((6.391,23.114,-7.237),(1,-.51,.19),(28,21,-38)),
-     ((-7.241,16.322,-2.613),(-1,-.27,.331),(0,0,0))),
-    ((-1,6,1),(13,1,6),(6.1,13,2.1,1),
-     ((.608,17.659,-6.922),(1,-.618,.967),(-2,-4,0)),
-     ((-10.611,27.076,-4.713),(-.69,-1,.24),(7,-8,-11))),
+     ((-8.203,16.423,-3.346),(-1,-.27,.331),(0,0,-3))),
+    ((-1,13,1),(26,8,4),(7.8,14,1.1,1),
+     ((.169,18.245,-6.433),(1,-1.323,.471),(-2,-3,0)),
+     ((-10.166,28.857,-4.628),(-.69,-1,.24),(7,-8,-11))),
     ((-2,11,-1),(14,7,-4),(5.31,13,2.7,1),
      ((5.761,*BREAD_LOAD),(1,-1,.3),(0,0,0)),
      ((-5.761,*BREAD_LOAD),(-1,-1,.3),(0,0,0))),
@@ -51,9 +51,9 @@ POSES=(
     ((0,-8,-2),(23,14,2),(5.4,11,3.183,1),
      ((6.132,20.437,-5.018),(1,-.53,.71),(1,-26,2)),
      ((-11.463,25.607,-4.997),(-1,-.81,.27),(0,-8,0))),
-    ((-1,-17,-1),(6,-1,1),(11.37,14,4.417,1),
-     ((11.633,16.354,-2.393),(1,-1,.397),(0,6,.8)),
-     ((-5.447,16.941,-3.566),(-1,-.19,.306),(0,0,0))),
+    ((-1,-10,-1),(12,29,-2),(16.94,19,2.64,1),
+     ((10.031,21.888,-2.584),(.173,-1,.664),(0,6,.8)),
+     ((-5.693,18.21,-3.992),(-1,-.094,.29),(2,9,3))),
     ((0,-11,-2),(18,16,-4),(6.524,16,4.311,1),
      ((8.432,15.562,-2.493),(1,-1,.21),(0,4,0)),
      ((-6.984,22.343,-4.572),(-1,-1,.21),(0,-8,9))),
@@ -96,10 +96,18 @@ def reach(f,s,hand):
     return upper,angles(product(transpose(a),b)),angles(product(transpose(b),matrix(tool)))
 
 
+def hand_pose(f,s):
+    # The illustrated keeper wears a belt seal. His three colleagues
+    # carry the full scroll in front of the mantle, past the elbow.
+    if s<0 and f.job==MASTER and not f.first:
+        return (-8.771,17.338,-6.633),(-1,-.43,.79),(3,3,-39)
+    pair=TIDE[f.v-1] if f.job==SAILOR and f.v else POSES[f.job][3:]
+    return pair[int(s<0)]
+
+
 def offsets(f):
-    torso,head,stance,right,left=POSES[f.job]
+    torso,head,stance=POSES[f.job][:3]
     if f.job==SAILOR and f.v:
-        right,left=TIDE[f.v-1]
         torso,head,stance=(
             ((1,-6,1),(6,12,4),(6.31,13,1.817,-1)),
             ((-2,3,-1),(8,7,1),(7.17,12,3.043,1)),
@@ -109,7 +117,7 @@ def offsets(f):
         head=a-3+f.v,b+(5,7,-8,11)[f.v],c+(1,4,-4,-6)[f.v]
     joints={'body':torso,'head':head}
     for s,side in SIDES:
-        hand=right if s==1 else left
+        hand=hand_pose(f,s)
         for part,pose in zip(('arm','fore','grip'),reach(f,s,hand)):
             joints[part+'_'+side]=pose
     return joints,stance
@@ -224,6 +232,11 @@ def cutting(a):
                           for second,rot in values.items()})
 
 
+# On duty the sentry rests the ferrule on the ground and stands
+# one hand higher up the haft. The grip returns to the combat hold
+# for walking and the two-handed defence. No new weapon geometry.
+POST_GRIP=5.721
+
 # Ground-bearing socket, tool length, depth and lowest brass or reed allowance.
 FLOOR={(MASTER,1):(18.593,-.837,.132),(NOBLE,-1):(17.94,-.557,.129),
        (WATCH,1):(16.031,-1.12,.096),(SWEEP,-1):(21.59,-1.239,.472)}
@@ -294,6 +307,7 @@ def cuff(a,s,side):
 def level(a,t,hand,world,job,s):
     x,y,z=hand
     length,dz,allowance=FLOOR[job,s]
+    if job==WATCH:length+=POST_GRIP
     torso=matrix(shift(a,'body',t))
     if job==SWEEP:
         # The bundle is a fan. At a rake, its outside twigs touch
@@ -414,7 +428,7 @@ def balances(a):
         continuous(a,'balance_'+str(side+1),track)
 
 
-def direct(a,f,s,side,name):
+def direct(a,f,s,side,name,aside):
     job=f.job
     work=name=='work'
     ground=(job,s) in FLOOR
@@ -424,12 +438,18 @@ def direct(a,f,s,side,name):
     if job==SAILOR and s<0:hanging='bait' if f.v==3 else 'cod'
     balanced=job in (HERB,SCHOLAR) and s==1 or hanging or job==SAILOR and f.v==2
     cargo=job in (BAKER,MARKET)
-    guided=WORK.get((job,s)) if work else None
+    guided=WORK.get((job,s)) if work else aside.get(s)
     if work and job==SAILOR:guided=WATERFRONT.get((f.v,s))
+    if work and job==MASTER and s<0 and not f.first:
+        # Offer the scroll above the bracer, then turn the seal inward
+        # while reading it before lowering the off hand.
+        guided=((.19,-9.321,18.678,-6.982,6,11,-47),
+                (.48,-7.972,20.672,-8.361,-7,11,-38),
+                (.71,-6.942,21.017,-8.621,-11,4,-28))
     if name=='repair' and job==MASON and s==1:guided=REPAIR
     if not (cargo or ground or guided or writing or trumpet or balanced
             or job==MASON and s==1):return False
-    hand=(TIDE[f.v-1] if job==SAILOR and f.v else POSES[job][3:])[int(s<0)]
+    hand=hand_pose(f,s)
     initial,pole,tool=hand
     rest=(*initial,*tool)
     frames=[(0,*rest),*(guided or []),(1,*rest)]
@@ -487,7 +507,7 @@ def direct(a,f,s,side,name):
             # Offer the bowl at arm's length, clear of the falling collar.
             x,y,z=palm
             bow=sin(pi*t)**2
-            palm=x+1.186*bow,y+.716*bow,z-.861*bow
+            palm=x+1.547*bow,y+.716*bow,z-1.689*bow
         if job==SCHOLAR and s==1 and name=='greet':
             x,y,z=palm
             bow=sin(pi*t)**2
@@ -511,6 +531,12 @@ def direct(a,f,s,side,name):
             poses[t]=v
     for joint,keys in zip(names,curves):
         continuous(a,joint,keys)
+    if job==WATCH and ground:
+        # Translation takes place in the forearm frame, before the
+        # wrist rotates. Slide the haft, then offset the leather back
+        # along its own axis. The solver still controls the actual hand.
+        a.move('grip_right',{t:apply(matrix(v),(0,-POST_GRIP,0)) for t,v in curves[2].items()})
+        a.move('gauntlet_hold',{0:(0,POST_GRIP,0)})
     if hanging:continuous(a,hanging,pendulum)
     return True
 
@@ -631,8 +657,10 @@ def fit(p,f):
             for d in a.tracks['root']['position'].values():
                 d[1]=round(d[1]-2.84,5)
         if name in ('idle','work','greet','talk','repair'):
+            from folk_street_habits import business
+            aside=business(a,f) if name=='idle' else {}
             for s,side in SIDES:
-                if not direct(a,f,s,side,name) and name!='idle':
+                if not direct(a,f,s,side,name,aside) and name!='idle':
                     settle(a,base,side)
         if f.job in (SMITH,MASON) and name in ('idle','work','greet','talk','repair'):
             apron(a,f,name)

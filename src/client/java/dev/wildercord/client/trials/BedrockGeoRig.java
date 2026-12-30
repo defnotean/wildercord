@@ -859,6 +859,26 @@ public final class BedrockGeoRig {
         }
     }
 
+    /** Shift the wood and steel down through the closed glove during
+     * the opening draw. The glove remains at the solved wrist. */
+    public synchronized void watchman(
+        Map<String,Quaternionf> rotations,float slide,int shades,
+        PoseStack.Pose root,VertexConsumer consumer,int light,int overlay
+    ) {
+        var previous=shape;
+        if(slide>0){
+            var offset=new org.joml.Vector3f(0,-slide,0).rotate(rotations.get("grip_right"));
+            shape=(name,stack)->{
+                if("grip_right".equals(name))stack.translate(offset.x,offset.y,offset.z);
+                if("gauntlet_hold".equals(name))stack.translate(0,slide,0);
+                return true;
+            };
+        }
+        try{
+            articulated(rotations,"guard",shades,root,consumer,light,overlay,-1);
+        }finally{shape=previous;}
+    }
+
     /** A solved pose has no residual translation from an idle clip.
      * Matrices belong to the immutable render snapshot. The clip cache
      * stays untouched when another fighter uses this mesh next. */
@@ -906,6 +926,11 @@ public final class BedrockGeoRig {
 		}
 	}
 
+    static boolean setBasketDown(String kit,String joint){
+        return ("unarmed".equals(kit) || "bedside".equals(kit) || "talking_worker".equals(kit))
+            && ("apples".equals(joint) || "loaves".equals(joint));
+    }
+
 	private void drawBone(BoneNode node, PoseStack stack, VertexConsumer consumer, int light, int overlay, int tint, String strikingPart, int steel) {
         // The guard has put down the lance, shield and packs. Keep
         // both gauntlets on the very same wrists the weapons used.
@@ -937,8 +962,7 @@ public final class BedrockGeoRig {
                 || node.name.equals("fine_trim")))return;
         // A fruit basket and the bread tray are attached to both arms
         // from the torso. Put those down with the single-hand tools.
-        if(("unarmed".equals(carried) || "bedside".equals(carried))
-                && (node.name.equals("apples") || node.name.equals("loaves")))return;
+        if(setBasketDown(carried,node.name))return;
         if(("unarmed".equals(carried) || "talking_worker".equals(carried)) && node.name.startsWith("grip_"))return;
         if("bedside".equals(carried) && (node.name.startsWith("grip_") || node.name.equals("road_hat") || node.name.equals("pack")
                 || node.name.equals("cape") || node.name.equals("queue")))return;

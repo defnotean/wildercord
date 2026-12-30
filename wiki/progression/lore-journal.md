@@ -18,8 +18,7 @@ explore: ruins you found, residents, duelists and Sword Masters you met, what yo
 said to you. It also gives you **leads**: short discovery quests that point you to the next thing
 worth finding.
 
-The journal only watches. It never changes a fight, and nothing in it can be lost. It is kept when
-you die.
+Your notes, letters and keepsake collection stay with you when you die. You can use the **Satchel** button to pack a keepsake for the road.
 
 ## How to get it
 
@@ -40,6 +39,24 @@ turn.
 | **Talk** | What residents, duelists and Masters said to you, so you can read it again |
 
 Scroll with the mouse wheel. **Home** and **End** jump to the top and bottom.
+
+## Lio’s lost post
+
+Open **H → Satchel**. Even an empty pocket gives you a lead. There are 47 keepsakes to find. Some come from beating a boss, others from looking after people. Try Mojito’s collar or follow the clues to three personal requests at the sword schools.
+
+**Put one to use.** Your first recovery comes with a Courier’s Satchel if you need one. If you lose it, craft a replacement from leather, rabbit hide, paper and string. Choose a pocket, press **Pack**, then use the satchel in your hand. Sneak and use it to choose again. The keepsakes share a cooldown, so decide which one you’ll need before casting.
+
+**Deliver a letter.** A keepsake can turn up one of eight missing letters. At a sword school, ask a resident about the school, then about the lost mail. They’ll tell you which neighbour to see. Find that person and choose your answer. Each delivery earns 60 XP, a gift and a shorter wait for the related keepsakes. Visit the same person to hear what happened. All eight replies earn **The Road Home**, which points back to the last school you visited in this world and speeds up your party.
+
+<img src="{{ '/assets/images/post-routes.png' | relative_url }}" alt="The Travelling Anvil has five tickets, including one for Calen Orr in Rain Barrel Ward" class="shot">
+
+**Find a way into [Oathhold]({{ '/world/oathhold/' | relative_url }}).** Press **R** to flip a pocket over. Click a ticket or press its number to see the exact place on the chart. The arrow keys move between pockets. Page Up and Page Down turn the page. Use **Mark** to send your swallow to that stop, or **Follow** to pick up the story where you left off. **Esc** takes you back to your satchel.
+
+**Take the news home.** The satchel has 151 tickets across its pockets. The Kiln Widow, Hollow Bell, Reed-Crowned Ferryman and Storm Conductor each leave a sound for a different foundry. Open the bell ticket for directions to its stair. You keep the proof after you cast the bell. Look for the **fox seal** on the 45 keepsakes from creatures, bosses and swordmasters. Hett Thimble and four people in each of the eleven wall wards can embroider a picture for you. Choose a side, then use the satchel on a lit campfire to share your [road quilt]({{ '/world/oathhold/' | relative_url }}#a-quilt-for-the-road) with your companions.
+
+**Remember a place.** The six naturalists in [Oathhold]({{ '/world/oathhold/' | relative_url }}#under-the-stars) keep a sketchbook. Get a copy at a gate wagon and press **N** on the chart to see the portraits. When you find an animal beyond the walls, the first drawing records its biome and coordinates. Return a sketch and that animal can join you at a campfire. Ask a school friend who they would invite and why. If you’ve brought back that portrait, take a walk and invite the animal together.
+
+**Bring it back to the street.** On the road outside the palace moat in [Oathhold]({{ '/world/oathhold/#the-last-verse' | relative_url }}), borrow a puppet from the players. Take it to school for help finding your reader. When you return, your answer changes the panel on the cart and the players’ last lines. Try `/adventurer theatre` to see the eight plays.
 
 ## What gets written
 

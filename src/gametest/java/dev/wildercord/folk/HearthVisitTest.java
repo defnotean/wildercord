@@ -122,6 +122,9 @@ public final class HearthVisitTest extends BuildingGallery {
         }finally{keys.releaseKey(o->o.keyUse);keys.releaseKey(o->o.keyShift);}
         until("stalk",105,()->AnimalDay.doing(cat)==AnimalDay.Action.STALK);
         until("stalked",235,()->cat.hasAttached(Data.SPOT));
+        // Let the chase goal release its navigation. Its stop() otherwise
+        // cancels the approach we just gave the cat on the very next tick.
+        until("released feather",72,()->AnimalDay.doing(cat)!=AnimalDay.Action.STALK);
         server(()->{
             game=cat.getAttached(Data.SPOT);
             check(!game.bank() && game.keeper().equals(owner)
@@ -130,7 +133,9 @@ public final class HearthVisitTest extends BuildingGallery {
             // Stage the two porch seats after the game. Position the
             // player between scenes and let the cat walk to its seat.
             stand(10.5);
-            check(cat.getNavigation().moveTo(4.5,169,8.5,.68),"porch path");
+            var bench=new BlockPos(4,169,7);
+            var path=cat.getNavigation().createPath(bench,0);
+            check(path!=null && path.canReach() && cat.getNavigation().moveTo(path,.68),"porch path");
         });
         until("porch",105,()->cat.blockPosition().equals(new BlockPos(4,169,7)));
         server(()->{

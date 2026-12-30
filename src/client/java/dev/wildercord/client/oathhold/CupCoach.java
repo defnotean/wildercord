@@ -47,6 +47,7 @@ public final class CupCoach {
         if(!stables && !coach)return;
         double age=(level.getGameTime()%14400+mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         int book=Nosebag.book(mc.player);
+        if(stables)SaddleRoom.submit(context,mc,play.origin(),WHITE,book);
         long turn=Nosebag.turn(mc.player);
         double elapsed=level.getGameTime()-(turn>>3)+age%1;
         boolean night=Playbill.night(level.getOverworldClockTime());
@@ -56,7 +57,7 @@ public final class CupCoach {
         context.submitNodeCollector().order(1).submitCustomGeometry(stack,RenderTypes.entityCutout(WHITE),(pose,out)->{
             var d=new FairPaint(pose,out);
             d.stallLight(night);
-            if(stables)stable(d,book,age);
+            if(stables)stable(d,book,age,eye.x-x,eye.y-y,eye.z-z);
             if(coach){
                 carriage(d,book,(int)(turn&7)-1,elapsed,age);
                 market(d,age);
@@ -245,7 +246,7 @@ public final class CupCoach {
         }
         d.box(-.384,.502,.126,.161,.104,.067,GRAPHITE);
     }
-    private static void stable(FairPaint d,int book,double age){
+    private static void stable(FairPaint d,int book,double age,double px,double py,double pz){
         for(int i=0;i<8;i++){
             int x=-16+7*i;
             d.push(x+.5,7.34,-145.434);
@@ -269,12 +270,9 @@ public final class CupCoach {
             turn(d,12,RUSSET,0,.307,.419,.47,.537,.464,.528,.361,.067,.224);
             rim(d,.443,.489,.104,.06,GOLD,12);
             if((book&1<<i)!=0){
-                for(int j=0;j<5;j++){
-                    double a=j*PI*.4;
-                    d.push(.244*sin(a),.507+(j%2)*.04,.23*cos(a)).lean(.17*j);
-                    d.box(0,0,0,.23,.192,.212,i==1 || i==6?RED:i==0 || i==3?SNOW:i==4?GOLD:HONEY);
-                    d.pop();
-                }
+                double u=px-x+2,v=py-1.5,w=pz+147;
+                if(u*u+v*v+w*w<24*24)SaddleRoom.bag(d,i);
+                else d.box(0,.506,0,.555,.241,.545,CANDLE);
             }
             d.pop();
             if(i%2==0){

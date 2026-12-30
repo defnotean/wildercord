@@ -6,6 +6,7 @@ import ida_rain
 import esra_signal
 import saucer_table
 import jory_graft
+import relic_press
 import moss_sleeve
 import number_nine
 import road_replies
@@ -430,4 +431,5 @@ LINES.update(ida_rain.LINES)
 LINES.update(esra_signal.LINES)
 LINES.update(saucer_table.LINES)
 LINES.update(jory_graft.LINES)
+LINES.update(relic_press.LINES)
 LANG = {PREFIX + key: line for key, line in LINES.items()}

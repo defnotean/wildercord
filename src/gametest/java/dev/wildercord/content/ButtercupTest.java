@@ -178,6 +178,7 @@ public final class ButtercupTest extends BuildingGallery {
         view("curled",8.39,1.491,15.207,7,1.408,16.928);
         view("paws",7.31,1.352,15.339,7,1.288,16.769);
         view("forefeet",6.16,1.428,15.078,7,1.391,16.912);
+        view("at_rest",5.282,1.536,15.158,7.141,1.378,17.028);
         view("keeper",11.57,2.183,19.56,11,2.017,17);
         view("profile",13.323,2.066,17.945,11,2.017,17);
         server(()->{
@@ -187,8 +188,8 @@ public final class ButtercupTest extends BuildingGallery {
         });
         client.waitTicks(11);
         view("bonnet",11.263,1.921,19.377,11,2.026,17);
-        view("stitch",10.57,2.237,19.312,11,2.059,17);
-        view("fold",10.16,2.301,19.16,11,2.081,17);
+        view("stitch",11.072,2.294,19.775,11,2.091,17);
+        view("fold",11.048,2.246,19.628,11,2.091,17);
         view("apron",12.007,2.047,19.293,11,2.028,17);
         view("braid",10.86,2.119,19.484,11,2.035,17);
         view("seams",11.342,2.169,18.678,11,2.184,17);

@@ -197,8 +197,12 @@ public final class MossJourneyTest extends CrewWalkTest {
         client.runOnClient(mc->mc.player.getInventory().setSelectedSlot(7));
         client.waitTicks(4);
         greet(bench,false);
+        Vec3 atCounter=world.getServer().computeOnServer(s->worker(bench).position());
         pick(1);
         picture("moss_why_"+job.id);
+        client.waitTicks(14);
+        server(()->check(worker(bench).position().distanceTo(atCounter)<.8 && near(user(),worker(bench)),
+                "walked away during the order "+atCounter+" to "+worker(bench).position()));
         pick(0);
         server(()->{
             var a=trip(worker(bench));

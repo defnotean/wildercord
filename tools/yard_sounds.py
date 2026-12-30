@@ -115,10 +115,29 @@ LAYERS = {
 }
 
 
-# Two takes used to leave the body of the sound 5 dB below the
-# alternate because a single bright transient set the normalisation.
-# (relative knee, maximum sample). Keep the original reels and edits.
-BODY = {"scrape_metal_2": (.325, .76), "scrape_soil_1": (.43, .605)}
+# A single bright transient can put the body of a recording 5 dB below
+# its alternate. Relative knee and maximum sample for each affected take.
+BODY = {"scrape_metal_2": (.325, .76), "scrape_soil_1": (.43, .605),
+        "stop_1": (.205, .585), "bind_1": (.72, .735)}
+
+# The old quiet lead-in added 20–30 ms to an already confirmed
+# strike. Keep each source range and length. Move its own attack to
+# the front of the cut and pad the end, never play before contact.
+LEAD_MS = {"tap_1": 20, "tap_2": 14, "glance_1": 23, "glance_2": 24,
+           "shield_1": 17, "stop_1": 19}
+CEILINGS = {"tap_1": .64, "tap_2": .705, "glance_1": .71, "bind_2": .64, "bloom_2": .69}
+
+
+def align_contact(stem, y):
+    import numpy as np
+    advance = LEAD_MS[stem] * 32
+    result = np.pad(y[advance:], (0, advance))
+    if stem == "glance_1":
+        # This take has a louder return at 221 ms. Keep the ringing
+        # tail behind the initial glancing contact, avoiding a second hit.
+        u = np.clip((np.arange(len(y))/32 - 62)/66, 0., 1.)
+        result *= 1. - .89*u*u*(3. - 2.*u)
+    return result
 
 
 def settle(y, knee):
@@ -164,9 +183,11 @@ def build():
             if count <= 0:
                 raise ValueError("Late layer in " + stem)
             y[at:at+count] += layer[:count]
+        if stem in LEAD_MS:
+            y = align_contact(stem, y)
         y[:128] *= np.linspace(0, 1, 128)
         y[-1152:] *= np.linspace(1, 0, 1152)**2
-        ceiling = .76
+        ceiling = CEILINGS.get(stem, .76)
         if stem in BODY:
             knee, ceiling = BODY[stem]
             y = settle(y, knee)
@@ -200,17 +221,63 @@ def measure(stem, samples):
     return level, 20 * np.log10(peak)
 
 
+def contact_level(stem, samples):
+    """Measure the actual attack and peak after 4x decoding."""
+    import numpy as np
+    if len(samples) < 200*128 or not np.all(np.isfinite(samples)):
+        raise ValueError(f"Invalid steel recording {stem}")
+    peak = np.max(abs(samples))
+    if peak < .001 or peak > 10**(-1.8/20):
+        raise ValueError(f"Reconstructed peak outside limits for {stem}: {peak:.4f}")
+    ms = len(samples)//128
+    power = np.mean(samples[:ms*128].reshape(ms, 128)**2, axis=1)
+    loud = np.convolve(power, np.full(200, .005), mode="valid").max()
+    level = 10*np.log10(max(1.e-12, loud))
+    if not -25.5 <= level <= -15.5:
+        raise ValueError(f"Contact level outside limits for {stem}: {level:.2f} dBFS")
+    five = np.convolve(power, np.full(5, .2), mode="valid")
+    attack = int(np.argmax(five >= .001))
+    strongest = int(np.argmax(five)) + 2
+    if stem in LEAD_MS:
+        if five.max() < .001 or attack > 12 or strongest > 45:
+            raise ValueError(f"Late strike {stem}: onset {attack}, peak {strongest} ms")
+        if five[145:].max() > five.max() * .5:
+            raise ValueError(f"Second strike in {stem}")
+    return level, 20*np.log10(peak), attack, strongest
+
+
+def check_steel():
+    groups = {}
+    for key, _, stem, _ in files():
+        if stem not in LEAD_MS and not stem.startswith("bind_") and stem != "bloom_2":
+            continue
+        level, peak, start, summit = contact_level(stem, decode(stem))
+        print(f"{stem}   200 ms {level:.2f} dBFS   4x peak {peak:.2f} dBFS   start {start} ms   strongest {summit} ms")
+        groups.setdefault(key, []).append(level)
+    for key in ("yard_tap", "yard_glance", "yard_bind"):
+        levels = groups[key]
+        if len(levels) < 2 or max(levels) - min(levels) > 1.8:
+            raise ValueError(f"Unmatched alternate contacts for {key}")
+    if min(groups["yard_stop"]) < max(groups["yard_tap"]) + 2:
+        raise ValueError("A hard stop needs greater weight than a touch")
+    return groups
+
+
+def decode(stem):
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(SOUNDS / (stem + ".ogg")),
+                          "-ar", "128000", "-ac", "1", "-f", "f32le", "-"],
+                         stdout=subprocess.PIPE, check=True)
+    return np.frombuffer(raw.stdout, "<f4").astype(float)
+
+
 def check_levels():
     """Decode the seven families together before accepting a new master."""
-    import numpy as np
     pairs = {}
     for key, _, stem, _ in files():
         if not key.startswith(("yard_scrape_", "yard_pass_")):
             continue
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(SOUNDS / (stem + ".ogg")),
-                              "-ar", "128000", "-ac", "1", "-f", "f32le", "-"],
-                             stdout=subprocess.PIPE, check=True)
-        level, peak = measure(stem, np.frombuffer(raw.stdout, "<f4").astype(float))
+        level, peak = measure(stem, decode(stem))
         print(f"{stem}   290 ms {level:.2f} dBFS   reconstructed peak {peak:.2f} dBFS")
         pairs.setdefault(key, []).append(level)
     if not pairs:
@@ -242,11 +309,12 @@ def check():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", action="store_true")
-    parser.add_argument("--levels", action="store_true", help="Decode and measure close passes and scrapes")
+    parser.add_argument("--levels", action="store_true", help="Measure close passes, scrapes and contacts")
     args = parser.parse_args()
     if args.build:
         build()
     check()
     if args.build or args.levels:
         check_levels()
+        check_steel()
     print(len(CUES), "events from", len(list(files())), "individual cuts")

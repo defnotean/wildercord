@@ -1,9 +1,31 @@
 package dev.wildercord.client.auraworld;
 
+import dev.wildercord.aura.world.SectDuty;
 import static org.junit.jupiter.api.Assertions.*;
+import static dev.wildercord.aura.world.SectDuty.*;
 import org.junit.jupiter.api.Test;
 
 class SchoolRestTest {
+    @Test void unarmedRosterDutiesIncludeTheRestTransitions(){
+        for(var duty:new SectDuty[]{VIGIL,SNOOZE,WATCH,LISTEN,IDLE})
+            assertTrue(SchoolRest.freeHands(duty.kit),duty.toString());
+        assertTrue(SchoolRest.freeHands(null));
+        assertTrue(SchoolRest.freeHands("unarmed"));
+        for(var duty:new SectDuty[]{SLEEP,FETCH,DRAW_WATER,DRILL,EAT,FISH,SWEEP})
+            assertFalse(SchoolRest.freeHands(duty.kit),duty.toString());
+    }
+
+    @Test void repeatedExtractionWithinOneTickKeepsTheKneeOnItsArc(){
+        var seat=new SchoolRest.Seat();
+        var seated=seat.pose(SNOOZE.clip,6.25F,109.25);
+        assertEquals(seated,seat.pose(SNOOZE.clip,6,109));
+        assertEquals(seated,seat.pose(WATCH.clip,0,110));
+        var rising=seat.pose(WATCH.clip,.75F,110.75);
+        assertEquals(rising,seat.pose(WATCH.clip,0,110));
+        assertEquals(.275F,rising.seconds());
+        assertNull(seat.pose(WATCH.clip,1,109.99));
+    }
+
     @Test void entryHandsOffAtTheFirstBreathingFrame(){
         for(String rest:new String[]{"doze","vigil"}){
             var seat=new SchoolRest.Seat();

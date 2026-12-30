@@ -142,6 +142,13 @@ public final class PaxJourneyTest extends CrewWalkTest {
     }
     private void delve(){
         mount("pax_delve",new CollapsedDelvePiece(0,0,0,Direction.SOUTH),14);
+        // An immediate visit can cross several hundred chunks. Wait for the
+        // placed villager to join the entity index before asking for a name.
+        world.getServer().waitFor(s->{
+            var pocket=BlockPos.containing(pos(8,4,23));
+            return !level.getEntitiesOfClass(Villager.class,new AABB(pocket).inflate(7),
+                    a->RoadHand.look(a)==DELVER).isEmpty();
+        },160);
         // Supply the safe passage a visitor would first have to excavate.
         server(()->{
             mine=BlockPos.containing(pos(8,4,23));

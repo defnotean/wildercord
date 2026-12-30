@@ -8,6 +8,8 @@ import dev.wildercord.folk.NamedTurn;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -42,18 +44,52 @@ public final class ConversationScreen extends Screen {
     private float fontSize=1;
     private boolean waiting,closed,all,contrast;
     private final ReplyFocus input=new ReplyFocus();
+    private final ReplyKeys keys=new ReplyKeys();
     private Button[] replies=new Button[0];
     private final List<List<FormattedCharSequence>> previews=new ArrayList<>();
     private int preview=-1,speakerHurt,submitted=-1;
     private final ReadingClock replyClock=new ReadingClock();
     private int[] replyStarts;
 
+    // The server can introduce a freshly tracked speaker before the spawn
+    // packet reaches this client. Delay only the initial page. A follow-up
+    // may never reclaim focus after the player has put the page away.
+    private record Arrival(LivingEntity visitor,Say page,int tick){}
+    private static Arrival arriving;
+    private static void refuse(Say page){
+        if(ClientPlayNetworking.canSend(FolkTalk.Reply.TYPE))
+            ClientPlayNetworking.send(new FolkTalk.Reply(page.offer(),FolkTalk.CLOSE));
+    }
+    private static void arrivalTick(Minecraft mc){
+        var pending=arriving;
+        if(pending==null)return;
+        if(mc.player==null || mc.level==null || mc.player!=pending.visitor || mc.level!=pending.visitor.level()){
+            arriving=null;
+            return;
+        }
+        var offer=pending.page;
+        var candidate=mc.level.getEntity(offer.id());
+        var step=GreetingArrival.step(mc.player.tickCount-pending.tick,mc.gui.screen()==null,
+            mc.player.isAlive() && !mc.player.isSpectator() && mc.player.hurtTime==0,
+            candidate!=null,candidate instanceof LivingEntity actor && actor.isAlive() && actor.distanceToSqr(mc.player)<=36);
+        if(step==GreetingArrival.WAIT)return;
+        arriving=null;
+        if(step==GreetingArrival.SHOW){
+            WalkingTalk.clear();
+            mc.gui.setScreen(new ConversationScreen((LivingEntity)candidate,offer));
+        }else refuse(offer);
+    }
+
     public static void register(){
         dev.wildercord.client.oathhold.StreetVoices.register();
         WalkingTalk.register();
+        ClientPlayConnectionEvents.DISCONNECT.register((h,mc)->arriving=null);
+        ClientTickEvents.END_CLIENT_TICK.register(ConversationScreen::arrivalTick);
         ClientPlayNetworking.registerGlobalReceiver(ConversationEnd.TYPE,(end,context)->{
             var mc=context.client();
             if(mc.player==null || mc.player!=context.player() || !mc.player.getUUID().equals(end.visitor()))return;
+            if(arriving!=null && arriving.visitor==mc.player && end.id()==arriving.page.id()
+                    && end.offer()==arriving.page.offer())arriving=null;
             if(mc.gui.screen() instanceof ConversationScreen page && page.revoked(end)){
                 page.closed=true;
                 mc.gui.setScreen(null);
@@ -62,8 +98,17 @@ public final class ConversationScreen extends Screen {
         });
         ClientPlayNetworking.registerGlobalReceiver(Say.TYPE,(message,context)->{
             Minecraft mc=Minecraft.getInstance();
-            if(mc.level==null || mc.player==null)return;
+            if(mc.level==null || mc.player==null || context.player()!=mc.player)return;
             var prior=mc.gui.screen();
+            if(arriving!=null){
+                if(arriving.visitor==mc.player && message.offer()!=arriving.page.offer())refuse(arriving.page);
+                arriving=null;
+            }
+            if(message.first() && prior==null && mc.player.isAlive() && !mc.player.isSpectator()
+                    && mc.player.hurtTime==0 && mc.level.getEntity(message.id())==null){
+                arriving=new Arrival(mc.player,message,mc.player.tickCount);
+                return;
+            }
             if(!mc.player.isAlive() || mc.player.isSpectator() ||
                     !(mc.level.getEntity(message.id()) instanceof LivingEntity actor) || !actor.isAlive()){
                 ClientPlayNetworking.send(new FolkTalk.Reply(message.offer(),FolkTalk.CLOSE));
@@ -238,7 +283,8 @@ public final class ConversationScreen extends Screen {
         return used;
     }
     private void button(int x,int y,int span,int high,int index,Component label,Component hint,Runnable action){
-        var b=new Button(x,y,span,high,label,button->action.run(),supplier->supplier.get()){
+        var b=new Button(x,y,span,high,label,button->action.run(),
+                supplier->Button.wrapDefaultNarrationMessage(ReplyKeys.spoken(index,label,hint))){
             @Override protected void extractContents(GuiGraphicsExtractor g,int mx,int my,float partial){
                 int a=getX(),b=getY();
                 boolean over=isHoveredOrFocused();
@@ -278,7 +324,12 @@ public final class ConversationScreen extends Screen {
         var window=minecraft.getWindow();
         input.claim(mode,mouse.getScaledXPos(window),mouse.getScaledYPos(window));
     }
+    @Override public boolean keyReleased(KeyEvent event){
+        keys.release(event.key());
+        return super.keyReleased(event);
+    }
     @Override public boolean keyPressed(KeyEvent event){
+        if(keys.repeat(event,live()))return true;
         int key=event.key(),index=key-InputConstants.KEY_1;
         if(key==InputConstants.KEY_UP || key==InputConstants.KEY_DOWN || key==InputConstants.KEY_LEFT
                 || key==InputConstants.KEY_RIGHT || key==InputConstants.KEY_TAB){
@@ -334,6 +385,10 @@ public final class ConversationScreen extends Screen {
     void resumeAt(int mark){bookmark=mark;}
     Component words(){return script.words();}
     public Component speakingName(){return script.name();}
+    public boolean reading(LivingEntity actor,String sentence){
+        return live() && preview<0 && script.turns().stream().anyMatch(turn->turn.actor().equals(actor.getUUID())
+            && dev.wildercord.folk.SpokenPage.includes(turn.words().getString(),sentence));
+    }
     public long offer(){return page.offer();}
     boolean revoked(ConversationEnd end){
         return minecraft.player!=null && end.matches(minecraft.player.getUUID(),speaker.getUUID(),speaker.getId(),page.offer());
@@ -364,6 +419,7 @@ public final class ConversationScreen extends Screen {
         closed=true;
     }
     @Override public void removed(){
+        keys.clear();
         if(!WalkingTalk.holding(this))finish();
         super.removed();
     }

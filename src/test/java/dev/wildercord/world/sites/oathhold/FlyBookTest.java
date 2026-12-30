@@ -18,11 +18,45 @@ import static dev.wildercord.world.sites.oathhold.RiverHand.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FlyBookTest {
+    @org.junit.jupiter.api.Test void aNudgeDoesNotEndAPrivateReplyOrAllowRemoteWork(){
+        org.junit.jupiter.api.Assertions.assertTrue(FlyLesson.withinStep(true,.25*.25));
+        org.junit.jupiter.api.Assertions.assertFalse(FlyLesson.withinStep(false,.25*.25));
+        org.junit.jupiter.api.Assertions.assertFalse(FlyLesson.withinStep(true,.41*.41));
+        org.junit.jupiter.api.Assertions.assertFalse(FlyLesson.withinStep(true,Double.NaN));
+    }
     @BeforeAll static void boot(){SharedConstants.tryDetectVersion();Bootstrap.bootStrap();}
     private static final UUID A=new UUID(1,2),B=new UUID(2,3),C=new UUID(3,4);
     private static <T> T copy(com.mojang.serialization.Codec<T> c,T item){
         return c.parse(JsonOps.INSTANCE,c.encodeStart(JsonOps.INSTANCE,item).getOrThrow()).getOrThrow();
     }
+    @Test void returnOnFootBeforeTheLessonAndGoBackToOtherPlansAfterwards(){
+        for(var story:FlyStory.ALL){
+            long sky=FlyBend.opens(story.bend());
+            for(boolean maker:new boolean[]{false,true}){
+                var hand=story.actor(maker);
+                assertFalse(FlyBend.reserved(hand,sky-361,null));
+                assertTrue(FlyBend.reserved(hand,sky-360,null));
+                assertTrue(FlyBend.reserved(hand,sky,null));
+                assertTrue(FlyBend.reserved(hand,sky+FlyBend.HOURS-1,null));
+                assertFalse(FlyBend.reserved(hand,sky+FlyBend.HOURS,null));
+            }
+            assertFalse(FlyBend.reserved(FlyPass.host(story.bend()),sky,null));
+        }
+    }
+    @Test void theFlyTheBreadAndTheGullsHaveTheRightVoices(){
+        for(int bend=0;bend<FlyStory.ALL.size();bend++)narrated(bend);
+    }
+    private void narrated(int bend){
+        var story=FlyStory.ALL.get(bend);
+        for(var line:FlyStory.Line.values())assertTrue(story.recorded(line),story.key(line));
+        for(var line:FlyBank.Line.values()){
+            var speech=dev.wildercord.folk.Speech.get(line.key(bend));
+            assertNotNull(speech,line.key(bend));
+            assertEquals(FlyPass.host(bend).name(),speech.speaker());
+            assertEquals(line.words(bend),speech.words());
+        }
+    }
+
     @Test void twelvePeopleHaveTheirOwnStoriesAndTheOtherHundredAndSixteenKeepTheirServices(){
         var who=new HashSet<String>();var keys=new HashSet<String>();var words=new HashSet<String>();
         var titles=new HashSet<String>();
@@ -109,6 +143,19 @@ class FlyBookTest {
             var after=tray.change(REUNION,16,review);
             assertEquals(after,copy(CODEC,after));assertEquals(review==0?DISPLAY:review,after.result());
             assertFalse(after.ready(193));assertSame(after,after.change(REUNION,523,CAUGHT));
+        }
+    }
+    @Test void aDippingFloatNeedsTheSameVisiblePatchOfWater(){
+        for(int i=0;i<FlyStory.ALL.size();i++){
+            var bend=new FlyBend(i,net.minecraft.core.BlockPos.ZERO);
+            var surface=bend.point(1,8,-1.125);
+            var hook=surface.add(0,-.86,0);
+            assertTrue(FlyWatch.visibleDip(bend,surface,hook));
+            assertFalse(FlyWatch.visibleDip(bend,surface.add(1,0,0),hook));
+            assertFalse(FlyWatch.visibleDip(bend,surface,surface.add(0,.1,0)));
+            assertFalse(FlyWatch.visibleDip(bend,surface,surface.add(0,-2,0)));
+            var outside=bend.point(1,29,-1.125);
+            assertFalse(FlyWatch.visibleDip(bend,outside,outside.add(0,-.86,0)));
         }
     }
     @Test void aGuaranteedFishCannotBeEarnedByChangingHooksOrByLeaving(){

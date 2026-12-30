@@ -14,6 +14,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 import static dev.wildercord.world.sites.oathhold.Bedside.State.*;
 import static dev.wildercord.world.sites.oathhold.OathholdCitizenRules.Archetype.TOWNSFOLK;
@@ -27,6 +28,8 @@ public final class BedsideWalkTest extends CrewWalkTest {
     private CivicRoads.Home home;
     private BlockPos head,foot,approach;
     private BlockState top,bottom;
+    private int hunger;
+    private long asleep,wake;
     @Override protected int distance(){return 6;}
     @Override protected int delay(boolean first){return first?45:8;}
     private void prepare(){
@@ -132,6 +135,50 @@ public final class BedsideWalkTest extends CrewWalkTest {
             System.out.println("BEDSIDE guest, missing, player, then resident "+report());
         });
         view("asleep",-345.57,7.26,660.9,-347.97,6.6,660);
+        server(()->{
+            asleep=level.getOverworldClockTime();
+            var hours=resident.day().hours();
+            wake=asleep+CityHours.DAY-hours.phase(asleep)+8;
+            hunger=resident.day().hunger();
+            check(hours.sleeping(asleep) && wake-asleep>1850,"short night "+asleep+" "+wake);
+            System.out.println("BEDSIDE leaving "+asleep+" for "+wake+" fatigue "+resident.day().fatigue()+
+                " hunger "+hunger+" "+report());
+            user().teleportTo(level,0,190,0,Set.of(),0,0,false);
+        });
+        client.waitTicks(9);
     }
-    @Override protected void afterClose(TestWorldSave save){}
+    @Override protected void afterClose(TestWorldSave save){
+        var id=resident.getUUID();
+        try(var reopened=save.open()){
+            world=reopened;
+            var s=world.getServer();
+            s.runOnServer(server->{
+                level=server.overworld();
+                check(level.getEntity(id)==null && !level.hasChunkAt(head),"room already loaded");
+                // Exercise the same elapsed ticks and calendar gap on
+                // a detached fixture without idling a client overnight.
+                ((ServerLevelData)level.getLevelData()).setGameTime(level.getGameTime()+wake-asleep);
+            });
+            time(Math.toIntExact(wake));
+            server(()->{
+                check(level.getEntity(id)==null && level.getOverworldClockTime()==wake,"woke before return");
+                user().setGameMode(GameType.SPECTATOR);
+                user().teleportTo(level,-345,175,661.4,Set.of(),125,10,false);
+            });
+            s.waitFor(server->level.getEntity(id)!=null,370);
+            server(()->resident=(OathholdCitizen)level.getEntity(id));
+            until(146,"still in bed",()->!resident.isSleeping() && resident.day().goal()==CityHours.Task.DRESS);
+            loaded(head.getX(),head.getY()-169,head.getZ());
+            server(()->{
+                var day=resident.day();
+                check(day.home()==home && day.fatigue()<=2 && day.hunger()>=hunger+11,
+                    "overnight needs "+day.fatigue()+" "+day.hunger()+" "+report());
+                check(!level.getBlockState(head).getValue(BedBlock.OCCUPIED) &&
+                    resident.position().distanceToSqr(Vec3.atCenterOf(head))<16,"wrong room "+report());
+                System.out.println("BEDSIDE morning "+level.getOverworldClockTime()+" fatigue "+day.fatigue()+
+                    " hunger "+day.hunger()+" "+report());
+            });
+            view("new_morning",-345.57,7.54,660.9,-347.97,7.06,660);
+        }
+    }
 }

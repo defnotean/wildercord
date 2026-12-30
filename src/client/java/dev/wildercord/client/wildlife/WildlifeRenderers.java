@@ -130,7 +130,12 @@ public final class WildlifeRenderers {
 		@Override
 		public void extractRenderState(Cinderfox fox, WildlifeRenderState state, float partial) {
 			super.extractRenderState(fox, state, partial);
-			state.sit = Mth.lerp(partial, fox.sitO, fox.sit);
+			var gesture = fox.gesture(partial);
+			state.sit = Math.max(Mth.lerp(partial, fox.sitO, fox.sit), gesture.rest());
+			state.bow = gesture.bow();
+			state.watch = gesture.watch();
+			state.bank = gesture.bank();
+			state.alert = gesture.flick();
 			// Its ember never goes out; at night it burns bright.
 			state.glow = 0.5F + 0.5F * night(fox.level());
 		}

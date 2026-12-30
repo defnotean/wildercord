@@ -7,6 +7,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PracticeBreakTest {
+    @Test void discardTheRecordOnlyAfterTheFinalWholeTick(){
+        assertFalse(PracticeBreak.retains(-1));
+        for(int tick=0;tick<PracticeBreak.END;tick++)assertTrue(PracticeBreak.retains(tick));
+        assertFalse(PracticeBreak.retains(PracticeBreak.END));
+        assertFalse(PracticeBreak.retains(Long.MAX_VALUE));
+    }
     @Test void thePoseCanSettleOnlyAfterTheBladeHasBeenChecked(){
         float blend=0,away=0;
         for(float age=-1;age<=14;age+=.125F){

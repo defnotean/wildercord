@@ -157,6 +157,12 @@ public final class SerpentRules {
 	public static final int ROOT_TELL = 18, ROOT_LOCK = 12, ROOT_STUCK = 30, ROOT_REST = 80;
 	public static final double ROOT_FROM = 2.5, ROOT_REACH = 15, ROOT_SPEED = 1.0, ROOT_HALF = 1.1, ROOT_HEIGHT = 2.5, ROOT_LIFT = 0.55;
 	public static final double ROOT_DAMAGE = TIER.hit(18), ROOT_FAN = 24;
+	/** The two beads hang for different lengths of time before starting to fall. */
+	static double resinDrop(int tick, int side) {
+		int age = Math.floorMod(tick + (side > 0 ? 4 : 0), 10);
+		return .009 * age * age;
+	}
+
 	/**
 	 * The hood spray: its hood spreads and it rears back gurgling, then sprays a jet of sap {@link #SPRAY_REACH} out, swinging its
 	 * head across from one side of its aim to the other over {@link #SPRAY_TICKS} ticks. Each splash stings and slows; nobody takes

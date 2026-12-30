@@ -21,10 +21,10 @@ import static java.lang.Math.*;
 public final class WildPortraitTest implements FabricClientGameTest {
     private record Study(String name,float yaw,double focus,double distance,double incline) {}
     private static final List<Study> STUDIES=List.of(
-        new Study("lumen_stag",-42,1.22,2.55,3),
+        new Study("lumen_stag",-41,1.22,2.55,3),
         new Study("rimehare",53,.39,.96,6),
         new Study("thistle_hedgehog",-55,.31,.77,5),
-        new Study("glimmerwing",180,1.23,.64,84),
+        new Study("glimmerwing",180,1.23,.56,84),
         new Study("cinderfox",46,.56,1.53,4),
         new Study("mossback_tortoise",-63,.7,2.26,7)
     );
@@ -50,6 +50,23 @@ public final class WildPortraitTest implements FabricClientGameTest {
         command.accept(String.format(Locale.ROOT,"tp @a %.6f %.6f %.6f %.2f %.2f",
             x,181+center+sin(tilt)*range-1.62,z,180+bearing,pitch));
         c.waitTicks(7);
+        if(frame.startsWith("wings_")){
+            // Wait for natural extension. A glide can last longer than
+            // one wingbeat. Keep the shot even if it continues to glide.
+            for(int i=0;i<23;i++){
+                if(c.computeOnClient(mc->{
+                    float partial=mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+                    for(var e:mc.level.entitiesForRendering()){
+                        if(e instanceof dev.wildercord.wildlife.Glimmerwing moth) {
+                            double phase=moth.flapPhaseO+(moth.flapPhase-moth.flapPhaseO)*partial;
+                            return abs(WildMotion.foreAngle(phase,moth.flapStrength))<.36;
+                        }
+                    }
+                    return false;
+                }))break;
+                c.waitTicks(1);
+            }
+        }
         c.takeScreenshot(TestScreenshotOptions.of("field_"+study.name+"_"+frame).disableCounterPrefix());
     }
 
@@ -112,9 +129,27 @@ public final class WildPortraitTest implements FabricClientGameTest {
                         int variant=i;
                         server.runOnServer(s->((dev.wildercord.wildlife.Glimmerwing)s.overworld().getEntity(id)).setVariant(variant));
                         record(c,command,study,"wings_"+i,1.06,study.focus,82);
+                        c.runOnClient(mc->{
+                            var moth=(dev.wildercord.wildlife.Glimmerwing)mc.level.getEntity(id);
+                            if(moth.variant()!=variant)throw new AssertionError("Lost palette "+variant);
+                        });
                         c.waitTicks(2);
                         record(c,command,study,"turn_"+i,1.06,study.focus,71);
                     }
+                }
+                if(study.name.equals("rimehare")){
+                    // A living visitor makes a still hare sit up. Keep
+                    // their feet on the lawn and photograph that response.
+                    command.accept("tp @a 0 181 3 180 18");
+                    command.accept("gamemode creative @a");
+                    c.waitTicks(13);
+                    c.runOnClient(mc->{
+                        var hare=(dev.wildercord.wildlife.Rimehare)mc.level.getEntity(id);
+                        if(hare.alert<.94F)throw new AssertionError("Visitor not noticed "+hare.alert);
+                    });
+                    record(c,command,study,"listen",1.86,.68,32);
+                    command.accept("gamemode spectator @a");
+                    c.waitTicks(13);
                 }
                 if(study.name.equals("lumen_stag")) {
                     server.runOnServer(s->((LumenStag)s.overworld().getEntity(id)).setPoseState(LumenStag.GRAZING,46));
@@ -135,6 +170,27 @@ public final class WildPortraitTest implements FabricClientGameTest {
                     server.runOnServer(s->((Animal)s.overworld().getEntity(id)).setBaby(true));
                     c.waitTicks(7);
                     record(c,command,study,"young",.76,study.focus*.58,study.incline);
+                }
+                if(study.name.equals("lumen_stag")){
+                    int antler=server.computeOnServer(s->{
+                        var animal=(LumenStag)s.overworld().getEntity(id);
+                        animal.setBaby(false);
+                        var drop=animal.shed(s.overworld(),null);
+                        if(drop==null || animal.shed(s.overworld(),null)!=null)
+                            throw new AssertionError("Expected exactly one antler");
+                        return drop.getId();
+                    });
+                    c.waitTicks(15);
+                    c.runOnClient(mc->{
+                        var stag=(LumenStag)mc.level.getEntity(id);
+                        if(!stag.shedToday() || stag.bow<.9F || stag.isBaby())
+                            throw new AssertionError("The antler fell without a bow");
+                    });
+                    record(c,command,study,"shed",1.09,.99,5);
+                    server.runOnServer(s->{
+                        var drop=s.overworld().getEntity(antler);
+                        if(drop!=null)drop.discard();
+                    });
                 }
                 if(study.name.equals("thistle_hedgehog")){
                     server.runOnServer(s->{

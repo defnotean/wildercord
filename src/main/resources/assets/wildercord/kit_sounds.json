@@ -3081,6 +3081,36 @@
     "rootmolt_warn": {
       "part": "rootmolt"
     },
+    "sandmaw_bite": {
+      "part": "monster"
+    },
+    "sandmaw_breath": {
+      "part": "monster"
+    },
+    "sandmaw_choke": {
+      "part": "monster"
+    },
+    "sandmaw_death": {
+      "part": "monster"
+    },
+    "sandmaw_dig": {
+      "part": "monster"
+    },
+    "sandmaw_hurt": {
+      "part": "monster"
+    },
+    "sandmaw_quills": {
+      "part": "monster"
+    },
+    "sandmaw_rise": {
+      "part": "monster"
+    },
+    "sandmaw_spit": {
+      "part": "monster"
+    },
+    "sandmaw_swallow": {
+      "part": "monster"
+    },
     "sporeback_answer": {
       "part": "sporeback"
     },
@@ -3251,6 +3281,36 @@
     },
     "tideward_weave_rest": {
       "part": "tideward"
+    },
+    "timbermaul_bite": {
+      "part": "monster"
+    },
+    "timbermaul_bluff": {
+      "part": "monster"
+    },
+    "timbermaul_breath": {
+      "part": "monster"
+    },
+    "timbermaul_claw": {
+      "part": "monster"
+    },
+    "timbermaul_death": {
+      "part": "monster"
+    },
+    "timbermaul_effort": {
+      "part": "monster"
+    },
+    "timbermaul_growl": {
+      "part": "monster"
+    },
+    "timbermaul_hurt": {
+      "part": "monster"
+    },
+    "timbermaul_paw": {
+      "part": "monster"
+    },
+    "timbermaul_roar": {
+      "part": "monster"
     },
     "time_cue": {
       "part": "time"
@@ -3499,6 +3559,318 @@
       "part": "voice"
     },
     "voice_esme_walk": {
+      "part": "voice"
+    },
+    "voice_fly_0_answer": {
+      "part": "voice"
+    },
+    "voice_fly_0_detail": {
+      "part": "voice"
+    },
+    "voice_fly_0_down": {
+      "part": "voice"
+    },
+    "voice_fly_0_empty": {
+      "part": "voice"
+    },
+    "voice_fly_0_high": {
+      "part": "voice"
+    },
+    "voice_fly_0_invite": {
+      "part": "voice"
+    },
+    "voice_fly_0_land": {
+      "part": "voice"
+    },
+    "voice_fly_0_last": {
+      "part": "voice"
+    },
+    "voice_fly_0_low": {
+      "part": "voice"
+    },
+    "voice_fly_0_object": {
+      "part": "voice"
+    },
+    "voice_fly_0_offer": {
+      "part": "voice"
+    },
+    "voice_fly_0_on_water": {
+      "part": "voice"
+    },
+    "voice_fly_0_open": {
+      "part": "voice"
+    },
+    "voice_fly_0_private": {
+      "part": "voice"
+    },
+    "voice_fly_0_propose": {
+      "part": "voice"
+    },
+    "voice_fly_0_return": {
+      "part": "voice"
+    },
+    "voice_fly_0_slip": {
+      "part": "voice"
+    },
+    "voice_fly_0_solo": {
+      "part": "voice"
+    },
+    "voice_fly_0_tomorrow": {
+      "part": "voice"
+    },
+    "voice_fly_0_up": {
+      "part": "voice"
+    },
+    "voice_fly_0_week": {
+      "part": "voice"
+    },
+    "voice_fly_1_answer": {
+      "part": "voice"
+    },
+    "voice_fly_1_detail": {
+      "part": "voice"
+    },
+    "voice_fly_1_down": {
+      "part": "voice"
+    },
+    "voice_fly_1_empty": {
+      "part": "voice"
+    },
+    "voice_fly_1_high": {
+      "part": "voice"
+    },
+    "voice_fly_1_invite": {
+      "part": "voice"
+    },
+    "voice_fly_1_land": {
+      "part": "voice"
+    },
+    "voice_fly_1_last": {
+      "part": "voice"
+    },
+    "voice_fly_1_low": {
+      "part": "voice"
+    },
+    "voice_fly_1_object": {
+      "part": "voice"
+    },
+    "voice_fly_1_offer": {
+      "part": "voice"
+    },
+    "voice_fly_1_on_water": {
+      "part": "voice"
+    },
+    "voice_fly_1_open": {
+      "part": "voice"
+    },
+    "voice_fly_1_private": {
+      "part": "voice"
+    },
+    "voice_fly_1_propose": {
+      "part": "voice"
+    },
+    "voice_fly_1_return": {
+      "part": "voice"
+    },
+    "voice_fly_1_slip": {
+      "part": "voice"
+    },
+    "voice_fly_1_solo": {
+      "part": "voice"
+    },
+    "voice_fly_1_tomorrow": {
+      "part": "voice"
+    },
+    "voice_fly_1_up": {
+      "part": "voice"
+    },
+    "voice_fly_1_week": {
+      "part": "voice"
+    },
+    "voice_fly_2_answer": {
+      "part": "voice"
+    },
+    "voice_fly_2_detail": {
+      "part": "voice"
+    },
+    "voice_fly_2_down": {
+      "part": "voice"
+    },
+    "voice_fly_2_empty": {
+      "part": "voice"
+    },
+    "voice_fly_2_high": {
+      "part": "voice"
+    },
+    "voice_fly_2_invite": {
+      "part": "voice"
+    },
+    "voice_fly_2_land": {
+      "part": "voice"
+    },
+    "voice_fly_2_last": {
+      "part": "voice"
+    },
+    "voice_fly_2_low": {
+      "part": "voice"
+    },
+    "voice_fly_2_object": {
+      "part": "voice"
+    },
+    "voice_fly_2_offer": {
+      "part": "voice"
+    },
+    "voice_fly_2_on_water": {
+      "part": "voice"
+    },
+    "voice_fly_2_open": {
+      "part": "voice"
+    },
+    "voice_fly_2_private": {
+      "part": "voice"
+    },
+    "voice_fly_2_propose": {
+      "part": "voice"
+    },
+    "voice_fly_2_return": {
+      "part": "voice"
+    },
+    "voice_fly_2_slip": {
+      "part": "voice"
+    },
+    "voice_fly_2_solo": {
+      "part": "voice"
+    },
+    "voice_fly_2_tomorrow": {
+      "part": "voice"
+    },
+    "voice_fly_2_up": {
+      "part": "voice"
+    },
+    "voice_fly_2_week": {
+      "part": "voice"
+    },
+    "voice_fly_3_answer": {
+      "part": "voice"
+    },
+    "voice_fly_3_detail": {
+      "part": "voice"
+    },
+    "voice_fly_3_down": {
+      "part": "voice"
+    },
+    "voice_fly_3_empty": {
+      "part": "voice"
+    },
+    "voice_fly_3_high": {
+      "part": "voice"
+    },
+    "voice_fly_3_invite": {
+      "part": "voice"
+    },
+    "voice_fly_3_land": {
+      "part": "voice"
+    },
+    "voice_fly_3_last": {
+      "part": "voice"
+    },
+    "voice_fly_3_low": {
+      "part": "voice"
+    },
+    "voice_fly_3_object": {
+      "part": "voice"
+    },
+    "voice_fly_3_offer": {
+      "part": "voice"
+    },
+    "voice_fly_3_on_water": {
+      "part": "voice"
+    },
+    "voice_fly_3_open": {
+      "part": "voice"
+    },
+    "voice_fly_3_private": {
+      "part": "voice"
+    },
+    "voice_fly_3_propose": {
+      "part": "voice"
+    },
+    "voice_fly_3_return": {
+      "part": "voice"
+    },
+    "voice_fly_3_slip": {
+      "part": "voice"
+    },
+    "voice_fly_3_solo": {
+      "part": "voice"
+    },
+    "voice_fly_3_tomorrow": {
+      "part": "voice"
+    },
+    "voice_fly_3_up": {
+      "part": "voice"
+    },
+    "voice_fly_3_week": {
+      "part": "voice"
+    },
+    "voice_flybank_0_call": {
+      "part": "voice"
+    },
+    "voice_flybank_0_empty": {
+      "part": "voice"
+    },
+    "voice_flybank_0_fish": {
+      "part": "voice"
+    },
+    "voice_flybank_0_look": {
+      "part": "voice"
+    },
+    "voice_flybank_0_missed": {
+      "part": "voice"
+    },
+    "voice_flybank_1_call": {
+      "part": "voice"
+    },
+    "voice_flybank_1_empty": {
+      "part": "voice"
+    },
+    "voice_flybank_1_fish": {
+      "part": "voice"
+    },
+    "voice_flybank_1_look": {
+      "part": "voice"
+    },
+    "voice_flybank_1_missed": {
+      "part": "voice"
+    },
+    "voice_flybank_2_call": {
+      "part": "voice"
+    },
+    "voice_flybank_2_empty": {
+      "part": "voice"
+    },
+    "voice_flybank_2_fish": {
+      "part": "voice"
+    },
+    "voice_flybank_2_look": {
+      "part": "voice"
+    },
+    "voice_flybank_2_missed": {
+      "part": "voice"
+    },
+    "voice_flybank_3_call": {
+      "part": "voice"
+    },
+    "voice_flybank_3_empty": {
+      "part": "voice"
+    },
+    "voice_flybank_3_fish": {
+      "part": "voice"
+    },
+    "voice_flybank_3_look": {
+      "part": "voice"
+    },
+    "voice_flybank_3_missed": {
       "part": "voice"
     },
     "voice_hearing_6_answer": {

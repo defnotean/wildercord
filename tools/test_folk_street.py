@@ -119,6 +119,25 @@ class StreetRigTest(TestCase):
                 standard = grip
             self.assertEqual(standard, grip)
 
+    def test_post_grip_changes_height_without_moving_the_glove_off_the_wrist(self):
+        for name in cuts('watchman'):
+            bones = model(name)
+            book = actions(name)
+            wrist = tuple(x-y for x,y in zip(bones['grip_right']['pivot'], bones['fore_right']['pivot']))
+            for action in ('idle', 'walk', 'greet', 'talk', 'work'):
+                clip = book[action]
+                with self.subTest(name=name, action=action):
+                    for t in frames(clip):
+                        def at(joint, xyz=(0, 0, 0)):
+                            return world_point(bones, clip, joint, t, xyz)
+                        hand = at('gauntlet_hold', (0, 0, 1.12))
+                        self.assertLess(dist(hand, at('fore_right', wrist)), .02)
+                        amount = 0 if action == 'walk' else 5.721
+                        self.assertLess(dist(hand, at('grip_right', (0, amount, 0))), .02)
+                        if action == 'idle':
+                            self.assertGreater(hand[1], 21.7)
+                            self.assertGreater(dist(at('foot_left'), at('foot_right')), 11.75)
+
     def test_artisan_apron_clears_the_leading_knee(self):
         for name in cuts('artisan'):
             bones = model(name)

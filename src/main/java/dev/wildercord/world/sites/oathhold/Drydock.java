@@ -54,7 +54,9 @@ final class Drydock {
         scaffold(p.facade(688,0,240,SOUTH));
         for(int x:new int[]{596,766}){
             shed(p.facade(x+6,0,242,NORTH),x==596);
-            for(int j=0;j<3;j++)pile(p,x+1,1,252+3*j,j!=1);
+            // The south berth fronts face the timber sheds. Leave three
+            // blocks of public pavement outside the baker's sign.
+            for(int j=0;j<3;j++)pile(p,x+1,1,stackZ(j),j!=1);
         }
         for(int x:new int[]{641,661,693,715,735}){
             pile(p,x-4,1,255,x%3==0);
@@ -63,6 +65,8 @@ final class Drydock {
             p.put(x+5,2,254,LANTERN);
         }
     }
+
+    static int stackZ(int row){return 251+row*3;}
 
     private static void pile(Stonework p,int x,int y,int z,boolean light){
         p.box(x,y,z,x+9,y+1,z+1,light?STRIPPED_BIRCH_WOOD:WOOD);

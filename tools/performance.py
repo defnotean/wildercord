@@ -21,7 +21,9 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "src/main/resources/assets/wildercord"
 BOOK = HERE / "performers.json"
 SCORE = ASSETS / "performances.json"
-PRONOUNCE = {"unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
+PRONOUNCE = {"knot's": "N AA T S", "burn's": "B ER N Z", "bluecap": "B L UW K AE P",
+             "toast's": "T OW S T S", "loaf's": "L OW F S",
+             "unpick": "AH N P IH K", "dor": "D AO R", "dor's": "D AO R Z",
              "flyspeck": "F L AY S P EH K", "kea": "K IY AH", "gorse": "G AO R S"}
 FRAMES = 100
 

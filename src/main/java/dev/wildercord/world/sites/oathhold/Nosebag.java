@@ -63,7 +63,9 @@ public final class Nosebag {
     public static String winner(int record){return (record&WHITE)!=0?"Rushlight":(record&INK)!=0?"Ink":"";}
     public static long turn(Player p){return p.getAttachedOrElse(Data.TURN,0L);}
 
-    static Item ration(int i){
+    public static String runner(int i){return RedStables.NAMES[i];}
+
+    public static Item ration(int i){
         return switch(i){case 1,6->Items.APPLE;case 0,3->Items.SUGAR;case 4->Items.GOLDEN_CARROT;default->Items.WHEAT;};
     }
     static int next(int old,int pin){
@@ -127,7 +129,7 @@ public final class Nosebag {
 
     private static void feed(ServerPlayer p,BlockPos pos,int i){
         int old=book(p);
-        String name=RedStables.NAMES[i];
+        String name=runner(i);
         if((old&1<<i)!=0){
             hint(p,name+"   ·   Ready to start   "+count(old)+"/8");
             return;

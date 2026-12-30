@@ -60,3 +60,22 @@ Use `Master-endings.tsv` for the first health decrease and how much damage remai
 The independent `FINISH` lane starts each master at 6 HP once and leaves regeneration enabled. Protocol 1 used the same stepping routine as `READ`. Protocol 2 stays close behind a real shield, lowers it at recovery and waits at least two ticks into the opening before a return. A late block, a poor angle or a delay can still lose this exchange. Only this lane changed protocol. Its rows stay outside the seven full-health comparisons, even when their two revisions used different finishing routines.
 
 For a full-health duel with a supplied endgame kit, run `duels-first` and `duels-final` on the same revision. Then use `python tools/master_endurance.py review/duels $FirstEight $FinalEight`. Keep those outcomes separate from the seven approaches and the short finishing exercise.
+
+### Two timings with the same gear
+
+Run `guard-first` and `guard-final` on the same candidate as the two `duels` suites. All four use the same unmodified health pool, armour, Aura school, weapon, arena dimensions, initial effects, movement policy, contact rules, attack delay and time limit. The order in the name refers to which eight schools are present. The two `guard` runs save the Aura tap for the last displayed edge of a named sequence. Both respond to an ordinary cut in the same way. A held shield can still lose to a change of direction.
+
+~~~powershell
+python tools/master_endurance.py review/early $DuelFirst $DuelFinal
+python tools/master_endurance.py review/late $GuardFirst $GuardFinal
+~~~
+
+Each variable is the directory containing the corresponding native receipt. Check the reported candidate, school, strategy and equipment first. Compare `Endurance.tsv` for per-school outcome, time, phases, catches, damaging returns, attack count, repeated declarations and escapes. The per-swing table includes tick, opening, distance, charge, damage endpoints and return rank. A legal return spends an earlier catch, at most 42 ticks old. Returning successfully again within 145 ticks can increase rank to three. A wound or interruption can break the chain. The report rejects a missing catch, duplicated spend, free rank, fake damage, mixed strategies or mixed revisions. Older event logs leave the return field blank.
+
+A single success demonstrates a possible win with that loadout. Neither one run per strategy nor an aggregate across different schools estimates player win rates. Keep player recordings, these simulated challengers and the short finishing exercise separate.
+
+### Optional paired launch
+
+`outcomes-tide-dune` runs the complete Tide and Iron class followed by the complete Dune and Echo class. They share JVM startup. Each class creates a fresh integrated server, runs the same sixteen lanes, closes its server and checks that the server thread stopped, the actors were removed, the rig setting and client options were restored, and the close handshake completed once.
+
+Use the one grouped receipt in place of both `outcomes-tide` and `outcomes-dune`. For a focused report run `python tools/master_outcomes.py review/coast $GroupReceipt --partial`. For the full report pass that receipt alongside Ember, Stone, Thunder, Hollow, Hourglass and Dawn. The receipt remains one launch. A missing close, mixed revision, failed second class or repeated school invalidates the grouped result. Run the original suites independently when isolating a problem or collecting independent process timings.

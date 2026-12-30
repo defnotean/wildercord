@@ -39,12 +39,33 @@ public final class RoadForm {
         public GuardPose waiting(){
             return switch(kind){
                 case TEACHER -> {
-                    var schoolGuard=FencingSchool.of(school).rest(practice()?12+seat%4:0);
-                    yield practice()?LessonTouch.waiting(this,schoolGuard):schoolGuard;
+                    var family=FencingSchool.of(school);
+                    var ready=family.rest(practice()?12+seat%4:0);
+                    if(practice())yield LessonTouch.waiting(this,ready);
+                    // A traveller must be able to return to guard in a
+                    // narrow alley with the opponent still at arm's length.
+                    yield switch(family){
+                        case EMBER -> ready.lead(1,-5,-5,25,42,18);
+                        case STONE -> ready.lead(0,-3,-4,4,78,10);
+                        case RIME -> twist(ready,33).lead(1,-3,-6,19,7,-23);
+                        case THUNDER -> ready.lead(1,-5,1,25,5,77);
+                        case HOLLOW -> twist(ready,69).lead(-8,-1,0,-96,15,62);
+                        case HOURGLASS -> twist(ready,15).lead(-2,-6,-1,9,45,-13);
+                        case TIDE -> ready.body(8,46,1,ready.lift(),ready.step(),0).lead(-8,-1,-1,-105,14,79);
+                        case IRON -> ready.lead(4,1,-3,60,64,8);
+                        case DUNE -> ready.lead(7,-4,-2,98,8,87);
+                        case ECHO -> twist(ready,6).lead(-3,0,-5,-98,73,12);
+                        case DAWN -> ready.lead(1,-4,-7,11,52,9);
+                        case VENOM -> ready.lead(2,-2,-5,22,1,-59);
+                        default -> ready;
+                    };
                 }
-                case CROWN -> READY.body(-13,21,-9,-1,4,0).lead(-4,-6,-1,35,-17,9).free(3,-5,-4);
-                case HUNTER -> DRAW.body(-15,-27,7,-2,-3,0).lead(3,-6,1,88,-23,14).free(3,-1,-7);
+                case CROWN -> READY.body(-13,5,-9,-1,4,0).lead(-1,-6,1,17,-17,9).free(3,-5,-4);
+                case HUNTER -> DRAW.body(-15,-27,7,-2,-3,0).lead(4,-5,2,79,-23,14).free(3,-1,-7);
             };
+        }
+        private static GuardPose twist(GuardPose p,float turn){
+            return p.body(p.lean(),turn,p.bank(),p.lift(),p.step(),p.raised());
         }
         public GuardPose guard(){
             if(kind==Kind.CROWN)return ROOF.body(-9,-11,12,-4,-5,0).lead(-1,1,-6,-63,27,9);
@@ -172,7 +193,11 @@ public final class RoadForm {
                 read=BENT.lead(3,-3,-4,43,22,33);
                 if(!crown)read=read.free(1,-5,-1);
             }
-            case ASCEND -> {load=SINK;hit=FLICK;end=LIFT;push=8;slide=-2;bank=5;}
+            case ASCEND -> {
+                load=SINK;hit=FLICK;end=LIFT;push=8;slide=-2;bank=5;
+                if(actor.kind==Kind.TEACHER && !actor.practice() && family==FencingSchool.TIDE)
+                    read=READY.lead(-3,-4,-5,-45,29,52);
+            }
             case SWITCH -> {load=TURN;hit=CROSSING.lead(-2,-4,-5,4,-3,-66);end=PAST;bank=-7;slide=1;read=SLIP.lead(4,-4,-3,97,-17,61);}
             case HEAD -> {load=HILT;hit=CHOP;end=DOWN;push=5;read=BRACE;bank=0;}
             case BAIT -> {

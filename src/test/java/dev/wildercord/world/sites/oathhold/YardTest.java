@@ -23,6 +23,22 @@ class YardTest {
         }
     }
 
+    @Test void timberStrapsLeaveAFullPavementAtTheShopSigns(){
+        var yard=Drydock.PLAN;
+        for(int x:new int[]{596,766}){
+            for(int j=0;j<3;j++){
+                int z=Drydock.stackZ(j);
+                assertTrue(z>250 && z+1<259);
+                assertNotNull(yard.at(x+3,2,z+1));
+                assertFalse(yard.at(x+3,2,z+1).isAir());
+            }
+            for(int z=259;z<=261;z++)for(int i=1;i<=10;i++)for(int y=1;y<=3;y++){
+                var state=yard.at(x+i,y,z);
+                assertTrue(state==null || state.isAir(),"timber in pavement at "+(x+i)+","+z);
+            }
+        }
+    }
+
     @Test void scaffolding(){
         ShipyardTest.together("yard",Drydock.PLAN);
         for(var a:SlipCrew.ALL)if(a.lz()>222)clear(a.lx(),a.ly()-1,a.lz());

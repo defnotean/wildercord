@@ -55,14 +55,16 @@ public record SparringView(FencingPass pass,FencingPass.Motion motion,boolean le
     private static SparringView stop(SectMember m,LivingEntityRenderState state,float partial){
         var seen=LAST.get(m);
         if(seen==null)return null;
-        float elapsed=m.level().getGameTime()-m.changed()+partial;
+        long age=m.level().getGameTime()-m.changed();
+        float elapsed=age+partial;
         long tick=m.changed()-seen.start();
         if(m.matchStart()!=0 || m.duty()!=SectDuty.WATCH || !m.isAlive() || m.hurtTime>0 ||
-                elapsed<0 || elapsed>=PracticeBreak.END || tick<1 || tick>seen.pass().duration() ||
+                !PracticeBreak.retains(age) || tick<1 || tick>seen.pass().duration() ||
                 Math.abs(m.changed()-seen.tick())>3){
             LAST.remove(m);
             return null;
         }
+        if(elapsed<0 || elapsed>=PracticeBreak.END)return null;
         boolean lead=m.seat()==seen.pass().leader();
         var last=seen.pass().sample(tick-1);
         var at=SectSparring.world(seen.mark(),seen.code(),last.x(lead),0,last.z(lead));

@@ -115,14 +115,20 @@ final class NaveRelay {
             path.move(a,target,carrying);
             return;
         }
-        NavePath.hold(a);a.atLamp(true);
+        NavePath.hold(a);
+        if(arrived)NavePath.recover(a,target);
+        a.atLamp(true);
         var visitor=listener();
         Vec3 look=visitor==null?(carrying?partner:lamp).getEyePosition():visitor.getEyePosition();
         NavePath.look(a,look);
         a.getLookControl().setLookAt(look.x,look.y,look.z,29,18);
     }
     private boolean together(){
-        return lamp.distanceToSqr(lantern)<.0001 && partner.distanceToSqr(book)<.0001
+        return inPlace(false);
+    }
+    private boolean inPlace(boolean speaking){
+        return NavePath.within(lamp.position(),lantern,speaking)
+            && NavePath.within(partner.position(),book,speaking)
             && lamp.hasLineOfSight(partner) && partner.hasLineOfSight(lamp);
     }
     private boolean present(){
@@ -342,7 +348,7 @@ final class NaveRelay {
             lamp.verse(NaveTurn.cue(t,NaveTurn.KEEP,16));
             partner.verse(NaveTurn.cue(t,NaveTurn.KEEP,16));
         }
-        if(!together())return end();
+        if(!inPlace(true))return end();
         voice.tick(level,t);
         if(!guest.empty()){
             var p=listener();
@@ -352,7 +358,7 @@ final class NaveRelay {
         if(passing>0){
             long age=t-passing;
             if(!handed && age>=NaveTurn.CONTACT){
-                if(age!=NaveTurn.CONTACT || !(writing?putInMargin():putInHand()))return end();
+                if(age!=NaveTurn.CONTACT || !together() || !(writing?putInMargin():putInHand()))return end();
                 handed=true;
             }
             if(age<NaveTurn.SPAN)return true;

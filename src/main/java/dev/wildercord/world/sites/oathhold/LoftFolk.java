@@ -118,6 +118,12 @@ public record LoftFolk(int id,GardenStreet street,Trade trade,PlannedSpawn post)
         double v=2*(go-back)-1;
         double k=trade.pew()?.88:trade.reach-.39;
         double along=k*v;
+        // The neighbouring row's desk is five blocks south of this
+        // post. Come back as far as the end of our own bench, leaving
+        // room for the two readers. Keep the full northern lamp round.
+        // Work still happens at both ends and eases into each turn.
+        if(trade==Trade.BEARER && street.ordinal()>0)
+            along=-k+(3.51+k)*(go-back);
         double work=ease((f-.814)/.070)+1-ease(f/.071)
             +ease((f-.32)/.055)*(1-ease((f-.51)/.059));
         float moving=trade.across?(go>0 && f<.504?-90:90):f<.505?0:180;

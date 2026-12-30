@@ -18,6 +18,13 @@ import static dev.wildercord.folk.JoryRing.Species.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 final class JoryDiaryTest {
+    @Test void recognisesBothPressFloorsOnly(){
+        assertTrue(JorySite.pressFloor(net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS));
+        assertTrue(JorySite.pressFloor(net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS));
+        assertFalse(JorySite.pressFloor(net.minecraft.world.level.block.Blocks.OAK_PLANKS));
+        assertFalse(JorySite.pressFloor(net.minecraft.world.level.block.Blocks.AIR));
+    }
+
     private static final UUID FRIEND=new UUID(975,201),HERBALIST=new UUID(137,812),OTHER=new UUID(592,669);
     private static final BlockPos BED=new BlockPos(-262,120,95),HORN=new BlockPos(6200,71,-2008);
     private static final BlockPos A=HORN.north(39),B=HORN.south(49).east(20);

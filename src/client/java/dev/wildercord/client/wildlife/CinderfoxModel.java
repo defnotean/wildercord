@@ -128,6 +128,18 @@ public final class CinderfoxModel extends EntityModel<WildlifeRenderState> {
 			ember.xRot = Mth.lerp(sit, ember.xRot, 0);
 		}
 
+		// Fold the near ear under the brush. The tip follows the base
+		// while the head rolls toward the hand and the nose comes up.
+		head.zRot = Mth.lerp(Math.abs(state.bank), head.zRot, .3F * state.bank);
+		head.xRot += .33F * state.bow - .21F * state.watch;
+		head.y += .68F * state.bow;
+		head.z -= .55F * state.watch;
+		leftEar.xRot -= .25F * state.bow + .29F * Math.max(0, state.bank);
+		rightEar.xRot -= .25F * state.bow + .29F * Math.max(0, -state.bank);
+		tail.yRot += state.alert * .19F;
+		brush.yRot += state.alert * .23F;
+		ember.yRot += state.alert * .15F;
+
 		if (state.isBaby) {
 			head.xScale = head.yScale = head.zScale = 1.4F;
 			head.z -= 0.5F;

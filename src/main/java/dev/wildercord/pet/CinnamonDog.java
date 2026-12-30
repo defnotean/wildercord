@@ -257,12 +257,18 @@ public final class CinnamonDog extends TamableAnimal implements HasCustomInvento
 		}
 		savedSitting = sitting;
 		super.setOrderedToSit(sitting && !isExhausted());
+		// A homecoming can finish between goal ticks. Release the old
+		// pose with the order, even if the sit goal has already stopped.
+		if (!isOrderedToSit() && isInSittingPose()) setInSittingPose(false);
+	}
+
+	public boolean spendingTimeWithOwner() {
+		return CinnamonRules.attendingOwner(playTicks, greeting, lickTicks);
 	}
 
 	/** A successful whistle changes her saved preference, including while she is recovering. */
 	void followOwner() {
 		setOrderedToSit(false);
-		setInSittingPose(false);
 		settled = 0;
 		if (getOwner() instanceof ServerPlayer owner) owner.setAttached(CinnamonState.SITTING, false);
 		changed();

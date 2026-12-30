@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,22 +34,26 @@ public final class TravellerView {
     private static final GuardPose SIT=SEATED.body(-11,8,4,-8,6,0).lead(2,-6,-3,88,-3,66).free(2,-6,-4);
     private static final GuardPose KNEE=KNEEL.body(-19,24,-13,-6.3F,5,0).lead(4,-5,-4,53,-28,9).free(2,-5,-5);
 
-    private record Frame(RoadForm.Figure who,RoadForm form,float yaw,float time,float deflect,boolean drawn,long guard,RoadRecovery stop,RoadGuard meeting){}
+    private record Frame(RoadForm.Figure who,RoadForm form,float yaw,float time,float deflect,boolean drawn,long guard,RoadRecovery stop,RoadGuard meeting,
+                         RoadStride.Heading heading){}
     private final Map<String,BedrockGeoRig> mesh=new HashMap<>();
     private final Map<String,Identifier> skins=new HashMap<>();
     private final Map<SwordMesh,MasterBlade> arms=new HashMap<>();
 
-    public static void capture(RoadCombat ai,LivingEntityRenderState v,float partial,long gameTime,boolean drawn){
+    public static void capture(RoadCombat ai,LivingEntityRenderState v,float partial,LivingEntity actor,boolean drawn){
         if(v.isUpsideDown || v.isInvisible){
             v.setData(FRAME,null);
             return;
         }
+        long gameTime=actor.level().getGameTime();
         var move=ai.current();
         float t=gameTime-ai.start()-1+partial;
         if(v.deathTime>0 || move!=null && t>move.length+1)move=null;
         float rebound=ai.recoil()<0?100:gameTime-ai.recoil()-1+partial+RoadGuard.advance(ai.guardContact());
+        var heading=move==null?RoadStride.Heading.from(actor.getX()-actor.xo,actor.getZ()-actor.zo,v.bodyRot):
+            RoadStride.Heading.FORWARD;
         v.setData(FRAME,new Frame(ai.figure(),move,ai.yaw(),t,rebound,drawn,0,move==null?null:ai.recovery(),
-            rebound>=-1 && rebound<6?ai.reception():null));
+            rebound>=-1 && rebound<6?ai.reception():null,heading));
     }
 
     // Client extraction only. Several views of one check share its solved
@@ -74,7 +79,7 @@ public final class TravellerView {
         var form=pass.form;
         float t=m.level().getGameTime()-start-1+partial;
         if(t>form.length+3)return;
-        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true,hands,pass.stop,null));
+        v.setData(FRAME,new Frame(form.actor,form,m.getYRot(),t,99,true,hands,pass.stop,null,RoadStride.Heading.FORWARD));
     }
 
     public static boolean present(LivingEntityRenderState v){return v.getData(FRAME)!=null;}
@@ -88,16 +93,9 @@ public final class TravellerView {
         var waiting=f.drawn?who.waiting():WALK;
         float run=Math.clamp(v.walkAnimationSpeed*1.85F,0,1);
         float breathing=Mth.sin(age*(who.kind()==Kind.CROWN?.083F:.121F));
-        var a=waiting;
-        float stride=Mth.sin(v.walkAnimationPos*.682F);
-        float step=Mth.cos(v.walkAnimationPos*.682F);
-        float feet=step*4.4F*run+(1-run)*a.step();
-        float swing=stride*run;
-        var rest=a.body(a.lean()+breathing*1.6F-run*5,a.turn()+swing*7,a.bank()+swing*4,
-            a.lift()+breathing*.39F+run*.27F,feet,Math.abs(swing)*2.35F)
-            .lead(a.x(),a.y()+breathing*.48F,a.z()+swing*(f.drawn?1.7F:4.93F),
-                a.bearing()-swing*5,a.incline()+breathing*3,a.edge())
-            .free(a.offX(),a.offY(),a.offZ()-swing*4.71F);
+        var walk=RoadStride.step(who,waiting,f.drawn,f.heading,age,v.walkAnimationPos,
+            v.walkAnimationSpeed,v.scale*who.scale());
+        var rest=walk.ready();
         GuardPose to=rest;
         float blend=0;
         if(v instanceof AuraFighterRenderState s){
@@ -125,6 +123,7 @@ public final class TravellerView {
         }
         if(v.deathTime>0){to=SEATED;blend=ease(v.deathTime/9);}
         var pose=FighterRig.pose(RoadForm.rest(rest,to,ease(blend)),true,who.scale(),who.weapon(),true);
+        walk.plant(pose,ease(blend));
         float rad=(float)Math.PI/180;
         var turns=pose.joints();
         turns.get("head").rotateY(-Mth.clamp(v.yRot,-54,54)*rad)

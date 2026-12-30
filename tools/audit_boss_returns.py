@@ -19,7 +19,7 @@ REGIONAL = {
     "BELLOWS": ("kilnwidow", "kiln_widow", "cinder ash"),
 }
 TRIAL = {
-    "GAUNTLET": ("crucible", "Crucible Maul or Forgeheart Censer"),
+    "GAUNTLET": ("crucible", "Crucible Greathammer or Forgeheart Censer"),
     "MASK": ("eclipse", "Eclipse Twinblade or Astrolabe Dial"),
     "SHIELD": ("leyline", "Sovereign Halberd or Leyline Bell Charm"),
 }
@@ -32,6 +32,15 @@ EXTRA = {"DIVIDER": "First Rain", "QUILL": "First Rain", "RODS": "Pocket Monsoon
 # WardVoice, field conversation, player ledger, native scene and unit test.
 # New routes must be added here before they appear in the coverage table.
 VISITS = {
+    "GAUNTLET": ("A whistle in the flue", "RelicPress", "RelicTable", "RelicBook", "RelicJourneyTest",
+                 "RelicBookTest", "relic.hana.open",
+                 "Work with an Assayer. Reproduce the fireplace signal in a quiet vent to request the hammer or censer on a future earned claim."),
+    "MASK": ("A tailor's reply", "RelicPress", "RelicTable", "RelicBook", "RelicPrismTest",
+             "RelicBookTest", "relic.niko.open",
+             "Weave a sample with a Netweaver and recover a step at the prism. Choose the blade or dial for one share and tell each person what happened."),
+    "SHIELD": ("A gap in the roll", "RelicPress", "RelicTable", "RelicBook", "RelicRollTest",
+               "RelicBookTest", "relic.mara.open",
+               "Make a practice sword with a Tutor. Learn the procession or the cradle bow to request the halberd or bell on one future claim."),
     "ANTLERS": ("Two winter cuttings", "JoryGraft", "JoryTeacher", "JoryDiary", "JoryJourneyTest",
                 "JoryDiaryTest", "jory.begin",
                 "Work a cider press, plant two opposite trees beyond the Glade and choose a renewable refuge or two meals. A cottage herbalist can keep a spare."),
@@ -289,7 +298,7 @@ This is a source audit of the satchel registry, shipped English, Java payout hoo
 - The Buried Keeper has a separate reliquary claim for a registered participant. It gives two different technique scrolls, three additional Aura shards and the Keeper’s Testament. A participant can claim once per clear. The latch visit checks the Testament discovery and personal receipt independently.
 - The four regional encounters award contributors a compass, 180 XP, two shards, two crystals, a torn page, three regional reagents and a manual page when available. Ferryman can add a shared-victory shard. Their journal entries feed Postbag.restore during the regular poll.
 - The five dungeon bosses pay eligible fighters a Tier IV rune, two shards and a manual page when available. Table loot goes to the killer or altar. Additional rolls include a 45% staff chance and a 25% chance of a Sacred Pig Map. The 250 XP is dropped at the altar. Archivist uses separate shared drops.
-- A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim.
+- A trial treasury pays one claim per eligible contributor per clear. A relic roll accompanies the trial seal, two crystals, four blanks, two shards, two diamonds and a rune when available. Apex awards four crystals, four shards, four diamonds, six blanks and a Sovereign Crown. The keepsake arrives at the claim. After the corresponding High Water visit, each player may request one of the two relics for a single future earned share. Reporting the result at the bedside lets that person make another request.
 - The four cats yield without dying. Their local perks and the radius for personal credit differ. Kuro’s yield lets a visitor tame the sanctuary cats.
 - A credited first school win teaches a technique part, records the master’s parting line and gives two shards, a crystal, two master steel and a personal keepsake. A credited repeat gives one steel. Technique parts repeat across schools. The sixteen keepsake powers are separate.
 """

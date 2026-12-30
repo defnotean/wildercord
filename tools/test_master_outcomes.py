@@ -43,6 +43,56 @@ def raw(rows):
     return "\n".join(prefix+json.dumps(r) for r in rows)
 
 
+class GroupedPairTests(unittest.TestCase):
+    pairs = report.GROUPS["outcomes-tide-dune"]
+
+    def events(self):
+        # Plain domain events only, never a fixture manifest or launch result.
+        events = []
+        for ordinal, name in enumerate(self.pairs, start=1):
+            first, entry = report.PAIRS[name]
+            events.extend([("start", "setup", entry), ("phase", "run", entry)])
+            for school in (first, first+1):
+                for mode in report.LANES:
+                    row = trial(school, mode)
+                    if mode == "FINISH":
+                        row.update(format=2, held=20)
+                    events.append(("trial", None, raw([row])))
+            events.extend([("closed", first, ordinal), ("phase", "cleanup", entry), ("end", "returned", entry)])
+        return events
+
+    def test_exact_pair_boundaries(self):
+        observed = report.grouped_rows(self.events(), self.pairs)
+        self.assertEqual(set(observed), {(i, mode) for i in (10,11,12,13) for mode in report.LANES})
+
+    def test_omitted_or_extra_callbacks_and_stale_closures_fail(self):
+        events = self.events()
+        for omission in (0, 1, 4, 18, 19, 20, 21, 39, 40, 41):
+            with self.subTest(omission=omission), self.assertRaises(ValueError):
+                report.grouped_rows(events[:omission]+events[omission+1:], self.pairs)
+        for stale in [("closed",12,1), ("closed",10,2), ("closed",12,3)]:
+            with self.subTest(stale=stale), self.assertRaises(ValueError):
+                report.grouped_rows(events[:39]+[stale]+events[40:], self.pairs)
+        with self.assertRaises(ValueError):
+            report.grouped_rows(events+[events[-1]], self.pairs)
+
+    def test_no_class_can_supply_rows_for_the_next_world(self):
+        events = self.events()
+        with self.assertRaises(ValueError):
+            report.grouped_rows(events[21:]+events[:21], self.pairs)
+        events[3], events[24] = events[24], events[3]
+        with self.assertRaises(ValueError):
+            report.grouped_rows(events, self.pairs)
+
+    def test_invalid_envelopes_and_a_mismatched_launch_fail(self):
+        for token in ("COURT_CLOSED first=10 session=1", "WILDERCORD_NATIVE_SCENE {}"):
+            with self.assertRaises(ValueError):
+                list(report.group_events(token, "wrong"))
+        wrong = '[12:00:00] [Test thread/INFO] (Minecraft) [STDOUT]: WILDERCORD_NATIVE_SCENE {"launchId":"other"}'
+        with self.assertRaises(ValueError):
+            list(report.group_events(wrong, "expected"))
+
+
 class OutcomeTests(unittest.TestCase):
     def test_every_role_is_mandatory_exactly_once_and_from_the_server(self):
         group = pair()

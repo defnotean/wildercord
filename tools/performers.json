@@ -1934,6 +1934,880 @@
           "end": 6.2
         }
       ]
+    },
+    "sella": {
+      "scene": "fly",
+      "name": "Sella Bin",
+      "pronounce": "SELL-uh Bin",
+      "direction": "A young fly tier working a silk thread by the water. She is proud of her work and self-conscious about her father's reputation. Her best customer has caught her putting a higher price on the same fly. Dry humour, a little embarrassment and sudden delight when it works.",
+      "voice": "voice_vc_e73ffe29789c_0bdce43c6232450c95f16c7defe789f0",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 46 s reading.",
+      "source": "76408c4378ee46c8e399355441411e360dad78559673900099c3f36a2af0ee64",
+      "takes": [
+        {
+          "key": "0_object",
+          "cue": "worried, quick",
+          "text": "Which part came off?",
+          "start": 0.4,
+          "end": 1.9
+        },
+        {
+          "key": "0_answer",
+          "cue": "indignant, then a little sheepish",
+          "text": "All I changed was the box.",
+          "start": 2.5,
+          "end": 4.9
+        },
+        {
+          "key": "0_invite",
+          "cue": "a playful offer",
+          "text": "I can do two. Got a bit of biscuit?",
+          "start": 5.5,
+          "end": 8.9
+        },
+        {
+          "key": "0_private",
+          "cue": "quietly confiding, lower the last few words",
+          "text": "Father likes the bright ones. I'm starting to think I do too. Don't tell him yet.",
+          "start": 9.5,
+          "end": 16.3
+        },
+        {
+          "key": "0_up",
+          "cue": "carefully instructing",
+          "text": "Leave the wing up. See how it catches the light?",
+          "start": 16.9,
+          "end": 20.8
+        },
+        {
+          "key": "0_down",
+          "cue": "pleased with the tiny knot",
+          "text": "That black knot's the size of your last crumb.",
+          "start": 21.4,
+          "end": 24.5
+        },
+        {
+          "key": "0_offer",
+          "cue": "invite a bystander",
+          "text": "Will you try our fly? Bring a rod.",
+          "start": 25.1,
+          "end": 28.1
+        },
+        {
+          "key": "0_low",
+          "cue": "warning, light and quick",
+          "text": "There goes the crumb. Mind your fingers.",
+          "start": 28.7,
+          "end": 31.3
+        },
+        {
+          "key": "0_land",
+          "cue": "surprise and delight",
+          "text": "That's a fish for a penny!",
+          "start": 31.9,
+          "end": 34
+        },
+        {
+          "key": "0_empty",
+          "cue": "easy reassurance",
+          "text": "The line came back clean. Keep the fly.",
+          "start": 34.6,
+          "end": 37.7
+        },
+        {
+          "key": "0_solo",
+          "cue": "wave away payment, affectionate",
+          "text": "Put the penny away, Tilda. I'll mend that myself.",
+          "start": 38.3,
+          "end": 41.8
+        },
+        {
+          "key": "0_week",
+          "cue": "a decision made quietly",
+          "text": "No box. Same price for everybody.",
+          "start": 42.4,
+          "end": 45.1
+        }
+      ]
+    },
+    "tilda": {
+      "scene": "fly",
+      "name": "Tilda Strand",
+      "pronounce": "TILL-duh Strand",
+      "direction": "A baker gently teasing the woman tying flies. She suspects her young friend has put up her prices again. Dry humour, unhurried, close and conversational.",
+      "voice": "voice_vc_e73ffe29789c_5dacfb73707a42d994d707a5b59d06cb",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 9 responses retained from a dry 36.3 s reading. The second reading uses the clear first reading for the fish turning away. Matched level with fades in the pauses.",
+      "source": "9565b6f94e12516e11c1ff1ef6464df0117299e53d496c6080928566578e3db9",
+      "takes": [
+        {
+          "key": "0_open",
+          "cue": "mock outrage",
+          "text": "I've had a complaint about your ugly flies.",
+          "start": 0.4,
+          "end": 3.8
+        },
+        {
+          "key": "0_detail",
+          "cue": "the punchline, a smile",
+          "text": "The price tag. They're twice as much now.",
+          "start": 4.4,
+          "end": 7.9
+        },
+        {
+          "key": "0_propose",
+          "cue": "quite serious",
+          "text": "Then make me one that costs a penny.",
+          "start": 8.5,
+          "end": 11.5
+        },
+        {
+          "key": "0_tomorrow",
+          "cue": "a challenge",
+          "text": "Tomorrow, same hour. We'll find out which side stays up.",
+          "start": 12.1,
+          "end": 16
+        },
+        {
+          "key": "0_return",
+          "cue": "amused surprise",
+          "text": "Look at that. The little fish have turned their backs.",
+          "start": 16.6,
+          "end": 20.4
+        },
+        {
+          "key": "0_on_water",
+          "cue": "quiet instruction",
+          "text": "Watch the edge of the ripples. The very edge.",
+          "start": 21,
+          "end": 24.5
+        },
+        {
+          "key": "0_high",
+          "cue": "delighted",
+          "text": "I can see the wing from here.",
+          "start": 25.1,
+          "end": 27.9
+        },
+        {
+          "key": "0_slip",
+          "cue": "consoling",
+          "text": "It took the crumb. Let it have that one.",
+          "start": 28.5,
+          "end": 31.5
+        },
+        {
+          "key": "0_last",
+          "cue": "quiet generosity",
+          "text": "Then I'll have another. Keep the change.",
+          "start": 32.1,
+          "end": 35.4
+        }
+      ]
+    },
+    "bea": {
+      "scene": "flybank",
+      "name": "Bea Pin",
+      "pronounce": "BEE Pin",
+      "direction": "An observant keeper of the canal rail. She talks in a quiet conspiratorial voice because her crumbs keep disappearing. Gulls. The voices of her friends are far away. A friendly drawl.",
+      "voice": "voice_vc_e73ffe29789c_6b6210d1f3e849fe88f10077ea11df6b",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 20.4 s reading.",
+      "source": "97e0e8947e8669911e139b67577e121f3d488e16b2b331a235829e180329628e",
+      "takes": [
+        {
+          "key": "0_call",
+          "cue": "whispered joke, warning",
+          "text": "Stand by me. The gulls know my pockets.",
+          "start": 0.4,
+          "end": 4
+        },
+        {
+          "key": "0_look",
+          "cue": "quietly approving",
+          "text": "Good. Now see what the little fish do.",
+          "start": 4.6,
+          "end": 8.1
+        },
+        {
+          "key": "0_missed",
+          "cue": "wry apology",
+          "text": "It took the bait. I owe you a crumb.",
+          "start": 8.7,
+          "end": 12.1
+        },
+        {
+          "key": "0_empty",
+          "cue": "mock stern",
+          "text": "Just the hook. Keep your pockets shut.",
+          "start": 12.7,
+          "end": 15.8
+        },
+        {
+          "key": "0_fish",
+          "cue": "delighted then cautious",
+          "text": "One fish! Have the gulls seen it?",
+          "start": 16.4,
+          "end": 19.5
+        }
+      ]
+    },
+    "alba": {
+      "scene": "fly",
+      "name": "Alba Smelt",
+      "pronounce": "AL-buh Smelt",
+      "direction": "An older, exacting baker at the canal. She knows a fish that brings back her bread. Sincere concern gives way to barely suppressed mirth. Unhurried, lightly gravelly and tender.",
+      "voice": "voice_vc_e73ffe29789c_994d16dc5bd64e5db768083a877f7229",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 9 responses retained from a dry 35 s reading.",
+      "source": "f7f20ccbee1306eb31055f209424aa2b5da751629618e9b4deac795ee147ef57",
+      "takes": [
+        {
+          "key": "1_object",
+          "cue": "concerned",
+          "text": "No. Why, is the order wrong?",
+          "start": 0.4,
+          "end": 3.1
+        },
+        {
+          "key": "1_answer",
+          "cue": "a suspicious pause, then a question",
+          "text": "Dry bread?",
+          "start": 3.7,
+          "end": 5.2
+        },
+        {
+          "key": "1_invite",
+          "cue": "dryly connecting the dots",
+          "text": "Friday. That's when she brings the loaf back.",
+          "start": 5.8,
+          "end": 9.6
+        },
+        {
+          "key": "1_down",
+          "cue": "firm advice",
+          "text": "Leave the red heel showing. That's how she'll know.",
+          "start": 10.2,
+          "end": 14
+        },
+        {
+          "key": "1_return",
+          "cue": "hopeful, sniffing the loaf",
+          "text": "Fresh bread. Have we got a customer?",
+          "start": 14.6,
+          "end": 17.7
+        },
+        {
+          "key": "1_on_water",
+          "cue": "a quiet warning, ease the pace",
+          "text": "Don't feed the big one. Let the little ones through.",
+          "start": 18.3,
+          "end": 22.4
+        },
+        {
+          "key": "1_land",
+          "cue": "steadying somebody",
+          "text": "That's yours. I'll look after the loaf.",
+          "start": 23,
+          "end": 26.1
+        },
+        {
+          "key": "1_slip",
+          "cue": "amused exasperation",
+          "text": "A bite and a clean getaway. Typical.",
+          "start": 26.7,
+          "end": 30
+        },
+        {
+          "key": "1_last",
+          "cue": "curious and then pleasantly emphatic",
+          "text": "Any bread with it? That's the important part.",
+          "start": 30.6,
+          "end": 34.1
+        }
+      ]
+    },
+    "saffy": {
+      "scene": "fly",
+      "name": "Saffy Orr",
+      "pronounce": "SAF-ee Or",
+      "direction": "An artisan keeping a secret about the first fly she ever tied. Emotional about her handiwork, laughing gently at herself when she tells the story. Lilting, quick-witted, warm and natural.",
+      "voice": "voice_vc_e73ffe29789c_16c0d2b87dae45b9937ee1055cc6e3c6",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 52.2 s reading.",
+      "source": "c9c320814fba6bc34e7d47cb9142c2dc4730407636a1379e44ab07f76c4696c5",
+      "takes": [
+        {
+          "key": "1_open",
+          "cue": "puzzled, softly",
+          "text": "Did you leave bread on my doorstep?",
+          "start": 0.4,
+          "end": 3.1
+        },
+        {
+          "key": "1_detail",
+          "cue": "explaining",
+          "text": "Somebody wrapped my first silk fly in it.",
+          "start": 3.7,
+          "end": 6.9
+        },
+        {
+          "key": "1_propose",
+          "cue": "a little indignant",
+          "text": "Dripping. They'd even taken the hook out.",
+          "start": 7.5,
+          "end": 10.6
+        },
+        {
+          "key": "1_private",
+          "cue": "hesitate, then tell a friend something precious",
+          "text": "I... I thought I'd lost the first decent thing I made. I kept that wet bit of bread for three days.",
+          "start": 11.2,
+          "end": 18.7,
+          "script": "I thought I'd lost the first decent thing I made. I kept that wet bit of bread for three days."
+        },
+        {
+          "key": "1_up",
+          "cue": "a bright idea",
+          "text": "A white loop. She can lift it with her nose.",
+          "start": 19.3,
+          "end": 23.1
+        },
+        {
+          "key": "1_tomorrow",
+          "cue": "an invitation",
+          "text": "Come by tomorrow. We'll let her inspect it first.",
+          "start": 23.7,
+          "end": 27.3
+        },
+        {
+          "key": "1_offer",
+          "cue": "gentle guidance",
+          "text": "Would you cast alongside? Keep clear of the flags.",
+          "start": 27.9,
+          "end": 31.3
+        },
+        {
+          "key": "1_high",
+          "cue": "describing something very small",
+          "text": "Just above the water, like a scrap of washing.",
+          "start": 31.9,
+          "end": 35.5
+        },
+        {
+          "key": "1_low",
+          "cue": "chuckling",
+          "text": "I can see the heel. She's getting picky.",
+          "start": 36.1,
+          "end": 39.3
+        },
+        {
+          "key": "1_empty",
+          "cue": "low encouragement",
+          "text": "Nothing on the line. Check the doorstep tonight.",
+          "start": 39.9,
+          "end": 43.3
+        },
+        {
+          "key": "1_solo",
+          "cue": "fond resignation",
+          "text": "No hook in this one. She's trained us well.",
+          "start": 43.9,
+          "end": 47.5
+        },
+        {
+          "key": "1_week",
+          "cue": "quietly thrilled",
+          "text": "I found another bit of silk this morning.",
+          "start": 48.1,
+          "end": 51.3
+        }
+      ]
+    },
+    "aven": {
+      "scene": "flybank",
+      "name": "Aven Holme",
+      "pronounce": "AY-vuhn Home",
+      "direction": "A man on the towpath helping a novice cast a line. Laconic and warm, he raises his voice on the final cry and lets the pleasure show.",
+      "voice": "voice_vc_e73ffe29789c_e1907fca581941fb90597173bee0ae62",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 20.7 s reading.",
+      "source": "3f346b170e4a9a5960ffad46c6f805e2e93ca406c2910022cf3b67adf6f4642e",
+      "takes": [
+        {
+          "key": "1_call",
+          "cue": "wry instruction",
+          "text": "Leave the flag alone. Aim for the water beside it.",
+          "start": 0.4,
+          "end": 4.4
+        },
+        {
+          "key": "1_look",
+          "cue": "quietly astonished",
+          "text": "There. Even the toast's gone quiet.",
+          "start": 5,
+          "end": 7.8
+        },
+        {
+          "key": "1_missed",
+          "cue": "surprised then resigned",
+          "text": "You heard that too? It got away.",
+          "start": 8.4,
+          "end": 11.8
+        },
+        {
+          "key": "1_empty",
+          "cue": "easy and generous",
+          "text": "Nothing on the hook. Have some toast.",
+          "start": 12.4,
+          "end": 15.8
+        },
+        {
+          "key": "1_fish",
+          "cue": "urgently encouraging",
+          "text": "Quick, the loaf's going soggy. You've got one!",
+          "start": 16.4,
+          "end": 19.8
+        }
+      ]
+    },
+    "saskia": {
+      "scene": "fly",
+      "name": "Saskia Dow",
+      "pronounce": "SASS-kee-uh Dow",
+      "direction": "A fiercely independent baker with an old injury, patient until somebody tries to take over her work. Crisp, spare phrasing. She speaks quietly when she admits what happened, then brisk and satisfied as she works.",
+      "voice": "voice_vc_e73ffe29789c_81a9681621fe44febef7238b696a238a",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 48.8 s reading. The first reading supplies four knot tying lines. The second supplies the rest. Level matched and cut during the pauses.",
+      "source": "f66bd974971b8fadd7520e4a9c81327421aefbf73417a47a57958d36a60478cf",
+      "takes": [
+        {
+          "key": "2_open",
+          "cue": "tight, stopping somebody",
+          "text": "Leave the spool there, Will.",
+          "start": 0.4,
+          "end": 2.6
+        },
+        {
+          "key": "2_detail",
+          "cue": "a beat of impatience",
+          "text": "Twice I've asked you to leave it.",
+          "start": 3.2,
+          "end": 6
+        },
+        {
+          "key": "2_propose",
+          "cue": "controlled",
+          "text": "Just the end. I'll tell you when.",
+          "start": 6.6,
+          "end": 9.5
+        },
+        {
+          "key": "2_private",
+          "cue": "quieter, candid but firm",
+          "text": "The first burn's from the forge. The other was my first loaf. Let me decide when to rest.",
+          "start": 10.1,
+          "end": 17
+        },
+        {
+          "key": "2_down",
+          "cue": "decisive",
+          "text": "On the board. There. I can do this myself.",
+          "start": 17.6,
+          "end": 21.4
+        },
+        {
+          "key": "2_return",
+          "cue": "trying again",
+          "text": "I've rolled a fresh length of thread.",
+          "start": 22,
+          "end": 24.9
+        },
+        {
+          "key": "2_on_water",
+          "cue": "concerned",
+          "text": "Give it a little slack. Save your wrist.",
+          "start": 25.5,
+          "end": 28.9
+        },
+        {
+          "key": "2_high",
+          "cue": "pleasantly surprised",
+          "text": "No pull on the hand at all.",
+          "start": 29.5,
+          "end": 32.4
+        },
+        {
+          "key": "2_low",
+          "cue": "disbelieving delight",
+          "text": "The board took the strain. Look at that knot.",
+          "start": 33,
+          "end": 36.6
+        },
+        {
+          "key": "2_slip",
+          "cue": "winces, then grins",
+          "text": "I felt that tug from here. Nearly.",
+          "start": 37.2,
+          "end": 40.5
+        },
+        {
+          "key": "2_solo",
+          "cue": "relief",
+          "text": "The knot stayed shut. That's what I needed.",
+          "start": 41.1,
+          "end": 44.6
+        },
+        {
+          "key": "2_week",
+          "cue": "small pride",
+          "text": "I tied six before breakfast today.",
+          "start": 45.2,
+          "end": 47.9
+        }
+      ]
+    },
+    "will": {
+      "scene": "fly",
+      "name": "Will Plum",
+      "pronounce": "Will Plum",
+      "direction": "A young silk worker looking after his workmate. Notices every shift of her grip. He speaks carefully after an apology, and smiles when she succeeds on her own.",
+      "voice": "voice_vc_e73ffe29789c_b42b0220cd80423192d89bc2843891a5",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 9 responses retained from a dry 34.5 s reading.",
+      "source": "430bdd0ba5febac95440e1875c6db3268fbeb9338edb1bf22e53bff91fb84625",
+      "takes": [
+        {
+          "key": "2_object",
+          "cue": "concerned",
+          "text": "That's twice you've changed hands.",
+          "start": 0.4,
+          "end": 2.5
+        },
+        {
+          "key": "2_answer",
+          "cue": "apologetic",
+          "text": "Sorry. Can I hold the end?",
+          "start": 3.1,
+          "end": 5.9
+        },
+        {
+          "key": "2_invite",
+          "cue": "accepting",
+          "text": "All right. You set the pace.",
+          "start": 6.5,
+          "end": 9.3
+        },
+        {
+          "key": "2_up",
+          "cue": "gently reassuring",
+          "text": "Easy. I've got the weight. You pull when you're ready.",
+          "start": 9.9,
+          "end": 14
+        },
+        {
+          "key": "2_tomorrow",
+          "cue": "expectant",
+          "text": "Tomorrow we'll see if it holds a turn in the water.",
+          "start": 14.6,
+          "end": 18.6
+        },
+        {
+          "key": "2_offer",
+          "cue": "a polite favour",
+          "text": "Hmm. Can you take the next cast for us?",
+          "start": 19.2,
+          "end": 22.3,
+          "script": "Can you take the next cast for us?"
+        },
+        {
+          "key": "2_land",
+          "cue": "very pleased",
+          "text": "You landed one. The knot hasn't moved.",
+          "start": 22.9,
+          "end": 26.1
+        },
+        {
+          "key": "2_empty",
+          "cue": "softly cheerful",
+          "text": "No fish, but we kept the whisker.",
+          "start": 26.7,
+          "end": 29.6
+        },
+        {
+          "key": "2_last",
+          "cue": "wryly proud",
+          "text": "I noticed. I didn't touch the spool.",
+          "start": 30.2,
+          "end": 33.6
+        }
+      ]
+    },
+    "timon": {
+      "scene": "flybank",
+      "name": "Timon Brass",
+      "pronounce": "TIM-uhn Brass",
+      "direction": "An older pie maker on his break. Generous and unhurried, speaks with a warm bass and laughs readily. Growing excitement as the fish climbs the line.",
+      "voice": "voice_vc_e73ffe29789c_0bfc58975c1045b89ed6b5ac0b1298fb",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 20 s reading.",
+      "source": "373ce74cbeac239220bf3389ceef125258df3157a119dc8753c82c88c1534e3b",
+      "takes": [
+        {
+          "key": "2_call",
+          "cue": "good humoured",
+          "text": "Cast here. My apron can take another stripe.",
+          "start": 0.4,
+          "end": 4
+        },
+        {
+          "key": "2_look",
+          "cue": "easy encouragement",
+          "text": "Easy does it. There's no need to pull yet.",
+          "start": 4.6,
+          "end": 8.3
+        },
+        {
+          "key": "2_missed",
+          "cue": "kind",
+          "text": "It got the better of us. Happens.",
+          "start": 8.9,
+          "end": 11.7
+        },
+        {
+          "key": "2_empty",
+          "cue": "offering consolation",
+          "text": "Nothing this time. We'll have pie.",
+          "start": 12.3,
+          "end": 15.2
+        },
+        {
+          "key": "2_fish",
+          "cue": "booming with delight",
+          "text": "That's a proper fish. I'll fetch a plate.",
+          "start": 15.8,
+          "end": 19.1
+        }
+      ]
+    },
+    "levi": {
+      "scene": "fly",
+      "name": "Levi Brass",
+      "pronounce": "LEE-vye Brass",
+      "direction": "A quick, sociable young baker hopeless at keeping quiet around fish. He half laughs as he recounts an academic argument, stops to listen, then asks a favour and gets quietly apologetic when he startles one away.",
+      "voice": "voice_vc_e73ffe29789c_19679c9d810046b09ae73c6c3acfd041",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 9 responses retained from a dry 34 s reading. A separate waterfront take supplies the last sentence of the empty result and the short laugh and verdict. The bank lines have a level adjustment.",
+      "source": "9aeac43dc13623aa0faad37abcdcf34d295aa4aacf7e654de1e737a62d4afa83",
+      "takes": [
+        {
+          "key": "3_open",
+          "cue": "amused",
+          "text": "They're arguing about Bluecap again.",
+          "start": 0.4,
+          "end": 2.7
+        },
+        {
+          "key": "3_detail",
+          "cue": "mock outrage",
+          "text": "How many. Half the scholars counted him twice.",
+          "start": 3.3,
+          "end": 7
+        },
+        {
+          "key": "3_propose",
+          "cue": "challenging",
+          "text": "Can you prove it?",
+          "start": 7.6,
+          "end": 9.5
+        },
+        {
+          "key": "3_tomorrow",
+          "cue": "encouraging",
+          "text": "Bring a rod tomorrow. We'll give them a moving target.",
+          "start": 10.1,
+          "end": 13.9
+        },
+        {
+          "key": "3_return",
+          "cue": "laughing",
+          "text": "Half a dozen scholars and nobody brought a pencil.",
+          "start": 14.5,
+          "end": 18.4
+        },
+        {
+          "key": "3_on_water",
+          "cue": "confidential",
+          "text": "See the little shadow under your float?",
+          "start": 19,
+          "end": 22
+        },
+        {
+          "key": "3_slip",
+          "cue": "regretful",
+          "text": "Did you see the bite? I should've kept quiet.",
+          "start": 22.6,
+          "end": 26.3
+        },
+        {
+          "key": "3_empty",
+          "cue": "deadpan",
+          "text": "No catch. I'll put a proper zero down.",
+          "start": 26.9,
+          "end": 30.2
+        },
+        {
+          "key": "3_week",
+          "cue": "satisfied",
+          "text": "They've finally agreed on one.",
+          "start": 30.8,
+          "end": 33.1
+        }
+      ]
+    },
+    "alina": {
+      "scene": "fly",
+      "name": "Alina Vale",
+      "pronounce": "uh-LEE-nuh VAYL",
+      "direction": "An observant medal-winning scholar who cuts silver for her work. Measured and gently mischievous, her confidence drops on admitting an error about the fish. Her voice warms as the experiment succeeds and she lets a little joke come through at the end.",
+      "voice": "voice_vc_e73ffe29789c_a0bef9d1e30c43f694f45af398591da5",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 12 responses retained from a dry 49.8 s reading. A second reading supplies the three final lines to keep her age and delivery consistent.",
+      "source": "21f5fd305721265767c438b33281b2131df4681e4ec240e0fcc74f5dd39941d5",
+      "takes": [
+        {
+          "key": "3_object",
+          "cue": "sceptical",
+          "text": "Which way up this time?",
+          "start": 0.4,
+          "end": 2.5
+        },
+        {
+          "key": "3_answer",
+          "cue": "certain",
+          "text": "They counted his reflection.",
+          "start": 3.1,
+          "end": 5.1
+        },
+        {
+          "key": "3_invite",
+          "cue": "busy",
+          "text": "Pass that tray. I need a dark surface.",
+          "start": 5.7,
+          "end": 9
+        },
+        {
+          "key": "3_private",
+          "cue": "embarrassed admission",
+          "text": "I won that medal for counting. It took me two years to admit I'd counted the same fish twice.",
+          "start": 9.6,
+          "end": 16.8
+        },
+        {
+          "key": "3_up",
+          "cue": "patient",
+          "text": "One scrap of silver. Now count its twin.",
+          "start": 17.4,
+          "end": 21
+        },
+        {
+          "key": "3_down",
+          "cue": "explaining",
+          "text": "Dull side out. You have to look underneath.",
+          "start": 21.6,
+          "end": 25
+        },
+        {
+          "key": "3_offer",
+          "cue": "a favour",
+          "text": "Will you give us a cast? Right here in the light.",
+          "start": 25.6,
+          "end": 30
+        },
+        {
+          "key": "3_high",
+          "cue": "vindicated",
+          "text": "Two flashes. One piece of silver.",
+          "start": 30.6,
+          "end": 33.4
+        },
+        {
+          "key": "3_low",
+          "cue": "wry",
+          "text": "Just one shadow. Even I can count that far.",
+          "start": 34,
+          "end": 37.5
+        },
+        {
+          "key": "3_land",
+          "cue": "playful",
+          "text": "One fish. Will you sign my results?",
+          "start": 38.1,
+          "end": 41
+        },
+        {
+          "key": "3_solo",
+          "cue": "thoughtful",
+          "text": "The reflection stopped at the bank. Point proved.",
+          "start": 41.6,
+          "end": 44.8
+        },
+        {
+          "key": "3_last",
+          "cue": "a straight face",
+          "text": "Good. Now tell them about the other fish.",
+          "start": 45.4,
+          "end": 48.9
+        }
+      ]
+    },
+    "milla": {
+      "scene": "flybank",
+      "name": "Milla Rind",
+      "pronounce": "MILL-uh RIND",
+      "direction": "A former bell ringer now years into running a bakery. A soft, precise voice listening for little splashes. She is as likely to startle as the person beside her and she smiles when the last fish comes in.",
+      "voice": "voice_vc_e73ffe29789c_3f2e50248d0b4c3bad4dfe35da420eae",
+      "language": "en_us",
+      "recording": "Sound stock performance. Original English lines, no cloned voice. 5 responses retained from a dry 19.6 s reading.",
+      "source": "5bb4b86011aab9089576d86bbd5d79539cdcfe9659d2e9a29978c301c90c3c09",
+      "takes": [
+        {
+          "key": "3_call",
+          "cue": "an invitation",
+          "text": "Face the canal. Let's hear what happens.",
+          "start": 0.4,
+          "end": 3.7
+        },
+        {
+          "key": "3_look",
+          "cue": "quietly listening",
+          "text": "That little splash. You'll hear another.",
+          "start": 4.3,
+          "end": 7.2
+        },
+        {
+          "key": "3_missed",
+          "cue": "startled then amused",
+          "text": "I jumped too. It took the bait.",
+          "start": 7.8,
+          "end": 10.9
+        },
+        {
+          "key": "3_empty",
+          "cue": "hushed",
+          "text": "Quiet as a loaf before it cracks.",
+          "start": 11.5,
+          "end": 14.8
+        },
+        {
+          "key": "3_fish",
+          "cue": "delighted",
+          "text": "A fish! That'll wake the rest of them.",
+          "start": 15.4,
+          "end": 18.7
+        }
+      ]
     }
   }
 }

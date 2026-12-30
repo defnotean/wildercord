@@ -86,11 +86,12 @@ final class MasterEndurance {
 
     private enum Opening { NONE, BRACE, STANCE, BREATH, RECOVERY }
     private record Swing(int tick,Opening at,int phase,float charge,double range,
-                         float before,float after,boolean broke){}
+                         float before,float after,boolean broke,int riposte){}
     private record Loss(int tick,float health,float shield){}
     private record Warning(int tick,int move,int phase){}
     private static final class Score {
-        final int format=1, limit=LIMIT, index;
+        final int format=2, limit=LIMIT, index;
+        final String strategy;
         final String school;
         final List<Integer> catches=new ArrayList<>();
         final List<Swing> attacks=new ArrayList<>();
@@ -102,7 +103,11 @@ final class MasterEndurance {
         float max,hp,playerEnd,absorption,remaining,aura;
         boolean credited;
         String result;
-        Score(int index){this.index=index;school=MastersRules.schoolId(index);}
+        Score(int index,boolean last){
+            this.index=index;
+            school=MastersRules.schoolId(index);
+            strategy=last?"last":"first";
+        }
     }
     private static void check(boolean pass,String detail){
         if(!pass)throw new AssertionError(detail);
@@ -180,7 +185,7 @@ final class MasterEndurance {
         float health,extra;
 
         Trial(int index,int slot){
-            out=new Score(index);
+            out=new Score(index,readLast);
             player=new Guest(level,index);
             origin=centre(slot);
             player.snapTo(origin.x,origin.y,origin.z+2.61,180,0);
@@ -306,7 +311,11 @@ final class MasterEndurance {
         private void defend(long now){
             if(now>=drop)player.setShiftKeyDown(false);
             int until=foe.edgeTick()-(int)foe.attackElapsed(0);
-            if(planned && foe.state(AuraFighter.WINDUP) && until>=1 && until<=5 &&
+            // Both cues are public windup data. For a named sequence
+            // hold the tap until the visible last edge. Ordinary cuts
+            // use the same three-tick reaction in both strategies.
+            boolean ready=!readLast || foe.technique()==0 || foe.edgeTick()>=foe.attackTellTicks();
+            if(planned && ready && foe.state(AuraFighter.WINDUP) && until>=1 && until<=5 &&
                     player.distanceToSqr(foe)<22 && Aura.aura(player)>=AuraRules.GUARD_RAISE_COST){
                 if(player.isUsingItem())player.stopUsingItem();
                 if(until<=3){
@@ -341,7 +350,15 @@ final class MasterEndurance {
             player.attack(foe);
             dev.wildercord.compat.McEntities.swing(player,InteractionHand.MAIN_HAND,true);
             boolean broke=at==Opening.BRACE && foe.isAlive() && !foe.guarding() && foe.staggered();
-            out.attacks.add(new Swing(tick,at,phase,charge,gap,before,foe.getHealth(),broke));
+            int turn=foe.returnRank(player);
+            if(turn>0){
+                check(turn<=3 && before>foe.getHealth() && at!=Opening.BRACE,"return without a wound");
+                check(out.catches.stream().anyMatch(when->when<tick && tick-when<=MasterRiposte.WINDOW),
+                    "return without an earlier perfect catch "+out.school+" "+tick+" "+out.catches);
+                System.out.println("RETURN STROKE "+out.school+" "+tick+" rank="+turn+" at="+at+
+                    " gap="+gap+" charge="+charge+" loss="+(before-foe.getHealth()));
+            }
+            out.attacks.add(new Swing(tick,at,phase,charge,gap,before,foe.getHealth(),broke,turn));
             swung=tick;
         }
 
@@ -423,7 +440,14 @@ final class MasterEndurance {
         });
     }
 
+    private boolean readLast;
+
     void run(ClientGameTestContext client,int first){
+        run(client,first,false);
+    }
+
+    void run(ClientGameTestContext client,int first,boolean readLast){
+        this.readLast=readLast;
         check(first==0 || first==8,"unsupported half");
         var options=client.computeOnClient(MastersNpcCaptureProbe.Options::save);
         try(var rig=new MasterLens(client);var world=client.worldBuilder().create()){

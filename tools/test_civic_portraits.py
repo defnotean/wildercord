@@ -93,8 +93,11 @@ class GuildCounterTest(TestCase):
         for name in cuts('alchemist'):
             clip = Walk(name, 'work')
             hand = model(name)['grip_left']
-            flower = hand['cubes'][21]
-            center = center_of(hand, flower)
+            # The end of the long spray is the lowest bud beyond the
+            # fork, regardless of how many leaves precede it in the file.
+            spray = [center_of(hand, c) for c in hand['cubes']]
+            center = min((p for p in spray if p[0] > 3), key=lambda p:p[1])
+            self.assertTrue(3.5 < center[0] < 4 and 1.9 < center[1] < 2.2)
             bowl = model(name)['grip_right']
             # The dark inset immediately inside the rim marks the true
             # opening. Its depth follows the bowl's seat on the palm.

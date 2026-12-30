@@ -16,7 +16,7 @@ import net.minecraft.world.item.DyeColor;
 /** Stepped merchant houses along the quay. The ledgers stay in the
  * hands of the relevant trades. A public stair connects each counter
  * to the rooms of the family above it. */
-enum FishRow {
+public enum FishRow {
     SMOKEHOUSE(-44,9,2,FISHMONGER_SAILOR,
         "Smoked for the Crossing","I sold the first of the catch. The second I sent straight up to the abbey on a boy's back. He carried the empty basket home on his head."),
     CUSTOMS(-68,10,3,JEWELER_BANKER,
@@ -38,7 +38,9 @@ enum FishRow {
     PRAYER(202,9,2,PRIEST_CLERIC,
         "Three for a Penny","There are no candles left. If you would like a light, write a name on the back of a chart. The harbor will keep watch for you.");
 
-    final int z,width,levels,side;
+    public static final List<FishRow> SHOPS=List.of(values());
+    public final int z,side,levels;
+    final int width;
     final Archetype job;
     private final String title,page;
 
@@ -51,6 +53,22 @@ enum FishRow {
         this.title=title;
         this.page=page;
         side=(ordinal()&1)==0?1:-1;
+    }
+
+    public String title(){return title;}
+    public String sign(){
+        return switch(this){
+            case SMOKEHOUSE -> "Smokehouse";
+            case CUSTOMS -> "Harbour Customs";
+            case LINES -> "Line & Lead";
+            case KETTLES -> "Kettle Shop";
+            case PIGMENTS -> "Sail Dyers";
+            case PILOTS -> "Pilot School";
+            case WARDEN -> "North Watch";
+            case OUTFITTERS -> "Outfitters";
+            case NAILS -> "Ship Nails";
+            case PRAYER -> "Chart Chapel";
+        };
     }
 
     // Inspecting the roster before game bootstrap must not initialize blocks.
@@ -156,8 +174,8 @@ enum FishRow {
             q.put(center+j,y+4,1,Math.abs(j)==2?PALE:BOND);
             if(flowers){
                 q.put(center+j,y-1,1,SPRUCE_PLANKS);
-                q.leaf(center+j,y,1,j%2==0?FLOWERING_AZALEA_LEAVES:AZALEA_LEAVES);
-                if(Math.abs(j)==1)q.put(center+j,y+1,1,j<0?ALLIUM:CORNFLOWER);
+                if(Math.abs(j)==1)q.put(center+j,y,1,j<0?POTTED_ALLIUM:POTTED_CORNFLOWER);
+                else q.leaf(center+j,y,1,FLOWERING_AZALEA_LEAVES);
             }
         }
         q.put(center,y+5,1,CHISELED_QUARTZ_BLOCK);
@@ -221,9 +239,13 @@ enum FishRow {
                 p.put(u*3,y+2,-9,LANTERN);
                 p.put(u*4,y+1,8,BOOKSHELF);
                 p.put(u*4,y+2,8,POTTED_OAK_SAPLING);
-                p.stair(u*2,y+1,8,SPRUCE_STAIRS,u<0?WEST:EAST);
+                // A continuous ledge under the flowers, with a clear
+                // passage between the desk and the window bench.
+                p.put(u*3,y+1,8,SPRUCE_PLANKS);
+                p.put(u*2,y+1,8,SPRUCE_PLANKS);
             }
             p.across(-1,y+1,8,1,SPRUCE_PLANKS);
+            for(int i=-2;i<=2;i++)p.stair(i,y+1,10,SPRUCE_STAIRS,SOUTH);
             p.put(0,y+2,8,LANTERN);
             p.put(0,y+1,-9,CRAFTING_TABLE);
             p.put(0,y+2,-9,POTTED_FERN);
@@ -232,6 +254,13 @@ enum FishRow {
         q.box(-5,1,-1,5,1,-1,SPRUCE_PLANKS);
         q.box(-5,1,2,5,3,2,DARK_OAK_PLANKS);
         for(int k=-4;k<=4;k+=2)q.put(k,2,-1,tally(k));
+        // The stored routes step over the bare sections of the sill.
+        // Keep those at their original height and off the display.
+        for(int k=-3;k<=3;k+=2){
+            q.put(k,1,-1,STRIPPED_OAK_WOOD);
+            q.put(k,0,-2,BRASS);
+            q.put(k,0,0,BRASS);
+        }
         for(int k:SIDES){
             q.post(k*5,2,-1,8,DARK_OAK_LOG);
             q.rib(k*5,6,-1,k*3,8,-1,STRIPPED_SPRUCE_LOG);
@@ -245,8 +274,45 @@ enum FishRow {
         if(this==SMOKEHOUSE || this==KETTLES)q.put(0,1,2,SMOKER);
         p.put(3*side,2,9,BARREL);
         p.put(3*side,3,9,LANTERN);
+        counter(p);
     }
 
+
+    // A customer can use the tools opposite the sales counter
+    // without going behind it or into the family rooms upstairs.
+    private void counter(Stonework p){
+        Direction back=side>0?WEST:EAST;
+        int start=this==PILOTS?8:7;
+        p.put(6*side,2,start,switch(this){
+            case SMOKEHOUSE,KETTLES -> SMOKER;
+            case LINES,OUTFITTERS -> LOOM;
+            case PILOTS,CUSTOMS -> CARTOGRAPHY_TABLE;
+            case WARDEN,NAILS -> SMITHING_TABLE;
+            case PIGMENTS -> BARREL;
+            case PRAYER -> CRAFTING_TABLE;
+        });
+        if(this==PIGMENTS)p.put(6*side,3,start,BREWING_STAND);
+        p.put(6*side,2,start+1,STRIPPED_OAK_WOOD);
+        p.put(6*side,3,start+1,switch(this){
+            case SMOKEHOUSE -> PACKED_ICE;
+            case CUSTOMS -> CARPET.gray();
+            case LINES -> HAY_BLOCK;
+            case KETTLES -> CAKE;
+            case PIGMENTS -> POTTED_CORNFLOWER;
+            case PILOTS -> HONEY;
+            case WARDEN -> CARPET.blue();
+            case OUTFITTERS -> CARPET.cyan();
+            case NAILS -> HEAVY_WEIGHTED_PRESSURE_PLATE;
+            case PRAYER -> CARPET.white();
+        });
+        int clerk=this==PIGMENTS || this==PILOTS?2:-3;
+        for(int i=0;i<2;i++){
+            p.stair(4*side,2,start+i,DARK_OAK_STAIRS,back);
+            p.stair(-6*side,2,clerk+i,DARK_OAK_STAIRS,back);
+            if(this==PILOTS || this==PRAYER)p.stair(-(3+i)*side,2,9,DARK_OAK_STAIRS,NORTH);
+            else p.stair(-3*side,2,7+i,DARK_OAK_STAIRS,back);
+        }
+    }
 
     private void household(Stonework q,int floor){
         // The front room is a workshop in most houses. A screen and
@@ -310,14 +376,24 @@ enum FishRow {
             case PILOTS,CUSTOMS -> CARTOGRAPHY_TABLE;
             case LINES,OUTFITTERS -> LOOM;
             case SMOKEHOUSE,KETTLES -> SMOKER;
-            case PIGMENTS -> BREWING_STAND;
+            case PIGMENTS -> BARREL;
             case WARDEN -> FLETCHING_TABLE;
             case PRAYER -> BOOKSHELF;
         });
         q.put(s*3,2,-2,LANTERN);
         q.put(s*3,2,1,tally(2));
         q.put(s*3,2,2,side>0?POTTED_FERN:FLOWER_POT);
-        for(int z:new int[]{-1,1})q.stair(s*2,1,z,SPRUCE_STAIRS,s>0?WEST:EAST);
+        if(this==PIGMENTS)q.put(s*3,2,0,BREWING_STAND);
+        // The watch house's return flight takes the back of this
+        // desk. Give its clerk a separate landing for drawing routes.
+        if(this==WARDEN && floor==1){
+            for(int z=-2;z<=0;z++){
+                q.stair(2,1,z,SPRUCE_STAIRS,WEST);
+                q.put(4,1,z,z==-1?CARTOGRAPHY_TABLE:DARK_OAK_PLANKS);
+            }
+            q.put(4,2,-2,LANTERN);
+            q.put(4,2,0,CARPET.blue());
+        }else for(int z=-1;z<=1;z++)q.stair(s*5,1,z,SPRUCE_STAIRS,s>0?EAST:WEST);
         q.put(-s*3,1,-3,BARREL);
         q.put(-s*3,2,-3,POTTED_BIRCH_SAPLING);
     }

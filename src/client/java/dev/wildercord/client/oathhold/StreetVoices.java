@@ -62,7 +62,7 @@ public final class StreetVoices {
         if(line==null || cue.range()<=0 || !cue.viable(mc.level.getGameTime(),line.ticks())
             || !(mc.level.getEntity(cue.id()) instanceof LivingEntity who)
             || !cue.matches(who.getUUID(),who.getId()) || !who.isAlive() || !Utterance.fits(who,line)
-            || cue.volume()==Utterance.PRIVATE && cue.listener()!=mc.player.getId())return;
+            || !cue.permits(mc.player.getId(),mc.player.isSpectator()))return;
         if(old!=null)old.cancel();
         else if(voices.size()>=NEARBY){
             Turn far=null;
@@ -100,6 +100,13 @@ public final class StreetVoices {
         @Override public WeighedSoundEvents getOrResolve(SoundManager manager){
             var chosen=super.getOrResolve(manager);
             if(turn.lag>0)sound=SpeechTail.stream(sound);
+            var mc=Minecraft.getInstance();
+            if(chosen!=null && mc.options.showSubtitles().get() && turn.captioned(mc)){
+                // Tickable sounds report this instance again when a
+                // listener enters range. Use one label in both callbacks.
+                soundEvent=VoiceDirection.forCaption(getIdentifier(),chosen,turn.line,Utterance.label(turn.actor,turn.line));
+                return soundEvent;
+            }
             return chosen;
         }
         @Override public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary library,Identifier path,boolean loop){
@@ -151,6 +158,18 @@ public final class StreetVoices {
             return base<0?-1:lag+(int)(((hold!=0?hold:System.nanoTime())-base)/1_000_000L);
         }
         boolean live(){return !dead && line.active(ms());}
+        boolean captioned(Minecraft mc){
+            if(mc.player==null || mc.gui.overlay()!=null || !live())return false;
+            if(mc.gui.screen() instanceof dev.wildercord.client.ConversationScreen book)
+                return book.reading(actor,line.words());
+            if(mc.gui.screen()!=null || mc.gui.hud.isHidden())return false;
+            // Keep the full text for competing speakers. A separate
+            // remark or a crowded combat HUD can occupy the same space.
+            if(voices.size()!=1 || !InPassing.current().isEmpty())return false;
+            int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
+            var room=ReadingArea.available(mc,w,h,InPassing.margin(mc)).forVoice(w);
+            return InPassing.fit(room,h,mc.font.width(line.words()),SpeakingPace.textScale(),true).width()>=76;
+        }
         void cancel(){
             dead=true;
             if(sound!=null){
@@ -158,7 +177,8 @@ public final class StreetVoices {
             }
         }
         boolean advance(Minecraft mc){
-            if(actor.level()!=mc.level || actor.isRemoved() || actor.isSleeping() || !actor.isAlive()
+            if(!cue.permits(mc.player.getId(),mc.player.isSpectator())
+                || actor.level()!=mc.level || actor.isRemoved() || actor.isSleeping() || !actor.isAlive()
                 || actor.isInvisibleTo(mc.player) || mc.player.distanceToSqr(actor)>cue.range()*cue.range()+3)return false;
             long now=System.nanoTime();
             if(mc.isPaused()){

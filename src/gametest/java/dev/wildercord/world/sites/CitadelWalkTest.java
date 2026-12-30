@@ -134,7 +134,9 @@ public final class CitadelWalkTest extends OathholdWalk {
         var spot=pos(x+front.getStepX(),y,z+front.getStepZ());
         server(()->{
             var p=player();
-            p.teleportTo(level,spot.x,spot.y,spot.z,java.util.Set.of(),front.getOpposite().toYRot(),47,false);
+            // At one block away the chimney starts halfway along the
+            // sightline. Aim at the face below it, not through the flue.
+            p.teleportTo(level,spot.x,spot.y,spot.z,java.util.Set.of(),front.getOpposite().toYRot(),59,false);
             p.setGameMode(GameType.SURVIVAL);
             p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             p.resetFallDistance();
@@ -143,7 +145,7 @@ public final class CitadelWalkTest extends OathholdWalk {
         client.waitFor(mc->mc.player.onGround() && mc.player.position().distanceToSqr(spot)<.08,60);
         var target=BlockPos.containing(pos(x,y,z));
         client.runOnClient(mc->check(mc.hitResult instanceof BlockHitResult h && h.getBlockPos().equals(target),
-            "reach "+target+" from "+spot+" hit "+mc.hitResult));
+            "reach "+target+" from "+spot+" hit "+(mc.hitResult instanceof BlockHitResult block?block.getBlockPos():mc.hitResult)));
         var keys=client.getInput();
         try{keys.pressKey(o->o.keyUse);client.waitTicks(2);}
         finally{keys.releaseKey(o->o.keyUse);}

@@ -96,12 +96,26 @@ public final class ReadingTest extends FourTradesTest {
             check(screen.panelHeight()<=55 && screen.answerCount()==2 && screen.offer()==offer,"unused second row");
         });
     }
+    private static String spoken(ConversationScreen screen,String label){
+        var button=screen.children().stream().filter(child->child instanceof Button b
+            && b.getMessage().getString().startsWith(label)).map(child->(Button)child).findFirst().orElseThrow();
+        var narration=new net.minecraft.client.gui.narration.ScreenNarrationCollector();
+        narration.update(button::updateNarration,net.minecraft.client.gui.narration.NarrationTrigger.KEYBOARD);
+        return narration.collectNarrationText(false);
+    }
     private void focus(long offer){
         client.runOnClient(mc->mc.gui.screen().clearFocus());
         key(InputConstants.KEY_TAB);
         client.runOnClient(mc->{
             var screen=(ConversationScreen)mc.gui.screen();
             check(screen.focusedAnswer()==0 && screen.showingReply()==0,"first translation is not readable via Tab");
+            var speech=spoken(screen,"The very long name");
+            check(speech.contains("1. The very long name") && speech.contains("end of the grand avenue"),
+                "narrator lost the number or end of the answer "+speech);
+            check(spoken(screen,"×").contains(SpeakingPace.text("close_hint").getString()) &&
+                spoken(screen,"···").contains(SpeakingPace.text("settings").getString()) &&
+                spoken(screen,">").contains(SpeakingPace.text("next").getString()),"narrator read a symbol");
+            System.out.println("READING narrator "+speech);
         });
         picture("focus");
         key(InputConstants.KEY_RIGHT);

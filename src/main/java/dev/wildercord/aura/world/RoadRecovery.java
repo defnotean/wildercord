@@ -109,7 +109,7 @@ public final class RoadRecovery {
 
     private static GuardPose withdraw(RoadForm form,GuardPose held,Stop stop){
         // Take the edge out on the side it arrived from. The plated
-        // swordsman sinks behind two hands, the hunter folds the axe
+        // swordsman sinks back, the hunter folds the axe
         // outside the elbow, the teacher returns through a short guard.
         float side=switch(form.cut){
             case ANSWER,SWITCH,BELL,RIPOSTE -> -1;
@@ -124,14 +124,26 @@ public final class RoadRecovery {
         float recoil=stop==Stop.BLOCK?1:stop==Stop.PLATE?.65F:.26F;
         return switch(form.actor.kind()){
             case CROWN -> READY.body(-12+recoil*11,held.turn()*.46F-9*side,6*side,-3.5F,0,0)
-                .lead(-4,-3+recoil*2,-3,side*(44+recoil*14),42+recoil*23,14*side)
-                .free(6,-3,1);
-            case HUNTER -> READY.body(-19+recoil*11,-27,-9,-3.4F,0,0)
-                .lead(3,-3+recoil*2,-3.2F,78+recoil*19,18+recoil*16,39)
-                .free(-4,-2,-5);
-            case TEACHER -> READY.body(-7+recoil*13,held.turn()*.4F-14*side,-6*side,-2.2F,0,0)
-                .lead(-2,-3+recoil,-4.8F,side*(53+recoil*16),37+recoil*19,side*29)
-                .free(0,-3,2);
+                .lead(-2,-4+recoil,side<0?4:0,side*57,95+recoil*8,side*54)
+                .free(5,-3,0);
+            case HUNTER -> {
+                var hook=switch(form.cut){
+                    case HEAD -> READY.body(-10+recoil*7,-19,-6,-3,0,0).lead(1,-4,-2,65,99,46);
+                    case ANSWER,SWITCH,BELL,RIPOSTE -> READY.body(-21+recoil*11,22,6,-3,0,0).lead(-4,-3,2,-58,104,-48);
+                    default -> READY.body(-19+recoil*11,-27,-9,-3.4F,0,0)
+                        .lead(3,-3+recoil*2,-3.2F,78+recoil*19,18+recoil*16,39);
+                };
+                yield hook.free(-4,-2,-5);
+            }
+            case TEACHER -> {
+                float elbow=side<0 || form.cut==RoadForm.Cut.SCYTHE?2:0;
+                // The low cross-body cut needs a half pixel of extra
+                // draw to clear the opponent's shoulder on a hard stop.
+                float draw=form.cut==RoadForm.Cut.ANSWER?2.5F:side<0?2:-2;
+                yield READY.body(-7+recoil*13,held.turn()*.4F-14*side,-6*side,-2.2F,0,0)
+                    .lead(elbow,(side<0?-5:-4)+recoil,draw,side*56,97+recoil*8,side*51)
+                    .free(1,-4,1);
+            }
         };
     }
 
@@ -190,6 +202,15 @@ public final class RoadRecovery {
         return amount<0?p.body(p.lean(),p.turn(),p.bank(),p.lift()+amount,0,0):p;
     }
 
+    private GuardPose turnover(){
+        // Move the steel around the outer shoulder. Turning the wrist
+        // in place would thread the blade through a close opponent.
+        if(form.actor.kind()==Kind.CROWN)return fold.lead(1,-3,2,98,50,-fold.edge());
+        if(form.actor.kind()==Kind.TEACHER && !form.actor.practice() && fold.bearing()<0)
+            return fold.lead(5,-5,0,101,51,-fold.edge());
+        return fold.lead(fold.x(),fold.y(),fold.z(),-fold.bearing(),fold.incline(),-fold.edge());
+    }
+
     public Pose frame(float time){
         if(time<at)return form.frame(time,true);
         if(time>=finish)return form.frame(form.length,true);
@@ -207,17 +228,21 @@ public final class RoadRecovery {
         var from=folding?held:fold;
         var to=folding?fold:rest;
         // When changing sides, roll the hilt with the point still up.
-        // A single diagonal return would cut back across the visitor.
-        if(!folding && form.actor.practice() && kind(signal)==Stop.CHECK
+        // A diagonal return would cut back across the other fighter.
+        if(!folding && !interrupted(signal)
                 && Math.signum(fold.bearing())!=Math.signum(rest.bearing())){
-            var turn=fold.lead(fold.x(),fold.y(),fold.z(),-fold.bearing(),fold.incline(),-fold.edge());
+            var turn=turnover();
             float q=(age-draw)/(finish-at-pause-draw);
             if(q<.38F){to=turn;f=ease(q/.38F);}
             else{from=turn;f=ease((q-.38F)/.62F);}
         }
         float sink=Math.min(a.highestHip(),b.highestHip())-mix(from.lift(),to.lift(),f);
         var m=RoadForm.rest(lower(from,sink),lower(to,sink),f);
-        var pose=FighterRig.pose(m,true,form.actor.scale(),form.actor.weapon(),true,form.support(time));
+        // A wounded knight lets the rear hand come off the grip as
+        // the shoulder gives. Do not chase the wrap through the recoil.
+        float support=form.support(time);
+        if(interrupted(signal))support*=1-ease(age/3);
+        var pose=FighterRig.pose(m,true,form.actor.scale(),form.actor.weapon(),true,support);
         a.plant(pose);
         b.plant(pose);
         if(folding)for(var entry:pose.joints().entrySet()){

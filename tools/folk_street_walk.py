@@ -265,8 +265,12 @@ def carried(a,f,t,s,initial,pose,rise):
             pitch,yaw,roll=7+5.9*front,-18,26+3.899*swing
     elif j==MASTER:
         # Seal roll tucked in the off hand.
-        x,y,z=-6.967,16.34+.24*pulse,-5.167+.817*front
-        pitch,yaw,roll=9+8*front,9,-36
+        if f.first:
+            x,y,z=-6.967,16.34+.24*pulse,-5.167+.817*front
+            pitch,yaw,roll=9+8*front,9,-36
+        else:
+            x,y,z=-8.741,17.36+.242*pulse,-6.851+.312*front
+            pitch,yaw,roll=3+3.67*front,4,-39-2.3*pulse
     elif j==SMITH:
         if s>0:  # roll the haft into the shoulder on weight acceptance
             x,y,z=6.731,23.453+.213*pulse,-7.071+.216*front
@@ -328,8 +332,8 @@ def carried(a,f,t,s,initial,pose,rise):
             x,y,z=-6.372,21.428+.493*pulse,-5.936+.661*front
             pitch,yaw,roll=8-4*front,-13,9+3.317*swing
     elif j==HERALD:
-        if s>0:  # the welcoming gesture narrows to pass others
-            x,y,z=7.894+.739*swing,17.076+.781*front*front,-1.188+4.663*front
+        if s>0:  # pass around the cloak's outer fold on the return
+            x,y,z=8.821+.739*swing+1.204*front,17.076+.781*front*front,-2.061+3.187*front
             pitch,yaw,roll=4+13*front,-7,-6
         else:
             x,y,z=-7.493,17.963+.517*pulse,-6.212+.917*front
@@ -361,9 +365,10 @@ def carried(a,f,t,s,initial,pose,rise):
             x,y,z=8.433,16.433+.317*pulse,-2.347+1.426*front
             pitch,yaw,roll=-dx,2,-tilt
         else:
-            # Hold the inner fan clear of the advancing toe on long steps.
-            x,y,z=-8.419,24.013-rise*.91,-4.227+.886*front
-            pitch,yaw,roll=-11.317-dx+2.171*front,-7,-8.719-tilt
+            # Carry the fan ahead of the shin. As the broom lifts out
+            # of the resting lean it must pass in front of the toe.
+            x,y,z=-9.368,24.074-rise*.91,-6.286+.886*front
+            pitch,yaw,roll=10.117-dx+.481*front,-7,-11.289-tilt
     elif j==NOBLE:
         x,y,z=4.619,17.067+.174*pulse,-5.467+.37*front
         pitch,yaw,roll=7,-11,2

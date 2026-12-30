@@ -114,7 +114,10 @@ public final class TrialTreasuryBlockEntity extends BlockEntity {
 			case "leyline" -> dev.wildercord.lore.Keepsake.SHIELD;
 			default -> null;
 		});
-		give(player, primaryRelic(trialKind, rng));
+		// Roll exactly once, even with a standing request. Eligibility,
+		// duplicate admission, all subsequent rolls and delivery stay here.
+		var rolled = primaryRelic(trialKind, rng);
+		give(player, dev.wildercord.folk.RelicPress.award(player, trialKind, worldPosition, unlockSeed, apex, rolled));
 		give(player, trialSeal(trialKind));
 		give(player, new ItemStack(WildercordItems.MANA_CRYSTAL, apex ? 4 : 2));
 		give(player, new ItemStack(WildercordItems.BLANK_RUNE, apex ? 6 : 4));
