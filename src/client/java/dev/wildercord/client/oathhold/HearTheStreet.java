@@ -76,8 +76,9 @@ public final class HearTheStreet {
                     || who.distanceToSqr(eye)>100 || who.hurtTime>0)continue;
             var point=MasquePose.measure(who,1).striker();
             var at=who.position().add(point.x,point.y,point.z);
-            if(emit(eye,at,beat==1?"house_copper_low":"house_copper_high",.726F,
-                    beat==1?.94F:1.051F,now)){
+            int side=beat==1?-1:1;
+            if(emit(eye,at,side<0?"house_copper_low":"house_copper_high",
+                    HarbourCoins.gain(who.poleState(),side,now),HarbourCoins.pitch(side),now)){
                 release=now+7;
                 return;
             }

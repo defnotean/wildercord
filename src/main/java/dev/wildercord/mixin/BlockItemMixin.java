@@ -1,6 +1,9 @@
 package dev.wildercord.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.wildercord.cast.Imbuing;
+import dev.wildercord.world.sites.oathhold.OathholdLaw;
 import dev.wildercord.content.WildercordComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +21,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BlockItem.class)
 public abstract class BlockItemMixin {
+	// The use callback can run before the block exists and even when
+	// placement will fail. Read the actual target on both sides of the
+	// placement, keeping nested placements on their own call stack.
+	@WrapMethod(method = "placeBlock")
+	private boolean wildercord$placedInCity(BlockPlaceContext context, BlockState state, Operation<Boolean> place) {
+		if (!(context.getLevel() instanceof ServerLevel level) || !(context.getPlayer() instanceof ServerPlayer visitor)
+				|| visitor.isSpectator() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return place.call(context, state);
+		}
+		var at = context.getClickedPos().immutable();
+		var prior = level.getBlockState(at);
+		boolean changed = place.call(context, state);
+		if (changed) OathholdLaw.visitorPlaced(level, visitor, at, prior, state);
+		return changed;
+	}
+
 	@Inject(method = "placeBlock", at = @At("RETURN"))
 	private void wildercord$placedInWard(BlockPlaceContext context, BlockState state, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ() && context.getLevel() instanceof ServerLevel level) {

@@ -21,6 +21,16 @@ final class MasqueStep extends Goal {
     @Override public void tick(){
         var slot=actor.company;
         if(slot==null)return;
+        if(slot==DancersBow.REMI && actor.day().stage().dog().posing()){
+            var guest=actor.day().stage().dog();
+            actor.getNavigation().stop();
+            actor.setXxa(0);actor.setZza(0);
+            float facing=guest.face(actor.getYRot());
+            actor.setYRot(facing);actor.setYBodyRot(facing);actor.setYHeadRot(facing);
+            if(actor.level() instanceof net.minecraft.server.level.ServerLevel l)
+                guest.stepOver(l,facing);
+            return;
+        }
         var foot=Vec3.atBottomCenterOf(actor.workplace());
         var step=slot.step(actor.level().getGameTime());
         var next=foot.add(step.x(),0,step.z());

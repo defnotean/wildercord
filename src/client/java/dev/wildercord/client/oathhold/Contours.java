@@ -51,9 +51,25 @@ final class Contours {
 
     Contours to(double x,double y,double z,double width,double depth){
         ring(b,x,y,z,width,depth);
+        return connect(color);
+    }
+
+    // Bend the next ring around the local Z axis. The shared ring belongs
+    // to both segments, so a hooked tail can't part along its outer edge.
+    Contours bend(double x,double y,double width,double depth,double lean,int underside){
+        double dx=Math.cos(lean)*width*.5,dy=Math.sin(lean)*width*.5;
+        for(int i=0;i<8;i++){
+            b[i].set(origin).fma((float)(x+X[i]*dx),across)
+                .fma((float)(y+X[i]*dy),up).fma((float)(Z[i]*depth*.5),forward);
+        }
+        return connect(underside);
+    }
+
+    private Contours connect(int underside){
         for(int i=0;i<8;i++){
             int j=(i+1)&7;
-            d.panel(a[i],a[j],b[j],b[i],tone(color,SHADE[i]));
+            int hue=i>=1 && i<=3?color:underside;
+            d.panel(a[i],a[j],b[j],b[i],tone(hue,SHADE[i]));
         }
         var old=a;
         a=b;
@@ -63,6 +79,10 @@ final class Contours {
 
     void end(double x,double y,double z,double width,double depth){
         to(x,y,z,width,depth);
+        close();
+    }
+
+    void close(){
         int ink=brighten(color,21);
         for(int i=0;i<3;i++)d.panel(a[i],a[i+1],a[6-i],a[7-i],ink);
     }

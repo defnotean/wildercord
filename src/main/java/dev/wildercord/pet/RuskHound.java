@@ -44,7 +44,7 @@ public final class RuskHound extends PathfinderMob implements Life.Journal {
     private static final EntityDataAccessor<Integer> ACT=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BEADS=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> WHEN=SynchedEntityData.defineId(RuskHound.class,EntityDataSerializers.LONG);
-    public static final int WALK=0, FOLLOW_NOSE=1, WAIT=2, PAW=3, MEAL=4, SWIM=5, ALERT=6, SHAKE=7, CARRY=8, PRESENT=9;
+    public static final int WALK=0, FOLLOW_NOSE=1, WAIT=2, PAW=3, MEAL=4, SWIM=5, ALERT=6, SHAKE=7, CARRY=8, PRESENT=9, GREET=10;
     private enum Track {
         HOME("Home"),FRIEND("A new voice"),GRAVE("Your last trail");
         final String name;
@@ -89,7 +89,8 @@ public final class RuskHound extends PathfinderMob implements Life.Journal {
 
     // Sit down over eight ticks and plant the forefeet before rising.
     // Only the pose follows this curve. The server owns every action.
-    private float fold,previousFold,nose,previousNose;
+    private float fold,previousFold,nose,previousNose,offer,previousOffer;
+    public float greetingAmount(float part){return Mth.lerp(part,previousOffer,offer);}
     public float seatedAmount(float part){return Mth.lerp(part,previousFold,fold);}
     public float huntingAmount(float part){return Mth.lerp(part,previousNose,nose);}
     @Override public void tick(){
@@ -97,6 +98,8 @@ public final class RuskHound extends PathfinderMob implements Life.Journal {
         if(!level().isClientSide())return;
         previousFold=fold;
         previousNose=nose;
+        previousOffer=offer;
+        offer=Mth.approach(offer,act()==GREET?1:0,.161F);
         boolean sitting=act()==WAIT || act()==PAW;
         fold=Mth.approach(fold,sitting?1:0,sitting?.125F:.188F);
         nose=Mth.approach(nose,act()==FOLLOW_NOSE?1:0,.132F);
@@ -114,6 +117,10 @@ public final class RuskHound extends PathfinderMob implements Life.Journal {
     public float elapsed(float partial){return (float)(level().getGameTime()-entityData.get(WHEN))+partial;}
     public boolean leading(){return trail!=null;}
     public boolean delivering(){return delivery!=null;}
+    public boolean canGreet(){
+        return !leading() && !delivering() && rest<=0 && hold<=0 && !isInWater()
+            && (act()==WALK || act()==WAIT || act()==GREET);
+    }
     public boolean belongsTo(ServerPlayer user){return keeper==user && RuskBond.live(user)==this;}
     private void signal(int id){
         if(act()==id)return;
@@ -501,6 +508,11 @@ public final class RuskHound extends PathfinderMob implements Life.Journal {
             }
         }
         if(rest>0)rest--;
+        if(canGreet() && dev.wildercord.folk.OfferedHand.greeting(this,level)){
+            still=0;
+            signal(GREET);
+            return;
+        }
         if(p.isUnderWater() || rest>0 || range>13*13 || !lead(level,p,range))follow(level,p,range);
         if(isInWater()){
             soaked=min(60,soaked+1);

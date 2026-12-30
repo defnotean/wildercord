@@ -100,7 +100,7 @@ abstract class ANewDay extends StreetFilm {
             throw new AssertionError("space next to "+name+" at "+m.blockPosition());
         });
         client.waitForScreen(ConversationScreen.class);
-        client.waitTicks(8);
+        waitForSpeech(8);
         check(client.computeOnClient(mc->mc.level.getEntity(id[0]) instanceof OathholdCitizen citizen
             && who.test(citizen)),"portrait "+name);
         picture(tag);
@@ -127,15 +127,18 @@ abstract class ANewDay extends StreetFilm {
         check(client.computeOnClient(mc->mc.gui.screen() instanceof ConversationScreen),"reply "+index);
     }
 
+    /** Scenes recording an answer can keep the camera rolling while the
+     * input and the speaker's first syllables make the round trip. */
+    protected void waitForSpeech(int ticks){client.waitTicks(ticks);}
     private void key(int code){
-        try{client.getInput().pressKey(code);client.waitTicks(2);}
+        try{client.getInput().pressKey(code);waitForSpeech(2);}
         finally{client.getInput().releaseKey(code);}
-        client.waitTicks(4);
+        waitForSpeech(4);
     }
 
     protected void picture(String name){
         client.runOnClient(mc->{mc.gui.toastManager().clear();mc.gui.hud.getChat().clearMessages(false);});
-        client.waitTicks(3);
+        waitForSpeech(3);
         client.takeScreenshot(TestScreenshotOptions.of("firstlight_"+name).disableCounterPrefix());
     }
 

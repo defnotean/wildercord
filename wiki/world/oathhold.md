@@ -90,6 +90,16 @@ At **The First Strike**, look for the apprentice in the red kerchief. Listen for
 
 Use `/adventurer gifts visits off` for a quiet afternoon. Choose `rare`, `normal` or `often` to allow visits again. These settings also affect approaches elsewhere. The workshop stories at Minute Hand, The First Strike, Engine House and Wintering Ground have recorded voices. Other squares use captions.
 
+### Four feet and a bow
+
+Look for **Remi Pick** at the fourth pole under the red dragon by the Exchange. Try the morning. Talk to Remi on your own to hear why one missed step cost a sausage.
+
+Bring **Rusk**, **Cinnamon** or a wolf you’ve tamed. Walk up together. Your companion needs to be standing, free of a lead and able to see Remi. Give Rusk time to finish a rescue, delivery or scent trail. Cinnamon’s whistle needs a safe landing where you have building rights. Most of the city’s original paving is protected.
+
+Choose **Meet** with your dog’s name. Ask for an open palm, a bow from a distance or some space. Close the conversation and take a step back so you can see them both. Even with an invitation, your dog can choose to keep a little distance.
+
+Come back with the same dog another day. Listen as you pass the fourth pole. You can answer the greeting by speaking to Remi or keep walking. Saying hello never gives Remi permission to call your dog over. The visits setting above applies here too.
+
 ### Two coins under Marigold
 
 Find the two silk dragons by the Exchange. Follow the **red** one to its seventh pole. Look for **Dio Chess**, with a round eyeglass and two coins on a crosspiece. Stand where you can see him and **Ada Rivet** at the next pole. Try the morning after the street has filled. Let them finish talking about the boats.

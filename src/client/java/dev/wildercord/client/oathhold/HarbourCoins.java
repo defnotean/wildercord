@@ -28,6 +28,16 @@ final class HarbourCoins {
         double touch=asin((radius(side)+STOP-PIN)/length(state,side));
         return rest+(touch-rest)*arc;
     }
+    // The broader copper rings lower. The length of cord and the
+    // rocking of the yoke both affect the speed into the centre stop.
+    static float pitch(int side){
+        return (float)(.811*pow(.082/radius(side),1.55));
+    }
+    static float gain(int state,int side,long tick){
+        double approach=angle(state,side,tick-.5)-angle(state,side,tick);
+        double speed=max(0,approach)*2*length(state,side);
+        return (float)min(.969,.831+speed*1.92);
+    }
     static void draw(FairPaint d,int state,double t,boolean fine){
         d.box(ARM*.5,.009,-.041,ARM+.112,.064,.086,WALNUT);
         rod(d,0xd88c36,.036,0,-.122,-.038,ARM,.024,-.042);

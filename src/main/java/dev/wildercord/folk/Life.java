@@ -63,6 +63,7 @@ public final class Life {
         ServerPlayerEvents.COPY_FROM.register((before,after,alive)->{
             if(before.hasAttached(RECORD))after.setAttached(RECORD,history(before));
         });
+        OfferedHand.init();
         Everyday.init();
     }
     /** A waiting companion from an earlier save may still have a

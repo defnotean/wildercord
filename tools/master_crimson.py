@@ -27,12 +27,12 @@ def dyes(p):
         # curls back into itself, once at each end of the border.
         a.line('gold',(0,39),(37,39),v=3,r=1)
         a.line('rose',(0,37),(37,37),v=2)
-        for x,y in [(10,30),(26,31)]:
-            a.line('gold',(x-8,38),(x-6,y+4),(x-6,y),(x-3,y-3),
-                (x+2,y-3),(x+5,y),(x+5,y+3),(x+2,y+5),
-                (x-1,y+5),(x-2,y+2),(x+1,y+1),v=3,r=1)
+        for x,y in [(9,29),(26,29)]:
+            a.line('gold',(x-9,38),(x-7,y+4),(x-7,y),(x-3,y-4),
+                (x+2,y-4),(x+6,y),(x+6,y+4),(x+3,y+7),
+                (x-1,y+7),(x-3,y+3),(x+2,y+1),v=3,r=1)
             a.line('gold',(x-6,y),(x-3,y-3),(x+2,y-3),v=4)
-        a.line('gold',(31,34),(37,31),v=3,r=1)
+        a.line('gold',(31,35),(37,30),v=3,r=1)
         a.line('scarlet',(2,0),(2,29),v=3)
     a=Loom(p,'red_steel',26,15,'lacquer',2,14)
     a.fill('wine',(0,0),(13,0),(23,14),(14,14))
@@ -182,9 +182,9 @@ def train(p):
         # The back tails hang behind the moving legs. Only the left
         # edge of the trail is long. The right stocking remains visible.
         for j in range(3):
-            x=(1.409+j*.413) if s>0 else -2.324-j*.921
-            y=-8.564-j*.743 if s>0 else -10.246-j*1.259
-            cut(t,'wine',R(y,2.31,.60,.208,x,.973+j*.568,-s*.483),
+            x=(1.273+j*.324) if s>0 else -2.432-j*1.239
+            y=-8.564-j*.743 if s>0 else -10.014-j*1.607
+            cut(t,'wine',R(y,2.746,.60,.208,x,.973+j*.568,-s*.483),
                 R(2.167,1.531,.53,.171,s*.183,.448+j*.301),
                 north='cloud1' if j==0 else 'lacquer',south='cloud0')
         for j in range(2):
@@ -192,20 +192,24 @@ def train(p):
                 R(1.951,1.469,2.677,.491,-s*.261,.16),north='cloud1' if j==0 else 'wine')
     # Split brocade. Dark facing shows between the independent flounces
     # when the knee bends. Keep the bottom band above the right boot.
-    for i,(x,y,w,z) in enumerate([(-2.271,-11.483,2.927,-1.139),
-            (-1.628,-8.241,3.657,-1.769),
-            (-1.547,-3.412,3.756,-2.279)]):
+    for i,(x,y,w,z) in enumerate([(-2.648,-11.643,3.872,-1.454),
+            (-1.852,-7.924,4.377,-2.052),
+            (-1.437,-3.239,4.029,-2.473)]):
         bone=p.hips if i==2 else p.leg_r
-        top=(-6.624,-2.784,1.872)[i]
+        top=(-6.133,-2.163,1.872)[i]
         root=(-1.397,-.315,.394)[i]
         depth=(-1.138,-1.471,-2.067)[i]
-        cut(bone,'lacquer',R(y-.383,w-.031,.443,.144,x+.044,z+.097,.902),
+        cut(bone,'lacquer',R(y-.383,w-.031,.443,.144,x+.044,z+.097,.603),
             R(top,2.321,.384,.153,root,depth,.367))
-        cut(bone,'wine',R(y,w,.429,.121,x,z,.882),
+        cut(bone,'wine',R(y,w,.429,.121,x,z,.623),
             R(top+.381,2.321,.421,.172,root,depth-.227,.327),north='cloud'+str(i%2))
     cut(p.hips,'onyx',R(-6.832,1.847,.36,.129,.796,-1.866,.59),
         R(1.343,.817,.327,.126,.317,-1.48))
     strip(p.hips,'gold',(-.105,-7.312,-2.099),(1.632,-6.301,-2.108),.214,.169)
+    # The knot carries a separate loose strip between the two flounces.
+    cut(p.hips,'scarlet',R(-8.616,.961,.311,.122,-1.18,-2.523,.213),
+        R(1.813,.619,.353,.109,.622,-2.048))
+    strip(p.hips,'wine',(-1.134,-8.46,-2.688),(.632,1.729,-2.231),.166,.132)
 
 
 def robe(p):

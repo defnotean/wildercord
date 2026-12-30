@@ -33,6 +33,11 @@ public record MasqueVoice(OathholdCitizen actor) implements FolkTalk.Speaker {
         if(!actor.willing(p) || !SeventhPane.valid(p))
             return new Page(Component.literal("Walk with me for a moment. I must get back in step."),0);
         var talk=actor.day().stage();
+        if(role()==DancersBow.REMI && (n==0 || n>=DogAtTheDance.WHY)){
+            var answer=n==0?talk.dog().visit(p,menu(n,h,RunningSilk.page(p))):talk.dog().reply(p,n);
+            Utterance.privateLine(actor,p,RemiLine.recording(answer));
+            return answer;
+        }
         var basic=n>=MasqueTalk.ASK?talk.answer(p,n):
             menu(n,h,n==3?RunningSilk.offer(p,role()):RunningSilk.page(p));
         var result=n>=MasqueTalk.ASK?basic:RivetNote.visit(role(),n,h,n==0?talk.invite(basic):basic);

@@ -14,34 +14,53 @@ import net.minecraft.world.phys.Vec3;
  * inputs come from the last accepted frame and the server's WATCH time. */
 public final class CheckedBladeTest extends SparringTest {
     @Override protected String schoolName(){return "dune";}
-    private int age,rounds,contacts,leader;
+    private int age,rounds,contacts,leader,pair;
+    private final int[] previous={-1,-1};
+    private final String[] stopped={"",""};
     private final int[] actors=new int[2],codes=new int[2];
     private final Vec3[] roots=new Vec3[2];
     private Mob visitor;
     private int spectator;
     private boolean ready;
 
-    private void choose(long tick){
-        var a=club[0];
+    // Either consenting pair can reach this release. Neighbours who
+    // select a bind, a rest or a wrist turn never get forced into a slip.
+    private void choose(long tick,int first){
+        var a=club[first];
+        int slot=first/2;
+        String reason=a.sparring().lastStop();
+        if(!reason.equals(stopped[slot])){
+            System.out.println("CHECK STEEL halted "+tick+" "+reason);
+            stopped[slot]=reason;
+        }
+        if(previous[slot]!=a.matchCode()){
+            previous[slot]=a.matchCode();
+            System.out.println("CHECK STEEL pairing "+tick+" "+a.seat()+" "+a.person()
+                +" "+a.matchCode()+" "+ExchangeRead.turn(a.matchCode())+" "+a.sparring().rounds()
+                +" "+a.sparring().contacts()+" "+a.duty());
+        }
         if(a.matchStart()==0)return;
         var pass=a.sparring().observed(a);
         if(pass==null || !pass.answered())return;
         age=(int)(tick-a.matchStart());
         var m=pass.sample(age);
         if(!m.slipping() || m.since()<1 || m.intentTime()-age>1.26F || m.intentTime()<age)return;
+        pair=first;
         rounds=a.sparring().rounds();
         contacts=a.sparring().contacts();
         leader=pass.leader();
         for(int i=0;i<2;i++){
-            actors[i]=club[i].getId();
-            codes[i]=club[i].matchCode();
-            roots[i]=club[i].position();
+            actors[i]=club[pair+i].getId();
+            codes[i]=club[pair+i].matchCode();
+            roots[i]=club[pair+i].position();
         }
+        System.out.println("CHECK STEEL release "+a.seat()+" "+tick+" age "+age
+            +" intent "+m.intentTime()+" turn "+ExchangeRead.turn(a.matchCode()));
         ready=true;
     }
 
     private void enter(){
-        var at=club[0].position().lerp(club[1].position(),.5);
+        var at=club[pair].position().lerp(club[pair+1].position(),.5);
         visitor=EntityTypes.VILLAGER.create(level,EntitySpawnReason.COMMAND);
         check(visitor!=null,"no visitor");
         visitor.snapTo(at.x,at.y,at.z,0,0);
@@ -55,7 +74,7 @@ public final class CheckedBladeTest extends SparringTest {
             pairs();
             if(elapsed>=0)check(visitor.getHealth()==visitor.getMaxHealth(),"struck visitor");
             if(elapsed>=0)for(int i=0;i<2;i++){
-                var m=club[i];
+                var m=club[pair+i];
                 check(m.matchStart()==0 && m.duty()==SectDuty.WATCH,"still drilling "+m.seat());
                 if(elapsed==0)check(m.position().subtract(roots[i]).horizontalDistanceSqr()<.00001,
                     "extra step on arrival "+m.seat()+" from "+roots[i]+" to "+m.position());
@@ -107,17 +126,24 @@ public final class CheckedBladeTest extends SparringTest {
 
     @Override protected boolean followAtSpeed(){
         view("check_start",14.27,3.78,3.75,20,3.54,5.45);
-        for(int t=0;t<560 && !world.getServer().computeOnServer(s->club[0].matchStart()!=0);t+=2)
+        for(int t=0;t<560 && !world.getServer().computeOnServer(s->club[0].matchStart()!=0 || club[2].matchStart()!=0);t+=2)
             client.waitTicks(2);
         try{
             server(()->level.getServer().tickRateManager().setFrozen(true));
             client.waitTicks(4);
-            for(int i=0;i<510 && !ready;i++){
+            for(int i=0;i<650 && !ready;i++){
                 long now=next();
-                server(()->choose(now));
+                server(()->{
+                    choose(now,0);
+                    if(!ready)choose(now,2);
+                });
                 if(ready)picture(now,-1);
             }
-            check(ready,"no release");
+            if(!ready)server(()->{
+                for(var a:club)System.out.println("CHECK STEEL unavailable "+a.person()+" "+a.plan()
+                    +" "+a.duty()+" "+a.position()+" "+a.matchStart()+" "+a.sparring().lastStop());
+            });
+            check(ready,"no release from either Dune pair");
             server(this::enter);
             long stopped=next();
             picture(stopped,0);

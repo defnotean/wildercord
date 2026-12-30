@@ -2,7 +2,9 @@ package dev.wildercord.client.oathhold;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.wildercord.pet.RuskGreeting;
 import net.minecraft.SharedConstants;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -18,6 +20,9 @@ class RuskCoatTest {
 
     private static final class Drawing implements VertexConsumer {
         int vertices;
+        Vec3 point;
+        java.util.List<Vec3> mesh;
+        double closest=1;
         long shape,pigment;
         float left=10,right=-10,bottom=10,top=-10;
         @Override public VertexConsumer addVertex(float x,float y,float z){
@@ -25,6 +30,8 @@ class RuskCoatTest {
             left=Math.min(left,x);right=Math.max(right,x);
             bottom=Math.min(bottom,y);top=Math.max(top,y);
             shape=31*shape+Float.floatToIntBits(x)+43*Float.floatToIntBits(y)+97*Float.floatToIntBits(z);
+            if(point!=null)closest=Math.min(closest,point.distanceToSqr(x,y,z));
+            if(mesh!=null)mesh.add(new Vec3(x,y,z));
             vertices++;
             return this;
         }
@@ -47,6 +54,7 @@ class RuskCoatTest {
         s.t=age;
         s.sit=act==WAIT || act==PAW?1:0;
         s.hunt=act==FOLLOW_NOSE?1:0;
+        s.offer=act==GREET?Math.min(1,age*.16F):0;
         s.step=age*.34F;
         s.speed=act==WALK || act==FOLLOW_NOSE?1:0;
         var drawing=new Drawing();
@@ -56,6 +64,25 @@ class RuskCoatTest {
         return drawing;
     }
 
+    @Test void greetedHandAndDrawnNoseAgreeThroughBodyAndHeadTurns(){
+        for(int yaw=-180;yaw<180;yaw+=31)for(int turn:new int[]{-75,-26,0,28,80}){
+            for(int pitch:new int[]{-51,-17,1,21,62}){
+                var s=new RuskRenderer.State();
+                s.offer=1;
+                s.act=GREET;
+                s.head=(float)RuskGreeting.turn(yaw,yaw+turn);
+                s.pitch=(float)Math.toRadians(pitch);
+                s.ageInTicks=409+pitch;
+                var drawing=new Drawing();
+                drawing.point=RuskGreeting.nose(yaw,yaw+turn,pitch);
+                var d=drawing.paint();
+                d.push(0,RuskGreeting.FLOOR,0).yaw(Math.toRadians(-yaw)).scale(RuskGreeting.SCALE);
+                RuskRenderer.moving(d,s);
+                d.pop();
+                assertTrue(drawing.closest<.0013,"visible nose at "+yaw+"/"+turn+"/"+pitch+" gap "+Math.sqrt(drawing.closest));
+            }
+        }
+    }
     @Test void theTailCurlsOutBesideHisSeatedSilhouette(){
         Drawing sit=pose(WAIT,0,0);
         assertTrue(sit.left<-.34 && sit.right>.53);
@@ -67,8 +94,46 @@ class RuskCoatTest {
         assertTrue(sit.vertices<ribbon.vertices && ribbon.vertices<family.vertices);
     }
 
-    @Test void noDroppedMeshesDuringTheTenActivities(){
-        for(int act:new int[]{WALK,FOLLOW_NOSE,WAIT,PAW,MEAL,SWIM,ALERT,SHAKE,CARRY,PRESENT}){
+    @Test void theCurlHasOneContinuousSpineThroughTheWhiteTip(){
+        // A row of overlapping capped cylinders looks closed from the
+        // side until he wags. Count connected skins and shared edges.
+        record Edge(Vec3 a,Vec3 b){}
+        for(int tick=0;tick<55;tick+=3)for(int posture=0;posture<3;posture++){
+            var frame=new Drawing();
+            frame.mesh=new java.util.ArrayList<>();
+            var paint=frame.paint();
+            new RuskCoat(paint).tail(tick,posture==1?1:0,.8,posture==2,Math.sin(tick));
+            var graph=new java.util.HashMap<Vec3,java.util.Set<Vec3>>();
+            var seams=new java.util.HashMap<Edge,Integer>();
+            for(int i=0;i<frame.vertices;i++){
+                var a=frame.mesh.get(i);
+                var b=frame.mesh.get(i%4==3?i-3:i+1);
+                assertTrue(a.distanceToSqr(b)>1.e-9);
+                graph.computeIfAbsent(a,key->new java.util.HashSet<>()).add(b);
+                graph.computeIfAbsent(b,key->new java.util.HashSet<>()).add(a);
+                var edge=new Edge(a,b);
+                if(seams.containsKey(new Edge(b,a)))edge=new Edge(b,a);
+                seams.merge(edge,1,Integer::sum);
+            }
+            assertTrue(seams.values().stream().allMatch(count->count==2),"open edge at "+tick);
+            var points=new java.util.ArrayDeque<Vec3>();
+            points.add(frame.mesh.getFirst());
+            int linked=0;
+            while(!points.isEmpty()){
+                var near=graph.remove(points.removeFirst());
+                if(near==null)continue;
+                points.addAll(near);
+                linked++;
+            }
+            // Decorative wisps can be separate. The main skin runs all
+            // the way around the bend, sharing at least ten full rings.
+            assertTrue(linked>=80,"split tail at "+tick);
+            assertEquals(0,paint.pos(0,0,0).length(),1e-6);
+        }
+    }
+
+    @Test void noDroppedMeshesDuringActivities(){
+        for(int act:new int[]{WALK,FOLLOW_NOSE,WAIT,PAW,MEAL,SWIM,ALERT,SHAKE,CARRY,PRESENT,GREET}){
             for(int tick=0;tick<=104;tick+=4){
                 var p=pose(act,7,tick);
                 assertEquals(0,p.vertices%4);

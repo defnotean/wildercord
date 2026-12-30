@@ -34,10 +34,14 @@ public class RuskReelTest extends StreetFilm {
         handler.setItemInHand(MAIN_HAND,ItemStack.EMPTY);
     }
     @Override protected void record(){
-        place("breakfast",-56,639,56,730,c->{
+        // The placement callback receives whole chunks. The earlier
+        // rectangle left the west dancer's post outside the floor. Keep
+        // the original population and give their routes a paved margin.
+        place("breakfast",-80,608,79,751,c->{
             OathholdOuterLandmarks.build(c);
             OathholdOuterWards.build(c);
-            OathholdPopulation.build(c);
+            if(c.clipMinLx()>=-64 && c.clipMaxLx()<=63 && c.clipMinLz()>=624 && c.clipMaxLz()<=735)
+                OathholdPopulation.build(c);
         });
         time(1217);
         server(()->OathholdLaw.registerCityNow(level,0,169,0));
@@ -64,6 +68,11 @@ public class RuskReelTest extends StreetFilm {
         var stand=world.getServer().computeOnServer(s->pet.position());
         double u=stand.x-.5,v=stand.z-.5;
         view("resting",u+.673,1.811,v+2.101,u,1.47,v);
+        // The bell study shows both forepaws, the brow spots and
+        // the tail to the right. Keep both sides for the wrap check.
+        view("bellside",u-.742,1.733,v+1.467,u-.062,1.573,v+.018);
+        view("pawside",u+.742,1.733,v+1.467,u+.062,1.573,v+.018);
+        view("signal_house",u+.495,1.958,v+1.735,u+.048,1.587,v+.057);
         view("ear",u-1.88,1.72,v+1.202,u,1.53,v);
         view("distant",u+1.192,2.59,v+6.61,u,1.35,v);
         for(int k=0;k<2;k++){
@@ -89,14 +98,30 @@ public class RuskReelTest extends StreetFilm {
         time(11600);
         roll("onthetrail",164,(i,t)->{
             if(i==4)bell();
+            // The second ring asks for an unheard voice. As the market
+            // changes he can choose a person in any direction. Call him
+            // back with the bell before the walker heads up the street.
+            if(i==51){
+                System.out.println("RUSK before the walk "+pet.position()+" following a scent "+pet.leading());
+                check(pet.distanceToSqr(handler)<15*15,"scent carried too far");
+                if(pet.leading())bell();
+                check(!pet.leading() && RuskBond.live(handler)==pet,"recall before walking");
+            }
             double q=i/163.;
             double walk=clamp((q-.36)/.561,0.,1.);
             here(702.23-12.65*walk);
             double x=pet.getX()-.5,z=pet.getZ()-.5;
             angle(t,x+2.802+.249*cos(q*PI),1.793+.379*sin(q*PI),z+1.825-3.647*q,x,1.556,z-.035);
         });
+        // Allow a short detour through the crowd. The walker stops on
+        // the same paving without changing the hound's destination.
+        server(()->System.out.println("RUSK walker stopped "+pet.position()+" gap "+pet.distanceTo(handler)));
+        for(int tick=0;tick<60;tick++){
+            if(world.getServer().computeOnServer(s->pet.getZ()<694 && pet.distanceToSqr(handler)<12))break;
+            client.waitTicks(1);
+        }
         server(()->{
-            check(pet.getZ()<694 && pet.distanceToSqr(handler)<68,"travel "+pet.position());
+            check(pet.isAlive() && !pet.leading() && pet.getZ()<694 && pet.distanceToSqr(handler)<12,"travel "+pet.position());
             System.out.println("RUSK film trailed to "+pet.blockPosition()+", trust "+pet.trust());
         });
     }

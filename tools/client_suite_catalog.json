@@ -2057,6 +2057,36 @@
     "expectedCount": 1,
     "entries": ["dev.wildercord.cast.ForgeBellowsTest"]
   },
+  "under-silk": {
+    "description": "Introduce Rusk from a distance. Send him home, recall him with the bell and hear Remi recognize the same dog.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.UnderRedSilkTest"]
+  },
+  "small-steps": {
+    "description": "Meet Remi at the red dragon with Cinnamon and let the companion watch a bow from the other side of the paving.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.CinnamonByTheDragonTest"]
+  },
+  "four-feet": {
+    "description": "Introduce an outgoing wolf to Remi, measure the bow and the hand, then return with the same dog after a reload.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.FourFeetTest"]
+  },
+  "gentle-turn": {
+    "description": "Bring a cautious wolf to the same dancer. Confirm the dog stays back, listens and remembers.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.GentleTurnTest"]
+  },
+  "head-down": {
+    "description": "Decline a meeting, come back, and ask the dog to sit between the question and the answer.",
+    "purpose": "area",
+    "expectedCount": 1,
+    "entries": ["dev.wildercord.world.sites.oathhold.HeadDownTest"]
+  },
   "two-coppers": {
     "description": "Hear Dio and Ada under the dragon, choose the harbour latch and return after reloading the street.",
     "purpose": "area",

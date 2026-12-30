@@ -75,6 +75,7 @@ public final class OathholdContent {
 			});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
 			.register(output -> output.accept(CITIZEN_SPAWN_EGG));
+		DogAtTheDance.init();
 		OathholdLaw.init();
 		OathholdQuests.init();
 	}

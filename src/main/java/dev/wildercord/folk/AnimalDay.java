@@ -121,6 +121,17 @@ public final class AnimalDay extends Goal {
         if(welcome)l.sendParticles(ParticleTypes.HEART,m.getX(),m.getEyeY()+.12,m.getZ(),1,.06,.1,.06,.008);
         Aside.to(p,m,m.getName().getString(),text,true);
     }
+    /** A quiet watch or the pet's own hello can lead into an introduction.
+     * Never take a pet out of retrieving, comfort, play or a family visit. */
+    static boolean mayGreet(Mob m,ServerPlayer owner){
+        for(var task:m.getGoalSelector().getAvailableGoals()){
+            if(!(task.getGoal() instanceof AnimalDay a))continue;
+            if(a.pending!=null || a.invited!=null || a.game!=null || a.room!=null || a.line!=null || a.visit!=null)
+                return false;
+            if(task.isRunning() && a.work!=WAIT && a.work!=WATCH && !(a.work==GREET && a.companion==owner))return false;
+        }
+        return true;
+    }
     static boolean busy(Mob m){
         return !m.isAlive() || m.isRemoved() || Life.temporary(m) || m.isNoAi() || m.isPassenger() || m.isVehicle() || m.isLeashed()
                 || m.isSleeping() || m.isUsingItem() || m.isOnFire() || m.isInLava()

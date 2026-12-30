@@ -91,7 +91,7 @@ public record Utterance(int id,UUID actor,int listener,int witness,long start,St
         }
         if(!(actor instanceof OathholdCitizen citizen))return false;
         if(line.key().startsWith("tyne/") || line.key().startsWith("nash/")
-                || line.key().startsWith("ada/") || line.key().startsWith("dio/") || line.key().startsWith("linn/") || citizen.mask()!=null)
+                || line.key().startsWith("remi/") || line.key().startsWith("ada/") || line.key().startsWith("dio/") || line.key().startsWith("linn/") || citizen.mask()!=null)
             return MasqueTalk.voice(citizen,line.key());
         if(line.key().startsWith("june/") || line.key().startsWith("willow/") || GroundDance.actor(citizen.chorus()))
             return GroundDance.voice(citizen,line.key());

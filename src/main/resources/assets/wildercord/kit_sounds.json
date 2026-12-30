@@ -4728,6 +4728,57 @@
     "voice_proof_5_walk": {
       "part": "voice"
     },
+    "voice_remi_after": {
+      "part": "voice"
+    },
+    "voice_remi_again": {
+      "part": "voice"
+    },
+    "voice_remi_back": {
+      "part": "voice"
+    },
+    "voice_remi_cold": {
+      "part": "voice"
+    },
+    "voice_remi_far": {
+      "part": "voice"
+    },
+    "voice_remi_fault": {
+      "part": "voice"
+    },
+    "voice_remi_hand": {
+      "part": "voice"
+    },
+    "voice_remi_heel": {
+      "part": "voice"
+    },
+    "voice_remi_late": {
+      "part": "voice"
+    },
+    "voice_remi_lesson": {
+      "part": "voice"
+    },
+    "voice_remi_nose": {
+      "part": "voice"
+    },
+    "voice_remi_offer": {
+      "part": "voice"
+    },
+    "voice_remi_paid": {
+      "part": "voice"
+    },
+    "voice_remi_pass": {
+      "part": "voice"
+    },
+    "voice_remi_quiet": {
+      "part": "voice"
+    },
+    "voice_remi_still": {
+      "part": "voice"
+    },
+    "voice_remi_wait": {
+      "part": "voice"
+    },
     "voice_slate_back": {
       "part": "voice"
     },

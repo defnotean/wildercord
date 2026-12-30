@@ -38,7 +38,6 @@ import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ServerExplosion;
@@ -87,13 +86,13 @@ public final class OathholdLaw {
 	public static final AttachmentType<CrimeRecord> CRIME = AttachmentRegistry.create(Wildercord.id("oathhold_crime"),
 		builder -> builder.initializer(() -> CrimeRecord.CLEAN).persistent(CrimeRecord.CODEC));
 
-	private static final Codec<OathholdOrigin.Origin> ORIGIN_CODEC = RecordCodecBuilder.create(i -> i.group(
-		Codec.INT.fieldOf("ox").forGetter(OathholdOrigin.Origin::originX),
-		Codec.INT.fieldOf("by").forGetter(OathholdOrigin.Origin::baseY),
-		Codec.INT.fieldOf("oz").forGetter(OathholdOrigin.Origin::originZ)
-	).apply(i, OathholdOrigin.Origin::new));
-
 	public static final class CityLedger extends SavedData {
+		private static final Codec<OathholdOrigin.Origin> ORIGIN_CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("ox").forGetter(OathholdOrigin.Origin::originX),
+			Codec.INT.fieldOf("by").forGetter(OathholdOrigin.Origin::baseY),
+			Codec.INT.fieldOf("oz").forGetter(OathholdOrigin.Origin::originZ)
+		).apply(i, OathholdOrigin.Origin::new));
+
 		private static final Codec<CityLedger> CODEC = RecordCodecBuilder.create(i -> i.group(
 			ORIGIN_CODEC.listOf().optionalFieldOf("cities", List.of()).forGetter(l -> l.cities),
 			Codec.LONG.listOf().optionalFieldOf("placed", List.of()).forGetter(l -> new ArrayList<>(l.placed))
@@ -118,6 +117,13 @@ public final class OathholdLaw {
 			}
 			cities.add(o);
 			setDirty();
+			return true;
+		}
+
+		boolean ownNewBlock(long pos, BlockState prior, BlockState expected, BlockState actual) {
+			if (!prior.canBeReplaced() || prior.is(expected.getBlock()) || actual.isAir()
+					|| !actual.is(expected.getBlock())) return false;
+			markPlaced(pos);
 			return true;
 		}
 
@@ -485,26 +491,6 @@ public final class OathholdLaw {
 			}
 			CityLedger ledger = ledger(level.getServer());
 			ItemStack held = server.getItemInHand(hand);
-			if (!server.isSpectator() && held.getItem() instanceof BlockItem bi) {
-				BlockPos placedPos = state.canBeReplaced() ? pos : pos.relative(hit.getDirection());
-				if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD
-						&& findContainingCity(level, placedPos).isPresent()
-						&& level.getBlockState(placedPos).canBeReplaced()) {
-					Block expectedBlock = bi.getBlock();
-					BlockPos target = placedPos.immutable();
-					ledger.markPlaced(target.asLong());
-					level.getServer().execute(() -> {
-						if (!level.hasChunkAt(target)) {
-							return;
-						}
-						if (!level.getBlockState(target).is(expectedBlock)) {
-							ledger.consumePlaced(target.asLong());
-						} else if (expectedBlock == Blocks.TNT) {
-							OathholdJustice.recordTntPlaced(server, target, level.getGameTime());
-						}
-					});
-				}
-			}
 			if (!server.isSpectator() && state.is(Blocks.TNT) && findContainingCity(level, pos).isPresent()
 					&& (held.is(Items.FLINT_AND_STEEL) || held.is(Items.FIRE_CHARGE))) {
 				OathholdJustice.recordTntPlaced(server, pos, level.getGameTime());
@@ -585,6 +571,17 @@ public final class OathholdLaw {
 	/** Queues a discovered/generated Oathhold origin from a worldgen worker thread. */
 	public static void rememberCity(WorldGenLevel worldGenLevel, int originX, int baseY, int originZ) {
 		PENDING_CITIES.add(new OathholdOrigin.Origin(originX, baseY, originZ));
+	}
+
+	/** A visitor can recover a step they really set down. No provisional
+	 * permission on the pavement, slabs they merged or a failed placement. */
+	public static void visitorPlaced(ServerLevel level, ServerPlayer player, BlockPos at, BlockState prior, BlockState expected) {
+		if (player.level() != level || player.isSpectator() || level.dimension() != net.minecraft.world.level.Level.OVERWORLD
+				|| !prior.canBeReplaced() || findContainingCity(level, at).isEmpty()) return;
+		if (ledger(level.getServer()).ownNewBlock(at.asLong(), prior, expected, level.getBlockState(at))
+				&& expected.is(Blocks.TNT)) {
+			OathholdJustice.recordTntPlaced(player, at, level.getGameTime());
+		}
 	}
 
 	/** Immediately registers a city origin on the server thread (also used in tests). */

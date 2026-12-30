@@ -3,6 +3,7 @@ package dev.wildercord.client.oathhold;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.wildercord.Wildercord;
 import dev.wildercord.pet.RuskHound;
+import dev.wildercord.pet.RuskGreeting;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -25,7 +26,7 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
     private static final int[] BOTH={-1,1};
     public static final class State extends EntityRenderState {
         int act,beads;
-        float body,head,step,speed,t,sit,hunt;
+        float body,head,step,speed,t,sit,hunt,offer,pitch;
     }
 
     public RuskRenderer(EntityRendererProvider.Context ctx){
@@ -42,7 +43,9 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
         float yaw=dog.getPreciseBodyRotation(part);
         s.body=(float)-toRadians(yaw);
         float turn=Mth.rotLerp(part,dog.yHeadRotO,dog.yHeadRot);
-        s.head=(float)-toRadians(Mth.clamp(Mth.wrapDegrees(turn-yaw),-52,52));
+        s.head=(float)RuskGreeting.turn(yaw,turn);
+        s.pitch=(float)toRadians(dog.getViewXRot(part));
+        s.offer=dog.greetingAmount(part);
         s.t=dog.elapsed(part);
         s.sit=dog.seatedAmount(part);
         s.hunt=dog.huntingAmount(part);
@@ -52,7 +55,7 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
         if(!s.isInvisible)draw.order(0).submitCustomGeometry(stack,RenderTypes.entityCutout(WHITE),(pose,ink)->{
             var d=new FairPaint(pose,ink);
             d.lit(s.lightCoords);
-            d.push(0,.012,0).yaw(s.body).scale(.801);
+            d.push(0,RuskGreeting.FLOOR,0).yaw(s.body).scale(RuskGreeting.SCALE);
             moving(d,s);
             d.pop();
         });
@@ -84,16 +87,18 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
         double interested=s==null?span(elapsed,0,8,67,103):act==ALERT?1:loaded?.158+.814*present:paw;
         double stride=swim?.516*t:s==null?0:s.step*1.073;
         double look=s==null?(sin(.036*t)*.444+.068*sin(.13*t))*(1-interested):s.head;
+        double greet=s==null?0:s.offer*s.offer*(3-2*s.offer);
         double down=max(chew,sniff);
         double bounce=swim?.036*sin(.37*t):(.033*cos(2*stride))*running+.011*sin(.119*t);
         double hips=.559+bounce+.045*down-.251*sit;
-        double chest=.618+bounce-.135*down+(swim?.11:0)+.062*sit;
+        double chest=.618+bounce-.135*down+(swim?.11:0)+.022*sit;
+        chest+=(RuskGreeting.CHEST-chest)*greet;
         double sway=running*sin(stride)*.044+.11*shake+.059*paw;
         double slope=atan2(hips-chest,.729-.462*sit);
-        d.push(0,(hips+chest)*.5+.026*sit,-.062*sit).tip(slope).lean(sway);
+        d.push(0,(hips+chest)*.5+.015*sit,-.062*sit).tip(slope).lean(sway);
         coat.torso(sit);
         d.pop();
-        d.push(0,hips+.103-.101*sit,-.468+.179*sit);
+        d.push(0,hips+.103-.142*sit,-.468+.242*sit);
         coat.tail(t,sit,max(paw,interested),swim,shake);
         d.pop();
         for(int sign:BOTH){
@@ -106,16 +111,19 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
             limb(d,coat,sign,-1,hips,running,stride,swim,sit,0);
         }
 
-        d.push(.047*shake-.039*paw,chest+.045,.342-.211*sit)
-            .tip(.289+.896*down-.136*interested-.124*sit).lean(.17*shake+.056*paw);
+        double neck=.289+.896*down-.136*interested-.124*sit;
+        d.push(.047*shake-.039*paw,chest+RuskGreeting.ROOT_Y,RuskGreeting.ROOT_Z-.211*sit)
+            .tip(neck+(RuskGreeting.NECK-neck)*greet).lean(.17*shake+.056*paw);
         coat.neck();
         d.push(0,.167,.021);
         coat.collar(s==null?0:s.beads,sway*2);
         d.pop();
-        d.push(.088*sniff*sin(t*.224),.307,.083)
+        double pitch=-.337+.20*sit-.079*down+.091*chew*sin(.83*t)-.083*interested+.049*sin(t*.131);
+        if(s!=null)pitch+=(RuskGreeting.tip(s.pitch)-pitch)*greet;
+        d.push(.088*sniff*sin(t*.224),RuskGreeting.HEAD_Y,RuskGreeting.HEAD_Z)
             .yaw(look*(1-.71*down)+.309*shake+.22*sniff*sin(.25*t))
-            .tip(-.337+.178*sit-.079*down+.091*chew*sin(.83*t)-.083*interested+.049*sin(t*.131))
-            .lean(.28*shake+(.057+.057*sit)*sin(t*.109)+.197*interested);
+            .tip(pitch)
+            .lean((.28*shake+(.057+.033*sit)*sin(t*.109)+.197*interested)*(1-greet));
         coat.face(t,.549*chew+.44*interested,blanket,loaded,chew);
         if(loaded){
             d.push(0,-.096,.534+.056*present).lean(.074*sin(.45*t)).tip(.35*present);
@@ -135,11 +143,11 @@ public final class RuskRenderer extends EntityRenderer<RuskHound,RuskRenderer.St
 
     private static void limb(FairPaint d,RuskCoat coat,int side,int fore,double top,double run,double angle,boolean swimming,double sit,double paw){
         double a=angle+(side*fore<0?PI:0);
-        double z0=fore*.326+(fore<0?.118:-.097)*sit,x=side*(.179+(fore<0?.112:-.029)*sit);
+        double z0=fore*.326+(fore<0?.191:-.097)*sit,x=side*(.179+(fore<0?.185:-.02)*sit);
         double up=sin(a);
         double rise=swimming?.113+.111*cos(a+fore*.9):.181*max(0,up)*run;
         double foot=.059+rise+.369*paw;
-        double toe=z0+(fore>0?.053:-.057)+(fore>0?0:.309)*sit+.387*paw+(swimming?.273*sin(a+fore*1.231):-.239*run*cos(a));
+        double toe=z0+(fore>0?.053:-.057)+(fore>0?0:.37)*sit+.387*paw+(swimming?.273*sin(a+fore*1.231):-.239*run*cos(a));
         double dz=toe-z0,dy=foot-top;
         double reach=max(.001,hypot(dy,dz));
         double bend=fore*min(.177,sqrt(max(.004,.321*.321-.25*reach*reach)));

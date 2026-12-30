@@ -70,6 +70,20 @@ class HarbourCoinsTest {
         }
         assertTrue(least>.029,"inner rim at "+least+" blocks from the spectacles");
     }
+    @Test void theLargerCopperRingsLowAndATurnChangesTheForce(){
+        assertTrue(pitch(-1)*1.2<pitch(1));
+        assertTrue(pitch(-1)>.78 && pitch(1)<1.12);
+        for(int tie=0;tie<=2;tie++)for(int side:new int[]{-1,1}){
+            float quiet=1,loud=0;
+            for(int start=0;start<241;start++){
+                int state=4|tie|(start<<3);
+                long beat=start+(side<0?0:CopperSwing.gap(state));
+                float heard=gain(state,side,beat);
+                quiet=Math.min(heard,quiet);loud=Math.max(heard,loud);
+            }
+            assertTrue(quiet>.83 && loud<.98 && loud-quiet>.028,quiet+" to "+loud);
+        }
+    }
     @Test void sameClockAffectsOnlyTheRightPole(){
         int pulse=4|1;
         for(var person:Mummer.ALL){

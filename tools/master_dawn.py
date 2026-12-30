@@ -14,9 +14,9 @@ def dyes(p):
         'cloud':'9a6f58 c38872 edc7ad ffeada fffbf4',
         'cream':'8d6044 b08362 d6ab7c edbb81 ffe5b2',
         'linen':'986f5b bf9274 f3ceae ffead9 fff8ed',
-        'gold':'7e3310 ae5216 d8821d ffa835 ffd66c',
+        'gold':'984511 c97423 e89c36 ffbe57 ffe28e',
         'gold_light':'9b5110 ca7717 ee9c20 ffbd45 ffe298',
-        'sunset':'641913 932d12 c75117 eb681f f99533',
+        'sunset':'722016 9b3719 d25823 f57431 fda34c',
         'sunrise':'8d3418 b44b18 eb651a f9962c ffd164'
     })
     a=Loom(p,'dawn',46,88,'linen',3,14)
@@ -29,10 +29,10 @@ def dyes(p):
     a.fill('sunset',(0,56),(45,56),(45,88),(0,88),v=2)
     # The clouds in front are opaque. Never run the sun's rays
     # through the lower sky, even where the drape narrows.
-    for x,y,r in ((3,55,13),(20,62,13),(40,59,8),(36,70,13),(7,74,12),(21,84,13),(40,81,10)):
+    for x,y,r in ((3,65,11),(19,69,12),(40,61,8),(36,73,9),(8,80,12),(24,84,11),(44,83,8)):
         a.dot('sunrise',x,y,3,r)
         a.arc('snow',x,y,r,r*.89,162,356,v=4,r=2)
-        a.line('snow',(x-r,y),(x+r,y),r=1,v=4)
+        a.line('snow',(x+r-1,y),(x+4,y),(x+2,y-2),(x+4,y-5),(x+7,y-4),r=1,v=4)
         a.arc('gold_light',x,y,r*.658,r*.593,166,343,v=3,r=1)
         a.line('snow',(x+1,y+3),(x+r+1,y+3),v=4)
     a.outline('gold_light',2,4)
@@ -41,6 +41,9 @@ def dyes(p):
     a.line('gold_light',(4,38),(4,30),(12,30),(12,36),(9,36),(9,34),r=1)
     a=Loom(p,'robes',18,40,'sunset',2,10)
     a.fill('sunset',(6,0),(10,4),(11,39),(4,39),v=3)
+    a.fill('sunset',(13,0),(17,0),(17,39),(14,39),v=1)
+    a.line('sunrise',(3,1),(2,19),(1,39),v=1)
+    a.line('sunrise',(8,8),(7,20),(7,39),v=2)
     a=Loom(p,'feather',14,27,'snow',3,0)
     a.fill('cloud',(0,5),(2,8),(13,24),(8,26),(0,26),v=2)
     for y in (3,12,20):
@@ -186,18 +189,26 @@ def robe_layers(p):
         shoe(p,c,s,'linen','gold','gold_light')
         cut(t,'sunset',R(-14.011,4.081,.851,.251,s*1.497,1.006,-.126*s),
             R(2.293,2.386,.576,.169,.076*s,.358),south='robes')
+        # Thin pleats swing below the scalloped sky. Their depth steps
+        # forward from the sides into the opening between the stoles.
         for j in range(3):
-            x=s*(1.398+j*.691)
-            y=-6.654-2.523*j
-            cut(a,'linen',R(y,2.719,3.819,.769,x,.261,.398*s),
+            x=s*(j*1.145-1.161)
+            z=-2.703+j*.231
+            y=-m.calf-.478-.294*(2-j)
+            cut(b,'sunset',R(y,1.542,.391,.139,x,z,.133*s),
+                R(.572,1.203,.37,.118,x*.793,-2.103+j*.133),north='robes')
+        for j in range(3):
+            x=s*(1.627+j*.849)
+            y=-5.713-2.762*j
+            cut(a,'linen',R(y,2.762,3.792,.769,x,.261,.398*s),
                 R(2.961,1.212,3.114,.476,.316*s,.039),north='priest')
-            cut(a,'linen',R(y+.783,2.653,.538,.162,x-.354*s,-2.585+j*.18,.317*s),
+            cut(a,'linen',R(y+.521,2.653,.538,.162,x-.117*s,-2.585+j*.18,.317*s),
                 R(2.931,1.478,.427,.136,.281*s,-1.801+.091*j),north='priest')
         cut(a,'snow',R(-3.377,1.839,.422,.144,s*.638,-2.059,.43*s),
             R(3.217,.899,.472,.127,-s*.258,-1.74))
-    cut(p.hips,'sunset',R(-13.883,4.912,.719,.216,.15,-2.454),
+    cut(p.hips,'sunset',R(-13.618,5.794,.559,.179,.12,-2.709),
         R(2.609,2.778,.557,.156,.431,-1.846),north='robes')
-    cut(p.hips,'linen',R(-11.766,5.211,.534,.169,.254,-3.009,.221),
+    cut(p.hips,'linen',R(-11.313,4.875,.456,.143,.064,-3.236,.162),
         R(2.297,2.799,.461,.172,.211,-2.032),north='dawn')
 
 

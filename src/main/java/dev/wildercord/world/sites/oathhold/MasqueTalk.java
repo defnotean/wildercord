@@ -34,11 +34,17 @@ public final class MasqueTalk {
     static final int ASK=20,TRY=25;
     public static boolean voice(OathholdCitizen citizen,String key){return voice(citizen.mask(),key);}
     static boolean voice(@Nullable Mummer role,String key){
-        return role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/")
+        return role==DancersBow.REMI && key.startsWith("remi/") || role==TYNE && key.startsWith("tyne/") || role==NASH && key.startsWith("nash/")
             || role==DIO && key.startsWith("dio/") || role==ADA && key.startsWith("ada/")
             || role==RivetNote.LINN && key.startsWith("linn/");
     }
     private final OathholdCitizen actor;
+    private @Nullable DogAtTheDance greeting;
+    DogAtTheDance dog(){
+        if(greeting==null)greeting=new DogAtTheDance(actor);
+        return greeting;
+    }
+    boolean paired(){return live!=null;}
     private @Nullable FerryGrip grip;
     private int heard;
     private @Nullable TwoCoppers pair;
@@ -53,7 +59,7 @@ public final class MasqueTalk {
     @Nullable FerryGrip grip(){return grip;}
     @Nullable MasqueLines lines(){return live==null?null:live.lines;}
     int beat(){return live==null?0:live.beat;}
-    boolean conversing(){return live!=null && !live.paused;}
+    boolean conversing(){return live!=null && !live.paused || greeting!=null && greeting.posing();}
     private static final class Turn {
         final UUID left,right;
         final MasqueLines lines;
@@ -96,7 +102,7 @@ public final class MasqueTalk {
         actor.chime(pair==null?TwoCoppers.LOOSE:pair.tie(),-1);
     }
     private long day(){return floorDiv(actor.level().getOverworldClockTime(),CityHours.DAY);}
-    private boolean working(){
+    boolean working(){
         return actor.company!=null && actor.day().road()==0 && actor.day().goal()==CityHours.Task.DUTY
             && !actor.calledOut() && !actor.isInvisible() && Knock.peaceful(actor)
             && actor.position().distanceToSqr(Vec3.atBottomCenterOf(actor.workplace()))<=22;
@@ -133,6 +139,7 @@ public final class MasqueTalk {
             else if(now-live.checked>3 || now<live.checked)end(now,live,false);
             return;
         }
+        if(role==DancersBow.REMI && dog().tick(level,now))return;
         if(role==null || role.place()==Mummer.SIZE-1 || now<quiet)return;
         int seed=actor.getUUID().hashCode();
         // Other pairs have a personal lead-in. A torn glove needs a
@@ -150,7 +157,9 @@ public final class MasqueTalk {
         for(var c:level.getEntitiesOfClass(OathholdCitizen.class,actor.getBoundingBox().inflate(19,2,19),
                 p->p!=actor && p.company!=null)){
             if(c.day().stage().live!=null)return;
-            if(c.company==neighbour && c.freeForWork() && c.day().stage().quiet<=now && together(c,true))right=c;
+            if(c.company==neighbour && c.freeForWork() && c.day().stage().quiet<=now
+                    && (neighbour!=DancersBow.REMI || !c.day().stage().dog().busy() && !Utterance.speaking(c))
+                    && together(c,true))right=c;
         }
         if(right==null)return;
         var words=choose(role,grip,right.getUUID(),day(),previous);
@@ -287,6 +296,7 @@ public final class MasqueTalk {
     private boolean ringing(){return live!=null && live.lines==COPPERS && live.started;}
     private boolean snagged(){return live!=null && live.lines==NAIL && live.started;}
     long context(){
+        if(actor.company==DancersBow.REMI)return dog().context();
         if(actor.company==DIO)return pair!=null?10+pair.tie()+(pair.played()?4:0):ringing()?9:0;
         if(actor.company==ADA)return copperHeard>0?copperHeard:ringing()?4:0;
         if(actor.company==NASH)return heard>0?heard:snagged()?3:0;

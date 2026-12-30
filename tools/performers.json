@@ -4432,6 +4432,137 @@
           "end": 39
         }
       ]
+    },
+    "remi": {
+      "name": "Remi Pick",
+      "pronounce": "REH mee Pick",
+      "direction": "A dancer who makes a joke of a bad foot. He talks to the dog like a colleague. He gives it time to decide and takes the slightest recognition as a great compliment.",
+      "voice": "voice_vc_e73ffe29789c_1991c593580b4498bd48c787eb8fb68c",
+      "language": "en_us",
+      "recording": "Sound stock performance. Seventeen original English lines, dry, 90.3 seconds. No character name or player data in the recording.",
+      "source": "83fb7501a4d66c4ab15ee33f4455709b2e2abb61da699b2a576898ce4c28e343",
+      "takes": [
+        {
+          "key": "heel",
+          "cue": "familiar and conspiratorial",
+          "text": "Mind my heel. That's the one that gets me in trouble.",
+          "start": 0.5,
+          "end": 4.3,
+          "in": 0.29
+        },
+        {
+          "key": "fault",
+          "cue": "embarrassed admission, dry ending",
+          "text": "I missed a step once. The fellow behind me blamed a dog.",
+          "start": 5.3,
+          "end": 9.9
+        },
+        {
+          "key": "paid",
+          "cue": "a little amused",
+          "text": "Cost me a whole sausage to put that right.",
+          "start": 10.9,
+          "end": 14
+        },
+        {
+          "key": "nose",
+          "cue": "pleasant surprise, then a gentle question",
+          "text": "Oh, hello down there. Do you think your dog would like to meet me?",
+          "start": 15,
+          "end": 20.1
+        },
+        {
+          "key": "offer",
+          "cue": "vulnerable under a joke",
+          "text": "Can I try a bow? I owe the dogs of this town a decent one.",
+          "start": 21.1,
+          "end": 26.3
+        },
+        {
+          "key": "hand",
+          "cue": "quiet instruction, almost to himself",
+          "text": "Palm down. Hold still. Let those four feet decide.",
+          "start": 27.3,
+          "end": 31.7
+        },
+        {
+          "key": "wait",
+          "cue": "gentle and unhurried",
+          "text": "I'll stay right here. We can be friends from here.",
+          "start": 32.7,
+          "end": 36.5
+        },
+        {
+          "key": "pass",
+          "cue": "warm respect",
+          "text": "Of course. Give the pair of you some room.",
+          "start": 37.5,
+          "end": 40.8
+        },
+        {
+          "key": "cold",
+          "cue": "little laugh, happily surprised",
+          "text": "Oh! Cold nose. Well, that's a proper introduction.",
+          "start": 41.8,
+          "end": 46.2
+        },
+        {
+          "key": "far",
+          "cue": "realises something, softer at the end",
+          "text": "See that? Watching my shoes. I'll take smaller steps.",
+          "start": 47.2,
+          "end": 51.5
+        },
+        {
+          "key": "again",
+          "cue": "bright recognition and then straight to a dog",
+          "text": "I know those ears! It's me. The one with the bad foot.",
+          "start": 52.5,
+          "end": 57.1
+        },
+        {
+          "key": "back",
+          "cue": "a private shared delight",
+          "text": "Last time, it took a bow. This time I got a welcome.",
+          "start": 58.1,
+          "end": 62.5
+        },
+        {
+          "key": "quiet",
+          "cue": "close, conspiratorial",
+          "text": "I remember. Little steps. How am I doing?",
+          "start": 63.5,
+          "end": 67.3
+        },
+        {
+          "key": "late",
+          "cue": "drops his voice to avoid embarrassing a guest",
+          "text": "We've lost each other. Try me again when it's quiet.",
+          "start": 68.3,
+          "end": 72
+        },
+        {
+          "key": "still",
+          "cue": "remembering a promise, a smile in the pause",
+          "text": "I said I'd give you room. I haven't forgotten.",
+          "start": 73,
+          "end": 76.7
+        },
+        {
+          "key": "lesson",
+          "cue": "freshly proud, then deliberately formal",
+          "text": "I made it all the way round without a stumble. Thank you, teacher.",
+          "start": 77.7,
+          "end": 82.8
+        },
+        {
+          "key": "after",
+          "cue": "mock confession, final phrase almost under his breath",
+          "text": "I've been practicing that bow at home. My knees have filed a complaint.",
+          "start": 83.8,
+          "end": 89.3
+        }
+      ]
     }
   }
 }

@@ -27,7 +27,7 @@ final class RuskCoat {
         // The lower cheek sits farther forward than the cap of the skull.
         fur.start(VELVET,0,-.118,.102,.226,.267)
             .to(0,-.068,.072,.411,.394)
-            .dye(COAT).to(0,.032,.023,.601,.512)
+            .dye(COAT).to(0,.032,.023,.617,.502)
             .to(0,.161,-.005,.635,.519)
             .dye(MID).to(0,.289,-.018,.571,.503)
             .to(0,.365,-.027,.431,.391)
@@ -39,37 +39,37 @@ final class RuskCoat {
             fur.start(COAT,s*.212,-.076,-.031,.046,.062)
                 .to(s*.243,.077,-.094,.183,.237)
                 .end(s*.214,.293,-.126,.148,.199);
-            fur.start(MID,s*.239,.055,.118,.149,.211)
+            fur.start(MID,s*.239,.052,.118,.145,.2)
                 .to(s*.32,.123,.091,.096,.153)
-                .end(s*.399,.148,.046,.014,.022);
+                .end(s*.392,.104,.046,.014,.022);
             fur.start(VELVET,s*.302,-.048,.061,.042,.067)
                 .to(s*.246,.009,.119,.175,.189)
-                .dye(MID).end(s*.369,.064,.092,.029,.043);
+                .dye(MID).end(s*.393,.01,.092,.019,.034);
             fur.start(CINNAMON,s*.216,-.034,.209,.051,.063)
-                .to(s*.231,.021,.224,.133,.139)
-                .end(s*.196,.088,.221,.075,.061);
+                .to(s*.214,.004,.232,.139,.124)
+                .end(s*.189,.061,.221,.075,.062);
             ear(s,t,joy);
             eye(s,blink,joy);
         }
         // Fold in the cheek fur just in front of the eyes.
-        fur.start(SEAM,0,-.096,.252,.222,.151)
-            .dye(CREAM).to(0,-.056,.234,.39,.194)
-            .to(0,.014,.227,.526,.154)
-            .dye(BLAZE).end(0,.082,.235,.369,.115);
+        fur.start(SEAM,0,-.106,.252,.196,.151)
+            .dye(CREAM).to(0,-.055,.234,.375,.188)
+            .to(0,.014,.227,.482,.154)
+            .dye(BLAZE).end(0,.082,.235,.334,.115);
         for(int s:BOTH){
             fur.start(CREAM,s*.159,-.021,.26,.089,.128)
-                .to(s*.121,.054,.287,.183,.158)
+                .to(s*.118,.051,.287,.157,.152)
                 .dye(BLAZE).end(s*.117,.105,.272,.105,.091);
         }
         // Snout narrows towards the nose. The glint is on one facet only.
         fur.start(CREAM,0,-.021,.345,.208,.189)
-            .to(0,.025,.331,.341,.247)
-            .dye(BLAZE).to(0,.089,.325,.296,.232)
+            .to(0,.025,.331,.286,.242)
+            .dye(BLAZE).to(0,.089,.325,.27,.232)
             .end(0,.124,.294,.164,.147);
         fur.start(0x100b19,0,.039,.447,.054,.064)
-            .to(0,.071,.442,.121,.09)
-            .dye(NOSE).to(0,.103,.433,.143,.108)
-            .dye(HAIR).end(0,.122,.422,.097,.091);
+            .to(0,.071,.442,.099,.09)
+            .dye(NOSE).to(0,.103,.433,.116,.108)
+            .dye(HAIR).end(0,.122,.422,.086,.091);
         d.box(-.019,.111,.487,.041,.013,.009,0x806176);
         d.box(0,.029,.458,.011,.059,.013,NOSE);
 
@@ -77,8 +77,8 @@ final class RuskCoat {
         double gap=blanket?.06:carrying?.093:chew*.072+.069*pant;
         d.push(0,0,.216).tip(.034+gap*3.3);
         fur.start(SEAM,0,-.085,.097,.147,.114)
-            .dye(CREAM).to(0,-.044,.136,.238,.171)
-            .dye(BLAZE).end(0,-.014,.123,.235,.209);
+            .dye(CREAM).to(0,-.044,.136,.209,.165)
+            .dye(BLAZE).end(0,-.014,.123,.223,.209);
         d.pop();
         if(gap>.005){
             fur.start(0x33111d,0,-gap-.033,.376,.117,.112)
@@ -90,10 +90,10 @@ final class RuskCoat {
                 .dye(0xff92a4).end(0,-.012,.413,.116,.091);
         }
         for(int s:BOTH){
-            rod(d,NOSE,.012,0,.003,.454,s*.046,-.012,.459);
-            rod(d,NOSE,.012,s*.046,-.012,.459,s*.106,-.007,.451);
-            rod(d,NOSE,.012,s*.106,-.007,.451,s*.138,.014,.428);
-            d.box(s*.14,.024,.428,.012,.031,.013,NOSE);
+            rod(d,NOSE,.01,0,.003,.454,s*.038,-.01,.457);
+            rod(d,NOSE,.01,s*.038,-.01,.457,s*.081,-.005,.45);
+            rod(d,NOSE,.01,s*.081,-.005,.45,s*.102,.012,.435);
+            d.box(s*.103,.019,.435,.011,.021,.012,NOSE);
         }
         if(blanket){
             // The torn corner of the lost passenger's blanket.
@@ -110,17 +110,17 @@ final class RuskCoat {
 
     private void ear(int s,double t,double joy){
         double twitch=span((t+(s<0?2:0))%72,36,40,41,45);
-        d.push(s*.211,.283,-.051)
-            .lean(-s*(.21+.05*sin(t*.103+s)+.167*joy+.24*twitch))
+        d.push(s*.222,.28,-.051)
+            .lean(-s*(.071+.046*sin(t*.103+s)+.167*joy+.24*twitch))
             .tip(.043+.21*twitch+(s<0?.095:0));
-        double y=s<0?.316:.302;
-        fur.start(VELVET,0,-.04,0,.295,.211)
-            .to(s*.012,.119,0,.217,.181)
+        double y=s<0?.334:.322;
+        fur.start(VELVET,0,-.04,0,.308,.221)
+            .to(s*.012,.123,0,.226,.196)
             .dye(MID).to(s*.015,.22,.008,.123,.103)
-            .dye(COAT).end(s*.029,y,.019,.028,.041);
-        fur.start(EAR,0,.013,.105,.163,.056)
-            .to(s*.012,.127,.092,.13,.052)
-            .dye(0xba5961).end(s*.024,y-.056,.067,.017,.029);
+            .dye(COAT).end(-s*.004,y,.02,.026,.039);
+        fur.start(EAR,0,.015,.113,.183,.057)
+            .to(s*.012,.13,.099,.148,.055)
+            .dye(0xba5961).end(s*.002,y-.056,.067,.017,.029);
         fur.start(0xef886e,s*.01,.046,.135,.076,.023)
             .end(s*.018,.161,.105,.031,.014);
         fur.start(MID,-s*.033,-.011,.135,.193,.092)
@@ -129,13 +129,14 @@ final class RuskCoat {
     }
 
     private void eye(int s,double blink,double joy){
-        d.push(s*.134,.174,.235).yaw(s*.19).lean(-s*(.031+.084*joy)).scale(1,1,.69);
+        d.push(s*.132,.171,.235).yaw(s*.19).lean(-s*(.031+.084*joy)).scale(1.052,.909,.72);
         fur.start(COAT,0,-.059,-.027,.086,.102)
             .to(0,.021,-.013,.161,.099)
             .end(0,.085,-.047,.136,.121);
-        d.push(0,.102+.024*joy,0).lean(s*.237);
-        fur.start(CINNAMON,0,-.024,.004,.071,.048)
-            .dye(BUTTER).end(-s*.017,.027,-.007,.077,.041);
+        d.push(-s*.018,.12+.023*joy,-.012).lean(s*(.116-.178*joy));
+        fur.start(CINNAMON,0,-.021,.004,.061,.046)
+            .to(-s*.002,.006,.005,.087,.055)
+            .dye(BUTTER).end(s*.008,.024,-.007,.046,.038);
         d.pop();
         double open=1-blink;
         if(open>.035){
@@ -146,13 +147,14 @@ final class RuskCoat {
                 .end(-s*.008,.074,.014,.059,.033);
             fur.start(WHITE,0,-.049,.042,.068,.016)
                 .to(0,-.029,.043,.101,.013)
-                .end(0,.032,.042,.094,.012);
+                .end(0,.032,.042,.099,.013);
             fur.start(0x923916,-s*.014,-.048,.054,.051,.015)
                 .to(-s*.014,-.023,.054,.092,.016)
                 .dye(0x4e1818).end(-s*.012,.047,.055,.08,.019);
             d.box(-s*.016,.014,.071,.061,.073,.017,0x130b17);
             d.box(-s*.022,-.031,.069,.028,.013,.01,0xe18539);
-            d.box(-.015,.031,.082,.029,.031,.012,WHITE);
+            d.box(-.015,.031,.082,.03,.032,.012,WHITE);
+            d.box(.021,-.018,.081,.012,.013,.011,0xffd483);
             d.pop();
         }
         if(blink>.12){
@@ -162,22 +164,42 @@ final class RuskCoat {
     }
 
     void collar(int trust,double swing){
-        fur.start(0x8a1233,0,-.067,0,.48,.437)
-            .to(0,-.049,0,.518,.463)
-            .dye(SCARLET).to(0,.022,0,.512,.453)
-            .dye(0xb2163a).end(0,.042,0,.471,.419);
-        d.push(0,-.033,.233).lean(swing);
-        fur.start(OXIDE,0,-.069,.027,.039,.044)
-            .dye(GOLD).end(0,.044,0,.026,.032);
-        d.push(0,-.087,.064).scale(trust>0?1.14:1);
-        fur.start(0xa0411c,0,-.062,0,.069,.071)
+        // A soft roll of red wool caught under the brass loop. The
+        // scallops sit over the neck, clear of the long white bib.
+        fur.start(0x61152e,0,-.076,.002,.462,.451)
+            .dye(0x971426).to(0,-.058,.002,.492,.492)
+            .dye(0xde0923).to(0,.023,0,.495,.464)
+            .dye(0x840d24).end(0,.048,0,.461,.418);
+        for(int s:BOTH){
+            d.push(s*.107,-.017,.233).yaw(s*.27).lean(s*.146);
+            fur.start(0x640e24,0,-.062,0,.119,.038)
+                .dye(0xa60f1e).to(s*.019,-.044,.008,.166,.057)
+                .dye(0xe31222).to(0,-.003,.014,.155,.074)
+                .dye(0xfa2a28).to(-s*.009,.036,.006,.136,.058)
+                .dye(0xb61223).end(s*.001,.048,-.004,.118,.039);
+            fur.start(0xbe1124,s*.085,-.039,-.027,.064,.037)
+                .dye(0x940c24).to(s*.078,-.012,-.007,.081,.05)
+                .dye(0xfb1c20).end(s*.061,.041,-.018,.079,.039);
+            d.pop();
+        }
+        d.push(0,-.022,.258).lean(swing);
+        fur.start(0x65200a,0,-.09,.018,.041,.032)
+            .dye(0xe68c0e).to(0,-.031,.012,.071,.048)
+            .dye(0xffce32).to(0,.036,.008,.056,.042)
+            .dye(0x803819).end(0,.05,-.01,.051,.041);
+        d.box(-.014,.009,.033,.013,.062,.01,0xfff7a3);
+        d.push(0,-.111,.059).scale(trust>0?1.051:.996);
+        fur.start(0x6c301a,0,-.062,0,.069,.071)
             .to(0,-.042,0,.12,.117)
-            .dye(0x6e291f).to(0,-.033,0,.132,.131)
-            .dye(0xe78a17).to(0,-.013,0,.156,.153)
-            .dye(GOLD).to(0,.034,0,.136,.143)
-            .dye(CANDLE).end(0,.066,0,.072,.074);
-        d.box(-.024,.025,.076,.037,.026,.01,WHITE);
-        d.box(0,-.043,.065,.018,.038,.012,OXIDE);
+            .dye(0x542023).to(0,-.031,0,.148,.146)
+            .dye(0xe7860a).to(0,-.014,0,.164,.156)
+            .dye(0xffac08).to(0,.034,0,.142,.144)
+            .dye(0xf9d834).end(0,.068,0,.068,.074);
+        d.box(-.024,.021,.076,.038,.025,.01,WHITE);
+        d.box(-.033,.007,.078,.012,.017,.01,CANDLE);
+        d.box(.013,-.016,.079,.099,.013,.011,0x53142c);
+        d.box(.039,-.013,.081,.021,.027,.01,0x400b24);
+        d.box(.003,-.047,.064,.017,.037,.012,0x5a201b);
         if(trust>=7){
             d.box(.012,.001,.08,.018,.086,.011,WHITE);
             d.box(.012,.001,.08,.078,.017,.011,WHITE);
@@ -187,7 +209,7 @@ final class RuskCoat {
         // Keep the seven visits visible, including after he earns his bow.
         for(int n=0;n<trust;n++){
             double a=(n%2==0?1:-1)*(.239+.234*(n/2));
-            d.push(.251*sin(a),0,.224*cos(a)).yaw(a);
+            d.push(.267*sin(a),-.006,.27*cos(a)).yaw(a);
             d.box(0,-.012,.006,.032,.036,.034,CANDLE);
             d.pop();
         }
@@ -213,12 +235,19 @@ final class RuskCoat {
         fur.start(VELVET,0,-.092,.008,.439,.413)
             .to(0,.148,.013,.451,.404)
             .dye(COAT).end(0,.359,.063,.389,.364);
-        fur.start(CREAM,0,-.122,.236,.043,.049)
-            .to(0,.019,.207,.284,.087)
-            .dye(BLAZE).end(0,.183,.19,.299,.09);
+        // Cream bib and two jagged breaks at each shoulder. The tips
+        // cross the chest as the bell swings away from the collar.
+        fur.start(0xe9bfa0,0,-.245,.252,.012,.046)
+            .dye(CREAM).to(0,-.081,.24,.206,.111)
+            .to(0,-.03,.237,.246,.112)
+            .to(0,.046,.228,.307,.119)
+            .dye(BLAZE).end(0,.116,.181,.246,.096);
         for(int s:BOTH){
-            fur.start(BLAZE,s*.144,-.022,.203,.022,.037)
-                .end(s*.094,.126,.181,.129,.111);
+            fur.start(CREAM,s*.164,-.058,.228,.015,.028)
+                .dye(BLAZE).to(s*.131,.019,.225,.106,.104)
+                .end(s*.08,.092,.19,.112,.091);
+            fur.start(0xf1c799,s*.112,-.134,.259,.013,.018)
+                .dye(CREAM).end(s*.09,.023,.241,.103,.114);
             fur.start(MID,s*.25,-.048,.06,.04,.044)
                 .end(s*.163,.158,.017,.117,.181);
         }
@@ -253,11 +282,11 @@ final class RuskCoat {
     }
 
     void haunch(int s){
-        fur.start(VELVET,s*.286,.086,-.136,.148,.211)
-            .to(s*.293,.174,-.106,.282,.357)
-            .dye(COAT).to(s*.298,.332,-.112,.287,.38)
-            .dye(MID).to(s*.273,.44,-.162,.222,.261)
-            .end(s*.217,.482,-.199,.119,.131);
+        fur.start(VELVET,s*.32,.086,-.024,.148,.211)
+            .to(s*.349,.17,.003,.309,.356)
+            .dye(COAT).to(s*.357,.332,.007,.314,.381)
+            .dye(MID).to(s*.343,.478,-.037,.249,.286)
+            .end(s*.279,.526,-.103,.138,.167);
     }
 
     void leg(double length,double width,double depth,int coat,boolean wrap){
@@ -282,42 +311,72 @@ final class RuskCoat {
     }
 
     void paw(){
-        fur.start(SEAM,0,-.054,.021,.131,.153)
-            .to(0,.012,.026,.154,.203)
-            .dye(CREAM).end(0,.073,.017,.12,.132);
+        fur.start(0xa45639,0,-.054,.021,.142,.162)
+            .dye(CINNAMON).to(0,.012,.026,.169,.212)
+            .dye(0xffbd83).end(0,.073,.017,.128,.142);
         for(int i=-1;i<2;i++){
-            double x=i*.051,z=i==0?.118:.101;
-            fur.start(0x985544,x,-.055,z,.044,.059)
-                .dye(LINEN).to(x,-.04,z,.046,.071)
-                .to(x,-.021,z,.059,.077)
-                .dye(BLAZE).end(x,.041,z-.027,.049,.068);
+            double x=i*.057,z=i==0?.124:.11;
+            fur.start(0x863f32,x,-.055,z,.047,.061)
+                .dye(0xcf7046).to(x,-.042,z,.051,.076)
+                .dye(0xffbd83).to(x,-.012,z,.059,.091)
+                .dye(0xffcf99).end(x,.046,z-.026,.05,.075);
         }
     }
 
     // The tail hooks high over his back when walking, to one side when
     // seated, and unrolls in the wake as the paws start to paddle.
-    private static final double[] ARC={-1.57,-1.42,-1.22,-.97,-.55,.01,.6,1.21,1.79,2.26,2.61};
-    private static final double[] WIDTH={.122,.172,.209,.224,.232,.241,.23,.21,.183,.124,.067,.018};
+    // The last white tuft points back down towards the shoulder. Sample
+    // the bend halfway between adjoining directions, even during a shake.
+    private static final double[] ARC={-1.51,-1.59,-1.56,-1.2,-.88,-.37,-.03,.42,.89,1.44,2.01,2.49};
+    private static final double[] WIDTH={.122,.163,.192,.207,.21,.206,.217,.224,.227,.211,.177,.118,.019};
+    private static double angle(int i,double t,double lift,double joy){
+        return (ARC[i]+PI*.5)*lift+(.044+.153*joy)*sin(.367*t-.474*i);
+    }
     void tail(double t,double sit,double joy,boolean swim,double shake){
         double lift=swim?.071:1;
-        d.push(.093,0,0).yaw((1-sit)*1.19+.224*sin(.226*t)+.14*shake)
-            .tip((1-lift)*.18).lean(.146*sin(.251*t));
-        double old=0;
+        d.push(.093,0,0).yaw((1-sit)*1.19+.177*sin(.226*t)+.14*shake)
+            .tip((1-lift)*.18).lean(.102*sin(.251*t)-PI*.5);
+        fur.start(COAT,0,-.039,0,WIDTH[0],WIDTH[0]*.9);
+        double x=0,y=0,a=angle(0,t,lift,joy);
+        double fleckX=0,fleckY=0,fleckAngle=0,peakX=0,peakY=0,peakAngle=0;
         for(int i=0;i<ARC.length;i++){
-            double wave=sin(.367*t-.474*i);
-            double angle=-PI*.5+(ARC[i]+PI*.5)*lift+(.06+.169*joy)*wave;
-            d.lean(angle-old);
-            old=angle;
-            int color=i<5?COAT:i==5?MID:i==6?LINEN:i<9?CREAM:BLAZE;
-            double width=WIDTH[i],end=WIDTH[i+1];
-            fur.start(color,0,-.031,0,width,.9*width)
-                .end(0,.147,0,end,.9*end);
-            d.push(0,.115,0);
+            double next=i+1==ARC.length?a:angle(i+1,t,lift,joy);
+            x-=.115*sin(a);
+            y+=.115*cos(a);
+            double mid=(a+next)*.5;
+            int outer=i<5?COAT:i==5?LINEN:i<8?CREAM:BLAZE;
+            int inside=i<5?COAT:i<7?MID:i==7?0x574156:i==8?0xa47775:i==9?LINEN:CREAM;
+            double width=WIDTH[i+1];
+            fur.dye(outer).bend(x,y,width,.9*width,mid,inside);
+            if(i==8){
+                peakX=x;
+                peakY=y;
+                peakAngle=mid;
+            }
+            if(i==5){
+                fleckX=x;
+                fleckY=y;
+                fleckAngle=mid;
+            }
+            a=next;
         }
-        for(int i=0;i<=ARC.length;i++)d.pop();
+        fur.close();
+        d.push(peakX,peakY,0).lean(peakAngle);
+        fur.start(CREAM,.139,-.105,0,.017,.025)
+            .dye(BLAZE).to(.099,.003,0,.103,.085)
+            .end(.058,.098,.012,.087,.081);
+        d.pop();
+        d.push(fleckX,fleckY,0).lean(fleckAngle);
+        for(int s:BOTH){
+            fur.start(LINEN,.069,-.147,s*.05,.013,.019)
+                .dye(CREAM).to(.088,-.019,s*.042,.043,.072)
+                .end(.077,.047,s*.033,.046,.058);
+        }
+        d.pop();
+        d.pop();
     }
 
     void stocking(double length,boolean wrap){
-        leg(length,.131,.151,CINNAMON,wrap);
+        leg(length,.14,.155,CINNAMON,wrap);
     }
 }

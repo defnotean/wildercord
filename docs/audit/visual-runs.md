@@ -2288,3 +2288,11 @@ covers its declared assertions. See [the visual audit](2026-12-25-visual.md) for
 | `bb6cacb1cbb03c232ae32494d009949e478f7d19` | cart-calls | passed | 318 | `84aac3aa-6980-4852-911d-2c1eeccffb19` |
 | `bb6cacb1cbb03c232ae32494d009949e478f7d19` | two-friends | passed | 191 | `857e1251-d3d9-478c-bf94-94636103bdaa` |
 | `bb6cacb1cbb03c232ae32494d009949e478f7d19` | city-portraits | passed | 356 | `fe31837c-77ea-4214-ad83-ade5a6c1fcbb` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | mastery-gallery | passed | 247 | `98d84b08-d23f-4305-8bf4-f0aa94bcc407` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | two-coppers | passed | 275 | `f2e5ed66-96da-4db8-8f6f-193f0d98d70a` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | blade-contact | passed | 126 | `fd02bb77-f3ff-4729-aac2-e34f501efa0f` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | blade-rest | failed | 114 | `55f279fa-ebd9-40e8-9c5e-3aeffd33188c` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | copper-steps | passed | 201 | `ded0b6b1-efea-4c87-bc02-4abcde3b92e3` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | treasury-gallery | passed | 178 | `65abce0c-a9c9-4445-b40b-2c5d4467d4c4` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | copper-wall | passed | 182 | `d294b48a-09b1-4254-b33a-db5d9bfbe7b6` |
+| `a74681427c730c29633d982f4ce6736fc34fc7bd` | echo-walk | passed | 169 | `621e0c5d-3d4f-4393-aac9-f94c1f321c39` |

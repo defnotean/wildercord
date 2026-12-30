@@ -69,7 +69,7 @@ LOOK={
     'tide':(.397,.384,.071,.079,.468),
     'stone':(.298,.311,.115,.123,.326),
     'gale':(.359,.351,.073,.089,.426),
-    'rime':(.381,.389,.019,.081,.397),
+    'rime':(.326,.427,.068,.096,.388),
     'thunder':(.281,.292,.138,.112,.304),
     'verdant':(.5,.481,-.033,.079,.549),
     'starlit':(.489,.436,-.016,.081,.541),
@@ -119,7 +119,7 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
     profiles. The cheek planes share the temple's front light."""
     pupils={
         'stone':'6a2c13 b76717 eb8c28 ffc052 ffe590',
-        'rime':'1d294e 304c85 3979ad 62bbe9 a2e7fc',
+        'rime':'122142 1e4483 2c84c0 5dc7ff b8f5ff',
         'crimson':'6e0e2a 9e0e34 c92042 f04247 ff7969',
         'dune':'2f1820 4e2924 734235 9c6949 c39463',
         'echo':'233558 2f6095 3098ca 49d4ef 9ef9ff',
@@ -136,16 +136,18 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
     w=p.hx
     nose=-1.486
     if shade=='skin':
+        top='2333333333333332' if p.school=='rime' else '2222222222222222'
+        edge='2333333333333332' if p.school=='rime' else '2233333333333322'
         chart(p,'cheeks',shade,[
-            '2222222222222222','2222222222222222','2233333333333322','2333333333333332',
-            '2333333343333332','2333333343333332','3333333343333333','3333333333333333',
+            top,top,edge,'2333333333333332',
+            '2333333343333332','2333333343333332','3333333333333333','3333333333333333',
             '3333333333333333','3333333333333333','3333333333333333','3333333333333333',
-            '3333333333333333','2333333333333332','2333333333333332','2233333333333322'])
+            '3333333333333333','2333333333333332','2333333333333332',edge])
     # A heavier lower jaw on the two smiths, a smaller turning
     # plane at the lip on the younger teachers, and a deeper oval
     # on the winter coat. Keep the neck anchor below the chin.
     plane,base,depth={
-        'rime':(.731,.547,2.41),'starlit':(.821,.52,2.539),
+        'rime':(.644,.623,2.395),'starlit':(.821,.52,2.539),
         'echo':(.807,.47,2.43),'crimson':(.747,.472,2.48),
         'verdant':(.841,.52,2.473),'thunder':(.902,.587,2.7),
         'gale':(.803,.476,2.586),'tide':(.887,.524,2.61)
@@ -194,8 +196,9 @@ def cheeks(p,y=1.89,eye=.79,brows=.16,bend=8,mouth=0,*,jaw=.5,covered=False,old=
                   .068,.106,end=(.042,.073))
     if not covered:
         if p.school not in ('starlit','tide','echo','crimson','verdant'):
-            strip(h,shade,(.049,1.16,nose-.159),(-.013,1.382,nose-.019),
-                  .203,.173,end=(.14,.151))
+            size=(.146,.115) if p.school=='rime' else (.203,.173)
+            strip(h,shade,(.049,1.16,nose-(.127 if p.school=='rime' else .159)),(-.013,1.382,nose-.019),
+                  *size,end=(.14,.151))
         h.box('lip',.009,.721+mouth,nose-.041,.361,.079,.081)
         if smile>9 and p.school!='echo':
             h.box('tooth',.031,.779+mouth,nose-.081,.653,.068,.071,rz=4)
